@@ -1,0 +1,78 @@
+# Pre-registered control cohort: attention spikes that did NOT translate into
+# sustained adoption.
+#
+# PURPOSE
+#   The false-burst rate is meaningless if measured only on winners. These are
+#   same-period techniques that generated real research-community attention
+#   (so a naive hype detector WOULD fire) but had not achieved major-lab
+#   flagship adoption as of the assessment date. A well-calibrated system may
+#   still flag them — the metric we report is the RATIO of alert budget spent
+#   on winners vs. controls, not zero-tolerance.
+#
+# HONESTY NOTES
+#   - "Non-winner (yet)" is a judgment as of assessment_date, not a verdict on
+#     the research quality. Any of these could still break out; if one does,
+#     the label is corrected in a dated commit, never silently.
+#   - Selected for comparable initial attention to the winners cohort
+#     (each had a strong HN/community moment and citation activity).
+#
+# REGISTERED: 2026-07-11 (before detector implementation).
+assessment_date: 2026-07-11
+
+controls:
+  - id: retnet
+    name: "Retentive Networks"
+    anchor_papers:
+      - arxiv: "2307.08621"
+    anchor_date: 2023-07-17
+    initial_attention: >
+      Pitched as a "successor to Transformer"; large HN/X spike July 2023.
+    status: >
+      No major-lab flagship adoption as of assessment date.
+
+  - id: kan
+    name: "Kolmogorov-Arnold Networks"
+    anchor_papers:
+      - arxiv: "2404.19756"
+    anchor_date: 2024-04-30
+    initial_attention: >
+      One of the largest single-paper hype spikes of 2024 (HN front page,
+      explainer videos, many quick reimplementations — would trip a naive
+      implementations gate).
+    status: >
+      Active academic niche; no production/frontier-lab adoption as of
+      assessment date. The hardest control in the set.
+
+  - id: bitnet-158
+    name: "1.58-bit LLMs (BitNet b1.58)"
+    anchor_papers:
+      - arxiv: "2402.17764"
+    anchor_date: 2024-02-27
+    initial_attention: >
+      Massive efficiency-hype cycle Feb-Mar 2024 (semis implications widely
+      discussed — a tempting false positive for the investment persona).
+    status: >
+      Follow-up research exists; no flagship production adoption at scale as
+      of assessment date.
+
+  - id: mixture-of-depths
+    name: "Mixture-of-Depths"
+    anchor_papers:
+      - arxiv: "2404.02258"
+    anchor_date: 2024-04-02
+    initial_attention: >
+      DeepMind provenance + strong week-one discussion and citation start.
+    status: >
+      Limited follow-through relative to initial attention as of
+      assessment date.
+
+  - id: infini-attention
+    name: "Infini-attention"
+    anchor_papers:
+      - arxiv: "2404.07143"
+    anchor_date: 2024-04-10
+    initial_attention: >
+      Google provenance, "infinite context" framing drove a large spike.
+    status: >
+      Superseded by other long-context approaches; no distinct sustained
+      line of adoption as of assessment date.

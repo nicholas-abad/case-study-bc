@@ -1,0 +1,82 @@
+# Pre-registered backtest labels: technique breakouts.
+#
+# PURPOSE
+#   These labels are committed BEFORE any detector code exists (check the git
+#   history). Detector thresholds may be tuned to maximize recall on these
+#   events at a fixed alert budget, but the events themselves — and their
+#   dates — are frozen now, so the detector can never be quietly re-fit to
+#   flatter labels.
+#
+# LABEL DEFINITION
+#   anchor_date   — arXiv posting date of the anchor paper (when the idea
+#                   became publicly detectable).
+#   breakout_date — first UNAMBIGUOUS mainstream/major-lab landing: a flagship
+#                   model release adopting the technique, or saturation
+#                   coverage beyond the research community. Chosen from public
+#                   record, documented per entry.
+#   A detector "wins" on an entry if it fires between anchor_date and
+#   breakout_date. Lead time = breakout_date - fire_date.
+#
+# REGISTERED: 2026-07-11 (before detector implementation).
+
+labels:
+  - id: mamba-ssm
+    name: "Mamba / state-space sequence models"
+    anchor_papers:
+      - arxiv: "2312.00752"   # Mamba (Gu & Dao)
+    anchor_date: 2023-12-01
+    breakout_date: 2024-03-28
+    breakout_evidence: >
+      AI21 Jamba release (2024-03-28): first production-scale hybrid
+      Mamba-architecture model from a commercial lab; followed by Mamba-2
+      (2024-05) and widespread hybrid adoption.
+    lineage:                   # co-citation should pull these in
+      - arxiv: "2111.00396"    # S4
+      - arxiv: "2208.04933"    # S5
+
+  - id: dpo
+    name: "Direct Preference Optimization"
+    anchor_papers:
+      - arxiv: "2305.18290"
+    anchor_date: 2023-05-29
+    breakout_date: 2023-10-25
+    breakout_evidence: >
+      HuggingFace Zephyr-7B (2023-10): first prominent open model trained
+      with DPO, triggering broad adoption (Mixtral-Instruct 2023-12,
+      Llama 3 post-training 2024-04).
+
+  - id: speculative-decoding
+    name: "Speculative decoding"
+    anchor_papers:
+      - arxiv: "2211.17192"   # Leviathan et al.
+      - arxiv: "2302.01318"   # Chen et al. (DeepMind)
+    anchor_date: 2022-11-30
+    breakout_date: 2023-11-15
+    breakout_evidence: >
+      By late 2023 speculative decoding shipped in production inference
+      stacks (vLLM support work, provider serving stacks) and became a
+      standard latency technique discussed in major-lab systems talks.
+
+  - id: test-time-compute
+    name: "Test-time compute / reasoning-token scaling"
+    anchor_papers:
+      - arxiv: "2305.20050"   # Let's Verify Step by Step
+      - arxiv: "2408.03314"   # Snell et al., scaling test-time compute
+    anchor_date: 2023-05-31
+    breakout_date: 2024-09-12
+    breakout_evidence: >
+      OpenAI o1 announcement (2024-09-12): flagship release built on
+      test-time reasoning compute; the research thread (process supervision,
+      verifier-guided search) was publicly detectable 15+ months earlier.
+
+  - id: grpo-r1
+    name: "GRPO / RL for reasoning (DeepSeek line)"
+    anchor_papers:
+      - arxiv: "2402.03300"   # DeepSeekMath (introduces GRPO)
+    anchor_date: 2024-02-05
+    breakout_date: 2025-01-20
+    breakout_evidence: >
+      DeepSeek-R1 release (2025-01-20): GRPO-trained reasoning model with
+      market-moving impact (NVDA drawdown week of 2025-01-27). Anchor paper
+      idled for months — this entry specifically tests the ACCELERATION
+      (re-emergence) detector, not escape velocity.
