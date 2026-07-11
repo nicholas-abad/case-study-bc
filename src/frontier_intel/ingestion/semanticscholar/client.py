@@ -63,10 +63,13 @@ class S2Client:
         """
         pages: list[CitationPage] = []
         offset = 0
-        while offset + PAGE_LIMIT <= OFFSET_CAP:
+        while offset < OFFSET_CAP - 1:
+            # offset + limit must be STRICTLY < 10,000: the final page shrinks
+            # to 999 items so the cap's last sliver is still retrievable.
+            limit = min(PAGE_LIMIT, OFFSET_CAP - offset - 1)
             blob = self._get_with_patience(
                 f"{API}/paper/arXiv:{arxiv_id}/citations",
-                params={"fields": CITATION_FIELDS, "limit": PAGE_LIMIT, "offset": offset},
+                params={"fields": CITATION_FIELDS, "limit": limit, "offset": offset},
             )
             if blob is None:
                 logger.error("s2 citations %s offset=%d unrecoverable", arxiv_id, offset)
@@ -81,9 +84,9 @@ class S2Client:
                 return pages
             path = self._persist(arxiv_id, offset, blob)
             pages.append(CitationPage(arxiv_id=arxiv_id, offset=offset, items=items, path=path))
-            if len(items) < PAGE_LIMIT:
+            if len(items) < limit:
                 return pages
-            offset += PAGE_LIMIT
+            offset += limit
         logger.error(
             "s2 citations %s HIT THE 10k OFFSET CAP — early history beyond this "
             "is permanently unreachable via this endpoint (Datasets API is the recovery path)",
