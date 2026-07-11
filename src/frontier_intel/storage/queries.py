@@ -181,6 +181,18 @@ def unparsed_paper_ids(
     return [r["arxiv_id"] for r in rows]
 
 
+# Costliness hierarchy for the corroboration gate: cheap signals (chatter)
+# may only AMPLIFY a burst; costly signals (working code) can anchor one.
+# Lives in storage (not ingestion) so the dependency direction stays
+# ingestion -> storage; ingestion.base re-exports it for adapters.
+SOURCE_TIERS: dict[str, str] = {
+    "hn": "cheap",
+    "hf_papers": "cheap",
+    "bluesky": "cheap",  # future
+    "github_impl": "costly",  # future: repos implementing a paper
+}
+
+
 @dataclass(frozen=True)
 class Signal:
     """One attention event from a corroboration channel."""
@@ -205,9 +217,9 @@ def upsert_signal(conn: sqlite3.Connection, sig: Signal, *, observed_at: str) ->
       * event_at is immutable source truth.
       * tier comes exclusively from SOURCE_TIERS — unknown sources are a
         programming error and raise, so no adapter enters the gate untiered.
+        tier is registry-derived state (not source truth), so it REFRESHES on
+        conflict: a reclassified source never leaves stale tiers on old rows.
     """
-    from frontier_intel.ingestion.base import SOURCE_TIERS
-
     tier = SOURCE_TIERS.get(sig.source)
     if tier is None:
         raise ValueError(f"source '{sig.source}' has no tier in SOURCE_TIERS")
@@ -226,7 +238,8 @@ def upsert_signal(conn: sqlite3.Connection, sig: Signal, *, observed_at: str) ->
            ON CONFLICT (source, external_id, arxiv_id) DO UPDATE SET
              value = excluded.value,
              comments = excluded.comments,
-             last_observed_at = excluded.last_observed_at
+             last_observed_at = excluded.last_observed_at,
+             tier = excluded.tier
         """,
         (
             sig.source,

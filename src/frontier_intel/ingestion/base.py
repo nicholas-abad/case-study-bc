@@ -11,25 +11,27 @@ import logging
 from dataclasses import dataclass
 from typing import Protocol
 
-logger = logging.getLogger(__name__)
+# Re-exported from storage (its true home — keeps dependency direction
+# ingestion -> storage) so adapters can import it from either layer.
+from frontier_intel.storage.queries import SOURCE_TIERS  # noqa: F401  (re-export)
 
-# Costliness hierarchy for the corroboration gate: cheap signals (chatter)
-# may only AMPLIFY a burst; costly signals (working code) can anchor one.
-# Single source of truth — upsert_signal() refuses sources not listed here,
-# so a new adapter cannot silently enter the gate untiered.
-SOURCE_TIERS: dict[str, str] = {
-    "hn": "cheap",
-    "hf_papers": "cheap",
-    "bluesky": "cheap",  # future
-    "github_impl": "costly",  # future: repos implementing a paper
-}
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
 class IngestResult:
+    """Per-run ingest accounting.
+
+    UNITS ARE PER-SOURCE: items_seen counts what the source returned (arXiv:
+    papers; HN: hits; HF: featured entries), while items_new counts newly
+    inserted rows in the source's primary table (signals rows for HN/HF) —
+    one HN post linking two papers legitimately yields new > seen. Never
+    compare these fields across sources or compute cross-source ratios.
+    """
+
     source: str
-    items_seen: int  # items the source returned
-    items_new: int  # items not previously ingested (natural-key misses)
+    items_seen: int  # items the source returned (per-source unit)
+    items_new: int  # newly inserted rows (per-source unit)
     errors: int
 
 

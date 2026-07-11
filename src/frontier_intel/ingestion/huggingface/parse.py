@@ -12,7 +12,6 @@ Contracts encoded here (live-probed):
 
 from __future__ import annotations
 
-import hashlib
 import json
 import logging
 from datetime import date
@@ -96,15 +95,3 @@ def parse_day(pages: list[bytes], day: date) -> tuple[list[Signal], int]:
 def entry_count(pages: list[bytes]) -> int:
     """Entries the source returned (pre-skip, pre-dedup) — feeds items_seen."""
     return sum(len(items) for page in pages if (items := _items(page)) is not None)
-
-
-def drift_hash(page: bytes) -> str:
-    """Hash of the READ fields only: sorted (arxiv_id, upvotes, numComments) tuples.
-
-    Hashing raw bytes would mint a new raw_items snapshot whenever volatile
-    unread fields (ai_summary, githubStars, ...) wiggle; this hash changes
-    only when data we actually consume changes.
-    """
-    items = _items(page) or []
-    rows = sorted(e for e in (_extract(i) for i in items) if e is not None)
-    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()

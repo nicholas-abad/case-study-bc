@@ -54,14 +54,16 @@ def ingest_day(
         result = IngestResult(source="hn", items_seen=0, items_new=0, errors=1)
         check_yield_floor(result, EXPECTED_YIELD_FLOOR)
         return result
-    hits, _raw_response = fetched
+    hits = fetched.hits
 
     now = datetime.now(UTC).strftime(ISO_FMT)
     items_new = 0
     for hit in hits:
         object_id = str(hit.get("objectID") or "")
-        if not object_id:
-            logger.warning("HN hit without objectID skipped")
+        if not object_id.isdigit():
+            # objectID is external input used in a filesystem path and as a
+            # natural key: anything non-numeric is hostile or corrupt.
+            logger.warning("HN hit with missing/non-numeric objectID skipped: %r", object_id)
             continue
         _persist_raw_hit(conn, hit, object_id, raw_dir, now)
         arxiv_ids = extract_arxiv_ids(hit)
@@ -89,7 +91,14 @@ def ingest_day(
                 items_new += 1
     conn.commit()
 
-    result = IngestResult(source="hn", items_seen=len(hits), items_new=items_new, errors=0)
+    result = IngestResult(
+        source="hn",
+        items_seen=len(hits),
+        items_new=items_new,
+        # A truncated day (Algolia's retrievable cap) is a machine-visible
+        # data gap, not a quiet success.
+        errors=1 if fetched.truncated else 0,
+    )
     check_yield_floor(result, EXPECTED_YIELD_FLOOR)
     return result
 
@@ -97,23 +106,25 @@ def ingest_day(
 def _persist_raw_hit(
     conn: sqlite3.Connection, hit: dict, object_id: str, raw_dir: Path, now: str
 ) -> None:
-    """Persist the raw hit JSON before any interpretation.
+    """Persist the hit's canonical JSON serialization before interpretation.
 
-    The Algolia index is a moving target (deletions, edits), so the hit as we
-    saw it must survive on disk: extraction misses are re-runnable against
-    data/raw/hn/ and measurable against raw_items. First write wins — the
-    payload file is immutable acquisition, like every raw_items row.
+    The Algolia index is a moving target (deletions, edits), so every DISTINCT
+    payload we ever observe survives on disk: files and raw_items rows are
+    hash-suffixed, and an edited story (e.g. an arXiv link added after first
+    observation) mints a new snapshot rather than being lost — signals must
+    always be derivable from something in the raw store.
     """
     payload = json.dumps(hit, sort_keys=True, ensure_ascii=False).encode()
+    digest = hashlib.sha256(payload).hexdigest()
     raw_dir.mkdir(parents=True, exist_ok=True)
-    path = raw_dir / f"{object_id}.json"
+    path = raw_dir / f"{object_id}.{digest[:12]}.json"
     if not path.exists():
         path.write_bytes(payload)
     queries.record_raw_item(
         conn,
         source="hn",
-        natural_key=object_id,
+        natural_key=f"{object_id}:{digest[:12]}",
         payload_path=str(path),
-        content_hash=hashlib.sha256(payload).hexdigest(),
+        content_hash=digest,
         retrieved_at=now,
     )

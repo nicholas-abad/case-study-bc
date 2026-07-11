@@ -4,6 +4,7 @@ import json
 from datetime import date
 
 from frontier_intel.ingestion.hn import pipeline
+from frontier_intel.ingestion.hn.client import DayHits
 from frontier_intel.storage import connect
 
 DAY = date(2023, 12, 4)
@@ -47,15 +48,16 @@ NO_ID_HIT = {
 class FakeClient:
     """Returns canned hits; records the requested windows; makes no requests."""
 
-    def __init__(self, hits):
+    def __init__(self, hits, truncated=False):
         self._hits = hits
+        self._truncated = truncated
         self.windows = []
 
     def fetch_day(self, start_epoch, end_epoch):
         self.windows.append((start_epoch, end_epoch))
         if self._hits is None:
             return None
-        return [dict(h) for h in self._hits], json.dumps({"hits": self._hits}).encode()
+        return DayHits(hits=[dict(h) for h in self._hits], truncated=self._truncated)
 
 
 def run(tmp_path, hits, conn=None):
@@ -88,12 +90,12 @@ def test_normal_day_emits_signals_and_raw_items(tmp_path):
     assert mamba["url"] == "https://news.ycombinator.com/item?id=38513908"
     assert mamba["tier"] == "cheap"
 
-    # every hit persisted raw, arXiv-linking or not
+    # every hit persisted raw (hash-suffixed snapshots), arXiv-linking or not
     assert conn.execute("SELECT COUNT(*) c FROM raw_items WHERE source='hn'").fetchone()["c"] == 3
     for hit in (MAMBA_HIT, ASK_HIT, NO_ID_HIT):
-        path = tmp_path / "raw" / "hn" / f"{hit['objectID']}.json"
-        assert path.exists()
-        assert json.loads(path.read_text())["objectID"] == hit["objectID"]
+        matches = list((tmp_path / "raw" / "hn").glob(f"{hit['objectID']}.*.json"))
+        assert len(matches) == 1
+        assert json.loads(matches[0].read_text())["objectID"] == hit["objectID"]
 
 
 def test_window_is_utc_day_as_epochs(tmp_path):
@@ -110,14 +112,44 @@ def test_rerun_is_idempotent_but_refreshes_fetch_time_state(tmp_path):
     hotter = {**MAMBA_HIT, "points": 900, "num_comments": 300}
     _, second = run(tmp_path, [hotter], conn=conn)
     assert second.items_seen == 1
-    assert second.items_new == 0  # same natural keys: nothing new
+    assert second.items_new == 0  # same signal natural keys: nothing new
     row = conn.execute("SELECT * FROM signals").fetchone()
     assert row["value"] == 900 and row["comments"] == 300  # fetch-time state refreshed
     assert conn.execute("SELECT COUNT(*) c FROM signals").fetchone()["c"] == 1
+    # An EDITED payload mints a second immutable snapshot (PR-review critical:
+    # signals must always be derivable from something in the raw store) —
+    # both versions survive on disk and in raw_items.
+    assert conn.execute("SELECT COUNT(*) c FROM raw_items").fetchone()["c"] == 2
+    snapshots = sorted((tmp_path / "raw" / "hn").glob("38513908.*.json"))
+    assert len(snapshots) == 2
+    points = {json.loads(p.read_text())["points"] for p in snapshots}
+    assert points == {250, 900}
+
+
+def test_identical_repoll_mints_no_new_snapshot(tmp_path):
+    conn, _ = run(tmp_path, [MAMBA_HIT])
+    _, second = run(tmp_path, [MAMBA_HIT], conn=conn)
     assert conn.execute("SELECT COUNT(*) c FROM raw_items").fetchone()["c"] == 1
-    # first write wins: the raw payload file is immutable acquisition
-    payload = json.loads((tmp_path / "raw" / "hn" / "38513908.json").read_text())
-    assert payload["points"] == 250
+    assert len(list((tmp_path / "raw" / "hn").glob("38513908.*.json"))) == 1
+
+
+def test_non_numeric_object_id_rejected(tmp_path):
+    """objectID is external input used in a filesystem path — traversal
+    attempts must be skipped, never written (PR-review critical)."""
+    evil = {**MAMBA_HIT, "objectID": "../../../etc/evil"}
+    conn, result = run(tmp_path, [evil])
+    assert result.items_new == 0
+    assert conn.execute("SELECT COUNT(*) c FROM raw_items").fetchone()["c"] == 0
+    assert not (tmp_path / "etc").exists()
+    assert list((tmp_path / "raw" / "hn").glob("*")) == []
+
+
+def test_truncated_day_surfaces_as_error(tmp_path):
+    conn = connect(tmp_path / "test.sqlite")
+    result = pipeline.ingest_day(
+        conn, DAY, client=FakeClient([MAMBA_HIT], truncated=True), raw_dir=tmp_path / "raw" / "hn"
+    )
+    assert result.errors == 1  # a capped day is a machine-visible data gap
 
 
 def test_hit_without_ids_counted_seen_but_no_signal(tmp_path):

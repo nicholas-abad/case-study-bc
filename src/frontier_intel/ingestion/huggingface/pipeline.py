@@ -16,13 +16,8 @@ import sqlite3
 from datetime import UTC, date, datetime
 
 from frontier_intel.ingestion.base import IngestResult, check_yield_floor
-from frontier_intel.ingestion.huggingface.client import (
-    DEFAULT_RAW_DIR,
-    HFPapersClient,
-    page_path,
-    utcnow_iso,
-)
-from frontier_intel.ingestion.huggingface.parse import drift_hash, entry_count, parse_day
+from frontier_intel.ingestion.huggingface.client import HFPapersClient, utcnow_iso
+from frontier_intel.ingestion.huggingface.parse import entry_count, parse_day
 from frontier_intel.storage import queries
 
 logger = logging.getLogger(__name__)
@@ -56,20 +51,23 @@ def ingest_day(
         return result
 
     now = utcnow_iso()
-    raw_dir = getattr(client, "raw_dir", DEFAULT_RAW_DIR)
-    for page_n, blob in pages:
-        # natural_key hashes the READ fields (via drift_hash), not raw bytes:
-        # a new raw_items snapshot is minted only when consumed data changed.
+    for page in pages:
+        # Keyed by the raw-byte hash and recording the EXACT path the client
+        # persisted this blob to — raw_items rows always reference a file
+        # that exists. Volatile unread fields minting extra snapshots is the
+        # accepted cost of exact file/DB correspondence (bounded; documented
+        # trade-off from the PR review).
+        digest = hashlib.sha256(page.blob).hexdigest()
         queries.record_raw_item(
             conn,
             source=SOURCE,
-            natural_key=f"{day.isoformat()}:p{page_n}:{drift_hash(blob)[:12]}",
-            payload_path=str(page_path(day, page_n, blob, raw_dir)),
-            content_hash=hashlib.sha256(blob).hexdigest(),
+            natural_key=f"{day.isoformat()}:p{page.page}:{digest[:12]}",
+            payload_path=str(page.path),
+            content_hash=digest,
             retrieved_at=now,
         )
 
-    blobs = [blob for _, blob in pages]
+    blobs = [page.blob for page in pages]
     signals, skipped = parse_day(blobs, day)
     if skipped:
         logger.warning("hf_papers day=%s skipped %d malformed/non-arXiv entries", day, skipped)

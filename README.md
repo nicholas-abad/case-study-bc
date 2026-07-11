@@ -7,30 +7,37 @@ persona-tailored intelligence to two audiences (investment team, AI team).
 
 Built for the BIT Capital AI Engineer case study.
 
-> **Status:** work in progress. Current branch delivers the arXiv ingestion
-> slice: daily metadata + LaTeX e-prints + reference/affiliation parsing into
-> citation edges (the substrate for near-real-time citation statistics).
+> **Status:** work in progress. Built so far: the arXiv slice (daily metadata
+> + LaTeX e-prints + reference/affiliation parsing into citation edges — the
+> substrate for near-real-time citation statistics) and two corroboration
+> channels (Hacker News, HuggingFace Papers) writing into a shared signals
+> layer.
 
 ## Quickstart
 
 ```bash
 uv sync
-cp .env.example .env      # no keys needed for arXiv ingestion
-just ingest               # pull recent arXiv data (polite rate: be patient)
+cp .env.example .env      # no keys needed for any current source
+just ingest               # arXiv: recent papers + e-prints (polite rate: be patient)
+just ingest-hn            # HN stories mentioning arXiv papers
+just ingest-hf            # HuggingFace daily-papers features
 ```
 
-## Layout (this slice)
+## Layout
 
 ```
 src/frontier_intel/
-├── storage/          # SQLite schema + typed queries (natural keys = idempotency)
+├── storage/          # SQLite schema + typed queries (natural keys = idempotency;
+│                     #   signals table + SOURCE_TIERS costliness registry)
 └── ingestion/
     ├── base.py       # SourceAdapter protocol + yield-floor alerting
-    ├── throttle.py   # polite rate limiting, backoff + jitter
-    └── arxiv/        # client [HTTP] · references/resolve/affiliations [PURE]
+    ├── throttle.py   # polite rate limiting, backoff + jitter, circuit breaker
+    ├── arxiv/        # client [HTTP] · references/resolve/affiliations [PURE]
+    ├── hn/           # Algolia client [HTTP] · extract [PURE] — replayable channel
+    └── huggingface/  # daily-papers client [HTTP] · parse [PURE] — corroboration-only
 eval/labels/          # pre-registered backtest labels (committed before any detector code)
 scripts/              # spike_arxiv.py · backfill.py
-tests/                # incl. zone contract test + tar-attack fixtures
+tests/                # incl. zone contract test, tar-attack fixtures, MockTransport client tests
 ```
 
 `[PURE]` modules contain no HTTP or LLM imports — enforced by

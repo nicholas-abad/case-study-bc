@@ -4,6 +4,14 @@
 ingest since="":
     uv run fi ingest arxiv {{ if since != "" { "--since " + since } else { "" } }}
 
+# Pull HN stories mentioning arXiv papers (corroboration + backtest channel)
+ingest-hn since="":
+    uv run fi ingest hn {{ if since != "" { "--since " + since } else { "" } }}
+
+# Pull HuggingFace daily-papers features (corroboration-only channel)
+ingest-hf since="":
+    uv run fi ingest hf-papers {{ if since != "" { "--since " + since } else { "" } }}
+
 # One-time: Kaggle metadata backfill + 14 days of e-prints
 backfill:
     uv run python scripts/backfill.py

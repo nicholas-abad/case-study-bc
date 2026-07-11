@@ -3,7 +3,7 @@
 import json
 from datetime import date
 
-from frontier_intel.ingestion.huggingface.parse import drift_hash, entry_count, parse_day
+from frontier_intel.ingestion.huggingface.parse import entry_count, parse_day
 
 DAY = date(2023, 12, 5)
 
@@ -95,13 +95,3 @@ def test_submitted_on_daily_mismatch_warns(caplog):
 def test_entry_count_is_pre_skip_pre_dedup():
     pages = [page(item(), item(), {"numComments": 1}), page(item(pid="2311.12345"))]
     assert entry_count(pages) == 4
-
-
-def test_drift_hash_ignores_volatile_unread_fields():
-    a = page(item())
-    b = json.dumps(
-        [item(**{"paper": {**item()["paper"], "ai_summary": "REGENERATED", "githubStars": 999}})]
-    ).encode()
-    assert a != b
-    assert drift_hash(a) == drift_hash(b)
-    assert drift_hash(a) != drift_hash(page(item(upvotes=11)))
