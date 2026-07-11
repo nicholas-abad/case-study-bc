@@ -33,20 +33,20 @@ API = "https://export.arxiv.org/api/query"
 EPRINT_URL = "https://arxiv.org/e-print/{arxiv_id}"
 USER_AGENT = "frontier-intel/0.1 (research prototype; polite; contact via repo)"
 
-MAX_ARCHIVE_BYTES = 50_000_000     # reject archives larger than 50 MB
-MAX_MEMBER_BYTES = 20_000_000      # skip single members larger than 20 MB
-MAX_MEMBERS = 2_000                # reject absurd member counts
+MAX_ARCHIVE_BYTES = 50_000_000  # reject archives larger than 50 MB
+MAX_MEMBER_BYTES = 20_000_000  # skip single members larger than 20 MB
+MAX_MEMBERS = 2_000  # reject absurd member counts
 TEXT_SUFFIXES = (".tex", ".ltx", ".bbl", ".bib")
 
 
 @dataclass(frozen=True)
 class ArxivEntry:
-    arxiv_id: str          # versionless
+    arxiv_id: str  # versionless
     version: int
     title: str
     abstract: str
     primary_category: str
-    categories: str        # space-separated
+    categories: str  # space-separated
     published_at: str
     updated_at: str
     authors: tuple[str, ...]
@@ -57,7 +57,7 @@ class EprintPayload:
     arxiv_id: str
     content_hash: str
     payload_path: str
-    source_kind: str       # tar | gzip-tex | single-tex | pdf-only
+    source_kind: str  # tar | gzip-tex | single-tex | pdf-only
     files: EprintFiles
 
 
@@ -209,7 +209,7 @@ def _safe_member(member: tarfile.TarInfo) -> bool:
 
 def _parse_entry(entry) -> ArxivEntry | None:
     try:
-        raw_id = entry.id.split("/abs/")[-1]        # e.g. '2312.00752v1'
+        raw_id = entry.id.split("/abs/")[-1]  # e.g. '2312.00752v1'
         if "v" in raw_id.rsplit("/", 1)[-1]:
             arxiv_id, _, version_s = raw_id.rpartition("v")
             version = int(version_s) if version_s.isdigit() else 1

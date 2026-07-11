@@ -17,8 +17,8 @@ logger = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class IngestResult:
     source: str
-    items_seen: int          # items the source returned
-    items_new: int           # items not previously ingested (natural-key misses)
+    items_seen: int  # items the source returned
+    items_new: int  # items not previously ingested (natural-key misses)
     errors: int
 
 

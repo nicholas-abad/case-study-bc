@@ -18,9 +18,7 @@ import re
 from dataclasses import dataclass
 
 BIBITEM = re.compile(r"\\bibitem(?:\[(?:[^\[\]]|\[[^\]]*\])*\])?\{[^}]*\}")
-THEBIB_ENV = re.compile(
-    r"\\begin\{thebibliography\}.*?\\end\{thebibliography\}", re.DOTALL
-)
+THEBIB_ENV = re.compile(r"\\begin\{thebibliography\}.*?\\end\{thebibliography\}", re.DOTALL)
 BIB_ENTRY_START = re.compile(r"@(\w+)\s*[{(]\s*([^,\s]+)\s*,", re.MULTILINE)
 CITE_COMMAND = re.compile(
     r"\\(?:cite|citep|citet|citealt|citealp|citeauthor|citeyear|citenum"
@@ -43,8 +41,8 @@ PARSER_VERSION = 3
 class EprintFiles:
     """Decoded text contents of an e-print, keyed by role."""
 
-    tex: tuple[str, ...]   # all .tex/.ltx file contents
-    bbl: tuple[str, ...]   # all .bbl file contents
+    tex: tuple[str, ...]  # all .tex/.ltx file contents
+    bbl: tuple[str, ...]  # all .bbl file contents
     bib: tuple[str, ...] = ()  # all .bib file contents
 
 
@@ -52,9 +50,9 @@ class EprintFiles:
 class RawReference:
     """One bibliography entry, as structured as the source allows."""
 
-    raw: str               # cleaned full entry text
-    title: str | None      # explicit title= field (bib) or None (bbl/inline)
-    eprint: str | None     # explicit eprint= field content, if any
+    raw: str  # cleaned full entry text
+    title: str | None  # explicit title= field (bib) or None (bbl/inline)
+    eprint: str | None  # explicit eprint= field content, if any
 
 
 def extract_references(files: EprintFiles) -> list[RawReference]:

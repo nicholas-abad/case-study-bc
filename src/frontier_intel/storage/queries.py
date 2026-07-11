@@ -13,24 +13,24 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class PaperMeta:
-    arxiv_id: str            # versionless
+    arxiv_id: str  # versionless
     latest_version: int
     title: str
     abstract: str | None
     primary_category: str
-    categories: str          # space-separated
-    published_at: str        # ISO8601
+    categories: str  # space-separated
+    published_at: str  # ISO8601
     updated_at: str | None
-    retrieved_at: str        # ISO8601
-    authors: tuple[str, ...] # ordered names
+    retrieved_at: str  # ISO8601
+    authors: tuple[str, ...]  # ordered names
 
 
 @dataclass(frozen=True)
 class ParsedEprint:
     arxiv_id: str
-    source_kind: str                       # tar | gzip-tex | single-tex | pdf-only | none
+    source_kind: str  # tar | gzip-tex | single-tex | pdf-only | none
     refs: tuple[tuple[str | None, str], ...]  # (cited_arxiv_id | None, raw_text)
-    affiliation_spans: tuple[str, ...]     # positional, aligned to author order where possible
+    affiliation_spans: tuple[str, ...]  # positional, aligned to author order where possible
     acknowledgements: str | None
     observed_at: str
     parser_version: int
@@ -62,9 +62,7 @@ def upsert_paper(conn: sqlite3.Connection, paper: PaperMeta) -> bool:
     latest_version/updated_at but never duplicate the row.
     """
     existed = (
-        conn.execute(
-            "SELECT 1 FROM papers WHERE arxiv_id = ?", (paper.arxiv_id,)
-        ).fetchone()
+        conn.execute("SELECT 1 FROM papers WHERE arxiv_id = ?", (paper.arxiv_id,)).fetchone()
         is not None
     )
     conn.execute(

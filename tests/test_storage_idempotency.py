@@ -87,7 +87,5 @@ def test_affiliation_span_written_once(tmp_path):
     # second parse with different spans must not overwrite
     modified = ParsedEprint(**{**PARSED.__dict__, "affiliation_spans": ("OTHER", "OTHER")})
     store_parsed_eprint(conn, modified)
-    rows = conn.execute(
-        "SELECT affiliation_span FROM paper_authors ORDER BY position"
-    ).fetchall()
+    rows = conn.execute("SELECT affiliation_span FROM paper_authors ORDER BY position").fetchall()
     assert [r["affiliation_span"] for r in rows] == ["CMU", "Princeton"]

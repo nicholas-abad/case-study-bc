@@ -97,8 +97,10 @@ def load_snapshot(conn, snapshot_path: Path) -> None:
             if line_no % 200_000 == 0:
                 conn.commit()
                 rate = line_no / (time.monotonic() - started)
-                print(f"  {line_no:,} lines | {n_papers:,} baseline papers | "
-                      f"{n_titles:,} titles | {rate:,.0f} lines/s")
+                print(
+                    f"  {line_no:,} lines | {n_papers:,} baseline papers | "
+                    f"{n_titles:,} titles | {rate:,.0f} lines/s"
+                )
     conn.commit()
     print(f"snapshot done: {n_papers:,} baseline papers, {n_titles:,} title-index rows")
 
@@ -109,9 +111,7 @@ def _version_date(version: dict) -> str | None:
     if not raw:
         return None
     try:
-        return datetime.strptime(raw, "%a, %d %b %Y %H:%M:%S %Z").strftime(
-            "%Y-%m-%dT%H:%M:%SZ"
-        )
+        return datetime.strptime(raw, "%a, %d %b %Y %H:%M:%S %Z").strftime("%Y-%m-%dT%H:%M:%SZ")
     except ValueError:
         return None
 

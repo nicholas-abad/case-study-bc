@@ -43,7 +43,10 @@ AFFIL_PATTERNS = [
     re.compile(r"\\affil(?:\[[^\]]*\])?\{", re.IGNORECASE),
     re.compile(r"\\institute\{", re.IGNORECASE),
     re.compile(r"\\icmlaffiliation\{", re.IGNORECASE),
-    re.compile(r"\\author.*?\\\\.*?(university|institute|lab|research|google|meta|openai|anthropic|deepmind|microsoft|nvidia|alibaba|tencent|deepseek)", re.IGNORECASE | re.DOTALL),
+    re.compile(
+        r"\\author.*?\\\\.*?(university|institute|lab|research|google|meta|openai|anthropic|deepmind|microsoft|nvidia|alibaba|tencent|deepseek)",
+        re.IGNORECASE | re.DOTALL,
+    ),
 ]
 ACK_PATTERN = re.compile(r"\\section\*?\{\s*acknowledg", re.IGNORECASE)
 
@@ -52,12 +55,12 @@ ACK_PATTERN = re.compile(r"\\section\*?\{\s*acknowledg", re.IGNORECASE)
 class PaperResult:
     arxiv_id: str
     has_source: bool = False
-    source_kind: str = "none"          # tar | single-tex | gzip-tex | pdf-only | none
+    source_kind: str = "none"  # tar | single-tex | gzip-tex | pdf-only | none
     has_bbl: bool = False
     has_bibitems: bool = False
     n_refs: int = 0
     n_arxiv_resolved: int = 0
-    n_arxiv_hinted: int = 0            # refs that mention arXiv but didn't regex-resolve
+    n_arxiv_hinted: int = 0  # refs that mention arXiv but didn't regex-resolve
     has_affiliation: bool = False
     has_acknowledgements: bool = False
     error: str = ""
@@ -199,12 +202,25 @@ def main() -> None:
     print(f"SPIKE REPORT — {day}, sample n={n}")
     print("=" * 62)
     print(f"papers in day (3 cats):        {len(ids)}")
-    print(f"LaTeX source fetchable:        {pct(len(with_source), n)}   (gate: <80% -> PDF/GROBID backlog)")
-    print(f"  kinds: " + ", ".join(f"{k}={sum(1 for r in rs if r.source_kind == k)}"
-          for k in ("tar", "gzip-tex", "single-tex", "pdf-only", "none")))
+    print(
+        f"LaTeX source fetchable:        {pct(len(with_source), n)}   (gate: <80% -> PDF/GROBID backlog)"
+    )
+    print(
+        f"  kinds: "
+        + ", ".join(
+            f"{k}={sum(1 for r in rs if r.source_kind == k)}"
+            for k in ("tar", "gzip-tex", "single-tex", "pdf-only", "none")
+        )
+    )
     print(f"papers w/ parseable refs:      {pct(len(with_refs), n)}")
-    print(f"mean refs/paper (w/ refs):     {total_refs / len(with_refs):.1f}" if with_refs else "mean refs/paper: n/a")
-    print(f"refs regex-resolved to arXiv:  {pct(total_resolved, total_refs)}   (gate: <50% -> S2 fallback priority)")
+    print(
+        f"mean refs/paper (w/ refs):     {total_refs / len(with_refs):.1f}"
+        if with_refs
+        else "mean refs/paper: n/a"
+    )
+    print(
+        f"refs regex-resolved to arXiv:  {pct(total_resolved, total_refs)}   (gate: <50% -> S2 fallback priority)"
+    )
     print(f"refs arXiv-hinted unresolved:  {pct(total_hinted, total_refs)}")
     print(f"papers w/ affiliation spans:   {pct(sum(1 for r in rs if r.has_affiliation), n)}")
     print(f"papers w/ acknowledgements:    {pct(sum(1 for r in rs if r.has_acknowledgements), n)}")
