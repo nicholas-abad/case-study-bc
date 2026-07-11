@@ -33,5 +33,8 @@ src = ["src", "tests", "scripts"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
 
+[tool.ruff.lint.per-file-ignores]
+"scripts/spike_arxiv.py" = ["E501", "F541"]  # throwaway spike, kept for the PR record
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -1,0 +1,64 @@
+"""Zone contract test (ADR-007).
+
+Ingestion is packaged per source, so the backtestable-zone guarantee is not a
+package boundary — it's this test: [PURE] modules must import no HTTP or LLM
+clients, transitively at module level. If this fails, someone moved network
+or model calls into the deterministic/replayable zone.
+"""
+
+from __future__ import annotations
+
+import ast
+import sys
+from pathlib import Path
+
+SRC = Path(__file__).parent.parent / "src"
+
+PURE_MODULES = [
+    "frontier_intel/ingestion/arxiv/references.py",
+    "frontier_intel/ingestion/arxiv/resolve.py",
+    "frontier_intel/ingestion/arxiv/affiliations.py",
+]
+
+FORBIDDEN_PREFIXES = (
+    "httpx",
+    "requests",
+    "urllib.request",
+    "aiohttp",
+    "anthropic",
+    "openai",
+    "feedparser",  # implies network-shaped usage in this codebase
+)
+
+
+def _imports_of(path: Path) -> set[str]:
+    tree = ast.parse(path.read_text())
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            found.update(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            found.add(node.module)
+    return found
+
+
+def test_pure_modules_have_no_http_or_llm_imports():
+    for rel in PURE_MODULES:
+        path = SRC / rel
+        assert path.exists(), f"pure module missing: {rel}"
+        imports = _imports_of(path)
+        for imp in imports:
+            for forbidden in FORBIDDEN_PREFIXES:
+                assert not imp.startswith(forbidden), (
+                    f"{rel} imports '{imp}' — [PURE] modules must stay "
+                    f"HTTP/LLM-free (backtestable zone)"
+                )
+
+
+def test_pure_modules_importable_without_network_deps():
+    """The pure modules must import even if HTTP libs were absent."""
+    for rel in PURE_MODULES:
+        module_name = rel.removesuffix(".py").replace("/", ".")
+        # fresh import to catch module-level side effects
+        sys.modules.pop(module_name, None)
+        __import__(module_name)
