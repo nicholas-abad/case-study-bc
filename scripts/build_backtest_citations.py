@@ -63,9 +63,8 @@ def resolve_v1_dates(conn) -> None:
         "SELECT DISTINCT citing_arxiv_id FROM backtest_citations WHERE citing_v1_date IS NULL"
     ).fetchall()
     pending = [r["citing_arxiv_id"] for r in rows]
-    print(
-        f"[resolve] {len(pending)} citing papers need v1 dates (~{len(pending) // 100 + 1} requests)"
-    )
+    n_req = len(pending) // 100 + 1
+    print(f"[resolve] {len(pending)} citing papers need v1 dates (~{n_req} requests)")
     if not pending:
         return
     client = ArxivClient()

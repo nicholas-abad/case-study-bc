@@ -20,6 +20,9 @@ PURE_MODULES = [
     "frontier_intel/ingestion/arxiv/affiliations.py",
     "frontier_intel/ingestion/hn/extract.py",
     "frontier_intel/ingestion/huggingface/parse.py",
+    "frontier_intel/detection/cohorts.py",
+    "frontier_intel/detection/detectors.py",
+    "frontier_intel/detection/gates.py",
 ]
 
 FORBIDDEN_PREFIXES = (
