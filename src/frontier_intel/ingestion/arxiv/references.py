@@ -19,12 +19,15 @@ from dataclasses import dataclass
 
 BIBITEM = re.compile(r"\\bibitem(?:\[(?:[^\[\]]|\[[^\]]*\])*\])?\{[^}]*\}")
 THEBIB_ENV = re.compile(r"\\begin\{thebibliography\}.*?\\end\{thebibliography\}", re.DOTALL)
-BIB_ENTRY_START = re.compile(r"@(\w+)\s*[{(]\s*([^,\s]+)\s*,", re.MULTILINE)
-CITE_COMMAND = re.compile(
-    r"\\(?:cite|citep|citet|citealt|citealp|citeauthor|citeyear|citenum"
-    r"|parencite|textcite|autocite|footcite|smartcite|nocite)\*?"
-    r"(?:\[[^\]]*\]){0,2}\{([^}]+)\}"
-)
+# Entry start does NOT require a trailing comma: @string{acl = "ACL"} and
+# @comment{...} must match here so the type filter below actually sees them
+# (comma-required matching absorbed them into the previous entry's body).
+BIB_ENTRY_START = re.compile(r"@(\w+)\s*[{(]\s*([^,\s{}()=]*)", re.MULTILINE)
+# Generic \...cite... matcher: cite/citep/citet/citealt/citeauthor/citeyearpar/
+# shortcite/nocite, biblatex parencite/textcite/autocite incl. capitalized
+# \Cite forms, optional [..][..] args, and whitespace before the brace
+# (`\cite {key}` is legal LaTeX).
+CITE_COMMAND = re.compile(r"\\[a-zA-Z]*[cC]ite[a-zA-Z]*\*?\s*(?:\[[^\]]*\]\s*){0,2}\{([^}]+)\}")
 COMMENT_LINE = re.compile(r"(?<!\\)%.*$", re.MULTILINE)
 WHITESPACE = re.compile(r"\s+")
 
@@ -34,7 +37,9 @@ NON_REFERENCE_BIB_TYPES = {"comment", "preamble", "string"}
 # v3: .bib entries filtered to keys actually \cite'd in the tex — .bib files
 #     are reference LIBRARIES and may contain never-cited entries that would
 #     poison attention counts with phantom citations
-PARSER_VERSION = 3
+# v4: deep-dive fixes — generic cite-command matcher, real @string/@comment
+#     filtering, zero-yield fall-through between priority levels
+PARSER_VERSION = 4
 
 
 @dataclass(frozen=True)
@@ -56,20 +61,21 @@ class RawReference:
 
 
 def extract_references(files: EprintFiles) -> list[RawReference]:
-    """Return ordered references for one paper."""
+    """Return ordered references for one paper.
+
+    Each priority level falls through on zero YIELD (not mere file absence):
+    a present-but-empty .bbl must not suppress the inline or .bib fallbacks.
+    """
     # Priority 1: .bbl files
-    blobs = [_strip_comments(b) for b in files.bbl]
+    refs = _bibitem_refs([_strip_comments(b) for b in files.bbl])
+    if refs:
+        return refs
+
     # Priority 2: inline thebibliography environments in .tex
-    if not blobs:
-        for tex in files.tex:
-            blobs.extend(THEBIB_ENV.findall(_strip_comments(tex)))
-    refs: list[RawReference] = []
-    for blob in blobs:
-        for item in BIBITEM.split(blob)[1:]:  # text before first \bibitem is preamble
-            cleaned = WHITESPACE.sub(" ", item).strip()
-            cleaned = cleaned.split("\\end{thebibliography}")[0].strip()
-            if cleaned:
-                refs.append(RawReference(raw=cleaned[:1000], title=None, eprint=None))
+    inline_blobs: list[str] = []
+    for tex in files.tex:
+        inline_blobs.extend(THEBIB_ENV.findall(_strip_comments(tex)))
+    refs = _bibitem_refs(inline_blobs)
     if refs:
         return refs
 
@@ -79,6 +85,17 @@ def extract_references(files: EprintFiles) -> list[RawReference]:
     cited_keys = _cited_keys(files.tex)
     for bib in files.bib:
         refs.extend(_parse_bib(bib, cited_keys))
+    return refs
+
+
+def _bibitem_refs(blobs: list[str]) -> list[RawReference]:
+    refs: list[RawReference] = []
+    for blob in blobs:
+        for item in BIBITEM.split(blob)[1:]:  # text before first \bibitem is preamble
+            cleaned = WHITESPACE.sub(" ", item).strip()
+            cleaned = cleaned.split("\\end{thebibliography}")[0].strip()
+            if cleaned:
+                refs.append(RawReference(raw=cleaned[:1000], title=None, eprint=None))
     return refs
 
 

@@ -32,11 +32,10 @@ def ingest(
     conn = connect()
     day = start
     while day <= end:
-        if day.weekday() < 5:  # arXiv announces weekdays only
-            result = ingest_day(conn, day, max_eprints=max_eprints)
-            typer.echo(
-                f"{day}  seen={result.items_seen} new={result.items_new} errors={result.errors}"
-            )
+        # No weekday skip: arXiv SUBMISSIONS happen 24/7 (only announcements
+        # are weekday-bound) — skipping weekends would silently drop papers.
+        result = ingest_day(conn, day, max_eprints=max_eprints)
+        typer.echo(f"{day}  seen={result.items_seen} new={result.items_new} errors={result.errors}")
         day += timedelta(days=1)
     stats = counts(conn)
     typer.echo(f"totals: {stats}")

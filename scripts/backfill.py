@@ -25,6 +25,7 @@ import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from frontier_intel.ingestion.arxiv.client import utcnow_iso
 from frontier_intel.ingestion.arxiv.pipeline import CATEGORIES, ingest_day
 from frontier_intel.ingestion.arxiv.resolve import normalize_title
 from frontier_intel.storage import connect
@@ -57,12 +58,12 @@ def load_snapshot(conn, snapshot_path: Path) -> None:
             if title and arxiv_id:
                 norm = normalize_title(title)
                 if len(norm) >= 20:
-                    conn.execute(
+                    cur = conn.execute(
                         "INSERT OR IGNORE INTO title_index (normalized_title, arxiv_id)"
                         " VALUES (?, ?)",
                         (norm, arxiv_id),
                     )
-                    n_titles += 1
+                    n_titles += cur.rowcount  # count actual inserts, not attempts
 
             # Baseline papers: our categories, last 12 months only
             if cats & our_cats:
@@ -83,7 +84,7 @@ def load_snapshot(conn, snapshot_path: Path) -> None:
                             rec.get("categories") or "",
                             published,
                             _version_date(versions[-1]) if versions else None,
-                            datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                            utcnow_iso(),
                         ),
                     )
                     for pos, author in enumerate(_authors(rec)):
@@ -125,12 +126,15 @@ def _authors(rec: dict) -> list[str]:
 
 
 def backfill_eprints(conn, days: int) -> None:
-    """Fetch + parse e-prints for recent submission days (resumable)."""
+    """Fetch + parse e-prints for recent submission days (resumable).
+
+    No weekday skip: arXiv SUBMISSIONS happen 24/7 — only announcements are
+    weekday-bound; skipping weekends silently drops papers.
+    """
     day = date.today() - timedelta(days=days)
     while day <= date.today():
-        if day.weekday() < 5:
-            result = ingest_day(conn, day)
-            print(f"{day}  seen={result.items_seen} new={result.items_new} errors={result.errors}")
+        result = ingest_day(conn, day)
+        print(f"{day}  seen={result.items_seen} new={result.items_new} errors={result.errors}")
         day += timedelta(days=1)
 
 

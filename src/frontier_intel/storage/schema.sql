@@ -37,24 +37,30 @@ CREATE TABLE IF NOT EXISTS papers (
     published_at     TEXT NOT NULL,           -- v1 submission time (ISO8601)
     updated_at       TEXT,                    -- latest version time
     retrieved_at     TEXT NOT NULL,
-    source_kind      TEXT,                    -- tar | gzip-tex | single-tex | pdf-only | none
+    source_kind      TEXT,                    -- tar | gzip-tex | single-tex | pdf-only
     parsed_at        TEXT,                    -- when e-print parsing last ran (NULL = not yet)
-    parser_version   INTEGER                  -- bump to trigger re-parse of raw payloads
+    parser_version   INTEGER,                 -- read by unparsed_paper_ids: rows below the
+                                              -- current version are re-parse candidates
+    affiliation_spans TEXT                    -- JSON array of raw spans, PAPER-level and
+                                              -- deliberately unaligned: macro order does not
+                                              -- reliably map to author order (alignment +
+                                              -- classification is later LLM work)
 );
 
 CREATE INDEX IF NOT EXISTS idx_papers_published ON papers (published_at);
 CREATE INDEX IF NOT EXISTS idx_papers_primary_cat ON papers (primary_category);
 
 -- ---------------------------------------------------------------------------
--- Authors (ordered; affiliation spans are raw text, classification is later
--- LLM work in a different branch)
+-- Authors (ordered). Affiliation spans live at PAPER level (papers.
+-- affiliation_spans) — positional author<->span alignment from LaTeX macro
+-- order is unsound (dedup/collapse shifts positions) and is deferred to the
+-- LLM extraction branch.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS paper_authors (
     id               INTEGER PRIMARY KEY,
     arxiv_id         TEXT NOT NULL REFERENCES papers (arxiv_id),
     position         INTEGER NOT NULL,        -- 0-based author order
     name             TEXT NOT NULL,           -- as given in metadata
-    affiliation_span TEXT,                    -- raw span from LaTeX, if extracted
     UNIQUE (arxiv_id, position)
 );
 

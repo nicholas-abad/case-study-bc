@@ -69,9 +69,9 @@ def ingest_day(
     now = utcnow_iso()
     title_index = TitleIndex(conn)
 
-    entries = client.fetch_day(day, CATEGORIES)
+    entries, page_errors = client.fetch_day(day, CATEGORIES)
     new_papers = 0
-    errors = 0
+    errors = page_errors
 
     for entry in entries:
         natural_key = f"{entry.arxiv_id}v{entry.version}"
@@ -101,10 +101,15 @@ def ingest_day(
             new_papers += 1
     conn.commit()
 
-    # E-prints: only for papers not yet parsed (idempotent re-runs skip work)
-    pending = queries.unparsed_paper_ids(conn, limit=max_eprints or 10_000)
-    day_ids = {e.arxiv_id for e in entries}
-    pending = [pid for pid in pending if pid in day_ids]
+    # E-prints: papers never parsed OR parsed by an older parser version.
+    # Day filter applied in SQL BEFORE the limit — otherwise backlog rows
+    # (e.g. Kaggle backfill) consume the cap and the day silently starves.
+    pending = queries.unparsed_paper_ids(
+        conn,
+        parser_version=PARSER_VERSION,
+        among_ids=[e.arxiv_id for e in entries],
+        limit=max_eprints or 10_000,
+    )
 
     for arxiv_id in pending:
         if client.throttle.circuit_open:

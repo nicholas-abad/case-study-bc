@@ -98,6 +98,37 @@ def test_multi_key_cite_commands():
     assert len(extract_references(files)) == 2
 
 
+def test_cite_variants_and_spacing():
+    """Deep-dive S3: \\shortcite, capitalized \\Cite, and `\\cite {key}`
+    (space before brace) are all legal and must be harvested."""
+    tex = "\\documentclass{article} \\shortcite{niu2024ragtruth} and \\Parencite {gu2023mamba}."
+    files = EprintFiles(tex=(tex,), bbl=(), bib=(BIB,))
+    assert len(extract_references(files)) == 2
+
+
+def test_string_and_comment_entries_actually_filtered():
+    """Deep-dive S4: @string/@comment must be filtered by TYPE — the old
+    comma-required start regex never matched them, so their text (including
+    stray title= fields) was absorbed into the previous entry's body."""
+    bib = (
+        "@article{real2024, title={A Real Paper}, year={2024}}\n"
+        '@string{fake = "x"}\n'
+        "@comment{ title={Absorbed Phantom Title} }\n"
+    )
+    tex = "\\cite{real2024}"
+    refs = extract_references(EprintFiles(tex=(tex,), bbl=(), bib=(bib,)))
+    assert len(refs) == 1
+    assert refs[0].title == "A Real Paper"
+    assert "Absorbed Phantom" not in refs[0].raw
+
+
+def test_empty_bbl_falls_through_to_inline():
+    """Deep-dive S10: a present-but-empty .bbl must not suppress fallbacks."""
+    files = EprintFiles(tex=(INLINE_TEX,), bbl=("% just a comment, no items",))
+    refs = extract_references(files)
+    assert len(refs) == 2  # from the inline thebibliography
+
+
 def test_cjk_content_survives():
     files = EprintFiles(tex=(), bbl=(CJK_BBL,))
     refs = extract_references(files)

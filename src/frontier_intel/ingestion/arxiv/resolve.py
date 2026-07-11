@@ -31,13 +31,20 @@ OLD_ID = re.compile(
 BARE_NEW_ID = re.compile(r"^(\d{4}\.\d{4,5})(?:v\d+)?$")
 VALID_YYMM = re.compile(r"^(9[1-9]|[0-3]\d)(0[1-9]|1[0-2])\.")
 
+LATEX_MARKUP = re.compile(r"[{}\\]")  # deleted, NOT space-replaced: {M}amba -> mamba
 TITLE_NOISE = re.compile(r"[^a-z0-9 ]+")
 WHITESPACE = re.compile(r"\s+")
 
 
 def normalize_title(title: str) -> str:
-    """Canonical form for title matching: lowercase alnum, single spaces."""
-    t = TITLE_NOISE.sub(" ", title.lower())
+    """Canonical form for title matching: lowercase alnum, single spaces.
+
+    LaTeX markup chars are DELETED before the noise pass — substituting them
+    with spaces would split brace-protected words ({M}amba -> "m amba") and
+    silently miss the index built from plain Kaggle titles.
+    """
+    t = LATEX_MARKUP.sub("", title.lower())
+    t = TITLE_NOISE.sub(" ", t)
     return WHITESPACE.sub(" ", t).strip()
 
 
@@ -55,8 +62,9 @@ def resolve_ref(
         m = BARE_NEW_ID.match(ref.eprint.strip())
         if m and VALID_YYMM.match(m.group(1)):
             return m.group(1)
-        if "/" in ref.eprint and OLD_ID.search(f"arxiv:{ref.eprint}"):
-            return ref.eprint.strip()
+        m = OLD_ID.search(f"arxiv:{ref.eprint.strip()}")
+        if m:
+            return m.group(1)  # strips arXiv: prefix and version suffix
 
     # Rung 2: regex over raw text
     for pattern in (NEW_ID_URL, NEW_ID_HINTED):

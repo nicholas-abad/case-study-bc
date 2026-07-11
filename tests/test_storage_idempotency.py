@@ -1,4 +1,6 @@
-"""Idempotency: re-ingesting the same content produces zero new rows."""
+"""Idempotency + re-parse semantics."""
+
+import json
 
 from frontier_intel.storage import connect
 from frontier_intel.storage.queries import (
@@ -7,6 +9,7 @@ from frontier_intel.storage.queries import (
     counts,
     record_raw_item,
     store_parsed_eprint,
+    unparsed_paper_ids,
     upsert_paper,
 )
 
@@ -35,7 +38,7 @@ PARSED = ParsedEprint(
     affiliation_spans=("CMU", "Princeton"),
     acknowledgements="We thank everyone.",
     observed_at="2026-07-11T00:00:00Z",
-    parser_version=2,
+    parser_version=4,
 )
 
 
@@ -69,23 +72,101 @@ def test_upsert_reports_new_correctly(tmp_path):
     assert upsert_paper(conn, PAPER) is False
 
 
-def test_new_version_is_revision_not_duplicate(tmp_path):
+def test_new_version_refreshes_content_old_version_does_not(tmp_path):
+    """Deep-dive S2: newer versions update content; stale re-ingests never
+    regress updated_at/title."""
     conn = make_conn(tmp_path)
     upsert_paper(conn, PAPER)
-    v2 = PaperMeta(**{**PAPER.__dict__, "latest_version": 2, "updated_at": "2024-01-01T00:00:00Z"})
+    v2 = PaperMeta(
+        **{
+            **PAPER.__dict__,
+            "latest_version": 2,
+            "title": "Mamba (revised)",
+            "updated_at": "2024-01-01T00:00:00Z",
+        }
+    )
     upsert_paper(conn, v2)
-    c = counts(conn)
-    assert c["papers"] == 1
-    row = conn.execute("SELECT latest_version FROM papers").fetchone()
+    row = conn.execute("SELECT latest_version, title FROM papers").fetchone()
     assert row["latest_version"] == 2
+    assert row["title"] == "Mamba (revised)"
+    # stale v1 arriving late must not regress anything
+    upsert_paper(conn, PAPER)
+    row = conn.execute("SELECT latest_version, title, updated_at FROM papers").fetchone()
+    assert row["latest_version"] == 2
+    assert row["title"] == "Mamba (revised)"
+    assert row["updated_at"] == "2024-01-01T00:00:00Z"
+    assert counts(conn)["papers"] == 1
 
 
-def test_affiliation_span_written_once(tmp_path):
+def test_affiliation_spans_stored_paper_level_unaligned(tmp_path):
+    """Deep-dive C4: spans are NOT positionally assigned to authors —
+    dedup/collapse makes macro-order alignment silently wrong."""
     conn = make_conn(tmp_path)
     upsert_paper(conn, PAPER)
     store_parsed_eprint(conn, PARSED)
-    # second parse with different spans must not overwrite
-    modified = ParsedEprint(**{**PARSED.__dict__, "affiliation_spans": ("OTHER", "OTHER")})
-    store_parsed_eprint(conn, modified)
-    rows = conn.execute("SELECT affiliation_span FROM paper_authors ORDER BY position").fetchall()
-    assert [r["affiliation_span"] for r in rows] == ["CMU", "Princeton"]
+    row = conn.execute("SELECT affiliation_spans FROM papers").fetchone()
+    assert json.loads(row["affiliation_spans"]) == ["CMU", "Princeton"]
+    cols = [r[1] for r in conn.execute("PRAGMA table_info(paper_authors)")]
+    assert "affiliation_span" not in cols  # positional storage removed
+
+
+def test_reparse_replaces_stale_edges_and_preserves_observed_at(tmp_path):
+    """Deep-dive C1: a parser-version bump fully replaces edges (phantoms
+    cannot survive) while first-observation timestamps are preserved for
+    surviving edges (no-lookahead backtests key on them)."""
+    conn = make_conn(tmp_path)
+    upsert_paper(conn, PAPER)
+    v3 = ParsedEprint(
+        **{
+            **PARSED.__dict__,
+            "parser_version": 3,
+            "refs": (
+                ("1706.03762", "Attention is all you need"),
+                ("9999.00001", "PHANTOM library entry"),
+            ),
+        }
+    )
+    store_parsed_eprint(conn, v3)
+    v4 = ParsedEprint(
+        **{
+            **PARSED.__dict__,
+            "parser_version": 4,
+            "observed_at": "2026-07-12T00:00:00Z",
+            "refs": (("1706.03762", "Attention is all you need"),),
+        }
+    )
+    store_parsed_eprint(conn, v4)
+    rows = conn.execute(
+        "SELECT cited_arxiv_id, observed_at FROM citation_edges ORDER BY ref_index"
+    ).fetchall()
+    assert len(rows) == 1  # phantom gone
+    assert rows[0]["cited_arxiv_id"] == "1706.03762"
+    assert rows[0]["observed_at"] == "2026-07-11T00:00:00Z"  # original, not re-parse time
+
+
+def test_unparsed_selects_older_parser_versions(tmp_path):
+    """Deep-dive C1: parser_version is READ — stale-version rows are
+    re-parse candidates; current-version rows are not."""
+    conn = make_conn(tmp_path)
+    upsert_paper(conn, PAPER)
+    assert unparsed_paper_ids(conn, parser_version=4) == ["2312.00752"]  # never parsed
+    store_parsed_eprint(conn, ParsedEprint(**{**PARSED.__dict__, "parser_version": 3}))
+    assert unparsed_paper_ids(conn, parser_version=4) == ["2312.00752"]  # stale version
+    store_parsed_eprint(conn, PARSED)  # current version
+    assert unparsed_paper_ids(conn, parser_version=4) == []
+
+
+def test_unparsed_day_filter_applies_before_limit(tmp_path):
+    """Deep-dive S5: among_ids restricts the pool BEFORE the limit — a
+    capped run for one day must not be starved by unrelated backlog."""
+    conn = make_conn(tmp_path)
+    upsert_paper(conn, PAPER)
+    newer = PaperMeta(
+        **{**PAPER.__dict__, "arxiv_id": "2607.00001", "published_at": "2026-07-08T00:00:00Z"}
+    )
+    upsert_paper(conn, newer)
+    # limit=1 with a day filter returns the day's paper, not the globally
+    # most-recent unparsed one
+    got = unparsed_paper_ids(conn, parser_version=4, among_ids=["2312.00752"], limit=1)
+    assert got == ["2312.00752"]
+    assert unparsed_paper_ids(conn, parser_version=4, among_ids=[], limit=1) == []

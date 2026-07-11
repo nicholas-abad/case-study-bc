@@ -37,6 +37,20 @@ def test_invalid_yymm_rejected():
     assert resolve_ref(ref(raw="arXiv:2313.00001")) is None
 
 
+def test_old_style_eprint_field_stripped():
+    """Deep-dive C2: prefix and version must be stripped, not returned raw."""
+    assert resolve_ref(ref(eprint="cs/0301012v2")) == "cs/0301012"
+    assert resolve_ref(ref(eprint="arXiv:cs/0301012")) == "cs/0301012"
+
+
+def test_brace_protected_titles_normalize_cleanly():
+    """Deep-dive C3: {M}amba must normalize to 'mamba ...', not 'm amba ...' —
+    space-substituting braces silently missed the whole title index."""
+    protected = normalize_title("{M}amba: Linear-{T}ime {S}equence {M}odeling")
+    plain = normalize_title("Mamba: Linear-Time Sequence Modeling")
+    assert protected == plain
+
+
 def test_title_index_rung():
     title = "Mamba: Linear-Time Sequence Modeling with Selective State Spaces"
     index = {normalize_title(title): "2312.00752"}

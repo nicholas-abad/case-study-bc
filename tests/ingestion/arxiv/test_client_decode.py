@@ -80,3 +80,28 @@ def test_gzipped_single_tex():
 def test_garbage_bytes_degrade_gracefully():
     kind, files = decode_eprint(b"\x00\x01\x02 not latex not tar not gzip")
     assert kind == "single-tex"  # decoded with replacement chars, yields no refs downstream
+
+
+def test_gzip_bomb_capped():
+    """Deep-dive C5: a small gzip expanding past the decompression budget
+    must be rejected, not expanded into memory."""
+    from frontier_intel.ingestion.arxiv import client as client_mod
+
+    # b"A"s are not valid tar headers, so this reaches the gzip path
+    # (all-zero payloads read as an empty tar: end-of-archive markers)
+    bomb = gzip.compress(b"A" * (client_mod.MAX_TOTAL_EXTRACTED + 1024))
+    assert len(bomb) < 1_000_000  # the whole point: tiny compressed, huge expanded
+    kind, files = decode_eprint(bomb)
+    assert kind == "gzip-tex"
+    assert files.tex == ()  # rejected, nothing kept
+
+
+def test_tar_aggregate_budget(monkeypatch):
+    """Deep-dive C5: many under-cap members must not exceed the aggregate
+    extraction budget."""
+    from frontier_intel.ingestion.arxiv import client as client_mod
+
+    monkeypatch.setattr(client_mod, "MAX_TOTAL_EXTRACTED", 1000)
+    members = {f"f{i}.tex": b"x" * 400 for i in range(5)}  # 2000 bytes total
+    _, files = decode_eprint(make_tar(members))
+    assert len(files.tex) <= 3  # stopped at the budget, not all 5
