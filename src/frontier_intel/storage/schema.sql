@@ -129,6 +129,25 @@ CREATE INDEX IF NOT EXISTS idx_signals_arxiv ON signals (arxiv_id, source);
 CREATE INDEX IF NOT EXISTS idx_signals_event ON signals (event_at);
 
 -- ---------------------------------------------------------------------------
+-- Backtest citations — S2-reconstructed streams for label/control/cohort
+-- papers ONLY. Deliberately separate from citation_edges: backtest
+-- reconstruction must never pollute the live tables. Restricted to citing
+-- papers WITH arXiv IDs (protocol.yaml: arxiv_only_citers), event-timed by
+-- the citing paper's arXiv v1 date resolved via the arXiv API (S2
+-- publicationDate is unusable: venue/issue dates, including future ones).
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS backtest_citations (
+    id               INTEGER PRIMARY KEY,
+    cited_arxiv_id   TEXT NOT NULL,          -- label/control/cohort paper
+    citing_arxiv_id  TEXT NOT NULL,
+    citing_v1_date   TEXT,                   -- ISO8601; NULL until resolved
+    source           TEXT NOT NULL DEFAULT 's2',
+    UNIQUE (cited_arxiv_id, citing_arxiv_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_bt_cited ON backtest_citations (cited_arxiv_id, citing_v1_date);
+
+-- ---------------------------------------------------------------------------
 -- Acknowledgements — stored raw for later registry enrichment (layer-below
 -- discovery). Not processed in this branch.
 -- ---------------------------------------------------------------------------

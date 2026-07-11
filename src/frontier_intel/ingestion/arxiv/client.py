@@ -120,6 +120,35 @@ class ArxivClient:
         logger.warning("fetch_day hit max_results=%d — day may be truncated", max_results)
         return entries, page_errors
 
+    def fetch_by_ids(self, arxiv_ids: list[str]) -> list[ArxivEntry]:
+        """Metadata for explicit IDs via id_list (~100/request, polite).
+
+        Used by the backtest's v1-date resolution: the returned published_at
+        is the v1 submission time — the honest 'knowable when' for citations
+        (S2's publicationDate carries venue/issue dates, incl. future ones).
+        """
+        entries: list[ArxivEntry] = []
+        batch_size = 100
+        for i in range(0, len(arxiv_ids), batch_size):
+            batch = arxiv_ids[i : i + batch_size]
+            self.throttle.wait()
+            try:
+                resp = self._client.get(
+                    API, params={"id_list": ",".join(batch), "max_results": batch_size}
+                )
+                resp.raise_for_status()
+                self.throttle.record_success()
+            except httpx.HTTPError as exc:
+                self.throttle.record_failure()
+                logger.warning("id_list batch failed (%d ids): %s", len(batch), exc)
+                if self.throttle.circuit_open:
+                    logger.error("arXiv API circuit open; aborting id_list fetch")
+                    break
+                continue
+            feed = feedparser.parse(resp.text)
+            entries.extend(e for e in (_parse_entry(x) for x in feed.entries) if e is not None)
+        return entries
+
     # --------------------------------------------------------------- eprints
     def fetch_eprint(self, arxiv_id: str) -> EprintPayload | None:
         """Return decoded e-print contents, downloading only if not already on disk.
