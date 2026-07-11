@@ -47,17 +47,20 @@ def query(client: httpx.Client, start_d: date, end_d: date, offset: int, n: int)
         f"{API}?search_query=%28{cat_q}%29+AND+{window}"
         f"&start={offset}&max_results={n}&sortBy=submittedDate&sortOrder=ascending"
     )
-    for attempt in range(5):
-        time.sleep(3)  # arXiv politeness
+    for attempt in range(8):
+        # Politeness + growing backoff: under sustained load the export API
+        # returns empty 200s / zero totals for minutes at a stretch.
+        time.sleep(3 + attempt * 5)
         try:
             resp = client.get(url, timeout=60)
             resp.raise_for_status()
         except httpx.HTTPError:
             continue
-        if not resp.content:  # known export-API flake: empty 200 responses
+        if not resp.content:
             continue
         feed = feedparser.parse(resp.text)
-        if feed.entries or attempt == 4:
+        total = int(getattr(feed.feed, "opensearch_totalresults", 0) or 0)
+        if feed.entries or total > 0:
             return feed
     return feedparser.parse("")
 

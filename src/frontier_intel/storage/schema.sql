@@ -147,6 +147,18 @@ CREATE TABLE IF NOT EXISTS backtest_citations (
 
 CREATE INDEX IF NOT EXISTS idx_bt_cited ON backtest_citations (cited_arxiv_id, citing_v1_date);
 
+-- Roster of papers in the backtest, with their own v1 dates and roles.
+-- role: 'anchor' (label anchor paper) | 'control' (curated non-winner) |
+--       'cohort' (random sample). year_cohort drives the strictly-prior-
+--       cohort curve rule (protocol.yaml: metrics.cohort_curves).
+CREATE TABLE IF NOT EXISTS backtest_papers (
+    arxiv_id    TEXT PRIMARY KEY,
+    role        TEXT NOT NULL,
+    label_id    TEXT,                         -- breakouts/non_winners id, if any
+    v1_date     TEXT,                         -- ISO8601; resolved via arXiv API
+    year_cohort INTEGER
+);
+
 -- ---------------------------------------------------------------------------
 -- Acknowledgements — stored raw for later registry enrichment (layer-below
 -- discovery). Not processed in this branch.
