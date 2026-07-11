@@ -181,10 +181,94 @@ def unparsed_paper_ids(
     return [r["arxiv_id"] for r in rows]
 
 
+# Costliness hierarchy for the corroboration gate: cheap signals (chatter)
+# may only AMPLIFY a burst; costly signals (working code) can anchor one.
+# Lives in storage (not ingestion) so the dependency direction stays
+# ingestion -> storage; ingestion.base re-exports it for adapters.
+SOURCE_TIERS: dict[str, str] = {
+    "hn": "cheap",
+    "hf_papers": "cheap",
+    "bluesky": "cheap",  # future
+    "github_impl": "costly",  # future: repos implementing a paper
+}
+
+
+@dataclass(frozen=True)
+class Signal:
+    """One attention event from a corroboration channel."""
+
+    source: str  # must be a SOURCE_TIERS key
+    external_id: str  # HN objectID / HF featured date / ...
+    arxiv_id: str  # versionless
+    kind: str  # 'story' | 'feature' | ...
+    value: int | None  # points/upvotes at observation
+    comments: int | None
+    event_at: str  # ISO8601 UTC full timestamp (source truth)
+    url: str | None
+
+
+def upsert_signal(conn: sqlite3.Connection, sig: Signal, *, observed_at: str) -> bool:
+    """Insert or refresh one signal. Returns True if newly inserted.
+
+    Semantics (deep-dive reconciled):
+      * observed_at is FIRST-seen and immutable — no-lookahead bookkeeping;
+        last_observed_at refreshes on every re-poll.
+      * value/comments refresh on conflict (fetch-time state by design).
+      * event_at is immutable source truth.
+      * tier comes exclusively from SOURCE_TIERS — unknown sources are a
+        programming error and raise, so no adapter enters the gate untiered.
+        tier is registry-derived state (not source truth), so it REFRESHES on
+        conflict: a reclassified source never leaves stale tiers on old rows.
+    """
+    tier = SOURCE_TIERS.get(sig.source)
+    if tier is None:
+        raise ValueError(f"source '{sig.source}' has no tier in SOURCE_TIERS")
+    existed = (
+        conn.execute(
+            "SELECT 1 FROM signals WHERE source = ? AND external_id = ? AND arxiv_id = ?",
+            (sig.source, sig.external_id, sig.arxiv_id),
+        ).fetchone()
+        is not None
+    )
+    conn.execute(
+        """INSERT INTO signals
+           (source, external_id, arxiv_id, kind, value, comments,
+            event_at, observed_at, last_observed_at, url, tier)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT (source, external_id, arxiv_id) DO UPDATE SET
+             value = excluded.value,
+             comments = excluded.comments,
+             last_observed_at = excluded.last_observed_at,
+             tier = excluded.tier
+        """,
+        (
+            sig.source,
+            sig.external_id,
+            sig.arxiv_id,
+            sig.kind,
+            sig.value,
+            sig.comments,
+            sig.event_at,
+            observed_at,
+            observed_at,
+            sig.url,
+            tier,
+        ),
+    )
+    return not existed
+
+
 def counts(conn: sqlite3.Connection) -> dict[str, int]:
     """Row counts for verification and yield-floor checks."""
     out: dict[str, int] = {}
-    for table in ("raw_items", "papers", "paper_authors", "citation_edges", "acknowledgements"):
+    for table in (
+        "raw_items",
+        "papers",
+        "paper_authors",
+        "citation_edges",
+        "acknowledgements",
+        "signals",
+    ):
         out[table] = conn.execute(f"SELECT COUNT(*) AS c FROM {table}").fetchone()["c"]
     out["resolved_edges"] = conn.execute(
         "SELECT COUNT(*) AS c FROM citation_edges WHERE cited_arxiv_id IS NOT NULL"

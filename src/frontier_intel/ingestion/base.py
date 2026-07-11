@@ -11,14 +11,27 @@ import logging
 from dataclasses import dataclass
 from typing import Protocol
 
+# Re-exported from storage (its true home — keeps dependency direction
+# ingestion -> storage) so adapters can import it from either layer.
+from frontier_intel.storage.queries import SOURCE_TIERS  # noqa: F401  (re-export)
+
 logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
 class IngestResult:
+    """Per-run ingest accounting.
+
+    UNITS ARE PER-SOURCE: items_seen counts what the source returned (arXiv:
+    papers; HN: hits; HF: featured entries), while items_new counts newly
+    inserted rows in the source's primary table (signals rows for HN/HF) —
+    one HN post linking two papers legitimately yields new > seen. Never
+    compare these fields across sources or compute cross-source ratios.
+    """
+
     source: str
-    items_seen: int  # items the source returned
-    items_new: int  # items not previously ingested (natural-key misses)
+    items_seen: int  # items the source returned (per-source unit)
+    items_new: int  # newly inserted rows (per-source unit)
     errors: int
 
 

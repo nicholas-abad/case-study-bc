@@ -97,6 +97,38 @@ CREATE TABLE IF NOT EXISTS title_index (
 ) WITHOUT ROWID;
 
 -- ---------------------------------------------------------------------------
+-- Signals — attention events from corroboration channels (HN, HF Papers,
+-- Bluesky, ...). One row per (source, external item, cited paper).
+--   * observed_at is FIRST-seen and immutable ("what did we know, when" —
+--     no-lookahead bookkeeping); last_observed_at tracks re-polls.
+--   * value/comments are fetch-time state, refreshed on re-observation.
+--     Backtests must never threshold on them — existence/count/timing only.
+--   * tier encodes the costliness hierarchy (chatter < citations <
+--     implementations); NOT NULL with no default — populated exclusively by
+--     upsert_signal() from SOURCE_TIERS so it can't be silently forgotten.
+--   * arxiv_id may reference papers we haven't ingested: such signals are
+--     DISCOVERY input, never to be silently dropped by inner joins.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS signals (
+    id               INTEGER PRIMARY KEY,
+    source           TEXT NOT NULL,          -- 'hn' | 'hf_papers' | ...
+    external_id      TEXT NOT NULL,          -- HN objectID / HF featured date
+    arxiv_id         TEXT NOT NULL,          -- versionless
+    kind             TEXT NOT NULL,          -- 'story' | 'feature' | ...
+    value            INTEGER,                -- points/upvotes at last observation
+    comments         INTEGER,
+    event_at         TEXT NOT NULL,          -- ISO8601 UTC full timestamp (source truth)
+    observed_at      TEXT NOT NULL,          -- first seen, immutable
+    last_observed_at TEXT NOT NULL,
+    url              TEXT,
+    tier             TEXT NOT NULL,
+    UNIQUE (source, external_id, arxiv_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_signals_arxiv ON signals (arxiv_id, source);
+CREATE INDEX IF NOT EXISTS idx_signals_event ON signals (event_at);
+
+-- ---------------------------------------------------------------------------
 -- Acknowledgements — stored raw for later registry enrichment (layer-below
 -- discovery). Not processed in this branch.
 -- ---------------------------------------------------------------------------
