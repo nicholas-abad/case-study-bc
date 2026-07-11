@@ -61,7 +61,13 @@ def upsert_paper(conn: sqlite3.Connection, paper: PaperMeta) -> bool:
     A later version of an already-seen paper is a revision: we bump
     latest_version/updated_at but never duplicate the row.
     """
-    cur = conn.execute(
+    existed = (
+        conn.execute(
+            "SELECT 1 FROM papers WHERE arxiv_id = ?", (paper.arxiv_id,)
+        ).fetchone()
+        is not None
+    )
+    conn.execute(
         """INSERT INTO papers
            (arxiv_id, latest_version, title, abstract, primary_category,
             categories, published_at, updated_at, retrieved_at)
@@ -82,14 +88,13 @@ def upsert_paper(conn: sqlite3.Connection, paper: PaperMeta) -> bool:
             paper.retrieved_at,
         ),
     )
-    is_new = cur.lastrowid is not None and cur.rowcount > 0
     for position, name in enumerate(paper.authors):
         conn.execute(
             """INSERT OR IGNORE INTO paper_authors (arxiv_id, position, name)
                VALUES (?, ?, ?)""",
             (paper.arxiv_id, position, name),
         )
-    return is_new
+    return not existed
 
 
 def store_parsed_eprint(conn: sqlite3.Connection, parsed: ParsedEprint) -> int:

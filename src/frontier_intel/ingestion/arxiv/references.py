@@ -22,13 +22,21 @@ THEBIB_ENV = re.compile(
     r"\\begin\{thebibliography\}.*?\\end\{thebibliography\}", re.DOTALL
 )
 BIB_ENTRY_START = re.compile(r"@(\w+)\s*[{(]\s*([^,\s]+)\s*,", re.MULTILINE)
-BIB_FIELD = re.compile(r"(\w+)\s*=\s*[{\"]", re.IGNORECASE)
+CITE_COMMAND = re.compile(
+    r"\\(?:cite|citep|citet|citealt|citealp|citeauthor|citeyear|citenum"
+    r"|parencite|textcite|autocite|footcite|smartcite|nocite)\*?"
+    r"(?:\[[^\]]*\]){0,2}\{([^}]+)\}"
+)
 COMMENT_LINE = re.compile(r"(?<!\\)%.*$", re.MULTILINE)
 WHITESPACE = re.compile(r"\s+")
 
 NON_REFERENCE_BIB_TYPES = {"comment", "preamble", "string"}
 
-PARSER_VERSION = 2  # v2: added .bib parsing (spike-informed)
+# v2: .bib parsing (spike-informed)
+# v3: .bib entries filtered to keys actually \cite'd in the tex — .bib files
+#     are reference LIBRARIES and may contain never-cited entries that would
+#     poison attention counts with phantom citations
+PARSER_VERSION = 3
 
 
 @dataclass(frozen=True)
@@ -67,19 +75,41 @@ def extract_references(files: EprintFiles) -> list[RawReference]:
     if refs:
         return refs
 
-    # Priority 3: .bib sources
+    # Priority 3: .bib sources, filtered to actually-cited keys. A .bib is a
+    # reference LIBRARY — without this filter, never-cited entries become
+    # phantom citation edges.
+    cited_keys = _cited_keys(files.tex)
     for bib in files.bib:
-        refs.extend(_parse_bib(bib))
+        refs.extend(_parse_bib(bib, cited_keys))
     return refs
 
 
-def _parse_bib(bib_text: str) -> list[RawReference]:
-    """Parse BibTeX entries into RawReferences (regex-based, tolerant)."""
+def _cited_keys(tex_files: tuple[str, ...]) -> set[str] | None:
+    """All keys referenced by \\cite-family commands. None if no tex to check."""
+    if not tex_files:
+        return None
+    keys: set[str] = set()
+    for tex in tex_files:
+        for m in CITE_COMMAND.finditer(_strip_comments(tex)):
+            keys.update(k.strip() for k in m.group(1).split(",") if k.strip())
+    return keys or None
+
+
+def _parse_bib(bib_text: str, cited_keys: set[str] | None) -> list[RawReference]:
+    """Parse BibTeX entries into RawReferences (regex-based, tolerant).
+
+    If cited_keys is a set, only entries whose key appears in it are kept;
+    if None (no tex available to harvest \\cite commands), keep everything
+    as a best-effort fallback.
+    """
     refs: list[RawReference] = []
     starts = list(BIB_ENTRY_START.finditer(bib_text))
     for i, m in enumerate(starts):
         entry_type = m.group(1).lower()
         if entry_type in NON_REFERENCE_BIB_TYPES:
+            continue
+        entry_key = m.group(2).strip()
+        if cited_keys is not None and entry_key not in cited_keys:
             continue
         end = starts[i + 1].start() if i + 1 < len(starts) else len(bib_text)
         body = bib_text[m.end() : end]

@@ -65,13 +65,37 @@ def test_inline_thebibliography_fallback():
 
 
 def test_bib_fallback_with_structured_fields():
-    files = EprintFiles(tex=("\\documentclass{article}",), bbl=(), bib=(BIB,))
+    tex = "\\documentclass{article} We cite \\cite{niu2024ragtruth} and \\citep{gu2023mamba}."
+    files = EprintFiles(tex=(tex,), bbl=(), bib=(BIB,))
     refs = extract_references(files)
     assert len(refs) == 2  # @string/@comment excluded
     titles = [r.title for r in refs]
     assert "Ragtruth: A hallucination corpus for developing trustworthy models" in titles
     mamba = next(r for r in refs if r.eprint)
     assert mamba.eprint == "2312.00752"
+
+
+def test_bib_library_entries_not_cited_are_excluded():
+    """A .bib is a reference LIBRARY: never-cited entries must not become
+    phantom citation edges (caught in E2E verification, parser v3)."""
+    tex = "\\documentclass{article} Only \\cite{gu2023mamba} is cited."
+    files = EprintFiles(tex=(tex,), bbl=(), bib=(BIB,))
+    refs = extract_references(files)
+    assert len(refs) == 1
+    assert refs[0].eprint == "2312.00752"
+
+
+def test_bib_without_tex_keeps_all_entries():
+    """No tex to harvest \\cite keys from -> best-effort: keep everything."""
+    files = EprintFiles(tex=(), bbl=(), bib=(BIB,))
+    refs = extract_references(files)
+    assert len(refs) == 2
+
+
+def test_multi_key_cite_commands():
+    tex = "\\documentclass{article} \\cite{niu2024ragtruth, gu2023mamba}"
+    files = EprintFiles(tex=(tex,), bbl=(), bib=(BIB,))
+    assert len(extract_references(files)) == 2
 
 
 def test_cjk_content_survives():

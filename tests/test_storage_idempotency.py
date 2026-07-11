@@ -61,6 +61,14 @@ def test_double_ingest_is_noop(tmp_path):
     assert c["resolved_edges"] == 1
 
 
+def test_upsert_reports_new_correctly(tmp_path):
+    """First insert -> True; any re-ingest (same or new version) -> False.
+    (Caught in E2E verification: re-runs previously reported new=249.)"""
+    conn = make_conn(tmp_path)
+    assert upsert_paper(conn, PAPER) is True
+    assert upsert_paper(conn, PAPER) is False
+
+
 def test_new_version_is_revision_not_duplicate(tmp_path):
     conn = make_conn(tmp_path)
     upsert_paper(conn, PAPER)
