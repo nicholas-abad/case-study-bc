@@ -236,3 +236,119 @@ CREATE TABLE IF NOT EXISTS acknowledgements (
     text      TEXT NOT NULL,
     observed_at TEXT NOT NULL
 );
+
+-- ---------------------------------------------------------------------------
+-- LLM layer (extraction branch). Conventions: every LLM output row carries
+-- (a) the llm_runs row that produced it (spend provenance), (b) the
+-- prompt_version it was computed under (recompute = intentional respend),
+-- and (c) natural keys so re-runs are no-ops.
+-- ---------------------------------------------------------------------------
+
+-- Ledger: one row per API call, two-phase. A 'pending' row is committed
+-- BEFORE the request is sent so a crash after the call never loses spend;
+-- it is updated to ok/error/rejected with real usage afterwards. Raw usage
+-- fields are stored (not only computed cost) so costs can be recomputed
+-- under a corrected price table. NEVER written inside a multi-call
+-- transaction.
+CREATE TABLE IF NOT EXISTS llm_runs (
+    id           INTEGER PRIMARY KEY,
+    task         TEXT NOT NULL,               -- extract_claims | classify_technique | ...
+    subject_id   TEXT NOT NULL,               -- paper_id or cluster_key the call is about
+    model        TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    status       TEXT NOT NULL DEFAULT 'pending',  -- pending | ok | error | rejected
+    request_id   TEXT,                        -- SDK _request_id (billing disputes)
+    input_tokens  INTEGER,
+    output_tokens INTEGER,
+    cache_creation_input_tokens INTEGER,
+    cache_read_input_tokens     INTEGER,
+    cost_usd     REAL,                        -- computed; recomputable from raw fields
+    price_table_version TEXT,
+    error_kind   TEXT,                        -- refusal | max_tokens | schema | http | ...
+    created_at   TEXT NOT NULL,
+    updated_at   TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_llm_runs_task ON llm_runs (task, subject_id, prompt_version);
+
+-- Canonical documents: the exact text the LLM saw. Grounding matches spans
+-- against THIS text (never raw LaTeX) — the LLM and the matcher must see the
+-- same bytes. normalizer_version mirrors papers.parser_version semantics.
+CREATE TABLE IF NOT EXISTS canonical_docs (
+    paper_id     TEXT NOT NULL REFERENCES papers (arxiv_id),
+    normalizer_version INTEGER NOT NULL,
+    input_scope  TEXT NOT NULL,               -- full | abstract_only (e-print fallback)
+    content_hash TEXT NOT NULL,
+    payload_path TEXT NOT NULL,               -- canonical text on disk under data/
+    created_at   TEXT NOT NULL,
+    UNIQUE (paper_id, normalizer_version)
+);
+
+-- Span-grounded claims. grounded=0 rows are KEPT with reject_reason so the
+-- rejection metric can be decomposed (hallucination vs matcher miss vs
+-- output failure) instead of reported as one conflated number.
+CREATE TABLE IF NOT EXISTS claims (
+    id           INTEGER PRIMARY KEY,
+    paper_id     TEXT NOT NULL REFERENCES papers (arxiv_id),
+    run_id       INTEGER NOT NULL REFERENCES llm_runs (id),
+    prompt_version TEXT NOT NULL,
+    claim_type   TEXT NOT NULL,               -- result | method | resource | deployment
+    claim_text   TEXT NOT NULL,
+    span_text    TEXT NOT NULL,               -- verbatim quote per the model
+    span_start   INTEGER,                     -- offsets into the canonical doc (matched)
+    span_end     INTEGER,
+    source_doc_hash TEXT NOT NULL,            -- canonical_docs.content_hash provenance
+    grounded     INTEGER NOT NULL,            -- 1 = span matched canonical text
+    reject_reason TEXT,                       -- hallucinated | near_miss | no_span
+    observed_at  TEXT NOT NULL,
+    UNIQUE (paper_id, prompt_version, claim_type, span_text)
+);
+
+-- Technique classification per paper, onto the value_chain.yaml enum ONLY —
+-- tickers are a deterministic YAML lookup in PURE code; the LLM never emits
+-- a ticker string (prompt-injection containment).
+CREATE TABLE IF NOT EXISTS paper_techniques (
+    paper_id     TEXT NOT NULL REFERENCES papers (arxiv_id),
+    prompt_version TEXT NOT NULL,
+    run_id       INTEGER NOT NULL REFERENCES llm_runs (id),
+    technique    TEXT NOT NULL,               -- enum key from config/value_chain.yaml
+    confidence   TEXT NOT NULL,               -- high | medium | low
+    rationale    TEXT,
+    observed_at  TEXT NOT NULL,
+    UNIQUE (paper_id, prompt_version)
+);
+
+-- Clustering-run provenance: post-split memberships are written as NEW
+-- burst_clusters rows under a new run_at; this table records lineage.
+CREATE TABLE IF NOT EXISTS cluster_runs (
+    run_at       TEXT PRIMARY KEY,
+    method       TEXT NOT NULL,               -- co-citation | llm-split
+    parent_run_at TEXT,                       -- the run this one refines
+    detail       TEXT
+);
+
+CREATE TABLE IF NOT EXISTS cluster_names (
+    run_at       TEXT NOT NULL,
+    cluster_key  TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    run_id       INTEGER NOT NULL REFERENCES llm_runs (id),
+    name         TEXT NOT NULL,
+    summary      TEXT,
+    observed_at  TEXT NOT NULL,
+    UNIQUE (run_at, cluster_key, prompt_version)
+);
+
+-- Materiality per POST-split cluster x persona. Scored only against the
+-- cluster set named by run_at (ordering guard: split before scoring).
+CREATE TABLE IF NOT EXISTS cluster_materiality (
+    run_at       TEXT NOT NULL,
+    cluster_key  TEXT NOT NULL,
+    persona      TEXT NOT NULL,               -- investment | ai_team
+    prompt_version TEXT NOT NULL,
+    run_id       INTEGER NOT NULL REFERENCES llm_runs (id),
+    score        INTEGER NOT NULL,            -- 1..5 per the rubric
+    verdict      TEXT NOT NULL,               -- investment: watch|thesis-relevant|actionable
+                                              -- ai_team: ignore|investigate|adopt
+    rationale    TEXT NOT NULL,
+    observed_at  TEXT NOT NULL,
+    UNIQUE (run_at, cluster_key, persona, prompt_version)
+);

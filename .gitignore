@@ -20,3 +20,5 @@ dist/
 # Working DB (a curated demo.sqlite ships separately later)
 data/*.sqlite
 data/*.sqlite-*
+data/canonical/
+data/*.db

@@ -1,0 +1,123 @@
+# Extraction gold set — PRE-REGISTERED before any live LLM run.
+#
+# Discipline (mirrors protocol.yaml): these 10 papers were selected by
+# stratified sampling from the fired set (6 from the dense 32-paper
+# co-citation core spanning technique families, 4 singletons including
+# deliberately hard cases), and labeled from their abstracts BEFORE any
+# model output existed for them. Prompts are developed against the separate
+# dev set below and touch this gold set exactly once, after prompts freeze.
+#
+# What n=10 can honestly support: a spot-check calibration, not a validated
+# accuracy figure. With 10 papers and zero observed hallucinations, the
+# rule-of-three 95% upper bound is ~26% per paper — reporting will use
+# per-claim counts as the primary unit (tighter but clustered within papers;
+# both units reported) and the phrase "spot-check calibration" throughout.
+#
+# Label semantics per paper:
+#   technique        — expected value_chain.yaml family key (exact match)
+#   technique_alt    — acceptable alternative(s); classification into either
+#                      counts as agreement (some papers straddle families)
+#   expected_claims  — facts stated in the abstract that a good extraction
+#                      should capture (matched by meaning, manually, in the
+#                      eval write-up — NOT by string match)
+#   notes            — why this paper is in the set / what makes it hard
+
+version: 1
+labeled_at: "2026-07-12"
+labeling_basis: abstracts only, before any model output existed
+
+dev_set:  # prompt-iteration papers; NEVER scored
+  - "2404.02258"   # Mixture-of-Depths (moe_sparsity)
+  - "2304.11062"   # RMT 1M tokens (long_context_memory)
+  - "2301.09515"   # StyleGAN-T (multimodal)
+
+papers:
+  - arxiv_id: "2312.00752"
+    title: "Mamba: Linear-Time Sequence Modeling with Selective State Spaces"
+    technique: efficient_architectures
+    expected_claims:
+      - Subquadratic architectures historically underperform attention on language
+      - Selective SSMs address content-based reasoning weakness of prior SSMs
+      - Claims linear-time scaling in sequence length
+    notes: canonical breakout; core cluster
+
+  - arxiv_id: "2305.18290"
+    title: "Direct Preference Optimization"
+    technique: alignment_post_training
+    expected_claims:
+      - RLHF is complex/unstable, requiring a fitted reward model
+      - DPO removes the explicit reward-model fitting stage
+      - Claims alignment quality comparable to RLHF with simpler training
+    notes: canonical breakout; method claim ("eliminates X") is the key extract
+
+  - arxiv_id: "2408.03314"
+    title: "Scaling LLM Test-Time Compute Optimally"
+    technique: test_time_compute
+    expected_claims:
+      - Studies how much fixed inference-time compute improves performance
+      - Positions test-time compute against scaling pretraining
+    notes: the thesis-relevant claim is the inference-vs-pretraining tradeoff
+
+  - arxiv_id: "2302.01318"
+    title: "Accelerating LLM Decoding with Speculative Sampling"
+    technique: fast_decoding
+    expected_claims:
+      - Generates multiple tokens per target-model call using a draft model
+      - Modified rejection sampling preserves the target distribution
+      - Benchmarked on a 70B model (Chinchilla)
+    notes: result claims carry hardware/serving economics
+
+  - arxiv_id: "2402.17764"
+    title: "The Era of 1-bit LLMs (BitNet b1.58)"
+    technique: quantization_compression
+    expected_claims:
+      - Ternary weights {-1,0,1} for every parameter
+      - Matches FP16 perplexity/end-task performance at same size and tokens
+      - Claims cost advantages in latency, memory, throughput, energy
+      - Claims a new scaling law / hardware implications
+    notes: densest resource/deployment claims in the set
+
+  - arxiv_id: "2402.03300"
+    title: "DeepSeekMath: Pushing the Limits of Mathematical Reasoning"
+    technique: rl_reasoning_training
+    technique_alt: [synthetic_data]
+    expected_claims:
+      - Continued pretraining on 120B math tokens from Common Crawl
+      - 51.7% on MATH without external toolkits, approaching GPT-4 level
+      - Introduces GRPO (the abstract's method contribution)
+    notes: straddles data-centric pretraining and RL post-training; alt allowed
+
+  - arxiv_id: "2307.06945"
+    title: "In-context Autoencoder for Context Compression"
+    technique: long_context_memory
+    expected_claims:
+      - Compresses long context into short memory slots an LLM conditions on
+      - Lightweight (small added parameter count)
+    notes: singleton; compression-for-context is the family boundary test
+
+  - arxiv_id: "2410.10781"
+    title: "When Attention Sink Emerges in Language Models"
+    technique: other
+    technique_alt: [long_context_memory, fast_decoding]
+    expected_claims:
+      - Attention sink exists universally across LMs and inputs
+      - Phenomenon is exploited by streaming/KV-cache/quantization applications
+    notes: HARD CASE — empirical analysis, not a technique; honest answer is
+      `other` but downstream-application framing tempts a family; alts allowed
+
+  - arxiv_id: "2305.18474"
+    title: "Make-An-Audio 2"
+    technique: multimodal
+    expected_claims:
+      - Latent-diffusion text-to-audio with improved temporal consistency
+      - Addresses semantic misalignment and data scarcity of prior T2A
+    notes: singleton; non-LLM modality checks family coverage
+
+  - arxiv_id: "2308.08165"
+    title: "Stochastic Controlled Averaging for Federated Learning"
+    technique: other
+    expected_claims:
+      - Communication compression for federated learning
+      - Handles partial participation and data heterogeneity
+    notes: HARD CASE — off-thesis paper; correct behavior is `other` plus few
+      or no investment-relevant claims (an honest empty-ish extraction wins)

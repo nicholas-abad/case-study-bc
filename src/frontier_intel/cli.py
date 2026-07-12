@@ -186,6 +186,58 @@ def export_registry() -> None:
 
 
 @app.command()
+def extract(
+    live: bool = typer.Option(
+        False,
+        "--live",
+        help="Actually call the Anthropic API (spends money). Default is a dry-run plan.",
+    ),
+) -> None:
+    """LLM extraction pipeline: canonical docs -> claims -> techniques ->
+    split dense clusters -> name -> materiality (order is load-bearing).
+
+    Live mode is an explicit flag, never inferred from credential presence.
+    The budget module hard-stops the run before the ceiling is breached.
+    """
+    from frontier_intel.extraction.tasks import (
+        PROMPT_VERSIONS,
+        build_canonical_docs,
+        run_pipeline,
+    )
+    from frontier_intel.llm import budget
+    from frontier_intel.llm.router import ROUTES
+
+    conn = connect()
+    if not live:
+        stats = build_canonical_docs(conn)  # no API calls; safe in dry-run
+        typer.echo(f"canonical docs: {stats}")
+        n_papers = conn.execute("SELECT COUNT(DISTINCT paper_id) c FROM bursts").fetchone()["c"]
+        pending = {
+            task: conn.execute(
+                "SELECT COUNT(*) c FROM llm_runs WHERE task=? AND prompt_version=? AND status='ok'",
+                (task, PROMPT_VERSIONS[task]),
+            ).fetchone()["c"]
+            for task in ROUTES
+        }
+        typer.echo(f"DRY RUN — no API calls made. {n_papers} fired papers in scope.")
+        typer.echo(f"routing: {ROUTES}")
+        typer.echo(f"already-done runs per task: {pending}")
+        typer.echo(
+            f"budget: ${budget.spent_usd(conn):.2f} spent of ${budget.CEILING_USD:.2f} ceiling"
+        )
+        typer.echo("re-run with --live to execute (requires ANTHROPIC_API_KEY).")
+        return
+
+    from frontier_intel.llm.client import make_live_caller
+
+    caller = make_live_caller(conn)
+    result = run_pipeline(conn, caller)
+    for stage, stats in result.items():
+        typer.echo(f"{stage}: {stats}")
+    typer.echo(f"spend: ${budget.spent_usd(conn):.2f} of ${budget.CEILING_USD:.2f}")
+
+
+@app.command()
 def status() -> None:
     """Row counts across all tables."""
     conn = connect()

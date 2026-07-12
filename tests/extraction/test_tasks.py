@@ -1,0 +1,184 @@
+"""End-to-end pipeline against the REAL LLMCaller with a fake API.
+
+Verifies the B2 ordering (split before naming/materiality), M2 idempotency
+(second run makes zero API calls), grounding decomposition, and partition
+validation on cluster splits.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from frontier_intel.extraction import tasks
+from frontier_intel.extraction.schemas import (
+    AiTeamMateriality,
+    ClaimExtraction,
+    ClusterName,
+    ClusterSplit,
+    ExtractedClaim,
+    InvestmentMateriality,
+    SplitGroup,
+    TechniqueClassification,
+)
+from frontier_intel.llm.client import LLMCaller
+from frontier_intel.storage import connect
+
+from ..llm.conftest import FakeAnthropic, FakeResponse
+
+BIG = [f"2401.{i:05d}" for i in range(12)]  # one dense cluster (> threshold)
+SMALL = ["2402.00001", "2402.00002"]
+ABSTRACT = "We achieve a 2.8x wall-clock speedup on A100 GPUs without quality loss."
+
+
+@pytest.fixture
+def conn(tmp_path, monkeypatch):
+    monkeypatch.setattr(tasks, "CANONICAL_DIR", tmp_path / "canonical")
+    monkeypatch.setattr(tasks, "EPRINT_DIR", tmp_path / "eprints")  # empty -> abstract_only
+    c = connect(tmp_path / "test.sqlite")
+    for pid in BIG + SMALL:
+        c.execute(
+            "INSERT INTO papers (arxiv_id, title, abstract, primary_category, categories,"
+            " published_at, retrieved_at) VALUES (?, ?, ?, 'cs.LG', 'cs.LG', 't', 't')",
+            (pid, f"Paper {pid}", ABSTRACT),
+        )
+        c.execute(
+            "INSERT INTO bursts (paper_id, detector, channel, fire_week, fire_date, run_at)"
+            " VALUES (?, 'accel', 's2', 10, 'd', 'r')",
+            (pid,),
+        )
+    parent = "2026-07-12T00:00:00Z"
+    for pid in BIG:
+        c.execute(
+            "INSERT INTO burst_clusters (run_at, cluster_key, paper_id) VALUES (?, ?, ?)",
+            (parent, min(BIG), pid),
+        )
+    for pid in SMALL:
+        c.execute(
+            "INSERT INTO burst_clusters (run_at, cluster_key, paper_id) VALUES (?, ?, ?)",
+            (parent, min(SMALL), pid),
+        )
+    c.commit()
+    return c
+
+
+def handler(**kw):
+    schema = kw["output_format"]
+    if schema is ClaimExtraction:
+        return FakeResponse(
+            ClaimExtraction(
+                claims=[
+                    ExtractedClaim(
+                        claim_type="result",
+                        claim_text="Big speedup.",
+                        span_text="a 2.8x wall-clock speedup on A100 GPUs",
+                    ),
+                    ExtractedClaim(
+                        claim_type="result",
+                        claim_text="Fabricated.",
+                        span_text="we cure all diseases with this one trick",
+                    ),
+                ]
+            )
+        )
+    if schema is TechniqueClassification:
+        return FakeResponse(
+            TechniqueClassification(
+                technique="test_time_compute", confidence="high", rationale="says so"
+            )
+        )
+    if schema is ClusterSplit:
+        user_text = kw["messages"][0]["content"]
+        ids = [
+            line.split("id=")[1].split(" |")[0] for line in user_text.splitlines() if "id=" in line
+        ]
+        half = len(ids) // 2
+        return FakeResponse(
+            ClusterSplit(
+                groups=[
+                    SplitGroup(theme="fast inference", member_ids=ids[:half]),
+                    SplitGroup(theme="cheap training", member_ids=ids[half:]),
+                ]
+            )
+        )
+    if schema is ClusterName:
+        return FakeResponse(ClusterName(name="Test movement", summary="One. Two."))
+    if schema is InvestmentMateriality:
+        return FakeResponse(
+            InvestmentMateriality(score=4, verdict="thesis-relevant", rationale="A. B.")
+        )
+    if schema is AiTeamMateriality:
+        return FakeResponse(AiTeamMateriality(score=3, verdict="investigate", rationale="A. B."))
+    raise AssertionError(f"unexpected schema {schema}")
+
+
+def test_full_pipeline_order_idempotency_and_grounding(conn):
+    api = FakeAnthropic(handler)
+    result = tasks.run_pipeline(conn, LLMCaller(conn, api))
+
+    # canonical docs degraded to abstract_only (no e-prints in tmp dir)
+    assert result["canonical"]["abstract_only"] == 14
+    # grounding decomposition: one grounded + one hallucinated per paper
+    assert result["claims"]["grounded"] == 14 and result["claims"]["rejected"] == 14
+    reasons = {
+        r["reject_reason"]
+        for r in conn.execute("SELECT reject_reason FROM claims WHERE grounded=0")
+    }
+    assert reasons == {"hallucinated"}
+
+    # B2 ordering: the split produced a NEW run; names/materiality attach to it
+    split_run = result["split_run"]
+    parent_row = conn.execute(
+        "SELECT parent_run_at, method FROM cluster_runs WHERE run_at=?", (split_run,)
+    ).fetchone()
+    assert parent_row["method"] == "llm-split"
+    clusters = {
+        r["cluster_key"]
+        for r in conn.execute(
+            "SELECT DISTINCT cluster_key FROM burst_clusters WHERE run_at=?", (split_run,)
+        )
+    }
+    assert len(clusters) == 3  # 12-blob split in two + small cluster copied through
+    named = {
+        r["cluster_key"]
+        for r in conn.execute("SELECT cluster_key FROM cluster_names WHERE run_at=?", (split_run,))
+    }
+    assert named == clusters
+    scored = conn.execute(
+        "SELECT COUNT(*) c FROM cluster_materiality WHERE run_at=?", (split_run,)
+    ).fetchone()["c"]
+    assert scored == len(clusters) * 2  # two personas
+
+    # M2 idempotency: a second full run makes ZERO new API calls
+    n_calls = len(api.calls)
+    result2 = tasks.run_pipeline(conn, LLMCaller(conn, api))
+    assert len(api.calls) == n_calls
+    assert result2["split_run"] == split_run  # split reused, not recomputed
+
+
+def test_invalid_partition_rejected_and_blob_carried_through(conn):
+    def bad_handler(**kw):
+        schema = kw["output_format"]
+        if schema is ClusterSplit:
+            return FakeResponse(
+                ClusterSplit(groups=[SplitGroup(theme="wrong", member_ids=["9999.00000"])])
+            )
+        return handler(**kw)
+
+    api = FakeAnthropic(bad_handler)
+    caller = LLMCaller(conn, api)
+    tasks.build_canonical_docs(conn)
+    tasks.extract_claims(conn, caller)
+    tasks.classify_techniques(conn, caller)
+    split_run = tasks.split_dense_clusters(conn, caller)
+
+    # the invalid split is a 'rejected' ledger row, and the original blob
+    # survives intact in the new run (degrade, don't corrupt)
+    rejected = conn.execute(
+        "SELECT COUNT(*) c FROM llm_runs WHERE status='rejected' AND error_kind='invalid_partition'"
+    ).fetchone()["c"]
+    assert rejected == 1
+    members = conn.execute(
+        "SELECT COUNT(*) c FROM burst_clusters WHERE run_at=? AND cluster_key=?",
+        (split_run, min(BIG)),
+    ).fetchone()["c"]
+    assert members == len(BIG)
