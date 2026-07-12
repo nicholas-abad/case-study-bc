@@ -1,5 +1,7 @@
 # Frontier Lab Intelligence — task runner
 
+set dotenv-load
+
 # Pull recent arXiv data (metadata + e-prints + parse)
 ingest since="":
     uv run fi ingest arxiv {{ if since != "" { "--since " + since } else { "" } }}
@@ -29,3 +31,11 @@ lint:
 # Full backtest pipeline (prerequisites in scripts/run_backtest.py docstring)
 backtest:
     uv run python scripts/run_backtest.py
+
+# LLM extraction pipeline (dry-run plan; add --live via extract-live)
+extract:
+    uv run fi extract
+
+# Live extraction — spends money; reads ANTHROPIC_API_KEY from .env (dotenv-load)
+extract-live:
+    uv run fi extract --live

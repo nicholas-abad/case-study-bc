@@ -1,0 +1,154 @@
+# Value-chain map: technique families -> where value accrues -> example tickers.
+#
+# THE JUDGMENT ARTIFACT. This file is the ONLY source of tickers in the whole
+# system. The LLM classifies each paper/cluster onto the `key` enum below
+# (strict structured output); ticker mapping is then a deterministic lookup in
+# PURE code. The LLM never emits a ticker string — that is the containment
+# boundary against prompt injection from untrusted paper text.
+#
+# Reading guide per family:
+#   value_accrues  — which layer of the AI stack captures economics if this
+#                    technique wins (training-compute | inference-compute |
+#                    memory-bandwidth | networking | model-labs | applications)
+#   direction      — demand-side effect on that layer (amplifies | substitutes | shifts)
+#   tickers        — liquid public names most exposed (illustrative, not advice)
+#   thesis         — one-sentence investment reading
+#
+# Families were chosen to cover the currently-fired corpus (efficiency,
+# alignment, test-time compute, SSMs, decoding, RL) plus the adjacent moves a
+# fund watches (quantization, MoE, retrieval, agents, multimodal, synthetic
+# data). `other` is a deliberate escape hatch: forcing a bad fit is worse than
+# an honest unknown.
+
+version: 1
+
+families:
+  - key: efficient_architectures
+    name: Efficient architectures (SSMs, linear attention, sub-quadratic)
+    value_accrues: inference-compute
+    direction: substitutes
+    tickers: [NVDA, AMD, ARM]
+    thesis: >
+      Sub-quadratic sequence models cut inference FLOPs per token; if they
+      reach quality parity, they compress the inference-compute bill and favor
+      cheaper/edge silicon over peak-FLOPs training parts.
+
+  - key: test_time_compute
+    name: Test-time compute / reasoning-at-inference
+    value_accrues: inference-compute
+    direction: amplifies
+    tickers: [NVDA, AVGO, VRT, TSM]
+    thesis: >
+      Spending more compute per query (search, long chains of thought) moves
+      the compute bill from one-off training to recurring inference — the
+      strongest structural demand signal for inference silicon, power, and
+      datacenter build-out.
+
+  - key: alignment_post_training
+    name: Alignment & post-training (RLHF-lite, DPO, preference optimization)
+    value_accrues: model-labs
+    direction: shifts
+    tickers: [MSFT, GOOGL, META]
+    thesis: >
+      Cheaper post-training collapses a cost/complexity moat; it favors labs
+      with distribution and data over labs with RL-infrastructure advantages,
+      and accelerates open-weight competitiveness.
+
+  - key: rl_reasoning_training
+    name: RL for reasoning (verifier-driven RL, GRPO-style training)
+    value_accrues: training-compute
+    direction: amplifies
+    tickers: [NVDA, TSM, AVGO]
+    thesis: >
+      RL post-training at scale is a second training-compute wave on top of
+      pretraining; long-horizon rollouts are compute-hungry and favor
+      integrated accelerator + networking stacks.
+
+  - key: fast_decoding
+    name: Fast decoding (speculative decoding, parallel decoding, caching)
+    value_accrues: inference-compute
+    direction: substitutes
+    tickers: [NVDA, AMD]
+    thesis: >
+      Decoding tricks raise tokens/sec per dollar without new hardware —
+      deflationary for inference pricing, margin-positive for serving
+      platforms, mildly demand-negative for accelerators per token served.
+
+  - key: quantization_compression
+    name: Quantization, pruning, distillation
+    value_accrues: memory-bandwidth
+    direction: substitutes
+    tickers: [NVDA, MU, SKHYNIX, ARM]
+    thesis: >
+      Lower-precision inference shifts the bottleneck from FLOPs to memory
+      bandwidth and capacity; HBM economics and edge deployment are the
+      levered plays.
+
+  - key: moe_sparsity
+    name: Mixture-of-experts & conditional sparsity
+    value_accrues: networking
+    direction: amplifies
+    tickers: [AVGO, ANET, NVDA]
+    thesis: >
+      MoE decouples parameters from per-token FLOPs but explodes all-to-all
+      communication; expert routing at scale is a networking and interconnect
+      story.
+
+  - key: long_context_memory
+    name: Long context & memory systems
+    value_accrues: memory-bandwidth
+    direction: amplifies
+    tickers: [MU, SKHYNIX, NVDA]
+    thesis: >
+      KV-cache growth with context length makes serving memory-bound; HBM
+      capacity per accelerator and cache-offload tiers capture the spend.
+
+  - key: retrieval_grounding
+    name: Retrieval, RAG, grounding infrastructure
+    value_accrues: applications
+    direction: shifts
+    tickers: [MDB, ESTC, SNOW, MSFT]
+    thesis: >
+      Retrieval quality determines enterprise LLM usefulness; value accrues to
+      data platforms that own the corpus and the vector/search layer, not to
+      the model itself.
+
+  - key: agents_tool_use
+    name: Agents, tool use, computer use
+    value_accrues: applications
+    direction: amplifies
+    tickers: [MSFT, CRM, NOW, GOOGL]
+    thesis: >
+      Agentic workloads multiply tokens per task by orders of magnitude and
+      move monetization to the application/workflow layer that owns the
+      execution surface.
+
+  - key: multimodal
+    name: Multimodal models (vision-language, video, audio)
+    value_accrues: training-compute
+    direction: amplifies
+    tickers: [NVDA, TSM, GOOGL, META]
+    thesis: >
+      Video/audio tokens dwarf text; multimodal scaling extends the
+      pretraining-compute curve and defends the training-silicon demand
+      thesis.
+
+  - key: synthetic_data
+    name: Synthetic data & self-improvement loops
+    value_accrues: model-labs
+    direction: shifts
+    tickers: [MSFT, GOOGL, META, NVDA]
+    thesis: >
+      If synthetic data sustains scaling past the human-data wall, incumbent
+      labs with the compute to generate it extend their lead — and total
+      training compute demand rises rather than plateaus.
+
+  - key: other
+    name: Other / does not fit
+    value_accrues: applications
+    direction: shifts
+    tickers: []
+    thesis: >
+      Escape hatch. A forced misclassification is worse than an honest
+      unknown; `other` rows are surfaced for manual review, never silently
+      mapped to tickers.

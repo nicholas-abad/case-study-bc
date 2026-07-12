@@ -26,6 +26,13 @@ PURE_MODULES = [
     "frontier_intel/detection/gates.py",
     "frontier_intel/detection/clustering.py",
     "frontier_intel/registry/resolution.py",
+    "frontier_intel/extraction/normalize.py",
+    "frontier_intel/extraction/sections.py",
+    "frontier_intel/extraction/grounding.py",
+    "frontier_intel/extraction/schemas.py",
+    "frontier_intel/extraction/value_chain.py",
+    "frontier_intel/llm/pricing.py",
+    "frontier_intel/llm/router.py",
 ]
 
 # Repo-root modules under the same import contract (eval/ is not under src/).

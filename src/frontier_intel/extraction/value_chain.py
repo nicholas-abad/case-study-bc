@@ -1,0 +1,43 @@
+"""[PURE] Loader for config/value_chain.yaml — the only source of tickers.
+
+The LLM classifies onto family keys (schemas.TechniqueKey); this module does
+the deterministic key -> value-chain-position/ticker lookup. No LLM output
+string is ever used as a ticker (containment boundary, review fix M6).
+
+No module-level file reads: load_value_chain() is called explicitly so the
+zone-contract import test stays side-effect free.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+DEFAULT_PATH = Path("config/value_chain.yaml")
+
+
+@dataclass(frozen=True)
+class Family:
+    key: str
+    name: str
+    value_accrues: str
+    direction: str
+    tickers: tuple[str, ...]
+    thesis: str
+
+
+def load_value_chain(path: Path = DEFAULT_PATH) -> dict[str, Family]:
+    data = yaml.safe_load(path.read_text())
+    families = {}
+    for f in data["families"]:
+        families[f["key"]] = Family(
+            key=f["key"],
+            name=f["name"],
+            value_accrues=f["value_accrues"],
+            direction=f["direction"],
+            tickers=tuple(f.get("tickers", [])),
+            thesis=" ".join(str(f["thesis"]).split()),
+        )
+    return families
