@@ -35,8 +35,9 @@ src/frontier_intel/
     ├── arxiv/        # client [HTTP] · references/resolve/affiliations [PURE]
     ├── hn/           # Algolia client [HTTP] · extract [PURE] — replayable channel
     └── huggingface/  # daily-papers client [HTTP] · parse [PURE] — corroboration-only
-eval/labels/          # pre-registered backtest labels (committed before any detector code)
-scripts/              # spike_arxiv.py · backfill.py
+eval/                 # pre-registered labels + protocol · backtest harness · committed reports
+detection/            # (under src/) cohort curves · burst detectors · corroboration gate [PURE]
+scripts/              # spike/backfill · S2 acquisition · cohort sampling · run_backtest · recall_bridge
 tests/                # incl. zone contract test, tar-attack fixtures, MockTransport client tests
 ```
 

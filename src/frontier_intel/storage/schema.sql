@@ -129,6 +129,40 @@ CREATE INDEX IF NOT EXISTS idx_signals_arxiv ON signals (arxiv_id, source);
 CREATE INDEX IF NOT EXISTS idx_signals_event ON signals (event_at);
 
 -- ---------------------------------------------------------------------------
+-- Backtest citations — S2-reconstructed streams for label/control/cohort
+-- papers ONLY. Deliberately separate from citation_edges: backtest
+-- reconstruction must never pollute the live tables. Restricted to citing
+-- papers WITH arXiv IDs (protocol.yaml: arxiv_only_citers), event-timed by
+-- the citing paper's arXiv v1 date resolved via the arXiv API (S2
+-- publicationDate is unusable: venue/issue dates, including future ones).
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS backtest_citations (
+    id               INTEGER PRIMARY KEY,
+    cited_arxiv_id   TEXT NOT NULL,          -- label/control/cohort paper
+    citing_arxiv_id  TEXT NOT NULL,
+    citing_v1_date   TEXT,                   -- ISO8601; NULL until resolved
+    source           TEXT NOT NULL DEFAULT 's2',
+    UNIQUE (cited_arxiv_id, citing_arxiv_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_bt_cited ON backtest_citations (cited_arxiv_id, citing_v1_date);
+-- the v1-date resolver updates by citing id ~30k times; without this index
+-- every update is a full-table scan (PR #4 review)
+CREATE INDEX IF NOT EXISTS idx_bt_citing ON backtest_citations (citing_arxiv_id);
+
+-- Roster of papers in the backtest, with their own v1 dates and roles.
+-- role: 'anchor' (label anchor paper) | 'control' (curated non-winner) |
+--       'cohort' (random sample). year_cohort drives the strictly-prior-
+--       cohort curve rule (protocol.yaml: metrics.cohort_curves).
+CREATE TABLE IF NOT EXISTS backtest_papers (
+    arxiv_id    TEXT PRIMARY KEY,
+    role        TEXT NOT NULL,
+    label_id    TEXT,                         -- breakouts/non_winners id, if any
+    v1_date     TEXT,                         -- ISO8601; resolved via arXiv API
+    year_cohort INTEGER
+);
+
+-- ---------------------------------------------------------------------------
 -- Acknowledgements — stored raw for later registry enrichment (layer-below
 -- discovery). Not processed in this branch.
 -- ---------------------------------------------------------------------------

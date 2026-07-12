@@ -1,0 +1,179 @@
+# Pre-registered backtest PROTOCOL addendum.
+#
+# Registered 2026-07-11, BEFORE eval/harness.py or any detection/ code exists
+# (verify via git history, as with breakouts.yaml). Where breakouts.yaml froze
+# the QUESTIONS (which events, which dates), this file freezes the ANSWER
+# RULES: scoring conventions, threshold-selection procedure, and reporting
+# obligations — closing the gap that label pre-registration alone leaves open
+# (thresholds tuned on outcomes are in-sample regardless of label freshness).
+#
+# Derived from two adversarial plan reviews (methodology + data/API lenses).
+
+# ---------------------------------------------------------------------------
+# Breakout-date RANGES. Point dates in breakouts.yaml are 2026 hindsight
+# judgments with honest uncertainty; lead times are therefore reported as
+# RANGES [vs latest, vs earliest], plus lead-vs-anchor (fully objective).
+# ---------------------------------------------------------------------------
+breakout_ranges:
+  mamba-ssm:
+    earliest_defensible: 2024-01-15   # Mamba hype cycle + ICLR-rejection controversy hits tech press
+    registered_point:    2024-03-28   # Jamba (first commercial-scale adoption)
+    latest_defensible:   2024-05-31   # Mamba-2 + hybrid-adoption era fully mainstream
+  dpo:
+    earliest_defensible: 2023-10-10   # Zephyr-7B-alpha (first prominent DPO model)
+    registered_point:    2023-10-25
+    latest_defensible:   2023-12-11   # Mixtral-8x7B-Instruct ships DPO
+  speculative-decoding:
+    earliest_defensible: 2023-09-01   # production-adoption chatter; Medusa 2023-09-11
+    registered_point:    2023-11-15
+    latest_defensible:   2024-02-29   # default in mainstream serving stacks
+  test-time-compute:
+    earliest_defensible: 2024-07-12   # "Strawberry" reporting (Reuters)
+    registered_point:    2024-09-12   # o1 announcement (hard date)
+    latest_defensible:   2024-09-12
+  grpo-r1:
+    earliest_defensible: 2024-11-20   # R1-lite-preview announcement
+    registered_point:    2025-01-20   # R1 release (hard date)
+    latest_defensible:   2025-01-27   # NVDA drawdown week
+
+# ---------------------------------------------------------------------------
+# Scoring rules (frozen now; changing any of these after results exist
+# requires a dated commit explaining why)
+# ---------------------------------------------------------------------------
+scoring:
+  multi_anchor_rule: >
+    A label with multiple anchor papers is scored on ANY anchor firing;
+    lead time is computed from the EARLIEST fire among its anchors.
+  tie_rule: >
+    Detector comparisons are STRICTLY GREATER THAN (>) the threshold value.
+    Integer citation counts make >= vs > materially change fire rates; frozen
+    here so it cannot be chosen opportunistically.
+  event_time: >
+    A citation's event time is the CITING paper's arXiv v1 submission date,
+    resolved via the arXiv API (S2 publicationDate is NOT usable: it contains
+    venue/issue dates, including future dates).
+  availability_lags: >
+    The replay is run at citation-availability lags of 0, 7, and 14 days; all
+    three columns are reported. The 0-lag column is an optimistic bound
+    (indexing/announce delays mean citations are not knowable at v1 time) and
+    must be labeled as such.
+  corroboration_gate: >
+    Window is [-14, 0] days relative to the detector fire — the gate may only
+    look BACKWARD. The burst timestamp is max(fire_date, gate_signal_date).
+    Recall and cohort fire rates are reported with the gate ON and OFF (2x2).
+    HN coverage bias is a documented scope restriction, not a safeguard.
+  arxiv_only_citers: >
+    Only citing papers with an arXiv ID enter any count, curve, or threshold
+    (matches what the live parser can ever see). S2 headline citation counts
+    are roughly 2x the arXiv-only series; every reported count states which
+    series it is.
+  grpo_design_case: >
+    The acceleration detector was designed with GRPO's idle-then-spike
+    timeline in mind. GRPO is therefore reported as a DESIGN CASE in a
+    footnote and is excluded from the acceleration detector's recall claims.
+
+# ---------------------------------------------------------------------------
+# Threshold selection (the ex-ante rule that replaces tune-on-outcomes)
+# ---------------------------------------------------------------------------
+threshold_selection:
+  rule: >
+    The operating point is the threshold at which AT MOST 5% of cohort papers
+    are flagged within their first 52 weeks of life (cohort = the random
+    sample, NOT the curated labels/controls). This rule references only
+    control data; label outcomes play no role in choosing it.
+  reporting: >
+    The FULL sensitivity surface (recall and cohort flag-rate across the
+    threshold grid) is the headline result. Additionally: leave-one-out
+    recall (tune the grid on 4 labels under the same budget rule, score the
+    held-out 5th, all 5 folds). Never report the tuned-point recall alone.
+  framing: >
+    Results are framed as "5 case studies plus a false-alarm calibration on
+    ~1,000 cohort papers", never as "validated with N% recall".
+
+# ---------------------------------------------------------------------------
+# Metrics definitions
+# ---------------------------------------------------------------------------
+metrics:
+  false_burst_unit: >
+    Primary: paper-level flag probability within the first 52 weeks of paper
+    age, on the random cohort. The conversion to expected alerts/week uses
+    observed arXiv volume in the ingested categories and is labeled an
+    EXTRAPOLATION beyond the measured curve.
+  curated_controls_metric: >
+    The 5 curated non-winners measure the ALERT-ALLOCATION RATIO (budget
+    share on winners vs attention-matched non-winners), not a false-positive
+    rate — per non_winners.yaml, fires on them may be correct burst detection.
+  cohort_curves: >
+    Percentile curves target p90/p95 (never p99 at achievable n); fitted as
+    smoothed monotone quantile curves with confidence bands; the effective n
+    behind every quantile is stated. Papers are scored against curves built
+    from STRICTLY PRIOR year-cohorts (no post-t information in the curve).
+  expected_null_fires: >
+    For every detector configuration, the expected number of fires under the
+    null (given tests run = papers x weeks) is reported next to observed.
+
+# ---------------------------------------------------------------------------
+# Cohort construction (frozen spec)
+# ---------------------------------------------------------------------------
+cohort:
+  categories: [cs.LG, cs.CL, cs.AI]
+  window: 2022-10-01 to 2024-12-31
+  target_size: ~1000 (>=100 per quarter)
+  sampling: >
+    Random offsets into the arXiv API listing (sortBy=submittedDate — the
+    default relevance sort is a silent bias), drawn once, and the resulting
+    arXiv ID list committed to eval/labels/cohort_ids.txt as the frozen
+    sample. Export-API empty-response flakes are retried; the drawn list is
+    the cohort regardless of later availability hiccups.
+  statistic_variant: >
+    All backtest statistics are the S2-BASED VARIANT (cohort-relative counts).
+    The live system computes share-of-attention; thresholds do not transfer.
+    A re-run on own-parsed e-print data (the hybrid's second leg) computes
+    the live statistic; until then every number carries the variant label.
+
+# ---------------------------------------------------------------------------
+# DATED AMENDMENTS — required by this protocol's own rule ("changing any of
+# these after results exist requires a dated commit explaining why").
+# All of the following date 2026-07-12, arising from PR #4's two-track
+# adversarial review, BEFORE the corrected report was generated.
+# ---------------------------------------------------------------------------
+amendments_2026_07_12:
+  A1_fire_date_convention: >
+    Fire dates use the END-OF-WEEK convention: a week-w fire is dated the day
+    after the week-w bin closes (v1 + 7*(w+1) days). The original week-start
+    stamping let up to 6 days of post-t evidence into every lead time
+    (review C1). All leads shorten by 7 days vs the superseded report;
+    Mamba's lead vs earliest-defensible flips negative, honestly.
+  A2_cohort_freeze_correction: >
+    NARRATIVE CORRECTION: the cohort sample was frozen AFTER detector/harness
+    code existed (125e01a, 2026-07-12 01:14) though BEFORE any results were
+    computed (f6f3f60, 08:31). Additionally an earlier partial draw (528
+    papers, 5/9 quarters — export-API sustained-load throttling) was
+    accidentally committed inside the harness commit and later replaced by
+    the full 996-paper redraw (same seed, same procedure, remaining quarters
+    filled). The honest claim is therefore: labels and protocol pre-date all
+    detector code; the cohort sample pre-dates all results. The PR narrative
+    is corrected accordingly (review C2).
+  A3_gate_semantics: >
+    The corroboration gate applies at the FIRST statistical fire: no HN
+    signal in [-14, 0] days of the fire date suppresses the alert entirely
+    (no re-arming at later weeks in v1 — conservative for recall). With a
+    backward-only window, max(fire_date, gate_signal_date) = fire_date, so
+    the burst timestamp is the fire date. The 2x2 is gated-vs-ungated rows
+    for every acceleration config.
+  A4_loo_selector: >
+    Leave-one-out selector: among UNGATED budget-eligible configs at lag=7d,
+    maximize in-window fires on the four training labels; tie-break lower
+    cohort flag rate. Held-out label scores a hit iff it fires in-window.
+  A5_expected_null_fires: >
+    Estimator: (cells reaching the rank check, i.e. floor+surge passed on
+    cohort papers within the 52-week horizon) x (1 - rank_quantile).
+    Defined for the acceleration family; escape/windowed report none (their
+    null is the quantile bar itself).
+  A6_statistical_conventions: >
+    Windowed quantile curves are NOT monotone-smoothed (running-max smoothing
+    is correct only for cumulative statistics — review C4; windowed rates in
+    the superseded report were understated). Empirical quantile index uses
+    the ceil convention ceil(q*n)-1 (int(q*n)-1 sat one rank low at
+    non-integer q*n — review S1). Win condition enforced in reporting: a
+    fire after the latest-defensible breakout is a MISS (review S2).
