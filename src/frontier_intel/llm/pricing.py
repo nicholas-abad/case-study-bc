@@ -32,7 +32,7 @@ def cost_usd(
     cache_creation_input_tokens: int = 0,
     cache_read_input_tokens: int = 0,
 ) -> float:
-    p_in, p_out = PRICES[model]
+    p_in, p_out = PRICES[model.split("/")[-1]]  # accept LiteLLM provider prefixes
     return (
         input_tokens * p_in
         + output_tokens * p_out

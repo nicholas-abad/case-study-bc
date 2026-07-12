@@ -23,7 +23,7 @@ from frontier_intel.extraction.schemas import (
 from frontier_intel.llm.client import LLMCaller
 from frontier_intel.storage import connect
 
-from ..llm.conftest import FakeAnthropic, FakeResponse
+from ..llm.conftest import FakeCompletion, fake_response, schema_name
 
 BIG = [f"2401.{i:05d}" for i in range(12)]  # one dense cluster (> threshold)
 SMALL = ["2402.00001", "2402.00002"]
@@ -62,9 +62,9 @@ def conn(tmp_path, monkeypatch):
 
 
 def handler(**kw):
-    schema = kw["output_format"]
-    if schema is ClaimExtraction:
-        return FakeResponse(
+    name = schema_name(kw)
+    if name == "ClaimExtraction":
+        return fake_response(
             ClaimExtraction(
                 claims=[
                     ExtractedClaim(
@@ -80,19 +80,19 @@ def handler(**kw):
                 ]
             )
         )
-    if schema is TechniqueClassification:
-        return FakeResponse(
+    if name == "TechniqueClassification":
+        return fake_response(
             TechniqueClassification(
                 technique="test_time_compute", confidence="high", rationale="says so"
             )
         )
-    if schema is ClusterSplit:
-        user_text = kw["messages"][0]["content"]
+    if name == "ClusterSplit":
+        user_text = kw["messages"][1]["content"]  # [0] is the system prompt
         ids = [
             line.split("id=")[1].split(" |")[0] for line in user_text.splitlines() if "id=" in line
         ]
         half = len(ids) // 2
-        return FakeResponse(
+        return fake_response(
             ClusterSplit(
                 groups=[
                     SplitGroup(theme="fast inference", member_ids=ids[:half]),
@@ -100,19 +100,19 @@ def handler(**kw):
                 ]
             )
         )
-    if schema is ClusterName:
-        return FakeResponse(ClusterName(name="Test movement", summary="One. Two."))
-    if schema is InvestmentMateriality:
-        return FakeResponse(
+    if name == "ClusterName":
+        return fake_response(ClusterName(name="Test movement", summary="One. Two."))
+    if name == "InvestmentMateriality":
+        return fake_response(
             InvestmentMateriality(score=4, verdict="thesis-relevant", rationale="A. B.")
         )
-    if schema is AiTeamMateriality:
-        return FakeResponse(AiTeamMateriality(score=3, verdict="investigate", rationale="A. B."))
-    raise AssertionError(f"unexpected schema {schema}")
+    if name == "AiTeamMateriality":
+        return fake_response(AiTeamMateriality(score=3, verdict="investigate", rationale="A. B."))
+    raise AssertionError(f"unexpected schema {name}")
 
 
 def test_full_pipeline_order_idempotency_and_grounding(conn):
-    api = FakeAnthropic(handler)
+    api = FakeCompletion(handler)
     result = tasks.run_pipeline(conn, LLMCaller(conn, api))
 
     # canonical docs degraded to abstract_only (no e-prints in tmp dir)
@@ -157,14 +157,13 @@ def test_full_pipeline_order_idempotency_and_grounding(conn):
 
 def test_invalid_partition_rejected_and_blob_carried_through(conn):
     def bad_handler(**kw):
-        schema = kw["output_format"]
-        if schema is ClusterSplit:
-            return FakeResponse(
+        if schema_name(kw) == "ClusterSplit":
+            return fake_response(
                 ClusterSplit(groups=[SplitGroup(theme="wrong", member_ids=["9999.00000"])])
             )
         return handler(**kw)
 
-    api = FakeAnthropic(bad_handler)
+    api = FakeCompletion(bad_handler)
     caller = LLMCaller(conn, api)
     tasks.build_canonical_docs(conn)
     tasks.extract_claims(conn, caller)
