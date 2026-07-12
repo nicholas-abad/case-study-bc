@@ -212,7 +212,7 @@ def extract(
         stats = build_canonical_docs(conn)  # no API calls; safe in dry-run
         typer.echo(f"canonical docs: {stats}")
         n_papers = conn.execute("SELECT COUNT(DISTINCT paper_id) c FROM bursts").fetchone()["c"]
-        pending = {
+        done_runs = {
             task: conn.execute(
                 "SELECT COUNT(*) c FROM llm_runs WHERE task=? AND prompt_version=? AND status='ok'",
                 (task, PROMPT_VERSIONS[task]),
@@ -221,11 +221,14 @@ def extract(
         }
         typer.echo(f"DRY RUN — no API calls made. {n_papers} fired papers in scope.")
         typer.echo(f"routing: {ROUTES}")
-        typer.echo(f"already-done runs per task: {pending}")
+        typer.echo(f"already-done runs per task (replayed free on --live): {done_runs}")
         typer.echo(
             f"budget: ${budget.spent_usd(conn):.2f} spent of ${budget.CEILING_USD:.2f} ceiling"
         )
-        typer.echo("re-run with --live to execute (requires ANTHROPIC_API_KEY).")
+        typer.echo(
+            "re-run with --live to execute (needs ANTHROPIC_API_KEY exported, or in"
+            " .env when run via `just extract-live`)."
+        )
         return
 
     from frontier_intel.llm.client import make_live_caller
