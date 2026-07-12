@@ -23,4 +23,17 @@ def connect(db_path: Path | str = DEFAULT_DB_PATH) -> sqlite3.Connection:
     conn.execute("PRAGMA foreign_keys = ON")
     schema = resources.files("frontier_intel.storage").joinpath("schema.sql").read_text()
     conn.executescript(schema)
+    _migrate(conn)
     return conn
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    """Additive column migrations. IF NOT EXISTS covers new tables but not new
+    columns on existing tables; each entry here is (table, column, DDL type)."""
+    for table, column, ddl in [
+        ("llm_runs", "output_json", "TEXT"),
+    ]:
+        cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in cols:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+    conn.commit()

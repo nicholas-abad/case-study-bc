@@ -1,4 +1,10 @@
-"""LLMCaller: two-phase ledger, error taxonomy, crash accounting."""
+"""LLMCaller: two-phase ledger, error taxonomy, crash accounting.
+
+Taxonomy tests use the response SHAPES the real completion endpoint produces
+(truncated JSON with finish_reason=length, empty content with
+content_filter) — review fix C3 established that usage/finish_reason must be
+read before any validation can raise.
+"""
 
 import pytest
 
@@ -38,7 +44,7 @@ def ledger(conn):
     return conn.execute("SELECT * FROM llm_runs ORDER BY id").fetchall()
 
 
-def test_ok_path_records_real_usage_and_cost(conn):
+def test_ok_path_records_usage_cost_and_replayable_output(conn):
     api = FakeCompletion(lambda **kw: fake_response(PARSED))
     parsed, run_id = call(LLMCaller(conn, api))
     assert parsed == PARSED
@@ -49,26 +55,41 @@ def test_ok_path_records_real_usage_and_cost(conn):
     # 1000 in @ $2/M + 200 out @ $10/M (prefix stripped for the price lookup)
     assert row["cost_usd"] == pytest.approx(0.004)
     assert row["price_table_version"] == PRICE_TABLE_VERSION
+    # C2: the paid result is persisted and replayable
+    assert ClaimExtraction.model_validate_json(row["output_json"]) == PARSED
 
 
-def test_refusal_and_truncation_become_error_rows_with_cost(conn):
-    api = FakeCompletion(lambda **kw: fake_response(None, finish_reason="content_filter"))
-    parsed, _ = call(LLMCaller(conn, api))
-    assert parsed is None
-    api2 = FakeCompletion(lambda **kw: fake_response(None, finish_reason="length"))
-    parsed2, _ = call(LLMCaller(conn, api2))
-    assert parsed2 is None
-    rows = ledger(conn)
-    assert [r["error_kind"] for r in rows] == ["refusal", "max_tokens"]
-    assert all(r["status"] == "error" and r["cost_usd"] > 0 for r in rows)
-
-
-def test_invalid_json_content_is_a_schema_error_with_cost(conn):
-    api = FakeCompletion(lambda **kw: fake_response(None, content="not json at all"))
+def test_truncation_is_max_tokens_with_real_usage_not_schema(conn):
+    """C3: a length-stopped response carries PARTIAL JSON; the ledger must
+    record error_kind=max_tokens with real usage/cost — not a schema error
+    billed at the estimate."""
+    api = FakeCompletion(
+        lambda **kw: fake_response(finish_reason="length", content='{"claims": [{"cl')
+    )
     parsed, _ = call(LLMCaller(conn, api))
     assert parsed is None
     row = ledger(conn)[0]
-    assert row["error_kind"] == "schema" and row["cost_usd"] > 0
+    assert row["error_kind"] == "max_tokens"
+    assert row["input_tokens"] == 1000  # usage captured
+    assert row["cost_usd"] == pytest.approx(0.004)  # real cost, not estimate
+
+
+def test_refusal_recorded_with_usage(conn):
+    api = FakeCompletion(lambda **kw: fake_response(finish_reason="content_filter", content=""))
+    parsed, _ = call(LLMCaller(conn, api))
+    assert parsed is None
+    row = ledger(conn)[0]
+    assert row["status"] == "error" and row["error_kind"] == "refusal"
+    assert row["input_tokens"] == 1000 and row["cost_usd"] > 0
+
+
+def test_invalid_json_is_schema_error_with_real_cost(conn):
+    api = FakeCompletion(lambda **kw: fake_response(content="not json at all"))
+    parsed, _ = call(LLMCaller(conn, api))
+    assert parsed is None
+    row = ledger(conn)[0]
+    assert row["error_kind"] == "schema"
+    assert row["cost_usd"] == pytest.approx(0.004)  # usage known, cost real
 
 
 def test_client_side_validation_enforces_stripped_constraints(conn):
@@ -77,7 +98,7 @@ def test_client_side_validation_enforces_stripped_constraints(conn):
     from frontier_intel.extraction.schemas import InvestmentMateriality
 
     bad = '{"score": 9, "verdict": "watch", "rationale": "x"}'  # score > 5
-    api = FakeCompletion(lambda **kw: fake_response(None, content=bad))
+    api = FakeCompletion(lambda **kw: fake_response(content=bad))
     parsed, _ = call(LLMCaller(conn, api), schema=InvestmentMateriality)
     assert parsed is None
     assert ledger(conn)[0]["error_kind"] == "schema"
@@ -111,19 +132,24 @@ def test_budget_kill_switch_fires_before_the_call(conn):
     assert len(ledger(conn)) == 1  # and no new pending row
 
 
-def test_request_shape_sanitized_and_param_free(conn):
-    api = FakeCompletion(lambda **kw: fake_response(PARSED))
-    call(LLMCaller(conn, api))
-    sent = api.calls[0]
-    assert "temperature" not in sent and "top_p" not in sent and "top_k" not in sent
-    rf = sent["response_format"]
-    assert rf["type"] == "json_schema"
-    assert rf["json_schema"]["name"] == "ClaimExtraction"
-    # the sanitizer ran: no constraint keys anywhere in the wire schema
+def test_request_shape_sanitized_schema_and_thinking_policy(conn):
     import json
 
-    wire = json.dumps(rf)
-    for key in ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"):
-        assert f'"{key}"' not in wire
-    assert sent["num_retries"] == 2
-    assert sent["messages"][0]["role"] == "system"
+    api = FakeCompletion(lambda **kw: fake_response(PARSED))
+    caller = LLMCaller(conn, api)
+    call(caller)  # anthropic/claude-sonnet-5
+    call(caller, model="anthropic/claude-opus-4-8", subject_id="2401.00002")
+    sonnet, opus = api.calls
+    for sent in (sonnet, opus):
+        assert "temperature" not in sent and "top_p" not in sent and "top_k" not in sent
+        rf = sent["response_format"]
+        assert rf["type"] == "json_schema"
+        assert rf["json_schema"]["name"] == "ClaimExtraction"
+        wire = json.dumps(rf)
+        for key in ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"):
+            assert f'"{key}"' not in wire  # the sanitizer ran
+        assert sent["num_retries"] == 2
+        assert sent["messages"][0]["role"] == "system"
+    # thinking: explicitly disabled where omission means adaptive-on
+    assert sonnet["thinking"] == {"type": "disabled"}
+    assert "thinking" not in opus  # omission already means off on opus-4-8

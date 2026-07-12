@@ -14,6 +14,8 @@ PRICE_TABLE_VERSION = "2026-06-24"
 
 # model -> (input $/MTok, output $/MTok)
 # sonnet-5 is at introductory pricing ($2/$10) through 2026-08-31; we book at
+# the intro rate — REVISIT THIS ROW after 2026-08-31 or post-intro runs
+# under-book by 33% against the ceiling (raw usage is stored; recomputable).
 # the intro rate because that is what invoices will show during this project.
 PRICES: dict[str, tuple[float, float]] = {
     "claude-haiku-4-5": (1.00, 5.00),

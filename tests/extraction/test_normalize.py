@@ -1,6 +1,7 @@
 """LaTeX -> canonical text: the B1 contract's foundation."""
 
-from frontier_intel.extraction.normalize import match_normalize, normalize_latex
+from frontier_intel.extraction.grounding import match_normalize
+from frontier_intel.extraction.normalize import normalize_latex
 
 
 def test_strips_comments_but_not_escaped_percent():

@@ -15,12 +15,20 @@ litellm==1.92.0 before adoption):
   * tests/llm/test_litellm_contract.py round-trips every task schema
     through LiteLLM's real transformation — the gate for version bumps.
 
-Call protocol (review fix M1):
+Call protocol (review fixes M1/C2/C3):
   1. budget.check() — raises before any money moves;
   2. a 'pending' llm_runs row with the pre-call estimate is COMMITTED before
      the request, so a crash after the API returns never loses spend;
-  3. the row is updated to ok/error with real usage, computed cost,
-     response id, then committed.
+  3. usage and finish_reason are read BEFORE any JSON validation — a
+     truncated response is a 'max_tokens' error row with real usage/cost,
+     never a mislabeled 'schema' row billed at the estimate;
+  4. on success the parsed output is persisted on the ledger row
+     (output_json) — paid results are replayable, never lost;
+  5. every ledger write is its own committed transaction.
+
+Thinking is explicitly disabled on models where omission means adaptive-on
+(sonnet-5): everything here is schema-constrained work with bounded outputs,
+and thinking tokens would share max_tokens with the JSON and blow estimates.
 
 No hand-rolled retry loop (num_retries=2 delegated to LiteLLM). No sampling
 params — current models reject temperature/top_p. Live mode is an explicit
@@ -52,6 +60,11 @@ NUM_RETRIES = 2
 # OpenAI-style finish_reason -> our ledger error_kind. Anything not listed
 # (and not "stop"/"tool_calls") is recorded verbatim for triage.
 _FINISH_ERRORS = {"length": "max_tokens", "content_filter": "refusal", "refusal": "refusal"}
+
+# Models where an omitted `thinking` param means adaptive-ON (billed as
+# output, shares max_tokens with the JSON). Explicitly off for those;
+# LiteLLM passes the provider-specific param through.
+DISABLE_THINKING_MODELS = frozenset({"anthropic/claude-sonnet-5"})
 
 
 def _now() -> str:
@@ -112,17 +125,21 @@ class LLMCaller:
 
         import litellm  # heavyweight import kept out of module import time
 
+        kwargs: dict[str, Any] = {
+            "model": model,
+            "max_tokens": max_tokens,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user_text},
+            ],
+            "response_format": response_format_for(schema),
+            "num_retries": NUM_RETRIES,
+        }
+        if model in DISABLE_THINKING_MODELS:
+            kwargs["thinking"] = {"type": "disabled"}
+
         try:
-            resp = self._completion(
-                model=model,
-                max_tokens=max_tokens,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": user_text},
-                ],
-                response_format=response_format_for(schema),
-                num_retries=NUM_RETRIES,
-            )
+            resp = self._completion(**kwargs)
         except litellm.exceptions.APIConnectionError:
             self._finish(run_id, status="error", error_kind="connection")
             logger.error("%s %s: connection error", task, subject_id)
@@ -133,6 +150,7 @@ class LLMCaller:
             logger.error("%s %s: API error %s", task, subject_id, status)
             return None, run_id
 
+        # Usage and finish_reason FIRST — before any validation can raise (C3).
         fields = _usage_fields(resp)
         real_cost = cost_usd(model, **fields)
         response_id = getattr(resp, "id", None)
@@ -147,6 +165,7 @@ class LLMCaller:
                 request_id=response_id,
                 **fields,
             )
+            logger.error("%s %s: finish_reason=%s", task, subject_id, finish)
             return None, run_id
 
         content = resp.choices[0].message.content
@@ -166,7 +185,14 @@ class LLMCaller:
             logger.error("%s %s: schema validation failed", task, subject_id)
             return None, run_id
 
-        self._finish(run_id, status="ok", cost=real_cost, request_id=response_id, **fields)
+        self._finish(
+            run_id,
+            status="ok",
+            cost=real_cost,
+            request_id=response_id,
+            output_json=parsed.model_dump_json(),
+            **fields,
+        )
         return parsed, run_id
 
     def _finish(
@@ -177,13 +203,14 @@ class LLMCaller:
         error_kind: str | None = None,
         cost: float | None = None,
         request_id: str | None = None,
+        output_json: str | None = None,
         input_tokens: int = 0,
         output_tokens: int = 0,
         cache_creation_input_tokens: int = 0,
         cache_read_input_tokens: int = 0,
     ) -> None:
         self._conn.execute(
-            """UPDATE llm_runs SET status=?, error_kind=?, request_id=?,
+            """UPDATE llm_runs SET status=?, error_kind=?, request_id=?, output_json=?,
                input_tokens=?, output_tokens=?, cache_creation_input_tokens=?,
                cache_read_input_tokens=?,
                cost_usd=COALESCE(?, cost_usd), updated_at=?
@@ -192,6 +219,7 @@ class LLMCaller:
                 status,
                 error_kind,
                 request_id,
+                output_json,
                 input_tokens,
                 output_tokens,
                 cache_creation_input_tokens,

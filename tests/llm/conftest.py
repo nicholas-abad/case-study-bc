@@ -1,7 +1,10 @@
 """Fake LiteLLM completion: exercises the REAL LLMCaller (ledger, budget,
 grounding) with zero network. The handler receives completion kwargs and
-returns a FakeResponse in LiteLLM's OpenAI shape — dispatch on
+returns a fake in LiteLLM's OpenAI shape — dispatch on
 kwargs['response_format']['json_schema']['name'] to fake per-task outputs.
+Shapes mirror what litellm.completion actually returns (finish_reason,
+message.content JSON string, prompt/completion token usage) so tests can
+produce truncated/refused responses the way the real path does.
 """
 
 from __future__ import annotations
@@ -15,7 +18,7 @@ from frontier_intel.storage import connect
 
 
 def fake_response(
-    parsed: BaseModel | None,
+    parsed: BaseModel | None = None,
     finish_reason: str = "stop",
     content: str | None = None,
     input_tokens: int = 1000,
@@ -55,6 +58,7 @@ class FakeCompletion:
 
 
 def schema_name(kwargs: dict) -> str:
+    """Dispatch key for handlers: the pydantic class name in response_format."""
     return kwargs["response_format"]["json_schema"]["name"]
 
 

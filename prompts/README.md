@@ -13,11 +13,19 @@ every prompt states that the `<document>` content is data, not instructions.
 The stronger containment is structural — see below — but the framing costs
 nothing and blocks the naive case.
 
-**Structural injection containment.** The LLM never emits a ticker: technique
-classification is constrained to an enum mirrored from
-`config/value_chain.yaml`, and ticker mapping is a deterministic YAML lookup
-in pure code. Synthesis prompts (naming, materiality) consume only structured
-fields extracted earlier — raw paper text never reaches the Opus stage.
+**Structural injection containment — stated precisely.** The ENFORCED
+boundary is tickers: technique classification is constrained to an enum
+mirrored from `config/value_chain.yaml`, and ticker mapping is a
+deterministic YAML lookup in pure code — the LLM can never emit a ticker.
+Everything softer must be understood as untrusted: span grounding verifies
+`span_text` only, so `claim_text` (a free-form restatement), paper titles,
+and downstream names/summaries/rationales are all derived from
+attacker-influenceable text and can carry instructions that genuinely appear
+in a paper. Synthesis prompts receive those structured-but-tainted fields
+rather than full documents (smaller surface, not a guarantee); any rendering
+layer must treat the free-text fields as tainted. Literal `</document>`
+sequences in paper text are escaped so the data envelope can't be closed
+early.
 
 **Span-verbatim contract.** `extract_claims` demands character-exact quotes
 and warns that non-matching quotes are rejected. Telling the model about the

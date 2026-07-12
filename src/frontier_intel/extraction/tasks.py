@@ -6,12 +6,24 @@ Ordering contract (review fix B2) — enforced by run_pipeline():
         -> (new clustering run) -> names -> materiality
 
 Materiality is only ever scored against the post-split cluster run; the
-32-paper dense component is split BEFORE anything investor-facing consumes
-cluster identity.
+dense component is split BEFORE anything investor-facing consumes cluster
+identity.
 
-Idempotency = money (review fix M2): every task checks for an existing 'ok'
-run on its natural key (task, subject_id, prompt_version) and skips. Bumping
-a prompt version is the intentional-respend switch.
+Idempotency = money (review fixes M2/C2/C4): every task first looks for an
+'ok' ledger row on its natural key (task, subject_id, prompt_version) and
+REPLAYS the stored output_json instead of calling the API. Output-table
+writes are INSERT OR IGNORE, so replay also self-heals a crash that landed
+between the ledger ok-commit and the output commit — paid results are never
+lost and never re-bought. Bumping a prompt version is the intentional-
+respend switch, and it applies to the cluster split too.
+
+Injection posture (review fix C5 — stated precisely): the ENFORCED boundary
+is tickers — the LLM emits enum keys only; tickers come from a pure YAML
+lookup. Free-text LLM fields (claim_text, cluster names/summaries,
+rationales) are derived from untrusted paper text, are NOT verified by span
+grounding (which checks span_text only), and must be treated as tainted by
+any rendering layer. Titles fed to split/name prompts are likewise raw
+author-controlled metadata.
 """
 
 from __future__ import annotations
@@ -20,9 +32,12 @@ import hashlib
 import json
 import logging
 import sqlite3
+import unicodedata
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+
+from pydantic import BaseModel
 
 from frontier_intel.extraction.grounding import ground_span
 from frontier_intel.extraction.normalize import NORMALIZER_VERSION
@@ -65,17 +80,44 @@ def load_prompt(task: str) -> str:
     return (PROMPT_DIR / f"{task}_{PROMPT_VERSIONS[task]}.txt").read_text()
 
 
-def _done(conn: sqlite3.Connection, task: str, subject_id: str) -> bool:
+def _doc(text: str) -> str:
+    # A paper containing a literal closing tag must not escape the envelope.
+    return "<document>\n" + text.replace("</document>", "<\\/document>") + "\n</document>"
+
+
+def _replay_or_call(
+    conn: sqlite3.Connection,
+    caller: LLMCaller,
+    *,
+    task: str,
+    subject_id: str,
+    schema: type[BaseModel],
+    system: str,
+    user_text: str,
+    max_tokens: int = 2048,
+    est_output_tokens: int = 600,
+) -> tuple[BaseModel | None, int, bool]:
+    """(parsed, run_id, replayed). Replays a stored 'ok' output for the
+    natural key instead of re-spending; calls the API otherwise."""
     row = conn.execute(
-        "SELECT 1 FROM llm_runs WHERE task=? AND subject_id=? AND prompt_version=?"
-        " AND status='ok' LIMIT 1",
+        "SELECT id, output_json FROM llm_runs WHERE task=? AND subject_id=?"
+        " AND prompt_version=? AND status='ok' AND output_json IS NOT NULL LIMIT 1",
         (task, subject_id, PROMPT_VERSIONS[task]),
     ).fetchone()
-    return row is not None
-
-
-def _doc(text: str) -> str:
-    return f"<document>\n{text}\n</document>"
+    if row is not None:
+        return schema.model_validate_json(row["output_json"]), row["id"], True
+    parsed, run_id = caller.call(
+        task=task,
+        subject_id=subject_id,
+        model=model_for(task),
+        prompt_version=PROMPT_VERSIONS[task],
+        system=system,
+        user_text=user_text,
+        schema=schema,
+        max_tokens=max_tokens,
+        est_output_tokens=est_output_tokens,
+    )
+    return parsed, run_id, False
 
 
 # ------------------------------------------------------------- canonical docs
@@ -84,6 +126,8 @@ def build_canonical_docs(conn: sqlite3.Connection) -> dict[str, int]:
 
     No HTTP: reads the immutable blobs fetched by scripts/fetch_fired_eprints.
     Papers without a usable e-print degrade to abstract_only (review fix M3).
+    The skip-check verifies the FILE exists, not just the DB row, so a wiped
+    data/canonical/ re-materializes (canonical text is deterministic).
     """
     from frontier_intel.ingestion.arxiv.client import decode_eprint
 
@@ -95,10 +139,12 @@ def build_canonical_docs(conn: sqlite3.Connection) -> dict[str, int]:
     ).fetchall()
     for r in fired:
         pid, db_abstract = r["paper_id"], r["abstract"] or ""
-        if conn.execute(
+        out = CANONICAL_DIR / f"{pid.replace('/', '_')}.v{NORMALIZER_VERSION}.txt"
+        existing = conn.execute(
             "SELECT 1 FROM canonical_docs WHERE paper_id=? AND normalizer_version=?",
             (pid, NORMALIZER_VERSION),
-        ).fetchone():
+        ).fetchone()
+        if existing and out.exists():
             stats["skipped_existing"] += 1
             continue
         blob_path = EPRINT_DIR / f"{pid.replace('/', '_')}.eprint"
@@ -118,8 +164,10 @@ def build_canonical_docs(conn: sqlite3.Connection) -> dict[str, int]:
         else:
             stats["no_text"] += 1
             continue
+        # NFKC at build time: the grounding matcher is deliberately
+        # map-preserving and does NOT normalize unicode (see grounding.py).
+        text = unicodedata.normalize("NFKC", text)
         content_hash = hashlib.sha256(text.encode()).hexdigest()
-        out = CANONICAL_DIR / f"{pid.replace('/', '_')}.v{NORMALIZER_VERSION}.txt"
         out.write_text(text)
         conn.execute(
             """INSERT OR IGNORE INTO canonical_docs
@@ -141,42 +189,53 @@ def _canonical(conn: sqlite3.Connection, paper_id: str) -> tuple[str, str] | Non
     ).fetchone()
     if row is None:
         return None
-    return Path(row["payload_path"]).read_text(), row["content_hash"]
+    path = Path(row["payload_path"])
+    if not path.exists():
+        logger.warning("canonical doc missing on disk: %s (re-run build)", path)
+        return None
+    return path.read_text(), row["content_hash"]
 
 
 # -------------------------------------------------------------------- claims
 def extract_claims(conn: sqlite3.Connection, caller: LLMCaller) -> dict[str, int]:
     task = "extract_claims"
     system = load_prompt(task)
-    stats = {"papers": 0, "skipped": 0, "grounded": 0, "rejected": 0, "failed": 0}
+    stats = {
+        "papers": 0,
+        "replayed": 0,
+        "no_doc": 0,
+        "grounded": 0,
+        "rejected": 0,
+        "duplicate_dropped": 0,
+        "failed": 0,
+    }
+    version = PROMPT_VERSIONS[task]
     for r in conn.execute("SELECT DISTINCT paper_id FROM bursts ORDER BY paper_id"):
         pid = r["paper_id"]
-        if _done(conn, task, pid):
-            stats["skipped"] += 1
-            continue
         doc = _canonical(conn, pid)
         if doc is None:
+            stats["no_doc"] += 1
             continue
         text, doc_hash = doc
-        parsed, run_id = caller.call(
+        parsed, run_id, replayed = _replay_or_call(
+            conn,
+            caller,
             task=task,
             subject_id=pid,
-            model=model_for(task),
-            prompt_version=PROMPT_VERSIONS[task],
+            schema=ClaimExtraction,
             system=system,
             user_text=_doc(text),
-            schema=ClaimExtraction,
             max_tokens=2048,
             est_output_tokens=800,
         )
         if parsed is None:
             stats["failed"] += 1
             continue
-        stats["papers"] += 1
+        stats["replayed" if replayed else "papers"] += 1
         now = _now()
         for claim in parsed.claims:
             g = ground_span(claim.span_text, text)
-            conn.execute(
+            cur = conn.execute(
                 """INSERT OR IGNORE INTO claims
                    (paper_id, run_id, prompt_version, claim_type, claim_text,
                     span_text, span_start, span_end, source_doc_hash, grounded,
@@ -185,7 +244,7 @@ def extract_claims(conn: sqlite3.Connection, caller: LLMCaller) -> dict[str, int
                 (
                     pid,
                     run_id,
-                    PROMPT_VERSIONS[task],
+                    version,
                     claim.claim_type,
                     claim.claim_text,
                     claim.span_text,
@@ -197,42 +256,78 @@ def extract_claims(conn: sqlite3.Connection, caller: LLMCaller) -> dict[str, int
                     now,
                 ),
             )
-            stats["grounded" if g.grounded else "rejected"] += 1
+            if cur.rowcount == 0:
+                # replays re-insert existing rows (expected); on a FRESH call
+                # a zero rowcount means the UNIQUE key silently merged two
+                # model outputs — count that, it skews the metrics (S6)
+                if not replayed:
+                    stats["duplicate_dropped"] += 1
+            else:
+                stats["grounded" if g.grounded else "rejected"] += 1
         conn.commit()
     return stats
+
+
+def _sample_claims(
+    conn: sqlite3.Connection, members: list[str], limit: int, with_type: bool = False
+) -> list[str]:
+    """Grounded claims spread ROUND-ROBIN across member papers (S5: ORDER BY
+    id LIMIT n would source all evidence from alphabetically-first papers)."""
+    version = PROMPT_VERSIONS["extract_claims"]
+    by_paper: dict[str, list[sqlite3.Row]] = {}
+    rows = conn.execute(
+        f"""SELECT paper_id, claim_type, claim_text FROM claims
+            WHERE grounded=1 AND prompt_version=?
+              AND paper_id IN ({",".join("?" * len(members))})
+            ORDER BY paper_id, id""",
+        (version, *members),
+    ).fetchall()
+    for row in rows:
+        by_paper.setdefault(row["paper_id"], []).append(row)
+    out: list[str] = []
+    depth = 0
+    while len(out) < limit:
+        found = False
+        for pid in sorted(by_paper):
+            claims = by_paper[pid]
+            if depth < len(claims) and len(out) < limit:
+                c = claims[depth]
+                out.append(
+                    f"- [{c['claim_type']}] {c['claim_text']}"
+                    if with_type
+                    else f"- {c['claim_text']}"
+                )
+                found = True
+        if not found:
+            break
+        depth += 1
+    return out
 
 
 # ---------------------------------------------------------------- techniques
 def classify_techniques(conn: sqlite3.Connection, caller: LLMCaller) -> dict[str, int]:
     task = "classify_technique"
     system = load_prompt(task)
-    stats = {"classified": 0, "skipped": 0, "failed": 0}
+    stats = {"classified": 0, "replayed": 0, "failed": 0}
+    version = PROMPT_VERSIONS[task]
     for r in conn.execute(
         """SELECT DISTINCT b.paper_id, p.title, p.abstract FROM bursts b
            LEFT JOIN papers p ON p.arxiv_id = b.paper_id ORDER BY b.paper_id"""
     ):
         pid = r["paper_id"]
-        if _done(conn, task, pid):
-            stats["skipped"] += 1
-            continue
-        claims = conn.execute(
-            "SELECT claim_type, claim_text FROM claims WHERE paper_id=? AND grounded=1"
-            " ORDER BY id LIMIT 6",
-            (pid,),
-        ).fetchall()
-        claim_lines = "\n".join(f"- [{c['claim_type']}] {c['claim_text']}" for c in claims)
+        claim_lines = "\n".join(_sample_claims(conn, [pid], 6, with_type=True))
         body = (
             f"TITLE: {r['title'] or pid}\n\nABSTRACT: {r['abstract'] or '(none)'}\n\n"
             f"EXTRACTED CLAIMS:\n{claim_lines or '(none)'}"
         )
-        parsed, run_id = caller.call(
+        parsed, run_id, replayed = _replay_or_call(
+            conn,
+            caller,
             task=task,
             subject_id=pid,
-            model=model_for(task),
-            prompt_version=PROMPT_VERSIONS[task],
+            schema=TechniqueClassification,
             system=system,
             user_text=_doc(body),
-            schema=TechniqueClassification,
             max_tokens=512,
             est_output_tokens=150,
         )
@@ -244,18 +339,10 @@ def classify_techniques(conn: sqlite3.Connection, caller: LLMCaller) -> dict[str
                (paper_id, prompt_version, run_id, technique, confidence, rationale,
                 observed_at)
                VALUES (?, ?, ?, ?, ?, ?, ?)""",
-            (
-                pid,
-                PROMPT_VERSIONS[task],
-                run_id,
-                parsed.technique,
-                parsed.confidence,
-                parsed.rationale,
-                _now(),
-            ),
+            (pid, version, run_id, parsed.technique, parsed.confidence, parsed.rationale, _now()),
         )
         conn.commit()
-        stats["classified"] += 1
+        stats["replayed" if replayed else "classified"] += 1
     return stats
 
 
@@ -281,7 +368,8 @@ def _clusters(conn: sqlite3.Connection, run_at: str) -> dict[str, list[str]]:
 
 def _technique_of(conn: sqlite3.Connection, paper_id: str) -> str:
     row = conn.execute(
-        "SELECT technique FROM paper_techniques WHERE paper_id=?", (paper_id,)
+        "SELECT technique FROM paper_techniques WHERE paper_id=? AND prompt_version=?",
+        (paper_id, PROMPT_VERSIONS["classify_technique"]),
     ).fetchone()
     return row["technique"] if row else "unclassified"
 
@@ -293,22 +381,33 @@ def _title_of(conn: sqlite3.Connection, paper_id: str) -> str:
 
 def split_dense_clusters(conn: sqlite3.Connection, caller: LLMCaller) -> str:
     """Split oversize clusters; write the POST-split set as a NEW clustering
-    run (method='llm-split') and return its run_at. Small clusters are copied
-    through unchanged, so the new run is a complete cluster set."""
+    run (method='llm-split') and return its run_at.
+
+    Contract (review fix C4): each oversize cluster's split is its own
+    ledger-keyed call — replayed free on retry. The run marker (keyed on
+    parent AND prompt_version) is written only when EVERY oversize cluster
+    split validly; otherwise nothing is persisted and a RuntimeError names
+    the failures — a re-run replays the successes and re-pays only the
+    failures. A rejected (non-partition) output is a 'rejected' ledger row
+    and is retried on the next run.
+    """
     task = "split_cluster"
     system = load_prompt(task)
+    version = PROMPT_VERSIONS[task]
     parent = _latest_parent_run(conn)
     if parent is None:
         raise RuntimeError("no clustering run to split — run `fi detect` first")
     existing = conn.execute(
-        "SELECT run_at FROM cluster_runs WHERE method='llm-split' AND parent_run_at=?",
-        (parent,),
+        """SELECT run_at FROM cluster_runs WHERE method='llm-split' AND parent_run_at=?
+           AND json_extract(detail, '$.prompt_version')=?""",
+        (parent, version),
     ).fetchone()
-    if existing:  # idempotency: a split of this parent already exists
+    if existing:  # idempotency: this parent already split under this prompt
         return existing["run_at"]
+
     parent_clusters = _clusters(conn, parent)
-    new_run = _now()
     new_memberships: dict[str, list[str]] = {}
+    failures: list[str] = []
 
     for key, members in parent_clusters.items():
         if len(members) <= SPLIT_THRESHOLD:
@@ -318,40 +417,48 @@ def split_dense_clusters(conn: sqlite3.Connection, caller: LLMCaller) -> str:
             f"- id={m} | technique={_technique_of(conn, m)} | title={_title_of(conn, m)}"
             for m in members
         )
-        parsed, run_id = caller.call(
+        parsed, run_id, _ = _replay_or_call(
+            conn,
+            caller,
             task=task,
             subject_id=f"{parent}/{key}",
-            model=model_for(task),
-            prompt_version=PROMPT_VERSIONS[task],
+            schema=ClusterSplit,
             system=system,
             user_text=_doc(lines),
-            schema=ClusterSplit,
             max_tokens=2048,
             est_output_tokens=700,
         )
-        valid = False
-        if parsed is not None:
-            returned = [pid for g in parsed.groups for pid in g.member_ids]
-            valid = sorted(returned) == sorted(members)
-            if not valid:
-                conn.execute(
-                    "UPDATE llm_runs SET status='rejected', error_kind='invalid_partition'"
-                    " WHERE id=?",
-                    (run_id,),
-                )
-                conn.commit()
-                logger.error("split of %s rejected: not a partition of the input", key)
-        if parsed is not None and valid:
-            for g in parsed.groups:
-                gkey = min(g.member_ids)
-                new_memberships[gkey] = sorted(g.member_ids)
-        else:
-            new_memberships[key] = members  # degrade: carry the blob, flagged below
+        if parsed is None:
+            failures.append(f"{key}: call failed")
+            continue
+        returned = [pid for g in parsed.groups for pid in g.member_ids]
+        if sorted(returned) != sorted(members):
+            conn.execute(
+                "UPDATE llm_runs SET status='rejected', error_kind='invalid_partition',"
+                " output_json=NULL WHERE id=?",
+                (run_id,),
+            )
+            conn.commit()
+            failures.append(f"{key}: invalid partition")
+            continue
+        for g in parsed.groups:
+            new_memberships[min(g.member_ids)] = sorted(g.member_ids)
 
+    if failures:
+        raise RuntimeError(
+            "cluster split incomplete — nothing persisted; re-run replays successes"
+            f" free and retries: {'; '.join(failures)}"
+        )
+
+    new_run = _now()
     conn.execute(
         """INSERT OR IGNORE INTO cluster_runs (run_at, method, parent_run_at, detail)
            VALUES (?, 'llm-split', ?, ?)""",
-        (new_run, parent, json.dumps({"split_threshold": SPLIT_THRESHOLD})),
+        (
+            new_run,
+            parent,
+            json.dumps({"split_threshold": SPLIT_THRESHOLD, "prompt_version": version}),
+        ),
     )
     for key, members in new_memberships.items():
         for pid in members:
@@ -367,31 +474,21 @@ def split_dense_clusters(conn: sqlite3.Connection, caller: LLMCaller) -> str:
 def name_clusters(conn: sqlite3.Connection, caller: LLMCaller, run_at: str) -> dict[str, int]:
     task = "name_cluster"
     system = load_prompt(task)
-    stats = {"named": 0, "skipped": 0, "failed": 0}
+    stats = {"named": 0, "replayed": 0, "failed": 0}
     for key, members in _clusters(conn, run_at).items():
-        subject = f"{run_at}/{key}"
-        if _done(conn, task, subject):
-            stats["skipped"] += 1
-            continue
-        claims = conn.execute(
-            f"""SELECT claim_text FROM claims
-                WHERE grounded=1 AND paper_id IN ({",".join("?" * len(members))})
-                ORDER BY id LIMIT 10""",
-            members,
-        ).fetchall()
         lines = "\n".join(
             f"- {_title_of(conn, m)} [technique={_technique_of(conn, m)}]" for m in members
         )
-        claim_lines = "\n".join(f"- {c['claim_text']}" for c in claims)
+        claim_lines = "\n".join(_sample_claims(conn, members, 10))
         body = f"PAPERS:\n{lines}\n\nSAMPLE CLAIMS:\n{claim_lines or '(none)'}"
-        parsed, run_id = caller.call(
+        parsed, run_id, replayed = _replay_or_call(
+            conn,
+            caller,
             task=task,
-            subject_id=subject,
-            model=model_for(task),
-            prompt_version=PROMPT_VERSIONS[task],
+            subject_id=f"{run_at}/{key}",
+            schema=ClusterName,
             system=system,
             user_text=_doc(body),
-            schema=ClusterName,
             max_tokens=512,
             est_output_tokens=120,
         )
@@ -405,34 +502,33 @@ def name_clusters(conn: sqlite3.Connection, caller: LLMCaller, run_at: str) -> d
             (run_at, key, PROMPT_VERSIONS[task], run_id, parsed.name, parsed.summary, _now()),
         )
         conn.commit()
-        stats["named"] += 1
+        stats["replayed" if replayed else "named"] += 1
     return stats
 
 
 def score_materiality(conn: sqlite3.Connection, caller: LLMCaller, run_at: str) -> dict[str, int]:
-    """Per post-split cluster x persona. Consumes ONLY structured fields —
-    raw paper text never reaches this stage (injection containment M6)."""
+    """Per post-split cluster x persona. Consumes structured fields —
+    grounded claim_text, technique labels, YAML value-chain data, and titles.
+    NOTE (C5): claim_text and names are LLM-derived free text from untrusted
+    papers; the enforced boundary is tickers (enum + pure lookup), and the
+    rendering layer must treat these strings as tainted."""
     families = load_value_chain()
-    stats = {"scored": 0, "skipped": 0, "failed": 0}
+    stats = {"scored": 0, "replayed": 0, "failed": 0}
     personas = {
         "materiality_investment": InvestmentMateriality,
         "materiality_ai_team": AiTeamMateriality,
     }
+    name_version = PROMPT_VERSIONS["name_cluster"]
     for key, members in _clusters(conn, run_at).items():
         name_row = conn.execute(
-            "SELECT name, summary FROM cluster_names WHERE run_at=? AND cluster_key=?",
-            (run_at, key),
+            "SELECT name, summary FROM cluster_names"
+            " WHERE run_at=? AND cluster_key=? AND prompt_version=?",
+            (run_at, key, name_version),
         ).fetchone()
         techniques = Counter(_technique_of(conn, m) for m in members)
         dominant = techniques.most_common(1)[0][0]
         fam = families.get(dominant)
-        claims = conn.execute(
-            f"""SELECT claim_type, claim_text FROM claims
-                WHERE grounded=1 AND paper_id IN ({",".join("?" * len(members))})
-                ORDER BY id LIMIT 12""",
-            members,
-        ).fetchall()
-        claim_lines = "\n".join(f"- [{c['claim_type']}] {c['claim_text']}" for c in claims)
+        claim_lines = "\n".join(_sample_claims(conn, members, 12, with_type=True))
         fam_block = (
             f"VALUE CHAIN: accrues={fam.value_accrues} direction={fam.direction}\n"
             f"FAMILY THESIS: {fam.thesis}"
@@ -446,18 +542,14 @@ def score_materiality(conn: sqlite3.Connection, caller: LLMCaller, run_at: str) 
             f"GROUNDED CLAIMS:\n{claim_lines or '(none)'}"
         )
         for task, schema in personas.items():
-            subject = f"{run_at}/{key}"
-            if _done(conn, task, subject):
-                stats["skipped"] += 1
-                continue
-            parsed, run_id = caller.call(
+            parsed, run_id, replayed = _replay_or_call(
+                conn,
+                caller,
                 task=task,
-                subject_id=subject,
-                model=model_for(task),
-                prompt_version=PROMPT_VERSIONS[task],
+                subject_id=f"{run_at}/{key}",
+                schema=schema,
                 system=load_prompt(task),
                 user_text=_doc(body),
-                schema=schema,
                 max_tokens=512,
                 est_output_tokens=150,
             )
@@ -483,13 +575,14 @@ def score_materiality(conn: sqlite3.Connection, caller: LLMCaller, run_at: str) 
                 ),
             )
             conn.commit()
-            stats["scored"] += 1
+            stats["replayed" if replayed else "scored"] += 1
     return stats
 
 
 # ------------------------------------------------------------------ pipeline
 def run_pipeline(conn: sqlite3.Connection, caller: LLMCaller) -> dict:
-    """The full ordered pipeline (B2). Idempotent end to end."""
+    """The full ordered pipeline (B2). Idempotent end to end: re-runs replay
+    stored outputs and never re-spend on completed work."""
     out: dict = {}
     out["canonical"] = build_canonical_docs(conn)
     out["claims"] = extract_claims(conn, caller)

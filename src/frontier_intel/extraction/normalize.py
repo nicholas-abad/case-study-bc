@@ -139,22 +139,3 @@ def normalize_latex(text: str) -> str:
     text = text.replace("{", "").replace("}", "")
     text = unicodedata.normalize("NFKC", text)
     return _WS_RE.sub(" ", text).strip()
-
-
-def match_normalize(text: str) -> str:
-    """Light second normalization applied to BOTH sides at span-match time.
-
-    LLMs re-wrap lines and unify quotes/dashes even when quoting verbatim;
-    this absorbs exactly that class of difference and nothing more.
-    """
-    text = unicodedata.normalize("NFKC", text)
-    for src, dst in (
-        ("“", '"'),
-        ("”", '"'),
-        ("‘", "'"),
-        ("’", "'"),
-        ("—", "-"),
-        ("–", "-"),
-    ):
-        text = text.replace(src, dst)
-    return _WS_RE.sub(" ", text).strip()

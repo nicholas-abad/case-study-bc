@@ -265,6 +265,11 @@ CREATE TABLE IF NOT EXISTS llm_runs (
     cost_usd     REAL,                        -- computed; recomputable from raw fields
     price_table_version TEXT,
     error_kind   TEXT,                        -- refusal | max_tokens | schema | http | ...
+    output_json  TEXT,                        -- parsed output persisted on 'ok': paid
+                                              -- results are replayable, so a crash between
+                                              -- the ok-commit and the output-table commit
+                                              -- never loses them (review fix C2), and
+                                              -- re-runs replay instead of re-spending (C4)
     created_at   TEXT NOT NULL,
     updated_at   TEXT
 );
@@ -321,7 +326,7 @@ CREATE TABLE IF NOT EXISTS paper_techniques (
 -- burst_clusters rows under a new run_at; this table records lineage.
 CREATE TABLE IF NOT EXISTS cluster_runs (
     run_at       TEXT PRIMARY KEY,
-    method       TEXT NOT NULL,               -- co-citation | llm-split
+    method       TEXT NOT NULL,               -- llm-split (co-citation runs predate this table and are unmarked)
     parent_run_at TEXT,                       -- the run this one refines
     detail       TEXT
 );
