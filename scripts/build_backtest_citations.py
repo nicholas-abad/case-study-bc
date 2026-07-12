@@ -68,18 +68,29 @@ def resolve_v1_dates(conn) -> None:
     if not pending:
         return
     client = ArxivClient()
+    # Sustained id_list bursts at 3s tripped the export API's limiter (429s,
+    # circuit open). 10s between batches keeps us under it; the script is
+    # loop-resumable — every batch commits, only NULLs are re-attempted.
+    client.throttle.min_interval = 10.0
+    resolved = 0
     try:
-        entries = client.fetch_by_ids(pending)
+        for i in range(0, len(pending), 100):
+            batch = pending[i : i + 100]
+            entries = client.fetch_by_ids(batch)
+            for entry in entries:
+                cur = conn.execute(
+                    "UPDATE backtest_citations SET citing_v1_date = ? WHERE citing_arxiv_id = ?",
+                    (entry.published_at, entry.arxiv_id),
+                )
+                resolved += 1 if cur.rowcount else 0
+            conn.commit()
+            if client.throttle.circuit_open:
+                print(f"[resolve] circuit open after batch {i // 100} — resume later")
+                break
+            if (i // 100) % 10 == 9:
+                print(f"[resolve] {i + 100}/{len(pending)} attempted, {resolved} resolved")
     finally:
         client.close()
-    resolved = 0
-    for entry in entries:
-        cur = conn.execute(
-            "UPDATE backtest_citations SET citing_v1_date = ? WHERE citing_arxiv_id = ?",
-            (entry.published_at, entry.arxiv_id),
-        )
-        resolved += 1 if cur.rowcount else 0
-    conn.commit()
     unresolved = conn.execute(
         "SELECT COUNT(DISTINCT citing_arxiv_id) c FROM backtest_citations"
         " WHERE citing_v1_date IS NULL"
