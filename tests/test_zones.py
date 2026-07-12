@@ -24,6 +24,8 @@ PURE_MODULES = [
     "frontier_intel/detection/cohorts.py",
     "frontier_intel/detection/detectors.py",
     "frontier_intel/detection/gates.py",
+    "frontier_intel/detection/clustering.py",
+    "frontier_intel/registry/resolution.py",
 ]
 
 # Repo-root modules under the same import contract (eval/ is not under src/).

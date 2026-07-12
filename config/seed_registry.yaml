@@ -1,0 +1,120 @@
+# Seed registry: labs (first-class entities per the brief) + hand-picked
+# people. DELIBERATELY SMALL — the register is an accumulator; detection
+# grows the people side (see entity_promotions provenance). Every entry
+# carries evidence. Tiers: confirmed (first-party) > strong > weak.
+#
+# JUDGMENT ARTIFACT: names chosen for coverage of the labs' research
+# leadership + the "layer below"; flagged for human sanity-check in PR.
+
+labs:
+  - name: OpenAI
+    domain: openai.com
+    github_org: openai
+    hf_org: openai
+    evidence: https://openai.com/research
+    why: frontier lab; publishes on own site (arXiv-sparse)
+  - name: Anthropic
+    domain: anthropic.com
+    github_org: anthropics
+    evidence: https://www.anthropic.com/research
+    why: frontier lab; publishes on anthropic.com + transformer-circuits.pub
+  - name: Google DeepMind
+    domain: deepmind.google
+    github_org: google-deepmind
+    hf_org: google
+    evidence: https://deepmind.google/research/
+    why: frontier lab
+  - name: Meta AI (FAIR)
+    domain: ai.meta.com
+    github_org: facebookresearch
+    hf_org: meta-llama
+    evidence: https://ai.meta.com/research/
+    why: frontier lab; open-weight flagships
+  - name: xAI
+    domain: x.ai
+    github_org: xai-org
+    hf_org: xai-org
+    evidence: https://x.ai
+    why: frontier lab
+  - name: Mistral AI
+    domain: mistral.ai
+    github_org: mistralai
+    hf_org: mistralai
+    evidence: https://mistral.ai/news/
+    why: frontier lab (EU); open-weight
+  - name: DeepSeek
+    domain: deepseek.com
+    github_org: deepseek-ai
+    hf_org: deepseek-ai
+    evidence: https://github.com/deepseek-ai
+    why: frontier lab; efficiency-first lineage (GRPO/R1)
+  - name: Qwen (Alibaba)
+    domain: qwenlm.github.io
+    github_org: QwenLM
+    hf_org: Qwen
+    evidence: https://github.com/QwenLM
+    why: frontier open-weight family
+  - name: Moonshot AI
+    domain: moonshot.cn
+    github_org: MoonshotAI
+    hf_org: moonshotai
+    evidence: https://github.com/MoonshotAI
+    why: frontier lab (Kimi)
+  - name: Zhipu AI
+    domain: zhipuai.cn
+    github_org: zai-org
+    hf_org: zai-org
+    evidence: https://github.com/zai-org
+    why: frontier lab (GLM)
+  - name: Safe Superintelligence (SSI)
+    domain: ssi.inc
+    evidence: https://ssi.inc
+    why: stealth-adjacent founder-signal lab
+  - name: Thinking Machines Lab
+    domain: thinkingmachines.ai
+    evidence: https://thinkingmachines.ai
+    why: founder-signal lab (ex-OpenAI leadership)
+
+# People: research leadership + the layer below. arXiv-author identity is
+# implied by the name; github only where publicly cross-linked.
+people:
+  - {name: Albert Gu, evidence: "https://arxiv.org/abs/2312.00752", why: "SSM/Mamba line", github: albertfgu}
+  - {name: Tri Dao, evidence: "https://arxiv.org/abs/2312.00752", why: "FlashAttention/Mamba; efficiency", github: tridao}
+  - {name: Rafael Rafailov, evidence: "https://arxiv.org/abs/2305.18290", why: "DPO first author"}
+  - {name: Noam Shazeer, evidence: "https://arxiv.org/abs/1706.03762", why: "architectures lineage"}
+  - {name: Ashish Vaswani, evidence: "https://arxiv.org/abs/1706.03762", why: "transformer lineage"}
+  - {name: Jared Kaplan, evidence: "https://arxiv.org/abs/2001.08361", why: "scaling laws; Anthropic"}
+  - {name: Jan Leike, evidence: "https://arxiv.org/abs/2203.02155", why: "alignment lead lineage"}
+  - {name: John Schulman, evidence: "https://arxiv.org/abs/1707.06347", why: "RL/PPO lineage"}
+  - {name: Barret Zoph, evidence: "https://arxiv.org/abs/2101.03961", why: "sparse/MoE line"}
+  - {name: William Fedus, evidence: "https://arxiv.org/abs/2101.03961", why: "MoE/Switch line"}
+  - {name: Aidan Clark, evidence: "https://arxiv.org/abs/2112.11446", why: "pretraining layer-below"}
+  - {name: Jack Rae, evidence: "https://arxiv.org/abs/2112.11446", why: "pretraining lead lineage"}
+  - {name: Oriol Vinyals, evidence: "https://arxiv.org/abs/2203.15556", why: "DeepMind research lead"}
+  - {name: Jordan Hoffmann, evidence: "https://arxiv.org/abs/2203.15556", why: "Chinchilla first author"}
+  - {name: Arthur Mensch, evidence: "https://arxiv.org/abs/2203.15556", why: "Mistral founder; Chinchilla author"}
+  - {name: Guillaume Lample, evidence: "https://arxiv.org/abs/2302.13971", why: "LLaMA lineage; Mistral"}
+  - {name: Hugo Touvron, evidence: "https://arxiv.org/abs/2302.13971", why: "LLaMA first author"}
+  - {name: Armand Joulin, evidence: "https://arxiv.org/abs/2302.13971", why: "FAIR/DeepMind layer-below"}
+  - {name: Yann LeCun, evidence: "https://arxiv.org/abs/2306.02572", why: "FAIR chief scientist"}
+  - {name: Percy Liang, evidence: "https://arxiv.org/abs/2211.09110", why: "evals/HELM; Stanford CRFM"}
+  - {name: Christopher Manning, evidence: "https://arxiv.org/abs/2003.07082", why: "NLP lineage; Stanford"}
+  - {name: Chelsea Finn, evidence: "https://arxiv.org/abs/1703.03400", why: "robotics/RL; Stanford/PI"}
+  - {name: Sergey Levine, evidence: "https://arxiv.org/abs/1509.02971", why: "RL; Berkeley/PI"}
+  - {name: Quoc V. Le, evidence: "https://arxiv.org/abs/2201.11903", why: "reasoning/CoT lineage"}
+  - {name: Jason Wei, evidence: "https://arxiv.org/abs/2201.11903", why: "CoT/emergence; OpenAI"}
+  - {name: Hyung Won Chung, evidence: "https://arxiv.org/abs/2210.11416", why: "instruction-tuning layer-below"}
+  - {name: Denny Zhou, evidence: "https://arxiv.org/abs/2205.10625", why: "reasoning line lead"}
+  - {name: Xuezhi Wang, evidence: "https://arxiv.org/abs/2203.11171", why: "self-consistency; layer-below"}
+  - {name: Lianmin Zheng, evidence: "https://arxiv.org/abs/2306.05685", why: "vLLM/SGLang systems layer-below", github: merrymercy}
+  - {name: Woosuk Kwon, evidence: "https://arxiv.org/abs/2309.06180", why: "vLLM first author"}
+  - {name: Ying Sheng, evidence: "https://arxiv.org/abs/2303.06865", why: "inference systems layer-below"}
+  - {name: Zhihong Shao, evidence: "https://arxiv.org/abs/2402.03300", why: "DeepSeekMath/GRPO first author"}
+  - {name: Daya Guo, evidence: "https://arxiv.org/abs/2401.14196", why: "DeepSeek coder/R1 line"}
+  - {name: Junxiao Song, evidence: "https://arxiv.org/abs/2402.03300", why: "GRPO layer-below"}
+  - {name: An Yang, evidence: "https://arxiv.org/abs/2407.10671", why: "Qwen technical lead line"}
+  - {name: Binyuan Hui, evidence: "https://arxiv.org/abs/2409.12186", why: "Qwen coder layer-below"}
+  - {name: Yaniv Leviathan, evidence: "https://arxiv.org/abs/2211.17192", why: "speculative decoding first author"}
+  - {name: Charlie Chen, evidence: "https://arxiv.org/abs/2302.01318", why: "spec-sampling (DeepMind)"}
+  - {name: Hunter Lightman, evidence: "https://arxiv.org/abs/2305.20050", why: "process supervision (o1 lineage)"}
+  - {name: Noam Brown, evidence: "https://arxiv.org/abs/2007.13544", why: "reasoning/search; OpenAI o-line"}

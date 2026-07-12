@@ -163,6 +163,71 @@ CREATE TABLE IF NOT EXISTS backtest_papers (
 );
 
 -- ---------------------------------------------------------------------------
+-- REGISTRY: entities (labs + people) discovered by detection or seeded by
+-- judgment. The registry is an ACCUMULATOR, not a guest list — people enter
+-- because their papers burst (provenance recorded), labs are seeded.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS entities (
+    id             INTEGER PRIMARY KEY,
+    kind           TEXT NOT NULL,             -- 'person' | 'lab'
+    canonical_name TEXT NOT NULL,
+    origin         TEXT NOT NULL,             -- 'seed' | 'burst' | 'manual'
+    first_seen     TEXT NOT NULL,             -- ISO8601 UTC
+    UNIQUE (kind, canonical_name)
+);
+
+-- Cross-namespace identities (arXiv author string, GitHub login, HF org,
+-- domain, ...) with evidence and confidence tier. v1 does NO fuzzy merging:
+-- same-name authors share an entity (documented limitation — proper
+-- disambiguation needs OpenAlex IDs / coauthor graphs, later branch).
+CREATE TABLE IF NOT EXISTS identities (
+    id           INTEGER PRIMARY KEY,
+    entity_id    INTEGER NOT NULL REFERENCES entities (id),
+    namespace    TEXT NOT NULL,               -- 'arxiv_author' | 'github' | 'hf_org' | 'domain' | 'x'
+    value        TEXT NOT NULL,
+    evidence_url TEXT,
+    tier         TEXT NOT NULL,               -- 'confirmed' | 'strong' | 'weak'
+    observed_at  TEXT NOT NULL,
+    UNIQUE (namespace, value)
+);
+
+-- Why an entity is in the registry: one row per promotion event.
+CREATE TABLE IF NOT EXISTS entity_promotions (
+    id          INTEGER PRIMARY KEY,
+    entity_id   INTEGER REFERENCES entities (id),  -- NULL = paper-level event
+                                                   -- (e.g. burst w/o local authors)
+    reason      TEXT NOT NULL,                -- 'burst_author' | 'seed' | ...
+    paper_id    TEXT,                         -- the bursting paper, if any
+    burst_id    INTEGER,                      -- bursts.id, if any
+    detail      TEXT,                         -- human-readable provenance
+    observed_at TEXT NOT NULL,
+    UNIQUE (entity_id, reason, paper_id)
+);
+
+-- ---------------------------------------------------------------------------
+-- Detection outputs: fired bursts + report-time co-citation clusters.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS bursts (
+    id          INTEGER PRIMARY KEY,
+    paper_id    TEXT NOT NULL,
+    detector    TEXT NOT NULL,                -- config name, e.g. 'accel-q0.95-s3.0'
+    channel     TEXT NOT NULL,                -- 's2' | 'live'
+    fire_week   INTEGER NOT NULL,             -- age-week (end-of-week convention applies)
+    fire_date   TEXT NOT NULL,
+    run_at      TEXT NOT NULL,
+    UNIQUE (paper_id, detector, channel)
+);
+
+CREATE TABLE IF NOT EXISTS burst_clusters (
+    id         INTEGER PRIMARY KEY,
+    run_at     TEXT NOT NULL,                 -- clustering run timestamp
+    cluster_key TEXT NOT NULL,                -- stable within a run
+    paper_id   TEXT NOT NULL,
+    label      TEXT,                          -- mechanical v1 label; LLM naming later
+    UNIQUE (run_at, paper_id)
+);
+
+-- ---------------------------------------------------------------------------
 -- Acknowledgements — stored raw for later registry enrichment (layer-below
 -- discovery). Not processed in this branch.
 -- ---------------------------------------------------------------------------
