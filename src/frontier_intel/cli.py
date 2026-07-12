@@ -89,6 +89,103 @@ def ingest(
 
 
 @app.command()
+def detect() -> None:
+    """Detect bursts, fetch fired papers' metadata, promote authors, cluster."""
+    from frontier_intel.detection.live import (
+        cluster_bursts,
+        detect_s2_channel,
+        fired_paper_ids,
+        promote_all_bursts,
+    )
+    from frontier_intel.registry.accumulator import registry_summary
+    from frontier_intel.storage.queries import PaperMeta, upsert_paper
+
+    conn = connect()
+    result = detect_s2_channel(conn)
+    typer.echo(f"detect[s2]: {result}")
+
+    # fetch author metadata for fired papers we don't hold locally (the
+    # accumulator records visible gaps otherwise)
+    fired = fired_paper_ids(conn)
+    have = (
+        {
+            r["arxiv_id"]
+            for r in conn.execute(
+                "SELECT arxiv_id FROM papers WHERE arxiv_id IN ({})".format(
+                    ",".join("?" * len(fired))
+                ),
+                tuple(fired),
+            )
+        }
+        if fired
+        else set()
+    )
+    missing = sorted(fired - have)
+    if missing:
+        from frontier_intel.ingestion.arxiv.client import ArxivClient, utcnow_iso
+
+        typer.echo(f"fetching metadata for {len(missing)} fired papers ...")
+        client = ArxivClient()
+        try:
+            entries = client.fetch_by_ids(missing)
+        finally:
+            client.close()
+        now = utcnow_iso()
+        for e in entries:
+            upsert_paper(
+                conn,
+                PaperMeta(
+                    arxiv_id=e.arxiv_id,
+                    latest_version=e.version,
+                    title=e.title,
+                    abstract=e.abstract,
+                    primary_category=e.primary_category,
+                    categories=e.categories,
+                    published_at=e.published_at,
+                    updated_at=e.updated_at,
+                    retrieved_at=now,
+                    authors=e.authors,
+                ),
+            )
+        conn.commit()
+
+    promoted = promote_all_bursts(conn)
+    n_clusters = cluster_bursts(conn)
+    typer.echo(f"promoted author-links: {promoted}; clusters: {n_clusters}")
+    typer.echo(f"registry: {registry_summary(conn)}")
+
+
+@app.command(name="seed-registry")
+def seed_registry() -> None:
+    """Load config/seed_registry.yaml into the registry (idempotent)."""
+    from datetime import datetime
+
+    import yaml
+
+    from frontier_intel.registry.accumulator import registry_summary, seed_from_config
+
+    conn = connect()
+    seed = yaml.safe_load(open("config/seed_registry.yaml"))
+    counts = seed_from_config(conn, seed, datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    typer.echo(f"seeded: {counts}")
+    typer.echo(f"registry: {registry_summary(conn)}")
+
+
+@app.command(name="export-registry")
+def export_registry() -> None:
+    """Write the registry (with provenance) to docs/examples/registry_export.md."""
+    from pathlib import Path
+
+    from frontier_intel.registry.export import render_markdown
+
+    conn = connect()
+    out = Path("docs/examples/registry_export.md")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_markdown(conn))
+    typer.echo(f"registry export -> {out}")
+
+
+@app.command()
 def status() -> None:
     """Row counts across all tables."""
     conn = connect()
