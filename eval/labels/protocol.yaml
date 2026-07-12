@@ -130,3 +130,50 @@ cohort:
     The live system computes share-of-attention; thresholds do not transfer.
     A re-run on own-parsed e-print data (the hybrid's second leg) computes
     the live statistic; until then every number carries the variant label.
+
+# ---------------------------------------------------------------------------
+# DATED AMENDMENTS — required by this protocol's own rule ("changing any of
+# these after results exist requires a dated commit explaining why").
+# All of the following date 2026-07-12, arising from PR #4's two-track
+# adversarial review, BEFORE the corrected report was generated.
+# ---------------------------------------------------------------------------
+amendments_2026_07_12:
+  A1_fire_date_convention: >
+    Fire dates use the END-OF-WEEK convention: a week-w fire is dated the day
+    after the week-w bin closes (v1 + 7*(w+1) days). The original week-start
+    stamping let up to 6 days of post-t evidence into every lead time
+    (review C1). All leads shorten by 7 days vs the superseded report;
+    Mamba's lead vs earliest-defensible flips negative, honestly.
+  A2_cohort_freeze_correction: >
+    NARRATIVE CORRECTION: the cohort sample was frozen AFTER detector/harness
+    code existed (125e01a, 2026-07-12 01:14) though BEFORE any results were
+    computed (f6f3f60, 08:31). Additionally an earlier partial draw (528
+    papers, 5/9 quarters — export-API sustained-load throttling) was
+    accidentally committed inside the harness commit and later replaced by
+    the full 996-paper redraw (same seed, same procedure, remaining quarters
+    filled). The honest claim is therefore: labels and protocol pre-date all
+    detector code; the cohort sample pre-dates all results. The PR narrative
+    is corrected accordingly (review C2).
+  A3_gate_semantics: >
+    The corroboration gate applies at the FIRST statistical fire: no HN
+    signal in [-14, 0] days of the fire date suppresses the alert entirely
+    (no re-arming at later weeks in v1 — conservative for recall). With a
+    backward-only window, max(fire_date, gate_signal_date) = fire_date, so
+    the burst timestamp is the fire date. The 2x2 is gated-vs-ungated rows
+    for every acceleration config.
+  A4_loo_selector: >
+    Leave-one-out selector: among UNGATED budget-eligible configs at lag=7d,
+    maximize in-window fires on the four training labels; tie-break lower
+    cohort flag rate. Held-out label scores a hit iff it fires in-window.
+  A5_expected_null_fires: >
+    Estimator: (cells reaching the rank check, i.e. floor+surge passed on
+    cohort papers within the 52-week horizon) x (1 - rank_quantile).
+    Defined for the acceleration family; escape/windowed report none (their
+    null is the quantile bar itself).
+  A6_statistical_conventions: >
+    Windowed quantile curves are NOT monotone-smoothed (running-max smoothing
+    is correct only for cumulative statistics — review C4; windowed rates in
+    the superseded report were understated). Empirical quantile index uses
+    the ceil convention ceil(q*n)-1 (int(q*n)-1 sat one rank low at
+    non-integer q*n — review S1). Win condition enforced in reporting: a
+    fire after the latest-defensible breakout is a MISS (review S2).

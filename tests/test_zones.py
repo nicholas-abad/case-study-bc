@@ -12,7 +12,8 @@ import ast
 import sys
 from pathlib import Path
 
-SRC = Path(__file__).parent.parent / "src"
+ROOT = Path(__file__).parent.parent
+SRC = ROOT / "src"
 
 PURE_MODULES = [
     "frontier_intel/ingestion/arxiv/references.py",
@@ -23,6 +24,13 @@ PURE_MODULES = [
     "frontier_intel/detection/cohorts.py",
     "frontier_intel/detection/detectors.py",
     "frontier_intel/detection/gates.py",
+]
+
+# Repo-root modules under the same import contract (eval/ is not under src/).
+# The harness must stay replay-deterministic; report.py is deliberately NOT
+# listed — it stamps git rev + wall-clock time and says so in its docstring.
+PURE_ROOT_MODULES = [
+    "eval/harness.py",
 ]
 
 FORBIDDEN_PREFIXES = (
@@ -48,8 +56,9 @@ def _imports_of(path: Path) -> set[str]:
 
 
 def test_pure_modules_have_no_http_or_llm_imports():
-    for rel in PURE_MODULES:
-        path = SRC / rel
+    paths = [(rel, SRC / rel) for rel in PURE_MODULES]
+    paths += [(rel, ROOT / rel) for rel in PURE_ROOT_MODULES]
+    for rel, path in paths:
         assert path.exists(), f"pure module missing: {rel}"
         imports = _imports_of(path)
         for imp in imports:

@@ -58,22 +58,37 @@ class QuantileCurve:
 
 
 def quantile_curve(
-    series_by_paper: list[list[int]], quantile: float, max_weeks: int = 104
+    series_by_paper: list[list[int]],
+    quantile: float,
+    max_weeks: int = 104,
+    *,
+    monotone: bool = True,
 ) -> QuantileCurve:
-    """Empirical age-quantile curve over papers, monotone-smoothed.
+    """Empirical age-quantile curve over papers.
 
-    series_by_paper are CUMULATIVE (or trailing-window) series, one per
-    cohort paper, already truncated/padded to comparable ages by the caller.
+    series_by_paper are CUMULATIVE (monotone=True: running-max smoothing —
+    sampling noise must not create dips in a monotone statistic) or
+    TRAILING-WINDOW series (monotone=False: windowed quantiles legitimately
+    peak early and decline; smoothing them measured the wrong statistic —
+    PR #4 review, C4).
+
+    Quantile rank uses the ceil convention ceil(q*n)-1: int(q*n)-1 sat one
+    rank low whenever q*n was non-integer (anti-conservative — PR #4, S1).
     """
+    import math
+
     n = len(series_by_paper)
     values: list[float] = []
     running = 0.0
     for week in range(max_weeks):
         at_week = sorted(s[week] if week < len(s) else s[-1] for s in series_by_paper)
-        idx = min(n - 1, max(0, int(quantile * n) - 1)) if n else 0
+        idx = min(n - 1, max(0, math.ceil(quantile * n) - 1)) if n else 0
         q = float(at_week[idx]) if n else float("inf")
-        running = max(running, q)  # monotone smoothing for cumulative stats
-        values.append(running)
+        if monotone:
+            running = max(running, q)
+            values.append(running)
+        else:
+            values.append(q)
     return QuantileCurve(quantile=quantile, values=values, n=n)
 
 

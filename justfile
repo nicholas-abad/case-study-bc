@@ -24,4 +24,8 @@ test:
     uv run pytest -q
 
 lint:
-    uv run ruff check src tests scripts
+    uv run ruff check src tests scripts eval
+
+# Full backtest pipeline (prerequisites in scripts/run_backtest.py docstring)
+backtest:
+    uv run python scripts/run_backtest.py

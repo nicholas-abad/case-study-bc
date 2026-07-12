@@ -13,7 +13,7 @@ import argparse
 from pathlib import Path
 
 from frontier_intel.ingestion.arxiv.client import utcnow_iso
-from frontier_intel.ingestion.semanticscholar.client import S2Client
+from frontier_intel.ingestion.semanticscholar.client import S2Client, pages_look_complete
 from frontier_intel.storage import connect, queries
 
 COHORT = Path("eval/labels/cohort_ids.txt")
@@ -21,28 +21,40 @@ COHORT = Path("eval/labels/cohort_ids.txt")
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--limit", type=int, default=None, help="cap papers this run (resumable)")
+    parser.add_argument(
+        "--limit", type=int, default=None, help="cap PENDING papers this run (done ones are free)"
+    )
     args = parser.parse_args()
 
-    ids = [
+    all_ids = [
         line.strip()
         for line in COHORT.read_text().splitlines()
         if line.strip() and not line.startswith("#")
     ]
-    if args.limit:
-        ids = ids[: args.limit]
 
     conn = connect()
     client = S2Client()
-    print(f"[cohort] {len(ids)} papers; auth: {'key' if client.keyed else 'UNAUTH (patient)'}")
+    # Filter to pending FIRST so --limit budgets actual work, not file reads
+    # (PR #4 review: slicing the raw list let done papers consume the cap).
+    pending_ids = []
+    skipped = 0
+    for arxiv_id in all_ids:
+        safe = arxiv_id.replace("/", "_")
+        existing = list(client.raw_dir.glob(f"{safe}.citations.o*.json"))
+        if existing and pages_look_complete(existing):
+            skipped += 1
+        else:
+            pending_ids.append(arxiv_id)
+    ids = pending_ids[: args.limit] if args.limit else pending_ids
+
+    print(
+        f"[cohort] {len(all_ids)} total, {skipped} complete on disk, {len(ids)} to fetch; "
+        f"auth: {'key' if client.keyed else 'UNAUTH (patient)'}"
+    )
     now = utcnow_iso()
-    done = failed = skipped = 0
+    done = failed = 0
     try:
         for n, arxiv_id in enumerate(ids, 1):
-            safe = arxiv_id.replace("/", "_")
-            if list(client.raw_dir.glob(f"{safe}.citations.o*.json")):
-                skipped += 1
-                continue
             pages = client.fetch_all_citations(arxiv_id)
             if pages is None:
                 # 404s happen (withdrawn papers); count and continue

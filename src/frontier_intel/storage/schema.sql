@@ -146,6 +146,9 @@ CREATE TABLE IF NOT EXISTS backtest_citations (
 );
 
 CREATE INDEX IF NOT EXISTS idx_bt_cited ON backtest_citations (cited_arxiv_id, citing_v1_date);
+-- the v1-date resolver updates by citing id ~30k times; without this index
+-- every update is a full-table scan (PR #4 review)
+CREATE INDEX IF NOT EXISTS idx_bt_citing ON backtest_citations (citing_arxiv_id);
 
 -- Roster of papers in the backtest, with their own v1 dates and roles.
 -- role: 'anchor' (label anchor paper) | 'control' (curated non-winner) |

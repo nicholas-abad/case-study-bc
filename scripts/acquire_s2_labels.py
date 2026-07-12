@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 from frontier_intel.ingestion.arxiv.client import utcnow_iso
-from frontier_intel.ingestion.semanticscholar.client import S2Client
+from frontier_intel.ingestion.semanticscholar.client import S2Client, pages_look_complete
 from frontier_intel.storage import connect, queries
 
 LABELS_DIR = Path("eval/labels")
@@ -41,20 +41,6 @@ def label_paper_ids() -> list[str]:
     return ordered
 
 
-def _looks_complete(pages: list[Path]) -> bool:
-    """A paper's page set is complete iff its highest-offset page is short
-    (fewer than the 1000-item page limit) — a full final page means more
-    pages were pending when a previous run died."""
-    import json as _json
-
-    last = max(pages, key=lambda p: int(p.name.split(".o")[1].split(".")[0]))
-    try:
-        items = _json.loads(last.read_bytes()).get("data", [])
-    except _json.JSONDecodeError:
-        return False
-    return len(items) < 1000
-
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--refresh", action="store_true", help="re-fetch even if pages exist")
@@ -73,7 +59,7 @@ def main() -> None:
         for n, arxiv_id in enumerate(ids, 1):
             safe = arxiv_id.replace("/", "_")
             existing = list(client.raw_dir.glob(f"{safe}.citations.o*.json"))
-            if existing and not args.refresh and _looks_complete(existing):
+            if existing and not args.refresh and pages_look_complete(existing):
                 print(f"[{n}/{len(ids)}] {arxiv_id}: {len(existing)} pages on disk — skipping")
                 continue
             if existing:

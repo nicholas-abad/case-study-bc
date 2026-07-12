@@ -67,7 +67,7 @@ class S2Client:
             # offset + limit must be STRICTLY < 10,000: the final page shrinks
             # to 999 items so the cap's last sliver is still retrievable.
             limit = min(PAGE_LIMIT, OFFSET_CAP - offset - 1)
-            blob = self._get_with_patience(
+            blob = self.get_with_patience(
                 f"{API}/paper/arXiv:{arxiv_id}/citations",
                 params={"fields": CITATION_FIELDS, "limit": limit, "offset": offset},
             )
@@ -80,9 +80,13 @@ class S2Client:
             except (json.JSONDecodeError, AttributeError):
                 logger.error("s2 citations %s offset=%d bad JSON", arxiv_id, offset)
                 return pages or None
-            if not items:
-                return pages
+            # ALWAYS persist — including empty pages. The empty page is the
+            # resumability sentinel: without it, zero-citation papers and
+            # exact-multiple-of-1000 papers have no on-disk proof of
+            # completion and get re-fetched on every run (PR #4 review).
             path = self._persist(arxiv_id, offset, blob)
+            if not items:
+                return pages  # empty page persisted above = completion sentinel
             pages.append(CitationPage(arxiv_id=arxiv_id, offset=offset, items=items, path=path))
             if len(items) < limit:
                 return pages
@@ -96,7 +100,7 @@ class S2Client:
 
     def paper_meta(self, arxiv_id: str) -> dict | None:
         """Citation count + basics for one paper (cap monitoring, cohorts)."""
-        blob = self._get_with_patience(
+        blob = self.get_with_patience(
             f"{API}/paper/arXiv:{arxiv_id}",
             params={"fields": "citationCount,externalIds,publicationDate,title"},
         )
@@ -108,7 +112,7 @@ class S2Client:
             return None
 
     # ------------------------------------------------------------------ http
-    def _get_with_patience(self, url: str, params: dict) -> bytes | None:
+    def get_with_patience(self, url: str, params: dict) -> bytes | None:
         """GET with polite spacing and 429-tolerant exponential backoff.
 
         Unauthenticated S2 shares a global pool: 429s are NORMAL, not errors.
@@ -158,3 +162,24 @@ class S2Client:
 
     def close(self) -> None:
         self._client.close()
+
+
+def pages_look_complete(page_files: list[Path]) -> bool:
+    """True iff a paper's on-disk page set is complete.
+
+    Complete = the highest-offset page is SHORT (fewer items than its page
+    limit) or empty. A full final page means more pages were pending when a
+    previous run died. Shared by every acquisition script (PR #4 review:
+    the cohort script had no completeness check at all — partial fetches
+    were silently truncated forever).
+    """
+    import json as _json
+
+    if not page_files:
+        return False
+    last = max(page_files, key=lambda p: int(p.name.split(".o")[1].split(".")[0]))
+    try:
+        items = _json.loads(last.read_bytes()).get("data", [])
+    except (_json.JSONDecodeError, AttributeError):
+        return False
+    return len(items) < PAGE_LIMIT

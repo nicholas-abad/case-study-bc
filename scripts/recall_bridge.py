@@ -57,7 +57,7 @@ def main() -> None:
             if cache.exists():
                 blob = cache.read_bytes()
             else:
-                blob = client._get_with_patience(
+                blob = client.get_with_patience(
                     f"https://api.semanticscholar.org/graph/v1/paper/arXiv:{pid}/references",
                     params={"fields": "externalIds", "limit": 1000},
                 )
@@ -72,8 +72,7 @@ def main() -> None:
                 n_s2_missing += 1
                 continue
             s2_ids = {
-                ((d.get("citedPaper") or {}).get("externalIds") or {}).get("ArXiv")
-                for d in data
+                ((d.get("citedPaper") or {}).get("externalIds") or {}).get("ArXiv") for d in data
             }
             s2_ids.discard(None)
             if not s2_ids:
@@ -111,7 +110,10 @@ def main() -> None:
     extraction = tot_extracted / tot_s2_refs if tot_s2_refs else float("nan")
     resolution = tot_resolved / tot_extracted if tot_extracted else float("nan")
     end_to_end = tot_resolved / tot_s2_refs if tot_s2_refs else float("nan")
-    report = f"""# Recall bridge — own parser vs S2 references (live day 2026-07-08)
+    day_label = conn.execute(
+        "SELECT substr(MIN(published_at),1,10) d FROM papers WHERE parsed_at IS NOT NULL"
+    ).fetchone()["d"]
+    report = f"""# Recall bridge — own parser vs S2 references (live day {day_label})
 
 Compared: {n_compared} papers ({n_s2_missing} excluded: S2 not ref-parsed /
 no arXiv-ID refs — S2 absence is not parser success).
@@ -134,7 +136,8 @@ is ID-RESOLUTION of title-only references — precisely the title-index rung
 (resolution rung 3) that awaits the Kaggle snapshot, not bibliography
 extraction itself. A proper entry-level split (fuzzy title matching) is
 future work; until then this bridge bounds the backtest-vs-live gap without
-decomposing it exactly.
+decomposing it exactly. References fetched with limit=1000, unpaginated:
+papers with >1000 references (rare surveys) undercount the denominator.
 """
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(report)

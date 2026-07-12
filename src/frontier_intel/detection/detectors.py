@@ -71,6 +71,32 @@ def escape_velocity_windowed(
     return None
 
 
+def acceleration_rank_tests(
+    weekly: list[int],
+    *,
+    surge_multiple: float = 4.0,
+    trailing: int = 8,
+    upto_week: int | None = None,
+) -> int:
+    """Count of week-cells reaching the rank check (floor + surge passed).
+
+    The denominator for expected-null-fires reporting (protocol.yaml:
+    metrics.expected_null_fires): under the null, each such cell fires with
+    probability ~(1 - rank_quantile)."""
+    tests = 0
+    end = len(weekly) if upto_week is None else min(upto_week + 1, len(weekly))
+    for week in range(1, end):
+        count = weekly[week]
+        if count <= ACCEL_COUNT_FLOOR:
+            continue
+        start = max(0, week - trailing)
+        trail_mean = sum(weekly[start:week]) / max(1, week - start)
+        if count <= surge_multiple * max(trail_mean, ACCEL_COUNT_FLOOR / trailing):
+            continue
+        tests += 1
+    return tests
+
+
 def acceleration(
     weekly: list[int],
     cohort_weekly: list[list[int]],
