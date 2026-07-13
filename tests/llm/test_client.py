@@ -153,3 +153,29 @@ def test_request_shape_sanitized_schema_and_thinking_policy(conn):
     # thinking: explicitly disabled where omission means adaptive-on
     assert sonnet["thinking"] == {"type": "disabled"}
     assert "thinking" not in opus  # omission already means off on opus-4-8
+
+
+def test_double_encoded_tool_output_is_rescued(conn):
+    """Observed live on litellm 1.92.0: the model returns the ENTIRE valid
+    object as a JSON string stuffed into one property. The rescue unwraps and
+    validates against the same schema; the run books as ok with output_json."""
+    import json
+
+    inner = PARSED.model_dump_json()
+    wrapped = json.dumps({"claims": inner})
+    api = FakeCompletion(lambda **kw: fake_response(content=wrapped))
+    parsed, _ = call(LLMCaller(conn, api))
+    assert parsed == PARSED
+    row = ledger(conn)[0]
+    assert row["status"] == "ok"
+    assert ClaimExtraction.model_validate_json(row["output_json"]) == PARSED
+
+
+def test_system_prompt_cache_control_on_anthropic_only(conn):
+    api = FakeCompletion(lambda **kw: fake_response(PARSED))
+    caller = LLMCaller(conn, api)
+    call(caller)  # anthropic/claude-sonnet-5
+    call(caller, model="gemini/gemini-3.1-pro-preview", subject_id="x")
+    anthropic_msg, gemini_msg = (c["messages"][0] for c in api.calls)
+    assert anthropic_msg["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert isinstance(gemini_msg["content"], str)  # no anthropic-only fields leak

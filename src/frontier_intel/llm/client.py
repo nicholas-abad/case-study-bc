@@ -71,6 +71,29 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _rescue_double_encoded[T: BaseModel](content: str | None, schema: type[T]) -> T | None:
+    """Unwrap LiteLLM's tool-path double-encoding (observed live on 1.92.0):
+    the model sometimes returns the ENTIRE valid object as a JSON string
+    stuffed into one top-level property, e.g. {"claims": "{\\"claims\\": [...]}"}.
+    The unwrapped string is validated against the same schema — same
+    guarantees, one decode deeper. Returns None if no rescue applies."""
+    import json
+
+    try:
+        outer = json.loads(content or "")
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(outer, dict):
+        return None
+    for value in outer.values():
+        if isinstance(value, str) and value.lstrip().startswith("{"):
+            try:
+                return schema.model_validate_json(value)
+            except pydantic.ValidationError:
+                continue
+    return None
+
+
 def _usage_fields(resp: Any) -> dict[str, int]:
     u = getattr(resp, "usage", None)
     details = getattr(u, "prompt_tokens_details", None)
@@ -125,13 +148,25 @@ class LLMCaller:
 
         import litellm  # heavyweight import kept out of module import time
 
+        # System prompt marked cacheable on Anthropic models: it is byte-
+        # identical across every call of a task, so repeat calls read it at
+        # 0.1x. Honest caveat (tokenomics doc): current prompts sit near or
+        # below the model-specific cacheable minimums, so this is mostly
+        # inert at 53-paper scale and priced-in for daily-ingest scale; the
+        # ledger's cache_* fields record what actually happened.
+        if model.startswith("anthropic/"):
+            system_msg: Any = {
+                "role": "system",
+                "content": [
+                    {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
+                ],
+            }
+        else:
+            system_msg = {"role": "system", "content": system}
         kwargs: dict[str, Any] = {
             "model": model,
             "max_tokens": max_tokens,
-            "messages": [
-                {"role": "system", "content": system},
-                {"role": "user", "content": user_text},
-            ],
+            "messages": [system_msg, {"role": "user", "content": user_text}],
             "response_format": response_format_for(schema),
             "num_retries": NUM_RETRIES,
         }
@@ -174,16 +209,19 @@ class LLMCaller:
             # bounds stripped from the wire schema are enforced right here.
             parsed = schema.model_validate_json(content or "")
         except pydantic.ValidationError:
-            self._finish(
-                run_id,
-                status="error",
-                error_kind="schema",
-                cost=real_cost,
-                request_id=response_id,
-                **fields,
-            )
-            logger.error("%s %s: schema validation failed", task, subject_id)
-            return None, run_id
+            parsed = _rescue_double_encoded(content, schema)
+            if parsed is None:
+                self._finish(
+                    run_id,
+                    status="error",
+                    error_kind="schema",
+                    cost=real_cost,
+                    request_id=response_id,
+                    **fields,
+                )
+                logger.error("%s %s: schema validation failed", task, subject_id)
+                return None, run_id
+            logger.info("%s %s: rescued double-encoded structured output", task, subject_id)
 
         self._finish(
             run_id,
