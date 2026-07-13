@@ -179,3 +179,15 @@ def test_system_prompt_cache_control_on_anthropic_only(conn):
     anthropic_msg, gemini_msg = (c["messages"][0] for c in api.calls)
     assert anthropic_msg["content"][0]["cache_control"] == {"type": "ephemeral"}
     assert isinstance(gemini_msg["content"], str)  # no anthropic-only fields leak
+
+
+def test_envelope_wrapped_tool_output_is_rescued(conn):
+    """Second live variant: {"parameters": {...actual object...}} — the
+    tool-call argument envelope leaking through as a dict wrapper."""
+    import json
+
+    wrapped = json.dumps({"parameters": json.loads(PARSED.model_dump_json())})
+    api = FakeCompletion(lambda **kw: fake_response(content=wrapped))
+    parsed, _ = call(LLMCaller(conn, api))
+    assert parsed == PARSED
+    assert ledger(conn)[0]["status"] == "ok"

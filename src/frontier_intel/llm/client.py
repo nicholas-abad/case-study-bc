@@ -72,11 +72,15 @@ def _now() -> str:
 
 
 def _rescue_double_encoded[T: BaseModel](content: str | None, schema: type[T]) -> T | None:
-    """Unwrap LiteLLM's tool-path double-encoding (observed live on 1.92.0):
-    the model sometimes returns the ENTIRE valid object as a JSON string
-    stuffed into one top-level property, e.g. {"claims": "{\\"claims\\": [...]}"}.
-    The unwrapped string is validated against the same schema — same
-    guarantees, one decode deeper. Returns None if no rescue applies."""
+    """Unwrap LiteLLM tool-path mis-encodings (both observed live on 1.92.0):
+
+      1. string wrap: {"claims": "{\\"claims\\": [...]}"} — the whole object
+         as a JSON string stuffed into one property;
+      2. envelope wrap: {"parameters": {"claims": [...]}} — the tool-call
+         argument envelope leaking through as a dict wrapper.
+
+    Candidates are unwrapped at most two levels and validated against the
+    SAME schema — same guarantees, one decode deeper. None if no rescue."""
     import json
 
     try:
@@ -85,12 +89,21 @@ def _rescue_double_encoded[T: BaseModel](content: str | None, schema: type[T]) -
         return None
     if not isinstance(outer, dict):
         return None
+    candidates: list[Any] = []
     for value in outer.values():
-        if isinstance(value, str) and value.lstrip().startswith("{"):
+        if isinstance(value, dict):
+            candidates.append(value)
+            candidates.extend(v for v in value.values() if isinstance(v, dict))
+        elif isinstance(value, str) and value.lstrip().startswith("{"):
             try:
-                return schema.model_validate_json(value)
-            except pydantic.ValidationError:
+                candidates.append(json.loads(value))
+            except json.JSONDecodeError:
                 continue
+    for cand in candidates:
+        try:
+            return schema.model_validate(cand)
+        except pydantic.ValidationError:
+            continue
     return None
 
 
