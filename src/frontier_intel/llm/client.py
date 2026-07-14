@@ -257,6 +257,90 @@ class LLMCaller:
         )
         return parsed, run_id
 
+    def complete_turn(
+        self,
+        *,
+        task: str,
+        subject_id: str,
+        model: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        max_tokens: int = 4096,
+        est_output_tokens: int = 1200,
+    ) -> tuple[Any | None, int, float]:
+        """One tool-enabled completion turn through the budget gate + two-phase
+        ledger. Returns (response_or_None, run_id, cost_usd).
+
+        Unlike call(), this does NO schema validation — the caller reads
+        tool_calls/content from the returned response and drives its own loop.
+        Each turn is its own ledger row, so a multi-turn agent's spend is fully
+        itemized. Errors are recorded on the row and returned as a None
+        response (never raised), except BudgetExceededError which aborts."""
+        # Estimate includes the tools schema (resent every turn) and message
+        # content; real cost is recorded post-call, so the gate can undershoot
+        # by at most one turn's true cost before the next turn's check catches
+        # it (review suggestion).
+        est_chars = sum(len(str(m.get("content", ""))) for m in messages) + len(str(tools))
+        est_input = int(est_chars / CHARS_PER_TOKEN)
+        estimate = estimate_usd(model, est_input, est_output_tokens)
+        budget.check(self._conn, estimate)
+
+        cur = self._conn.execute(
+            """INSERT INTO llm_runs
+               (task, subject_id, model, prompt_version, status, cost_usd,
+                price_table_version, created_at)
+               VALUES (?, ?, ?, ?, 'pending', ?, ?, ?)""",
+            (task, subject_id, model, "agent", estimate, PRICE_TABLE_VERSION, _now()),
+        )
+        run_id = cur.lastrowid
+        self._conn.commit()
+
+        kwargs: dict[str, Any] = {
+            "model": model,
+            "max_tokens": max_tokens,
+            "messages": messages,
+            "tools": tools,
+            "num_retries": NUM_RETRIES,
+        }
+        if model in DISABLE_THINKING_MODELS:
+            kwargs["thinking"] = {"type": "disabled"}
+        try:
+            resp = self._completion(**kwargs)
+        except openai.APIConnectionError:
+            self._finish(run_id, status="error", error_kind="connection")
+            logger.error("%s %s: connection error", task, subject_id)
+            return None, run_id, 0.0
+        except openai.APIStatusError as exc:
+            self._finish(run_id, status="error", error_kind=f"http_{exc.status_code}")
+            logger.error("%s %s: API error %s", task, subject_id, exc.status_code)
+            return None, run_id, 0.0
+        except openai.APIError as exc:
+            self._finish(run_id, status="error", error_kind="api")
+            logger.error("%s %s: API error %s", task, subject_id, exc)
+            return None, run_id, 0.0
+
+        fields = _usage_fields(resp)
+        real_cost = cost_usd(model, **fields)
+        response_id = getattr(resp, "id", None)
+        finish = resp.choices[0].finish_reason
+        # A truncated/refused turn yields partial tool-call JSON; record it as an
+        # error row (with real usage) and return None so the loop aborts this
+        # dossier rather than parsing a fragment — parity with call() (review).
+        if finish in _FINISH_ERRORS:
+            self._finish(
+                run_id,
+                status="error",
+                error_kind=_FINISH_ERRORS[finish],
+                cost=real_cost,
+                request_id=response_id,
+                **fields,
+            )
+            logger.error("%s %s: finish_reason=%s", task, subject_id, finish)
+            return None, run_id, real_cost
+
+        self._finish(run_id, status="ok", cost=real_cost, request_id=response_id, **fields)
+        return resp, run_id, real_cost
+
     def _finish(
         self,
         run_id: int,
