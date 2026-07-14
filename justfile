@@ -39,3 +39,11 @@ extract:
 # Live extraction — spends money; reads ANTHROPIC_API_KEY from .env (dotenv-load)
 extract-live:
     uv run fi extract --live
+
+# Dossier deep-dives (dry-run plan; add --live via dossier-live)
+dossier top="3":
+    uv run fi dossier --top {{top}}
+
+# Live dossier agent — spends money; reads ANTHROPIC_API_KEY from .env (dotenv-load)
+dossier-live top="3":
+    uv run fi dossier --top {{top}} --live

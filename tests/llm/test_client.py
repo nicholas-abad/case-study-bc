@@ -221,3 +221,35 @@ def test_litellm_status_error_recorded_not_crashed(conn):
     assert parsed is None  # did NOT crash out of call()
     row = ledger(conn)[0]
     assert row["status"] == "error" and row["error_kind"] == "http_401"
+
+
+def test_complete_turn_records_ok_and_skips_mcp_handler(conn):
+    """Tool turns must pass _skip_mcp_handler=True: litellm 1.92.0 otherwise
+    eagerly imports its proxy/MCP handler (needs fastapi) whenever tools are
+    set. Also confirms the turn lands as an itemized ok ledger row."""
+    api = FakeCompletion(lambda **kw: fake_response(PARSED))
+    resp, _, cost = LLMCaller(conn, api).complete_turn(
+        task="dossier",
+        subject_id="A",
+        model="anthropic/claude-opus-4-8",
+        messages=[{"role": "user", "content": "hi"}],
+        tools=[{"type": "function", "function": {"name": "t", "parameters": {}}}],
+    )
+    assert resp is not None and cost > 0
+    row = ledger(conn)[0]
+    assert row["status"] == "ok" and row["task"] == "dossier"
+    assert api.calls[0]["_skip_mcp_handler"] is True
+
+
+def test_complete_turn_truncation_is_error(conn):
+    api = FakeCompletion(lambda **kw: fake_response(PARSED, finish_reason="length"))
+    resp, _, _ = LLMCaller(conn, api).complete_turn(
+        task="dossier",
+        subject_id="A",
+        model="anthropic/claude-opus-4-8",
+        messages=[{"role": "user", "content": "hi"}],
+        tools=[],
+    )
+    assert resp is None
+    row = ledger(conn)[0]
+    assert row["status"] == "error" and row["error_kind"] == "max_tokens"

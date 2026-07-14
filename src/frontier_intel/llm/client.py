@@ -301,6 +301,11 @@ class LLMCaller:
             "messages": messages,
             "tools": tools,
             "num_retries": NUM_RETRIES,
+            # litellm 1.92.0 eagerly imports its proxy/MCP handler (requires
+            # fastapi) whenever `tools` is set; our tools are plain function
+            # tools, never MCP, so skip that path — it would only pull in an
+            # unused heavy dependency (verified against main.py's escape hatch).
+            "_skip_mcp_handler": True,
         }
         if model in DISABLE_THINKING_MODELS:
             kwargs["thinking"] = {"type": "disabled"}
