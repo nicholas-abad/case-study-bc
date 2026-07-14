@@ -241,6 +241,48 @@ def extract(
 
 
 @app.command()
+def report(
+    persona: str = typer.Option(
+        "both",
+        "--persona",
+        help="investment | ai_team | both",
+    ),
+    out_dir: str = typer.Option("reports", "--out", help="Directory to write Markdown into."),
+    run_at: str = typer.Option(
+        "", "--run-at", help="Clustering run to build from (default: latest scored)."
+    ),
+) -> None:
+    """Render the tailored persona report(s) from already-computed data.
+
+    No API calls — reads scored movements + grounded claims and writes
+    Markdown. The version pin (v2 materiality/claims, v1 techniques) and the
+    honesty rules (filter, direction-with-tickers, verbatim spans, vintage
+    stamp) live in delivery/; this command is just wiring.
+    """
+    from pathlib import Path
+
+    from frontier_intel.delivery.build import build_bundle
+    from frontier_intel.delivery.render import PERSONAS, render
+
+    if persona == "both":
+        personas = list(PERSONAS)
+    elif persona in PERSONAS:
+        personas = [persona]
+    else:
+        raise typer.BadParameter(f"persona must be one of {PERSONAS} or 'both'")
+
+    conn = connect()
+    bundle = build_bundle(conn, run_at=run_at or None)
+    dest = Path(out_dir)
+    dest.mkdir(parents=True, exist_ok=True)
+    for p in personas:
+        md = render(bundle, p)
+        path = dest / f"{p}.md"
+        path.write_text(md)
+        typer.echo(f"wrote {path} ({len(md.splitlines())} lines)")
+
+
+@app.command()
 def status() -> None:
     """Row counts across all tables."""
     conn = connect()
