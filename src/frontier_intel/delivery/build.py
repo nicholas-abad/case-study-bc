@@ -1,0 +1,215 @@
+"""Assemble a ReportBundle from the database (impure: reads SQLite + git rev).
+
+Enforces the TWO-VERSION PIN (F1): a report mixes facts computed under
+different prompt versions, and which version each comes from is a deliberate
+choice, not an accident of what ran last:
+
+  * materiality + names + claims -> v2 (contribution/novelty taxonomy, the
+    materiality rubric the case study is scored against);
+  * techniques -> v1 (the only version classified; the value-chain mapping is
+    version-independent — it keys off the family enum, not the prompt).
+
+If a later run reclassifies techniques under v2, bump TECHNIQUES_VERSION here
+in one place. Nothing else in delivery/ knows a version string.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+import subprocess
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
+
+from frontier_intel.delivery.model import (
+    Claim,
+    Movement,
+    PersonaTake,
+    ReportBundle,
+    ReportContext,
+    TickerImplication,
+)
+from frontier_intel.delivery.render import PERSONAS
+from frontier_intel.extraction.value_chain import DEFAULT_PATH as VALUE_CHAIN_PATH
+from frontier_intel.extraction.value_chain import Family, load_value_chain
+
+MATERIALITY_VERSION = "v2"
+CLAIMS_VERSION = "v2"
+TECHNIQUES_VERSION = "v1"
+
+
+def _git_rev() -> str:
+    try:
+        out = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        return out.stdout.strip() or "unknown" if out.returncode == 0 else "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def latest_run(
+    conn: sqlite3.Connection, *, materiality_version: str = MATERIALITY_VERSION
+) -> str | None:
+    """The most recent clustering run that has materiality scored under the
+    pinned version — the run a report is built from."""
+    row = conn.execute(
+        "SELECT MAX(run_at) FROM cluster_materiality WHERE prompt_version = ?",
+        (materiality_version,),
+    ).fetchone()
+    return row[0] if row and row[0] else None
+
+
+def _paper_ids(conn: sqlite3.Connection, run_at: str, cluster_key: str) -> tuple[str, ...]:
+    rows = conn.execute(
+        "SELECT paper_id FROM burst_clusters WHERE run_at = ? AND cluster_key = ?"
+        " ORDER BY paper_id",
+        (run_at, cluster_key),
+    ).fetchall()
+    return tuple(r[0] for r in rows)
+
+
+def _titles(conn: sqlite3.Connection, paper_ids: tuple[str, ...]) -> dict[str, str]:
+    if not paper_ids:
+        return {}
+    q = ",".join("?" * len(paper_ids))
+    rows = conn.execute(
+        f"SELECT arxiv_id, title FROM papers WHERE arxiv_id IN ({q})", paper_ids
+    ).fetchall()
+    return {r[0]: r[1] for r in rows}
+
+
+def _claims(conn: sqlite3.Connection, paper_ids: tuple[str, ...]) -> tuple[Claim, ...]:
+    if not paper_ids:
+        return ()
+    q = ",".join("?" * len(paper_ids))
+    rows = conn.execute(
+        f"""SELECT claim_type, claim_text, span_text, paper_id
+            FROM claims
+            WHERE grounded = 1 AND prompt_version = ? AND paper_id IN ({q})
+            ORDER BY paper_id, id""",
+        (CLAIMS_VERSION, *paper_ids),
+    ).fetchall()
+    return tuple(
+        Claim(claim_type=r[0], claim_text=r[1], span_text=r[2], paper_id=r[3]) for r in rows
+    )
+
+
+def _implications(
+    conn: sqlite3.Connection, paper_ids: tuple[str, ...], families: dict[str, Family]
+) -> tuple[TickerImplication, ...]:
+    """v1 technique classifications for this movement -> value-chain readings,
+    most-common family first. 'other' is dropped when a real family is present
+    (it would only add noise); kept if it is the sole classification so the
+    reader sees the movement was judged not-to-fit rather than silently empty."""
+    if not paper_ids:
+        return ()
+    q = ",".join("?" * len(paper_ids))
+    rows = conn.execute(
+        f"""SELECT technique FROM paper_techniques
+            WHERE prompt_version = ? AND paper_id IN ({q})""",
+        (TECHNIQUES_VERSION, *paper_ids),
+    ).fetchall()
+    counts = Counter(r[0] for r in rows)
+    keys = [k for k, _ in counts.most_common()]
+    if len(keys) > 1 and "other" in keys:
+        keys = [k for k in keys if k != "other"]
+    out: list[TickerImplication] = []
+    for key in keys:
+        fam = families.get(key)
+        if fam is None:  # unknown key (config drift) — skip rather than invent
+            continue
+        out.append(
+            TickerImplication(
+                family_key=fam.key,
+                family_name=fam.name,
+                value_accrues=fam.value_accrues,
+                direction=fam.direction,
+                tickers=fam.tickers,
+                thesis=fam.thesis,
+            )
+        )
+    return tuple(out)
+
+
+def _takes(conn: sqlite3.Connection, run_at: str, cluster_key: str) -> dict[str, PersonaTake]:
+    rows = conn.execute(
+        """SELECT persona, score, verdict, rationale
+           FROM cluster_materiality
+           WHERE run_at = ? AND cluster_key = ? AND prompt_version = ?""",
+        (run_at, cluster_key, MATERIALITY_VERSION),
+    ).fetchall()
+    return {
+        r[0]: PersonaTake(persona=r[0], score=r[1], verdict=r[2], rationale=r[3])
+        for r in rows
+        if r[0] in PERSONAS
+    }
+
+
+def _channel(conn: sqlite3.Connection, paper_ids: tuple[str, ...]) -> str:
+    """The burst channel(s) the movement's papers fired on — 's2' historical,
+    'live' real-time. Joined if a run somehow spans both."""
+    if not paper_ids:
+        return "unknown"
+    q = ",".join("?" * len(paper_ids))
+    rows = conn.execute(
+        f"SELECT DISTINCT channel FROM bursts WHERE paper_id IN ({q})", paper_ids
+    ).fetchall()
+    chans = sorted(r[0] for r in rows)
+    return "+".join(chans) if chans else "unknown"
+
+
+def build_bundle(
+    conn: sqlite3.Connection,
+    *,
+    run_at: str | None = None,
+    value_chain_path: Path = VALUE_CHAIN_PATH,
+) -> ReportBundle:
+    """DB -> ReportBundle for the pinned run (defaults to the latest scored run)."""
+    run_at = run_at or latest_run(conn)
+    if run_at is None:
+        raise ValueError(
+            f"no clustering run scored under materiality version {MATERIALITY_VERSION!r}"
+        )
+    families = load_value_chain(value_chain_path)
+
+    named = conn.execute(
+        """SELECT cluster_key, name, summary FROM cluster_names
+           WHERE run_at = ? AND prompt_version = ?""",
+        (run_at, MATERIALITY_VERSION),
+    ).fetchall()
+
+    movements: list[Movement] = []
+    channels: set[str] = set()
+    for cluster_key, name, summary in named:
+        paper_ids = _paper_ids(conn, run_at, cluster_key)
+        channels.add(_channel(conn, paper_ids))
+        movements.append(
+            Movement(
+                cluster_key=cluster_key,
+                name=name,
+                summary=summary or "",
+                paper_ids=paper_ids,
+                titles=_titles(conn, paper_ids),
+                claims=_claims(conn, paper_ids),
+                implications=_implications(conn, paper_ids, families),
+                takes=_takes(conn, run_at, cluster_key),
+            )
+        )
+
+    channels.discard("unknown")
+    channel = "+".join(sorted(channels)) if channels else "unknown"
+    ctx = ReportContext(
+        generated_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        git_rev=_git_rev(),
+        run_at=run_at,
+        channel=channel,
+        materiality_version=MATERIALITY_VERSION,
+        claims_version=CLAIMS_VERSION,
+        techniques_version=TECHNIQUES_VERSION,
+        total_movements=len(movements),
+    )
+    return ReportBundle(context=ctx, movements=tuple(movements))
