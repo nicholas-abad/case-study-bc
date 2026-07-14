@@ -15,6 +15,24 @@ def test_f2_filters_below_floor_and_counts(bundle):
     assert "A lone preprint" not in md
 
 
+def test_f2_floor_is_inclusive_at_exactly_three(bundle):
+    # Pin the >= boundary: a take scored exactly at the floor must clear,
+    # so a future >-vs->= regression fails here.
+    from dataclasses import replace
+
+    from frontier_intel.delivery.model import MATERIALITY_FLOOR
+
+    b_take = bundle.movements[1].takes["investment"]  # B is below-floor (score 2)
+    at_floor = replace(
+        bundle.movements[1],
+        takes={"investment": replace(b_take, score=MATERIALITY_FLOOR)},
+    )
+    b = replace(bundle, movements=(bundle.movements[0], at_floor))
+    md = render(b, "investment")
+    assert "2 of 2" in md
+    assert "A lone preprint" in md
+
+
 def test_f2_movement_vs_signal_label(bundle):
     inv = render(bundle, "investment")
     assert "MOVEMENT · 2 papers" in inv

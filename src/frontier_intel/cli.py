@@ -278,7 +278,7 @@ def report(
     for p in personas:
         md = render(bundle, p)
         path = dest / f"{p}.md"
-        path.write_text(md)
+        path.write_text(md, encoding="utf-8")  # reports carry ⚠️/≥/em-dashes
         typer.echo(f"wrote {path} ({len(md.splitlines())} lines)")
 
 
