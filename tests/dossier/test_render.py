@@ -36,7 +36,7 @@ def _dossier(**over) -> ResolvedDossier:
 def test_render_has_sections_and_verbatim_span():
     md = render(_dossier())
     assert "# Dossier — Efficient architectures" in md
-    assert "Confidence: **medium**" in md
+    assert "**Confidence: medium**" in md
     assert "> we observe a 2x speedup" in md  # verbatim
     assert "claim #2" in md and "arXiv:2301.00001" in md
     for section in ("## Thesis", "## Strongest evidence", "## Investment read", "## Risks"):

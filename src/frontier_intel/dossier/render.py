@@ -14,7 +14,7 @@ def render(dossier: ResolvedDossier) -> str:
     lines = [
         f"# Dossier — {d.movement_name}",
         "",
-        f"*Confidence: **{d.confidence}*** · cluster `{d.cluster_key}`",
+        f"**Confidence: {d.confidence}** · cluster `{d.cluster_key}`",
         "",
         "## Thesis",
         "",

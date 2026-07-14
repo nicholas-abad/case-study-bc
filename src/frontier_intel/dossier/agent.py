@@ -205,7 +205,7 @@ def run_dossier(
                 except Exception as exc:  # malformed submission — record and stop
                     logger.error("dossier %s: invalid submission: %s", ctx.target_cluster_key, exc)
                     return DossierResult("error", None, run_id, turn, total_cost)
-                resolved = _resolve(caller._conn, ctx, movement_name, dossier)
+                resolved = _resolve(ctx.conn, ctx, movement_name, dossier)
                 logger.info(
                     "dossier %s: submitted in %d turns, $%.3f (dropped %d evidence, %d papers)",
                     ctx.target_cluster_key,
@@ -216,9 +216,19 @@ def run_dossier(
                 )
                 return DossierResult("ok", resolved, run_id, turn, total_cost)
             handler = HANDLERS.get(name)
-            result = (
-                handler(ctx, **args) if handler else json.dumps({"error": f"unknown tool {name}"})
-            )
+            if handler is None:
+                result = json.dumps({"error": f"unknown tool {name}"})
+            else:
+                # A bad tool call (missing/extra kwarg, truncated args) must not
+                # abort the whole batch — hand the error back as a tool result so
+                # the model can recover and the loop stays bounded (review C1).
+                try:
+                    result = handler(ctx, **args)
+                except Exception as exc:
+                    logger.warning(
+                        "dossier %s: tool %s failed: %s", ctx.target_cluster_key, name, exc
+                    )
+                    result = json.dumps({"error": f"{name} failed: {exc}"})
             messages.append({"role": "tool", "tool_call_id": tc.id, "content": result})
 
     logger.error("dossier %s: hit turn cap without submitting", ctx.target_cluster_key)

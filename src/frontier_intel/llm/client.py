@@ -276,7 +276,12 @@ class LLMCaller:
         Each turn is its own ledger row, so a multi-turn agent's spend is fully
         itemized. Errors are recorded on the row and returned as a None
         response (never raised), except BudgetExceededError which aborts."""
-        est_input = int(sum(len(str(m.get("content", ""))) for m in messages) / CHARS_PER_TOKEN)
+        # Estimate includes the tools schema (resent every turn) and message
+        # content; real cost is recorded post-call, so the gate can undershoot
+        # by at most one turn's true cost before the next turn's check catches
+        # it (review suggestion).
+        est_chars = sum(len(str(m.get("content", ""))) for m in messages) + len(str(tools))
+        est_input = int(est_chars / CHARS_PER_TOKEN)
         estimate = estimate_usd(model, est_input, est_output_tokens)
         budget.check(self._conn, estimate)
 
@@ -297,6 +302,8 @@ class LLMCaller:
             "tools": tools,
             "num_retries": NUM_RETRIES,
         }
+        if model in DISABLE_THINKING_MODELS:
+            kwargs["thinking"] = {"type": "disabled"}
         try:
             resp = self._completion(**kwargs)
         except openai.APIConnectionError:
@@ -314,13 +321,24 @@ class LLMCaller:
 
         fields = _usage_fields(resp)
         real_cost = cost_usd(model, **fields)
-        self._finish(
-            run_id,
-            status="ok",
-            cost=real_cost,
-            request_id=getattr(resp, "id", None),
-            **fields,
-        )
+        response_id = getattr(resp, "id", None)
+        finish = resp.choices[0].finish_reason
+        # A truncated/refused turn yields partial tool-call JSON; record it as an
+        # error row (with real usage) and return None so the loop aborts this
+        # dossier rather than parsing a fragment — parity with call() (review).
+        if finish in _FINISH_ERRORS:
+            self._finish(
+                run_id,
+                status="error",
+                error_kind=_FINISH_ERRORS[finish],
+                cost=real_cost,
+                request_id=response_id,
+                **fields,
+            )
+            logger.error("%s %s: finish_reason=%s", task, subject_id, finish)
+            return None, run_id, real_cost
+
+        self._finish(run_id, status="ok", cost=real_cost, request_id=response_id, **fields)
         return resp, run_id, real_cost
 
     def _finish(

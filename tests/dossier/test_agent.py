@@ -95,6 +95,37 @@ def test_no_submit_hits_turn_cap(ctx, conn):
     assert result.status == "no_submit" and result.turns == 3
 
 
+def test_bad_tool_call_is_handled_not_crashed(ctx, conn):
+    # Model calls a read tool with a missing required arg, then submits.
+    # The bad call must come back as a tool error, not abort the run (review C1).
+    caller = LLMCaller(
+        conn,
+        Scripted(
+            [
+                response(
+                    tool_calls=[tool_call("c1", "get_grounded_claims", {})]
+                ),  # missing paper_id
+                response(tool_calls=[tool_call("c2", "submit_dossier", SUBMISSION)]),
+            ]
+        ),
+    )
+    result = run_dossier(caller, ctx, movement_name="Efficient architectures", model=MODEL)
+    assert result.status == "ok" and result.turns == 2
+
+
+def test_truncated_turn_aborts_as_error(ctx, conn):
+    # finish_reason=length -> complete_turn returns None -> loop aborts (review C2).
+    trunc = response(tool_calls=[tool_call("c1", "get_movement", {})])
+    trunc.choices[0].finish_reason = "length"
+    caller = LLMCaller(conn, Scripted([trunc]))
+    result = run_dossier(caller, ctx, movement_name="Efficient architectures", model=MODEL)
+    assert result.status == "error"
+    row = conn.execute(
+        "SELECT status, error_kind FROM llm_runs WHERE task='dossier' ORDER BY id DESC LIMIT 1"
+    ).fetchone()
+    assert row["status"] == "error" and row["error_kind"] == "max_tokens"
+
+
 def test_text_only_turn_is_nudged(ctx, conn):
     # First a bare text turn (no tool call), then a proper submit.
     caller = LLMCaller(
