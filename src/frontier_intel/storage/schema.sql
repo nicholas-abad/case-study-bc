@@ -296,7 +296,7 @@ CREATE TABLE IF NOT EXISTS claims (
     paper_id     TEXT NOT NULL REFERENCES papers (arxiv_id),
     run_id       INTEGER NOT NULL REFERENCES llm_runs (id),
     prompt_version TEXT NOT NULL,
-    claim_type   TEXT NOT NULL,               -- result | method | resource | deployment
+    claim_type   TEXT NOT NULL,               -- contribution | novelty | result | method | resource | deployment
     claim_text   TEXT NOT NULL,
     span_text    TEXT NOT NULL,               -- verbatim quote per the model
     span_start   INTEGER,                     -- offsets into the canonical doc (matched)

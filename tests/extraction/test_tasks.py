@@ -24,7 +24,7 @@ from frontier_intel.extraction.schemas import (
 from frontier_intel.llm.client import LLMCaller
 from frontier_intel.storage import connect
 
-from ..llm.conftest import FakeAnthropic, FakeResponse, schema_title
+from ..llm.conftest import FakeCompletion, fake_response, schema_name
 
 BIG = [f"2401.{i:05d}" for i in range(12)]  # one dense cluster (> threshold)
 SMALL = ["2402.00001", "2402.00002"]
@@ -69,9 +69,9 @@ def conn(tmp_path, monkeypatch):
 
 
 def handler(**kw):
-    name = schema_title(kw)
+    name = schema_name(kw)
     if name == "ClaimExtraction":
-        return FakeResponse(
+        return fake_response(
             ClaimExtraction(
                 claims=[
                     ExtractedClaim(
@@ -88,18 +88,18 @@ def handler(**kw):
             )
         )
     if name == "TechniqueClassification":
-        return FakeResponse(
+        return fake_response(
             TechniqueClassification(
                 technique="test_time_compute", confidence="high", rationale="says so"
             )
         )
     if name == "ClusterSplit":
-        user_text = kw["messages"][0]["content"]
+        user_text = kw["messages"][1]["content"]  # [0] is the system prompt
         ids = [
             line.split("id=")[1].split(" |")[0] for line in user_text.splitlines() if "id=" in line
         ]
         half = len(ids) // 2
-        return FakeResponse(
+        return fake_response(
             ClusterSplit(
                 groups=[
                     SplitGroup(theme="fast inference", member_ids=ids[:half]),
@@ -108,18 +108,18 @@ def handler(**kw):
             )
         )
     if name == "ClusterName":
-        return FakeResponse(ClusterName(name="Test movement", summary="One. Two."))
+        return fake_response(ClusterName(name="Test movement", summary="One. Two."))
     if name == "InvestmentMateriality":
-        return FakeResponse(
+        return fake_response(
             InvestmentMateriality(score=4, verdict="thesis-relevant", rationale="A. B.")
         )
     if name == "AiTeamMateriality":
-        return FakeResponse(AiTeamMateriality(score=3, verdict="investigate", rationale="A. B."))
+        return fake_response(AiTeamMateriality(score=3, verdict="investigate", rationale="A. B."))
     raise AssertionError(f"unexpected schema {name}")
 
 
 def test_full_pipeline_order_idempotency_and_grounding(conn):
-    api = FakeAnthropic(handler)
+    api = FakeCompletion(handler)
     result = tasks.run_pipeline(conn, LLMCaller(conn, api))
 
     # canonical docs degraded to abstract_only (no e-prints in tmp dir)
@@ -178,7 +178,7 @@ def test_crash_between_ok_commit_and_output_commit_self_heals(conn):
     """C2: simulate a crash that landed after the ledger ok-commit but before
     the claims commit — the re-run must rebuild claims from output_json with
     ZERO new API calls."""
-    api = FakeAnthropic(handler)
+    api = FakeCompletion(handler)
     caller = LLMCaller(conn, api)
     tasks.build_canonical_docs(conn)
     tasks.extract_claims(conn, caller)
@@ -198,13 +198,13 @@ def test_invalid_partition_persists_nothing_and_is_retryable(conn):
     error names the cluster. A later run with a healthy model completes."""
 
     def bad_handler(**kw):
-        if schema_title(kw) == "ClusterSplit":
-            return FakeResponse(
+        if schema_name(kw) == "ClusterSplit":
+            return fake_response(
                 ClusterSplit(groups=[SplitGroup(theme="wrong", member_ids=["9999.00000"])])
             )
         return handler(**kw)
 
-    api = FakeAnthropic(bad_handler)
+    api = FakeCompletion(bad_handler)
     caller = LLMCaller(conn, api)
     tasks.build_canonical_docs(conn)
     tasks.extract_claims(conn, caller)
@@ -221,7 +221,7 @@ def test_invalid_partition_persists_nothing_and_is_retryable(conn):
     assert rejected == 1
 
     # retry with a healthy model: completes; the rejected call is re-paid
-    good = FakeAnthropic(handler)
+    good = FakeCompletion(handler)
     split_run = tasks.split_dense_clusters(conn, LLMCaller(conn, good))
     assert len(good.calls) == 1  # exactly the one failed cluster re-bought
     assert (
@@ -244,13 +244,13 @@ def test_split_mid_abort_replays_successes_on_retry(conn):
     calls = {"split": 0}
 
     def dying_handler(**kw):
-        if schema_title(kw) == "ClusterSplit":
+        if schema_name(kw) == "ClusterSplit":
             calls["split"] += 1
             if calls["split"] == 2:
                 raise KeyboardInterrupt  # crash mid-stage
         return handler(**kw)
 
-    api = FakeAnthropic(dying_handler)
+    api = FakeCompletion(dying_handler)
     caller = LLMCaller(conn, api)
     tasks.build_canonical_docs(conn)
     tasks.extract_claims(conn, caller)
@@ -259,10 +259,10 @@ def test_split_mid_abort_replays_successes_on_retry(conn):
         tasks.split_dense_clusters(conn, caller)
     assert conn.execute("SELECT COUNT(*) c FROM cluster_runs").fetchone()["c"] == 0
 
-    good = FakeAnthropic(handler)
+    good = FakeCompletion(handler)
     split_run = tasks.split_dense_clusters(conn, LLMCaller(conn, good))
     # one replayed from the ledger, one re-bought -> exactly 1 new call
-    assert sum(1 for kw in good.calls if schema_title(kw) == "ClusterSplit") == 1
+    assert sum(1 for kw in good.calls if schema_name(kw) == "ClusterSplit") == 1
     n_keys = conn.execute(
         "SELECT COUNT(DISTINCT cluster_key) c FROM burst_clusters WHERE run_at=?",
         (split_run,),

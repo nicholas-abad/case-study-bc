@@ -70,3 +70,15 @@ Prompts are developed against 3 dev papers only. The 10-paper gold set
 tuning on it would burn the eval. DSPy-style automatic prompt optimization
 against historical breakout labels is explicitly refused: optimizing prompts
 on outcomes the backtest also scores would contaminate the validation story.
+
+## v2 (2026-07-13): contribution + novelty claim types
+
+User-directed capability addition before any gold evaluation ran: v1 captured
+a paper's evidence but never explicitly its THESIS. v2 mandates exactly one
+`contribution` claim per paper (the central claim, listed first) and an
+optional `novelty` claim restricted to EXPLICITLY stated differentiation
+("the first to", "unlike prior work") — inference is forbidden because
+imagined novelty is worse than none. Cap raised 8 -> 10 to make room.
+Synthesis prompts (name/materiality) bumped to v2 to weight contribution
+claims most heavily. Prompts are considered frozen at v2 for the gold-set
+evaluation; iteration used dev papers only.

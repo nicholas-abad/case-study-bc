@@ -61,12 +61,12 @@ CANONICAL_DIR = Path("data/canonical")
 EPRINT_DIR = Path("data/raw/arxiv")
 
 PROMPT_VERSIONS = {
-    "extract_claims": "v1",
+    "extract_claims": "v2",
     "classify_technique": "v1",
     "split_cluster": "v1",
-    "name_cluster": "v1",
-    "materiality_investment": "v1",
-    "materiality_ai_team": "v1",
+    "name_cluster": "v2",
+    "materiality_investment": "v2",
+    "materiality_ai_team": "v2",
 }
 
 SPLIT_THRESHOLD = 10  # clusters larger than this get the LLM semantic split

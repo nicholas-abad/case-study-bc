@@ -21,6 +21,7 @@ PRICES: dict[str, tuple[float, float]] = {
     "claude-haiku-4-5": (1.00, 5.00),
     "claude-sonnet-5": (2.00, 10.00),
     "claude-opus-4-8": (5.00, 25.00),
+    "gemini-3.1-pro-preview": (2.00, 12.00),  # cross-vendor judge (ai.google.dev pricing)
 }
 
 CACHE_READ_MULT = 0.10  # of input price
@@ -34,7 +35,7 @@ def cost_usd(
     cache_creation_input_tokens: int = 0,
     cache_read_input_tokens: int = 0,
 ) -> float:
-    p_in, p_out = PRICES[model]
+    p_in, p_out = PRICES[model.split("/")[-1]]  # accept LiteLLM provider prefixes
     return (
         input_tokens * p_in
         + output_tokens * p_out

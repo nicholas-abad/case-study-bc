@@ -34,10 +34,12 @@ this scale; revisit when daily volume makes extraction a standing workload.
 
 from __future__ import annotations
 
+# LiteLLM provider-prefixed ids: the router is where a cross-vendor split
+# lives (the faithfulness judge adds a "gemini/..." entry here).
 MODELS = {
-    "haiku": "claude-haiku-4-5",
-    "sonnet": "claude-sonnet-5",
-    "opus": "claude-opus-4-8",
+    "haiku": "anthropic/claude-haiku-4-5",
+    "sonnet": "anthropic/claude-sonnet-5",
+    "opus": "anthropic/claude-opus-4-8",
 }
 
 ROUTES: dict[str, str] = {

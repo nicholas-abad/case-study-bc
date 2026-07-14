@@ -1,67 +1,140 @@
 """LLM call wrapper: budget gate -> two-phase ledger -> structured output.
 
-The ONLY module (with cli.py wiring) that touches the anthropic SDK. Every
-call follows the same protocol (review fix M1):
+Backed by LiteLLM (pinned; see pyproject) so the router can address any
+provider with one interface — the concrete need is the cross-vendor
+faithfulness judge (Gemini) alongside the Anthropic extraction models.
+This is the ONLY module (with cli.py wiring) that touches an LLM SDK.
 
+Robustness measures around the translation layer (all verified against
+litellm==1.92.0 before adoption):
+  * schemas are sanitized before they leave our code (llm/sanitize.py) —
+    LiteLLM forwards pydantic constraint keys Anthropic rejects;
+  * the response is validated CLIENT-SIDE against the original pydantic
+    model, so ge/le and length bounds stripped from the wire schema are
+    still enforced;
+  * tests/llm/test_litellm_contract.py round-trips every task schema
+    through LiteLLM's real transformation — the gate for version bumps.
+
+Call protocol (review fixes M1/C2/C3):
   1. budget.check() — raises before any money moves;
   2. a 'pending' llm_runs row with the pre-call estimate is COMMITTED before
      the request, so a crash after the API returns never loses spend;
-  3. the row is updated to ok/error with real usage, computed cost,
-     request_id, AND the parsed output (output_json) — paid results are
-     replayable, never lost (review fix C2);
-  4. every ledger write is its own committed transaction.
-
-Response handling order is load-bearing (review fix C3): we use
-messages.create + output_config (NOT messages.parse) so stop_reason and
-usage are inspected BEFORE any JSON validation — a truncated response is a
-'max_tokens' error row with real usage/cost, not a mislabeled 'schema' row
-billed at the estimate. Validation against the ORIGINAL pydantic model runs
-last, client-side, enforcing the constraints transform_schema strips.
+  3. usage and finish_reason are read BEFORE any JSON validation — a
+     truncated response is a 'max_tokens' error row with real usage/cost,
+     never a mislabeled 'schema' row billed at the estimate;
+  4. on success the parsed output is persisted on the ledger row
+     (output_json) — paid results are replayable, never lost;
+  5. every ledger write is its own committed transaction.
 
 Thinking is explicitly disabled on models where omission means adaptive-on
 (sonnet-5): everything here is schema-constrained work with bounded outputs,
 and thinking tokens would share max_tokens with the JSON and blow estimates.
 
-No hand-rolled retry loop: the SDK already retries 429/5xx (max_retries=2).
-Live mode is an explicit choice made in the CLI (--live), never inferred
-from credential presence (review fix m4).
+No hand-rolled retry loop (num_retries=2 delegated to LiteLLM). No sampling
+params — current models reject temperature/top_p. Live mode is an explicit
+CLI choice (--live), never inferred from credential presence (review fix m4).
 """
 
 from __future__ import annotations
 
 import logging
 import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any, TypeVar
 
-import anthropic
+import openai  # true base of litellm's raised exceptions (see call())
 import pydantic
 from pydantic import BaseModel
 
 from frontier_intel.llm import budget
 from frontier_intel.llm.pricing import PRICE_TABLE_VERSION, cost_usd, estimate_usd
+from frontier_intel.llm.sanitize import response_format_for
 
 logger = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
 
 CHARS_PER_TOKEN = 3.6  # conservative prompt-size estimate for the pending row
+NUM_RETRIES = 2
+
+# OpenAI-style finish_reason -> our ledger error_kind. Anything not listed
+# (and not "stop"/"tool_calls") is recorded verbatim for triage.
+_FINISH_ERRORS = {"length": "max_tokens", "content_filter": "refusal", "refusal": "refusal"}
 
 # Models where an omitted `thinking` param means adaptive-ON (billed as
-# output, shares max_tokens with the JSON). Explicitly off for those.
-DISABLE_THINKING_MODELS = frozenset({"claude-sonnet-5"})
+# output, shares max_tokens with the JSON). Explicitly off for those;
+# LiteLLM passes the provider-specific param through.
+DISABLE_THINKING_MODELS = frozenset({"anthropic/claude-sonnet-5"})
 
 
 def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-class LLMCaller:
-    """anthropic_client is injectable: tests pass a fake with .messages.create."""
+def _rescue_double_encoded[T: BaseModel](content: str | None, schema: type[T]) -> T | None:
+    """Unwrap LiteLLM tool-path mis-encodings (both observed live on 1.92.0):
 
-    def __init__(self, conn: sqlite3.Connection, anthropic_client: Any) -> None:
+      1. string wrap: {"claims": "{\\"claims\\": [...]}"} — the whole object
+         as a JSON string stuffed into one property;
+      2. envelope wrap: {"parameters": {"claims": [...]}} — the tool-call
+         argument envelope leaking through as a dict wrapper.
+
+    Candidates are unwrapped at most two levels and validated against the
+    SAME schema — same guarantees, one decode deeper. None if no rescue."""
+    import json
+
+    try:
+        outer = json.loads(content or "")
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(outer, dict):
+        return None
+    candidates: list[Any] = []
+    for value in outer.values():
+        if isinstance(value, dict):
+            candidates.append(value)
+            candidates.extend(v for v in value.values() if isinstance(v, dict))
+        elif isinstance(value, str) and value.lstrip().startswith("{"):
+            try:
+                candidates.append(json.loads(value))
+            except json.JSONDecodeError:
+                continue
+    for cand in candidates:
+        try:
+            return schema.model_validate(cand)
+        except pydantic.ValidationError:
+            continue
+    return None
+
+
+def _usage_fields(resp: Any) -> dict[str, int]:
+    u = getattr(resp, "usage", None)
+    details = getattr(u, "prompt_tokens_details", None)
+    cache_read = getattr(u, "cache_read_input_tokens", None)
+    if cache_read is None:
+        cache_read = getattr(details, "cached_tokens", 0) or 0
+    cache_creation = getattr(u, "cache_creation_input_tokens", 0) or 0
+    prompt = getattr(u, "prompt_tokens", 0) or 0
+    # LiteLLM's prompt_tokens on the Anthropic path already INCLUDES the cache
+    # read + creation tokens; the cost formula prices cache tokens separately,
+    # so input_tokens must be the UNCACHED remainder or cache tokens get billed
+    # twice (review fix C2). Store the breakdown so it sums back to prompt.
+    return {
+        "input_tokens": max(prompt - cache_read - cache_creation, 0),
+        "output_tokens": getattr(u, "completion_tokens", 0) or 0,
+        "cache_creation_input_tokens": cache_creation,
+        "cache_read_input_tokens": cache_read,
+    }
+
+
+class LLMCaller:
+    """completion_fn is injectable: live mode passes litellm.completion,
+    tests pass a fake with the same signature."""
+
+    def __init__(self, conn: sqlite3.Connection, completion_fn: Callable[..., Any]) -> None:
         self._conn = conn
-        self._api = anthropic_client
+        self._completion = completion_fn
 
     def call(
         self,
@@ -93,75 +166,92 @@ class LLMCaller:
         run_id = cur.lastrowid
         self._conn.commit()
 
+        # System prompt marked cacheable on Anthropic models: it is byte-
+        # identical across every call of a task, so repeat calls read it at
+        # 0.1x. Honest caveat (tokenomics doc): current prompts sit near or
+        # below the model-specific cacheable minimums, so this is mostly
+        # inert at 53-paper scale and priced-in for daily-ingest scale; the
+        # ledger's cache_* fields record what actually happened.
+        if model.startswith("anthropic/"):
+            system_msg: Any = {
+                "role": "system",
+                "content": [
+                    {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
+                ],
+            }
+        else:
+            system_msg = {"role": "system", "content": system}
         kwargs: dict[str, Any] = {
             "model": model,
             "max_tokens": max_tokens,
-            "system": system,
-            "messages": [{"role": "user", "content": user_text}],
-            "output_config": {
-                "format": {"type": "json_schema", "schema": anthropic.transform_schema(schema)}
-            },
+            "messages": [system_msg, {"role": "user", "content": user_text}],
+            "response_format": response_format_for(schema),
+            "num_retries": NUM_RETRIES,
         }
         if model in DISABLE_THINKING_MODELS:
             kwargs["thinking"] = {"type": "disabled"}
 
         try:
-            resp = self._api.messages.create(**kwargs)
-        except anthropic.APIStatusError as exc:
-            self._finish(run_id, status="error", error_kind=f"http_{exc.status_code}")
-            logger.error("%s %s: API error %s", task, subject_id, exc.status_code)
-            return None, run_id
-        except anthropic.APIConnectionError:
+            resp = self._completion(**kwargs)
+        # litellm's raised errors subclass the openai bases, NOT
+        # litellm.exceptions.APIError — catching that misses every status error
+        # (401/429/5xx), stranding the pending ledger row (review fix C1).
+        except openai.APIConnectionError:
             self._finish(run_id, status="error", error_kind="connection")
             logger.error("%s %s: connection error", task, subject_id)
             return None, run_id
+        except openai.APIStatusError as exc:
+            self._finish(run_id, status="error", error_kind=f"http_{exc.status_code}")
+            logger.error("%s %s: API error %s", task, subject_id, exc.status_code)
+            return None, run_id
+        except openai.APIError as exc:  # base catch-all (validation, etc.)
+            self._finish(run_id, status="error", error_kind="api")
+            logger.error("%s %s: API error %s", task, subject_id, exc)
+            return None, run_id
 
-        # Usage and stop_reason FIRST — before any validation can raise (C3).
-        usage = getattr(resp, "usage", None)
-        fields = {
-            "input_tokens": getattr(usage, "input_tokens", 0) or 0,
-            "output_tokens": getattr(usage, "output_tokens", 0) or 0,
-            "cache_creation_input_tokens": getattr(usage, "cache_creation_input_tokens", 0) or 0,
-            "cache_read_input_tokens": getattr(usage, "cache_read_input_tokens", 0) or 0,
-        }
+        # Usage and finish_reason FIRST — before any validation can raise (C3).
+        fields = _usage_fields(resp)
         real_cost = cost_usd(model, **fields)
-        request_id = getattr(resp, "_request_id", None)
+        response_id = getattr(resp, "id", None)
+        finish = resp.choices[0].finish_reason
 
-        if resp.stop_reason in ("refusal", "max_tokens"):
-            kind = "refusal" if resp.stop_reason == "refusal" else "max_tokens"
+        if finish in _FINISH_ERRORS:
             self._finish(
                 run_id,
                 status="error",
-                error_kind=kind,
+                error_kind=_FINISH_ERRORS[finish],
                 cost=real_cost,
-                request_id=request_id,
+                request_id=response_id,
                 **fields,
             )
-            logger.error("%s %s: stop_reason=%s", task, subject_id, resp.stop_reason)
+            logger.error("%s %s: finish_reason=%s", task, subject_id, finish)
             return None, run_id
 
-        text = next((b.text for b in resp.content if getattr(b, "type", "") == "text"), "")
+        content = resp.choices[0].message.content
         try:
-            # Validates against the ORIGINAL model — constraints stripped from
-            # the wire schema (ge/le, lengths) are enforced right here.
-            parsed = schema.model_validate_json(text)
+            # Validates against the ORIGINAL model — the ge/le and length
+            # bounds stripped from the wire schema are enforced right here.
+            parsed = schema.model_validate_json(content or "")
         except pydantic.ValidationError:
-            self._finish(
-                run_id,
-                status="error",
-                error_kind="schema",
-                cost=real_cost,
-                request_id=request_id,
-                **fields,
-            )
-            logger.error("%s %s: schema validation failed", task, subject_id)
-            return None, run_id
+            parsed = _rescue_double_encoded(content, schema)
+            if parsed is None:
+                self._finish(
+                    run_id,
+                    status="error",
+                    error_kind="schema",
+                    cost=real_cost,
+                    request_id=response_id,
+                    **fields,
+                )
+                logger.error("%s %s: schema validation failed", task, subject_id)
+                return None, run_id
+            logger.info("%s %s: rescued double-encoded structured output", task, subject_id)
 
         self._finish(
             run_id,
             status="ok",
             cost=real_cost,
-            request_id=request_id,
+            request_id=response_id,
             output_json=parsed.model_dump_json(),
             **fields,
         )
@@ -205,5 +295,9 @@ class LLMCaller:
 
 
 def make_live_caller(conn: sqlite3.Connection) -> LLMCaller:
-    """Construct against the real API. Called only from the CLI under --live."""
-    return LLMCaller(conn, anthropic.Anthropic())
+    """Construct against real providers. Called only from the CLI under
+    --live. LiteLLM resolves credentials per provider prefix
+    (ANTHROPIC_API_KEY, GEMINI_API_KEY)."""
+    import litellm
+
+    return LLMCaller(conn, litellm.completion)

@@ -33,7 +33,7 @@ TechniqueKey = Literal[
     "other",
 ]
 
-ClaimType = Literal["result", "method", "resource", "deployment"]
+ClaimType = Literal["contribution", "novelty", "result", "method", "resource", "deployment"]
 Confidence = Literal["high", "medium", "low"]
 
 
@@ -44,7 +44,7 @@ class ExtractedClaim(BaseModel):
 
 
 class ClaimExtraction(BaseModel):
-    claims: list[ExtractedClaim] = Field(max_length=8)
+    claims: list[ExtractedClaim] = Field(max_length=10)
 
 
 class TechniqueClassification(BaseModel):

@@ -1,9 +1,9 @@
 """LLMCaller: two-phase ledger, error taxonomy, crash accounting.
 
-The taxonomy tests use response SHAPES the real create() endpoint produces
-(truncated JSON with stop_reason=max_tokens, empty content with refusal) —
-review fix C3 established that stop_reason/usage must be read before any
-validation can raise.
+Taxonomy tests use the response SHAPES the real completion endpoint produces
+(truncated JSON with finish_reason=length, empty content with
+content_filter) — review fix C3 established that usage/finish_reason must be
+read before any validation can raise.
 """
 
 import pytest
@@ -13,7 +13,7 @@ from frontier_intel.llm import budget
 from frontier_intel.llm.client import LLMCaller
 from frontier_intel.llm.pricing import PRICE_TABLE_VERSION
 
-from .conftest import FakeAnthropic, FakeResponse
+from .conftest import FakeCompletion, fake_response
 
 PARSED = ClaimExtraction(
     claims=[
@@ -30,7 +30,7 @@ def call(caller, **over):
     kw = dict(
         task="extract_claims",
         subject_id="2401.00001",
-        model="claude-sonnet-5",
+        model="anthropic/claude-sonnet-5",
         prompt_version="v1",
         system="sys",
         user_text="<document>text</document>",
@@ -45,14 +45,14 @@ def ledger(conn):
 
 
 def test_ok_path_records_usage_cost_and_replayable_output(conn):
-    api = FakeAnthropic(lambda **kw: FakeResponse(PARSED))
+    api = FakeCompletion(lambda **kw: fake_response(PARSED))
     parsed, run_id = call(LLMCaller(conn, api))
     assert parsed == PARSED
     row = ledger(conn)[0]
     assert row["status"] == "ok"
-    assert row["request_id"] == "req_fake_123"
+    assert row["request_id"] == "resp_fake_123"
     assert row["input_tokens"] == 1000 and row["output_tokens"] == 200
-    # 1000 in @ $2/M + 200 out @ $10/M = 0.002 + 0.002
+    # 1000 in @ $2/M + 200 out @ $10/M (prefix stripped for the price lookup)
     assert row["cost_usd"] == pytest.approx(0.004)
     assert row["price_table_version"] == PRICE_TABLE_VERSION
     # C2: the paid result is persisted and replayable
@@ -60,11 +60,11 @@ def test_ok_path_records_usage_cost_and_replayable_output(conn):
 
 
 def test_truncation_is_max_tokens_with_real_usage_not_schema(conn):
-    """C3: a max_tokens response carries PARTIAL JSON; the ledger must record
-    error_kind=max_tokens with real usage/cost — not a schema error billed at
-    the estimate."""
-    api = FakeAnthropic(
-        lambda **kw: FakeResponse(stop_reason="max_tokens", text='{"claims": [{"cl')
+    """C3: a length-stopped response carries PARTIAL JSON; the ledger must
+    record error_kind=max_tokens with real usage/cost — not a schema error
+    billed at the estimate."""
+    api = FakeCompletion(
+        lambda **kw: fake_response(finish_reason="length", content='{"claims": [{"cl')
     )
     parsed, _ = call(LLMCaller(conn, api))
     assert parsed is None
@@ -75,7 +75,7 @@ def test_truncation_is_max_tokens_with_real_usage_not_schema(conn):
 
 
 def test_refusal_recorded_with_usage(conn):
-    api = FakeAnthropic(lambda **kw: FakeResponse(stop_reason="refusal", text=""))
+    api = FakeCompletion(lambda **kw: fake_response(finish_reason="content_filter", content=""))
     parsed, _ = call(LLMCaller(conn, api))
     assert parsed is None
     row = ledger(conn)[0]
@@ -84,7 +84,7 @@ def test_refusal_recorded_with_usage(conn):
 
 
 def test_invalid_json_is_schema_error_with_real_cost(conn):
-    api = FakeAnthropic(lambda **kw: FakeResponse(text="not json at all"))
+    api = FakeCompletion(lambda **kw: fake_response(content="not json at all"))
     parsed, _ = call(LLMCaller(conn, api))
     assert parsed is None
     row = ledger(conn)[0]
@@ -93,14 +93,12 @@ def test_invalid_json_is_schema_error_with_real_cost(conn):
 
 
 def test_client_side_validation_enforces_stripped_constraints(conn):
-    """transform_schema strips ge/le from the wire schema; the ORIGINAL model
-    must still enforce them locally — an out-of-bounds score is a schema
-    error, never a silently-accepted row."""
+    """ge/le are removed from the wire schema (sanitizer) but must still be
+    enforced locally: an out-of-bounds response is a schema error."""
     from frontier_intel.extraction.schemas import InvestmentMateriality
 
-    api = FakeAnthropic(
-        lambda **kw: FakeResponse(text='{"score": 9, "verdict": "watch", "rationale": "x"}')
-    )
+    bad = '{"score": 9, "verdict": "watch", "rationale": "x"}'  # score > 5
+    api = FakeCompletion(lambda **kw: fake_response(content=bad))
     parsed, _ = call(LLMCaller(conn, api), schema=InvestmentMateriality)
     assert parsed is None
     assert ledger(conn)[0]["error_kind"] == "schema"
@@ -113,7 +111,7 @@ def test_crash_after_call_leaves_pending_row_counting_against_budget(conn):
         raise KeyboardInterrupt  # not in the caught taxonomy — propagates
 
     with pytest.raises(KeyboardInterrupt):
-        call(LLMCaller(conn, FakeAnthropic(boom)))
+        call(LLMCaller(conn, FakeCompletion(boom)))
     row = ledger(conn)[0]
     assert row["status"] == "pending"
     assert row["cost_usd"] > 0  # the pre-call estimate stands in
@@ -127,29 +125,99 @@ def test_budget_kill_switch_fires_before_the_call(conn):
         (budget.CEILING_USD,),
     )
     conn.commit()
-    api = FakeAnthropic(lambda **kw: FakeResponse(PARSED))
+    api = FakeCompletion(lambda **kw: fake_response(PARSED))
     with pytest.raises(budget.BudgetExceededError):
         call(LLMCaller(conn, api))
     assert api.calls == []  # no request was ever sent
     assert len(ledger(conn)) == 1  # and no new pending row
 
 
-def test_request_shape_wire_schema_and_thinking_policy(conn):
+def test_request_shape_sanitized_schema_and_thinking_policy(conn):
     import json
 
-    api = FakeAnthropic(lambda **kw: FakeResponse(PARSED))
+    api = FakeCompletion(lambda **kw: fake_response(PARSED))
     caller = LLMCaller(conn, api)
-    call(caller)  # sonnet-5
-    call(caller, model="claude-opus-4-8", subject_id="2401.00002")
+    call(caller)  # anthropic/claude-sonnet-5
+    call(caller, model="anthropic/claude-opus-4-8", subject_id="2401.00002")
     sonnet, opus = api.calls
     for sent in (sonnet, opus):
         assert "temperature" not in sent and "top_p" not in sent and "top_k" not in sent
-        fmt = sent["output_config"]["format"]
-        assert fmt["type"] == "json_schema"
-        wire = json.dumps(fmt["schema"])
-        # transform_schema stripped pydantic constraints from the wire
-        assert '"minimum"' not in wire and '"maximum"' not in wire
-        assert '"additionalProperties": false' in wire
+        rf = sent["response_format"]
+        assert rf["type"] == "json_schema"
+        assert rf["json_schema"]["name"] == "ClaimExtraction"
+        wire = json.dumps(rf)
+        for key in ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"):
+            assert f'"{key}"' not in wire  # the sanitizer ran
+        assert sent["num_retries"] == 2
+        assert sent["messages"][0]["role"] == "system"
     # thinking: explicitly disabled where omission means adaptive-on
     assert sonnet["thinking"] == {"type": "disabled"}
     assert "thinking" not in opus  # omission already means off on opus-4-8
+
+
+def test_double_encoded_tool_output_is_rescued(conn):
+    """Observed live on litellm 1.92.0: the model returns the ENTIRE valid
+    object as a JSON string stuffed into one property. The rescue unwraps and
+    validates against the same schema; the run books as ok with output_json."""
+    import json
+
+    inner = PARSED.model_dump_json()
+    wrapped = json.dumps({"claims": inner})
+    api = FakeCompletion(lambda **kw: fake_response(content=wrapped))
+    parsed, _ = call(LLMCaller(conn, api))
+    assert parsed == PARSED
+    row = ledger(conn)[0]
+    assert row["status"] == "ok"
+    assert ClaimExtraction.model_validate_json(row["output_json"]) == PARSED
+
+
+def test_system_prompt_cache_control_on_anthropic_only(conn):
+    api = FakeCompletion(lambda **kw: fake_response(PARSED))
+    caller = LLMCaller(conn, api)
+    call(caller)  # anthropic/claude-sonnet-5
+    call(caller, model="gemini/gemini-3.1-pro-preview", subject_id="x")
+    anthropic_msg, gemini_msg = (c["messages"][0] for c in api.calls)
+    assert anthropic_msg["content"][0]["cache_control"] == {"type": "ephemeral"}
+    assert isinstance(gemini_msg["content"], str)  # no anthropic-only fields leak
+
+
+def test_envelope_wrapped_tool_output_is_rescued(conn):
+    """Second live variant: {"parameters": {...actual object...}} — the
+    tool-call argument envelope leaking through as a dict wrapper."""
+    import json
+
+    wrapped = json.dumps({"parameters": json.loads(PARSED.model_dump_json())})
+    api = FakeCompletion(lambda **kw: fake_response(content=wrapped))
+    parsed, _ = call(LLMCaller(conn, api))
+    assert parsed == PARSED
+    assert ledger(conn)[0]["status"] == "ok"
+
+
+def test_cache_tokens_not_double_billed(conn):
+    """Review C2: LiteLLM's prompt_tokens already includes cache read+creation.
+    input_tokens must be the uncached remainder, and cache tokens priced once
+    (read at 0.10x), not folded into full-price input AND priced again."""
+    api = FakeCompletion(lambda **kw: fake_response(PARSED, input_tokens=1000, cache_read=500))
+    parsed, _ = call(LLMCaller(conn, api))
+    assert parsed == PARSED
+    row = ledger(conn)[0]
+    # uncached input recovered; cache read stored separately
+    assert row["input_tokens"] == 1000 and row["cache_read_input_tokens"] == 500
+    # sonnet-5 $2/$10 per M: 1000*2 + 200*10 + 500*2*0.10 (read discount) /1e6
+    assert row["cost_usd"] == pytest.approx((1000 * 2 + 200 * 10 + 500 * 2 * 0.10) / 1e6)
+
+
+def test_litellm_status_error_recorded_not_crashed(conn):
+    """Review C1: litellm status errors subclass the openai bases; they must be
+    caught and logged (not propagated), leaving a reconciled error ledger row."""
+    import litellm
+
+    def raise_auth(**kw):
+        raise litellm.exceptions.AuthenticationError(
+            message="bad key", llm_provider="anthropic", model="claude-sonnet-5"
+        )
+
+    parsed, _ = call(LLMCaller(conn, FakeCompletion(raise_auth)))
+    assert parsed is None  # did NOT crash out of call()
+    row = ledger(conn)[0]
+    assert row["status"] == "error" and row["error_kind"] == "http_401"

@@ -32,6 +32,7 @@ PURE_MODULES = [
     "frontier_intel/extraction/schemas.py",
     "frontier_intel/extraction/value_chain.py",
     "frontier_intel/llm/pricing.py",
+    "frontier_intel/llm/sanitize.py",
     "frontier_intel/llm/router.py",
 ]
 
@@ -48,6 +49,7 @@ FORBIDDEN_PREFIXES = (
     "urllib.request",
     "aiohttp",
     "anthropic",
+    "litellm",
     "openai",
     "feedparser",  # implies network-shaped usage in this codebase
 )
