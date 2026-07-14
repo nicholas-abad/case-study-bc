@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontier Lab Intelligence — Plan & Status</title>
+<style>
+  :root {
+    --bg: #FBFAF8; --surface: #FFFFFF; --surface-2: #F3F1EC;
+    --ink: #191E23; --ink-2: #48535E; --ink-3: #7C848D;
+    --line: #E4E0D8; --line-2: #D6D1C7;
+    --accent: #A9741A; --accent-soft: #F6ECD4;
+    --done: #3B8B58; --flight: #37699F; --defer: #8B919A;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --maxw: 62rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0E1217; --surface: #161B21; --surface-2: #1F262E;
+      --ink: #ECEAE3; --ink-2: #AAB2BB; --ink-3: #6C757E;
+      --line: #29313A; --line-2: #333C46;
+      --accent: #E3B152; --accent-soft: #2C2616;
+      --done: #61B682; --flight: #6BA3D8; --defer: #6C757E;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1217; --surface: #161B21; --surface-2: #1F262E;
+    --ink: #ECEAE3; --ink-2: #AAB2BB; --ink-3: #6C757E;
+    --line: #29313A; --line-2: #333C46;
+    --accent: #E3B152; --accent-soft: #2C2616;
+    --done: #61B682; --flight: #6BA3D8; --defer: #6C757E;
+  }
+  :root[data-theme="light"] {
+    --bg: #FBFAF8; --surface: #FFFFFF; --surface-2: #F3F1EC;
+    --ink: #191E23; --ink-2: #48535E; --ink-3: #7C848D;
+    --line: #E4E0D8; --line-2: #D6D1C7;
+    --accent: #A9741A; --accent-soft: #F6ECD4;
+    --done: #3B8B58; --flight: #37699F; --defer: #8B919A;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* tab bar */
+  .tabbar { display: flex; gap: .3rem; margin-bottom: 2rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .tab-btn { font-family: var(--mono); font-size: .8rem; font-weight: 600; padding: .65rem .9rem; background: none; border: none; border-bottom: 2px solid transparent; color: var(--ink-3); cursor: pointer; letter-spacing: .02em; }
+  .tab-btn:hover { color: var(--ink-2); }
+  .tab-btn[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
+  .tabpanel[hidden] { display: none; }
+
+  /* detail-tab dense elements */
+  .dintro { color: var(--ink-2); font-size: .95rem; max-width: 68ch; }
+  .dintro b { color: var(--ink); }
+  .dsec { margin-top: 2.6rem; }
+  .dsec h3 { font-family: var(--mono); font-size: 1rem; font-weight: 700; margin: 0 0 .5rem; border-bottom: 1px solid var(--line); padding-bottom: .4rem; }
+  .dtag { font-family: var(--mono); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; padding: .1rem .42rem; border-radius: 4px; margin-left: .55rem; font-weight: 600; vertical-align: middle; }
+  .dtag.built { background: color-mix(in srgb, var(--done) 18%, transparent); color: var(--done); }
+  .dtag.design { background: color-mix(in srgb, var(--flight) 18%, transparent); color: var(--flight); }
+  .dtag.risk { background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+  .dlead { color: var(--ink-2); font-size: .9rem; max-width: 70ch; margin: 0 0 .8rem; }
+  .dtbl-wrap { overflow-x: auto; margin: .8rem 0; }
+  .dtbl { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .dtbl th, .dtbl td { text-align: left; padding: .45rem .65rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .dtbl th { font-family: var(--mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+  .dtbl td.k { font-family: var(--mono); color: var(--ink); white-space: nowrap; }
+  .dl dt { font-family: var(--mono); font-size: .8rem; color: var(--accent); margin-top: .75rem; }
+  .dl dd { margin: .2rem 0 0; color: var(--ink-2); font-size: .88rem; }
+  .risklist { border-left: 3px solid var(--accent); padding-left: 0; margin: .8rem 0; background: var(--surface-2); border-radius: 0 8px 8px 0; }
+  .risklist ol { margin: 0; padding: .8rem 1rem .8rem 2.4rem; }
+  .risklist li { font-size: .87rem; color: var(--ink-2); margin: .6rem 0; }
+  .risklist li b { color: var(--ink); }
+  .pre { font-family: var(--mono); font-size: .75rem; background: var(--surface-2); border-radius: 8px; padding: .85rem .95rem; white-space: pre; overflow-x: auto; color: var(--ink-2); line-height: 1.55; margin: .7rem 0; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: clamp(1.5rem, 4vw, 4rem) clamp(1.1rem, 4vw, 2.5rem) 5rem; }
+
+  .eyebrow {
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .18em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 1rem;
+  }
+  h1 {
+    font-family: var(--mono); font-weight: 700; letter-spacing: -.02em;
+    font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.05; margin: 0;
+    text-wrap: balance;
+  }
+  .thesis {
+    font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: var(--ink-2);
+    max-width: 44ch; margin: 1.1rem 0 0; text-wrap: pretty;
+  }
+  .meta {
+    font-family: var(--mono); font-size: .74rem; color: var(--ink-3);
+    margin-top: 1.4rem; letter-spacing: .04em;
+  }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 1px; background: var(--line); border: 1px solid var(--line);
+    border-radius: 10px; overflow: hidden; margin: 2.4rem 0 0;
+  }
+  .stat { background: var(--surface); padding: 1rem 1.1rem; }
+  .stat .n {
+    font-family: var(--mono); font-size: 1.5rem; font-weight: 700;
+    color: var(--ink); letter-spacing: -.01em;
+  }
+  .stat .n .accent { color: var(--accent); }
+  .stat .l {
+    font-size: .74rem; color: var(--ink-3); margin-top: .25rem;
+    line-height: 1.3;
+  }
+
+  section { margin-top: 3.4rem; }
+  .sec-head { display: flex; align-items: baseline; gap: .8rem; margin: 0 0 1.4rem; border-bottom: 1px solid var(--line); padding-bottom: .7rem; }
+  .sec-num { font-family: var(--mono); font-size: .8rem; color: var(--accent); font-weight: 700; }
+  h2 { font-family: var(--mono); font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+  .lead { color: var(--ink-2); max-width: 62ch; margin: 0 0 1.5rem; }
+
+  /* pipeline spine */
+  .pipe { display: flex; flex-direction: column; gap: 0; }
+  .stage {
+    display: grid; grid-template-columns: 2.4rem 1fr; gap: 1rem;
+    position: relative; padding-bottom: 1.4rem;
+  }
+  .stage:not(:last-child) .rail::after {
+    content: ""; position: absolute; left: 1.19rem; top: 2.4rem; bottom: 0;
+    width: 2px; background: var(--line-2);
+  }
+  .rail { position: relative; }
+  .dot {
+    width: 2.4rem; height: 2.4rem; border-radius: 8px; background: var(--surface-2);
+    border: 1px solid var(--line-2); display: grid; place-items: center;
+    font-family: var(--mono); font-weight: 700; font-size: .95rem; color: var(--accent);
+  }
+  .stage-body { padding-top: .2rem; }
+  .stage-name { font-family: var(--mono); font-weight: 700; font-size: .98rem; }
+  .stage-name .tag {
+    font-size: .64rem; letter-spacing: .1em; text-transform: uppercase;
+    padding: .12rem .45rem; border-radius: 4px; margin-left: .6rem;
+    vertical-align: middle; font-weight: 600;
+  }
+  .tag.built { background: color-mix(in srgb, var(--done) 18%, transparent); color: var(--done); }
+  .tag.design { background: color-mix(in srgb, var(--flight) 18%, transparent); color: var(--flight); }
+  .stage-what { color: var(--ink-2); margin: .3rem 0 0; font-size: .95rem; }
+  .stage-detail { color: var(--ink-3); font-size: .84rem; margin-top: .35rem; font-family: var(--mono); }
+
+  /* pipeline group box + agent handoff */
+  .pipe-group { position: relative; border: 1px solid var(--line-2); border-radius: 12px; padding: 1.6rem 1.2rem .3rem; background: color-mix(in srgb, var(--surface) 45%, transparent); }
+  .pg-label { position: absolute; top: -.6rem; left: 1rem; background: var(--bg); padding: 0 .55rem; font-family: var(--mono); font-size: .62rem; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-3); }
+  .handoff { display: grid; grid-template-columns: 2.4rem 1fr; gap: 1rem; margin: .2rem 0; }
+  .handoff .hr { position: relative; display: grid; place-items: center; }
+  .handoff .hr::before { content: ""; position: absolute; left: 1.18rem; top: 0; bottom: 0; border-left: 2px dashed var(--accent); opacity: .5; }
+  .handoff .chev { position: relative; color: var(--accent); font-size: 1.1rem; line-height: 1; }
+  .handoff .hnote { align-self: center; font-family: var(--mono); font-size: .74rem; color: var(--ink-3); padding: .6rem 0; }
+  .handoff .hnote b { color: var(--accent); }
+  .agent-card { display: grid; grid-template-columns: 2.4rem 1fr; gap: 1rem; }
+  .agent-dot { width: 2.4rem; height: 2.4rem; border-radius: 8px; border: 1.5px dashed var(--accent); background: var(--accent-soft); display: grid; place-items: center; font-family: var(--mono); font-weight: 700; font-size: .95rem; color: var(--accent); }
+  .agent-body { border: 1.5px dashed color-mix(in srgb, var(--accent) 50%, transparent); border-radius: 10px; padding: .9rem 1.1rem; background: var(--accent-soft); }
+  .agent-body .ab-badge { font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  .agent-body .ab-name { font-family: var(--mono); font-weight: 700; font-size: .98rem; margin-top: .2rem; }
+  .agent-body .ab-what { color: var(--ink-2); font-size: .9rem; margin-top: .4rem; }
+  .agent-body .ab-what a, .ab-what .ref { color: var(--accent); }
+
+  /* journey */
+  .journey { display: flex; flex-direction: column; gap: 0; }
+  .jrow {
+    display: grid; grid-template-columns: 1fr; gap: .35rem;
+    padding: 1rem 0; border-top: 1px dashed var(--line-2);
+  }
+  .jrow:first-child { border-top: none; }
+  .jpos { font-family: var(--mono); font-weight: 700; font-size: .92rem; color: var(--ink); }
+  .jpos .step { color: var(--accent); }
+  .jcrit { color: var(--ink-2); font-size: .92rem; }
+  .jcrit b { color: var(--ink); font-weight: 600; }
+  .jland {
+    margin-top: 1rem; padding: 1.1rem 1.2rem; background: var(--accent-soft);
+    border-radius: 10px; border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .jland .k { font-family: var(--mono); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .jland p { margin: .4rem 0 0; color: var(--ink); font-size: .95rem; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.2rem 1.3rem; }
+  .card h3 { font-family: var(--mono); font-size: .92rem; margin: 0 0 .5rem; letter-spacing: -.01em; }
+  .card p { margin: 0; color: var(--ink-2); font-size: .9rem; }
+  .card .em { color: var(--ink); font-weight: 600; }
+
+  ul.tight { margin: 0; padding-left: 1.1rem; color: var(--ink-2); }
+  ul.tight li { margin: .35rem 0; }
+  ul.tight li b { color: var(--ink); font-weight: 600; }
+
+  /* status board */
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.2rem; }
+  .col h3 { font-family: var(--mono); font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 .8rem; display: flex; align-items: center; gap: .5rem; }
+  .swatch { width: .7rem; height: .7rem; border-radius: 3px; display: inline-block; }
+  .sw-done { background: var(--done); }
+  .sw-flight { background: var(--flight); }
+  .sw-defer { background: var(--defer); border: 1px solid var(--defer); background: transparent; }
+  .item { font-size: .88rem; color: var(--ink-2); padding: .5rem 0; border-top: 1px solid var(--line); }
+  .item:first-of-type { border-top: none; }
+  .item b { color: var(--ink); font-weight: 600; }
+
+  .caveat {
+    margin-top: 2rem; padding: 1.1rem 1.3rem; border-left: 3px solid var(--accent);
+    background: var(--surface-2); border-radius: 0 8px 8px 0; font-size: .9rem; color: var(--ink-2);
+  }
+  .caveat b { color: var(--ink); }
+
+  .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+  .pillar { border-top: 2px solid var(--accent); padding-top: .9rem; }
+  .pillar .t { font-family: var(--mono); font-weight: 700; font-size: .9rem; }
+  .pillar p { margin: .4rem 0 0; font-size: .88rem; color: var(--ink-2); }
+
+  /* worked-example trace strip */
+  .trace { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .6rem; margin: 0 0 1.6rem; }
+  .tnode { background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: .85rem .95rem; }
+  .tnode .ts { font-family: var(--mono); font-size: .62rem; letter-spacing: .13em; text-transform: uppercase; color: var(--accent); }
+  .tnode .tv { font-size: .84rem; color: var(--ink); margin-top: .35rem; font-weight: 600; line-height: 1.35; }
+  .tnode .td { font-size: .75rem; color: var(--ink-3); margin-top: .25rem; line-height: 1.35; }
+  .narr { color: var(--ink-2); font-size: .95rem; max-width: 66ch; }
+  .narr b { color: var(--ink); font-weight: 600; }
+
+  /* per-step detail blocks */
+  .detail { border-top: 1px solid var(--line); padding: 1.3rem 0; }
+  .detail:first-child { border-top: none; padding-top: .3rem; }
+  .detail .dh { font-family: var(--mono); font-weight: 700; font-size: .95rem; }
+  .detail .dh .step { color: var(--accent); margin-right: .5rem; }
+  .detail p { margin: .55rem 0 0; color: var(--ink-2); font-size: .93rem; max-width: 66ch; }
+  .detail p b { color: var(--ink); font-weight: 600; }
+  .quote { margin: .75rem 0 0; padding: .6rem .95rem; border-left: 2px solid var(--accent); background: var(--surface-2); border-radius: 0 6px 6px 0; }
+  .quote .ct { font-family: var(--mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); display: block; margin-bottom: .25rem; }
+  .quote .cl { color: var(--ink); font-size: .88rem; }
+  .quote .cs { color: var(--ink-3); font-size: .8rem; font-style: italic; margin-top: .3rem; display: block; }
+
+  /* illustrative agent step in the worked example */
+  .tnode.an { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); }
+  .dbadge { font-family: var(--mono); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase; padding: .12rem .45rem; border-radius: 4px; margin-left: .55rem; background: color-mix(in srgb, var(--flight) 18%, transparent); color: var(--flight); font-weight: 600; vertical-align: middle; }
+  .dossier-list { margin: .2rem 0 0; padding: 0; list-style: none; }
+  .dossier-list li { font-size: .87rem; color: var(--ink-2); padding: .5rem 0; border-top: 1px solid color-mix(in srgb, var(--accent) 20%, transparent); line-height: 1.45; }
+  .dossier-list li:first-child { border-top: none; padding-top: 0; }
+  .dossier-list .lab { font-family: var(--mono); font-size: .63rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: .2rem; }
+  .real { color: var(--done); font-family: var(--mono); font-weight: 700; }
+  .proj { color: var(--flight); font-family: var(--mono); font-weight: 700; }
+
+  /* score-panel (how JUDGE works) */
+  .scorepanel { margin-top: 1.6rem; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .sp-head { background: var(--surface-2); padding: .95rem 1.2rem; border-bottom: 1px solid var(--line); }
+  .sp-title { font-family: var(--mono); font-weight: 700; font-size: .92rem; }
+  .sp-sub { font-size: .8rem; color: var(--ink-3); margin-top: .25rem; }
+  .sp-row { padding: 1.1rem 1.2rem; border-bottom: 1px solid var(--line); }
+  .sp-row:last-child { border-bottom: none; }
+  .sp-k { font-family: var(--mono); font-size: .64rem; letter-spacing: .13em; text-transform: uppercase; color: var(--accent); margin-bottom: .55rem; }
+  .sp-pre { font-family: var(--mono); font-size: .75rem; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: .85rem .95rem; white-space: pre-wrap; line-height: 1.5; overflow-x: auto; }
+  .sp-note { font-size: .78rem; color: var(--ink-3); margin: .55rem 0 0; }
+  .sp-note b { color: var(--ink-2); }
+  .sp-two { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  @media (max-width: 36rem) { .sp-two { grid-template-columns: 1fr; } }
+  .sp-lens { background: var(--surface-2); border-radius: 8px; padding: .85rem .95rem; }
+  .sp-lens .ln { font-family: var(--mono); font-weight: 700; font-size: .78rem; color: var(--ink); }
+  .sp-lens .lh { font-size: .72rem; color: var(--ink-3); }
+  .sp-lens p { margin: .45rem 0 0; font-size: .8rem; color: var(--ink-2); line-height: 1.45; }
+  .sp-verdict { font-family: var(--mono); font-size: .78rem; margin-bottom: .3rem; }
+  .sp-verdict b { color: var(--accent); }
+
+  code { font-family: var(--mono); font-size: .85em; background: var(--surface-2); padding: .1rem .35rem; border-radius: 4px; color: var(--ink); }
+  .foot { margin-top: 4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-family: var(--mono); font-size: .72rem; color: var(--ink-3); letter-spacing: .03em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="tabbar" role="tablist">
+    <button class="tab-btn" role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button class="tab-btn" role="tab" data-tab="detail" aria-selected="false">Full detail — for audit</button>
+  </div>
+
+  <div class="tabpanel" id="tab-overview" role="tabpanel">
+
+  <p class="eyebrow">BIT Capital · AI Engineer Case Study</p>
+  <h1>Frontier Lab Intelligence</h1>
+  <p class="thesis">A system that notices which AI research ideas are suddenly taking off, reads those papers with an LLM that must quote its evidence, and turns them into ranked, investor-ready intelligence — every claim, decision, and cent auditable.</p>
+  <p class="meta">Living plan · updated 2026-07-14 · branch feat/judge</p>
+
+  <div class="stats">
+    <div class="stat"><div class="n"><span class="accent">5/5</span></div><div class="l">pre-registered breakouts caught in backtest</div></div>
+    <div class="stat"><div class="n">3.4<span class="accent">%</span></div><div class="l">of ordinary papers flagged (false-alarm rate)</div></div>
+    <div class="stat"><div class="n">53</div><div class="l">papers currently bursting</div></div>
+    <div class="stat"><div class="n">376</div><div class="l">grounded claims · <span class="accent">0</span> hallucinations</div></div>
+    <div class="stat"><div class="n">27</div><div class="l">named research movements</div></div>
+    <div class="stat"><div class="n">$4.62</div><div class="l">total LLM spend · $12 hard ceiling</div></div>
+  </div>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>The pipeline</h2></div>
+    <p class="lead">Six deterministic stages, then one agentic deep-dive on the winners. LLMs enter only where reading and judgment are genuinely required; statistics and plain code do everything they can do more cheaply and more verifiably.</p>
+    <div class="pipe-group">
+    <div class="pg-label">Deterministic workflow · reproducible · budget-safe · backtestable</div>
+    <div class="pipe">
+      <div class="stage"><div class="rail"><div class="dot">1</div></div><div class="stage-body">
+        <div class="stage-name">LISTEN <span class="tag built">built</span></div>
+        <p class="stage-what">Ingest arXiv (with reference lists), Hacker News, HuggingFace daily. Reference lists of <em>new</em> papers are a near-real-time citation stream — no waiting for Google Scholar.</p>
+      </div></div>
+      <div class="stage"><div class="rail"><div class="dot">2</div></div><div class="stage-body">
+        <div class="stage-name">DETECT <span class="tag built">built</span></div>
+        <p class="stage-what">Fire when a paper's citations accelerate abnormally versus same-age peers. Validated backwards: labels pre-registered before the detector was written.</p>
+        <p class="stage-detail">5/5 known breakouts caught · 3.4% false-alarm · no-lookahead backtest</p>
+      </div></div>
+      <div class="stage"><div class="rail"><div class="dot">3</div></div><div class="stage-body">
+        <div class="stage-name">GROUP <span class="tag built">built</span></div>
+        <p class="stage-what">Cluster co-cited papers into "movements." Graph math does most of it; an LLM split the one dense 32-paper tangle it couldn't separate.</p>
+        <p class="stage-detail">27 movements from 53 papers</p>
+      </div></div>
+      <div class="stage"><div class="rail"><div class="dot">4</div></div><div class="stage-body">
+        <div class="stage-name">READ (with receipts) <span class="tag built">built</span></div>
+        <p class="stage-what">Per paper: up to 10 claims — required <em>contribution</em>, optional <em>novelty</em>, plus results / methods / costs / deployment. Every claim carries a verbatim quote our code string-matches against the source; no match, no claim.</p>
+        <p class="stage-detail">376 grounded · 2 near-miss rejected · 0 hallucinations</p>
+      </div></div>
+      <div class="stage"><div class="rail"><div class="dot">5</div></div><div class="stage-body">
+        <div class="stage-name">MAP to economics <span class="tag design">redesigned — see §4</span></div>
+        <p class="stage-what">Translate a research movement into what it means for money. Deliberately the most-auditable, least-clever layer — being wrong here is expensive in a specific direction.</p>
+      </div></div>
+      <div class="stage"><div class="rail"><div class="dot">6</div></div><div class="stage-body">
+        <div class="stage-name">JUDGE <span class="tag built">built</span></div>
+        <p class="stage-what">Score each movement twice: investment team (does this move a public-equity thesis?) and AI team (adopt / investigate / ignore).</p>
+        <p class="stage-detail">Top-rated: agent frameworks · inference-time reasoning · inference cost reduction</p>
+      </div></div>
+    </div>
+    </div>
+
+    <div class="handoff">
+      <div class="hr"><span class="chev">↓</span></div>
+      <div class="hnote"><b>JUDGE flags the top ~4 movements</b> — the rest stop at a score</div>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-dot">7</div>
+      <div class="agent-body">
+        <div class="ab-badge">Agent · designed, not built</div>
+        <div class="ab-name">DOSSIER — deep-dive on the winners</div>
+        <p class="ab-what">Not a fixed pipeline call: an Opus agent given read-only tools that <b>decides for itself</b> what to read — full paper sections, citation curves, corroboration signals, rebuttals — then writes an analyst brief (thesis · evidence · momentum · who's behind it · downsides · watch-items) that feeds the final reports. <span class="ref">Detail in §05.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Worked example — Mamba, end to end</h2></div>
+    <p class="lead">One real paper through all six stages, every value pulled from the database. Mamba (arXiv 2312.00752) is a pre-registered breakout, so it's the cleanest trace.</p>
+    <div class="trace">
+      <div class="tnode"><div class="ts">1 · Listen</div><div class="tv">arXiv 2312.00752</div><div class="td">posted Dec 2023 · 4,362 citing edges recorded</div></div>
+      <div class="tnode"><div class="ts">2 · Detect</div><div class="tv">fired at age-week 5</div><div class="td">2024-01-12 · citations accelerating vs peers</div></div>
+      <div class="tnode"><div class="ts">3 · Group</div><div class="tv">Post-Transformer efficient architectures</div><div class="td">9-paper movement</div></div>
+      <div class="tnode"><div class="ts">4 · Read</div><div class="tv">contribution + novelty + 3 results</div><div class="td">each backed by a verbatim quote</div></div>
+      <div class="tnode"><div class="ts">5 · Map</div><div class="tv">efficient_architectures → inference-compute</div><div class="td">substitutes: cuts the inference bill</div></div>
+      <div class="tnode"><div class="ts">6 · Judge</div><div class="tv">invest 3 · AI-team 3</div><div class="td">thesis-relevant · investigate</div></div>
+      <div class="tnode an"><div class="ts">7 · Dossier</div><div class="tv">analyst brief on the winners</div><div class="td">designed · agent-generated</div></div>
+    </div>
+    <p class="narr">In plain terms: <b>Mamba posted in December 2023</b>; five weeks later our detector caught its citations <b>accelerating abnormally</b> versus same-age peers and fired. It clustered with eight other post-Transformer efficiency papers — including its own rebuttal, <b>"Repeat After Me"</b>. The LLM pulled its central claim plus four results, each pinned to a verbatim quote from the source. We mapped its technique to the <b>inference-compute</b> layer with a substitution thesis, and both personas scored it <b>thesis-relevant / worth investigating</b> — tempered, correctly, by the rebuttal sitting in its own cluster. From there, if escalated, the <b>dossier agent</b> (designed, not yet built) would turn that score into a full analyst brief — the seventh node, and the one part of this trace that is illustrative rather than already-run.</p>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Each step in detail — using Mamba</h2></div>
+    <p class="lead">The same six stages, but concrete: exactly what happened to this one paper, with the real data and real quotes.</p>
+
+    <div class="detail">
+      <div class="dh"><span class="step">1</span>Listen</div>
+      <p>We ingested arXiv paper 2312.00752 — title, abstract, authors, and its reference list. The signal isn't Mamba's <em>own</em> references, though; it's that as new papers appeared they cited Mamba, and <b>their</b> reference lists form a near-real-time citation stream. 4,362 citing edges are recorded against it — no waiting for a citation index to catch up.</p>
+    </div>
+
+    <div class="detail">
+      <div class="dh"><span class="step">2</span>Detect</div>
+      <p>For each age-week after posting, we compare Mamba's cumulative citations to same-age peers. At <b>week 5 (2024-01-12)</b> the acceleration crossed a fixed threshold and it fired. This is the exact detector (<code>accel-q0.95-s3.0</code>) that caught 5/5 pre-registered breakouts at a 3.4% false-alarm rate — chosen and frozen <em>before</em> results, never tuned after.</p>
+    </div>
+
+    <div class="detail">
+      <div class="dh"><span class="step">3</span>Group</div>
+      <p>Papers cited together belong together. Mamba landed in a 9-member movement we named <b>"Post-Transformer efficient architectures"</b> — alongside RetNet, RMT, Graph-Mamba, Mixture-of-Depths, and, tellingly, <b>"Repeat After Me: Transformers are Better than State Space Models at Copying,"</b> a rebuttal. Critics and proponents get co-cited, so they cluster together — a feature, not a bug: the movement carries its own counter-evidence.</p>
+    </div>
+
+    <div class="detail">
+      <div class="dh"><span class="step">4</span>Read (with receipts)</div>
+      <p>Sonnet 5 read Mamba's abstract, intro and conclusion and extracted its claims — each with a verbatim quote our code string-matches against the source. Nothing enters without a matching quote.</p>
+      <div class="quote"><span class="ct">contribution</span><span class="cl">A selective state-space architecture that matches or exceeds Transformer performance across language, audio and genomics while scaling linearly in sequence length.</span><span class="cs">grounded on: "We integrate these selective SSMs into a simplified end-to-end neural network architecture…"</span></div>
+      <div class="quote"><span class="ct">novelty</span><span class="cl">Claims to be the first linear-time sequence model to <em>truly</em> achieve Transformer-quality performance.</span><span class="cs">grounded on: "Mamba is the first linear-time sequence model that truly achieves Transformer-quality performance…"</span></div>
+      <div class="quote"><span class="ct">result</span><span class="cl">Mamba-3B matches Transformers twice its size; 5× higher generation throughput.</span><span class="cs">two separate grounded result claims</span></div>
+    </div>
+
+    <div class="detail">
+      <div class="dh"><span class="step">5</span>Map to economics</div>
+      <p>Haiku classified Mamba as <code>efficient_architectures</code> (high confidence). The value-chain file maps that family to the <b>inference-compute</b> layer, direction <b>substitutes</b>: sub-quadratic models cut inference FLOPs per token, compressing the inference bill and favouring cheaper silicon over peak-FLOPs parts. Under the step-5 redesign (§4), Mamba's own resource claims are memory-flavoured (constant memory, 5× throughput) — evidence for the "bottleneck migrating to memory" reading rather than a blunt buy-NVIDIA signal.</p>
+    </div>
+
+    <div class="detail">
+      <div class="dh"><span class="step">6</span>Judge</div>
+      <p>Both personas scored the movement <b>3</b>. Investment: <b>thesis-relevant</b> — a genuine transmission mechanism to compute/memory economics, not yet a sharp trade. AI team: <b>investigate</b> — promising, but SSMs need training-scale resources, and the rebuttal <em>inside its own cluster</em> flags known copying limitations. That counter-paper literally tempers the score — the system working exactly as designed.</p>
+    </div>
+
+    <div class="scorepanel">
+      <div class="sp-head">
+        <div class="sp-title">How the two persona scores are made</div>
+        <div class="sp-sub">Two Opus 4.8 calls per movement — <b>same input, different prompt</b>. The personas diverge only in the lens, which is what makes their scores comparable.</div>
+      </div>
+
+      <div class="sp-row">
+        <div class="sp-k">Input · identical for both personas</div>
+        <div class="sp-pre">MOVEMENT: Post-Transformer efficient architectures
+SUMMARY:  breaks the Transformer's quadratic bottleneck via
+          selective state spaces, retention nets, KANs…
+PAPERS:   9    DOMINANT TECHNIQUE: efficient_architectures
+VALUE CHAIN: accrues=inference-compute  direction=substitutes
+GROUNDED CLAIMS:
+  · [contribution] Mamba matches Transformer quality, scales linearly
+  · [result] Mamba-3B matches Transformers 2× its size
+  · … up to ~12, round-robin across the 9 papers</div>
+        <p class="sp-note"><b>Structured fields only — never the raw papers</b> (injection containment); the value-chain line is a deterministic lookup from the hand-written YAML, not the model.</p>
+      </div>
+
+      <div class="sp-row">
+        <div class="sp-k">Prompt · the only thing that differs</div>
+        <div class="sp-two">
+          <div class="sp-lens">
+            <div class="ln">Investment</div>
+            <div class="lh">1–3 year horizon</div>
+            <p>5 = moves demand/margins for identifiable public companies · 1 = no transmission channel. Rationale: the mechanism to revenue/cost/margin, then the supporting evidence.</p>
+          </div>
+          <div class="sp-lens">
+            <div class="ln">AI team</div>
+            <div class="lh">6–12 month horizon</div>
+            <p>5 = production-usable now · <b>cap at 3 if no released weights/adopters</b>. Rationale: what the team would build, then which claims support it.</p>
+          </div>
+        </div>
+        <p class="sp-note">Both carry the same rule: <b>base only on this material — no outside company knowledge</b>. The score reflects the extracted evidence, not the model's prior.</p>
+      </div>
+
+      <div class="sp-row">
+        <div class="sp-k">Output · score 1–5 · verdict enum · 2-sentence rationale</div>
+        <div class="sp-two">
+          <div class="sp-lens">
+            <div class="sp-verdict"><b>3</b> · thesis-relevant</div>
+            <p>"If sub-quadratic architectures reach parity they cut inference FLOPs per token and shift spend toward cheaper/edge parts… but a counter-claim that SSMs are fundamentally limited at copying limits confidence that substitution is imminent."</p>
+          </div>
+          <div class="sp-lens">
+            <div class="sp-verdict"><b>3</b> · investigate</div>
+            <p>"The team could benchmark Mamba/RetNet for long-context extraction… however no released weights or adopters, and one contribution warns GSSMs are limited at copying — the core of extraction tooling."</p>
+          </div>
+        </div>
+        <p class="sp-note">Both capped the score by reaching for the <b>"Repeat After Me" rebuttal inside the movement</b> — the system reasoning over its own counter-evidence, only possible because clustering keeps critics and proponents together.</p>
+      </div>
+    </div>
+
+    <div class="detail">
+      <div class="dh"><span class="step">7</span>Deep-dive dossier — the agent <span class="dbadge">designed · illustrative</span></div>
+      <p>If JUDGE escalated this movement for a deep-dive, the agent would investigate it and assemble the brief below. It's <b>not built yet</b>, so the framing is projected <span class="proj">○</span> — but every piece of evidence it draws on is <span class="real">✓</span> real data already in the database.</p>
+      <div class="agent-body">
+        <ul class="dossier-list">
+          <li><span class="lab">Thesis <span class="proj">○ synthesized</span></span> Sub-quadratic architectures are converging on Transformer-quality at linear cost — a credible efficiency-substitution wave, not a single-lab bet.</li>
+          <li><span class="lab">Strongest evidence <span class="real">✓ real claims</span></span> Mamba matches Transformers 2× its size; RetNet's "impossible triangle"; Infini-attention's 114× memory compression — all grounded, quote-verified.</li>
+          <li><span class="lab">Momentum <span class="real">✓ real</span></span> Broad, not a lone spike: KAN 676 citers, Mixture-of-Depths 189, Infini-attention 181; 6 of the 9 papers also surfaced on Hacker News.</li>
+          <li><span class="lab">Who's behind it <span class="real">✓ registry</span></span> Multi-institution — Gu &amp; Dao (academia) plus the RetNet team at Microsoft Research — so the movement isn't exposed to a single lab's fortunes.</li>
+          <li><span class="lab">Reported downsides <span class="real">✓ real</span></span> Independent rebuttal inside the cluster — "Repeat After Me" shows state-space models are fundamentally limited at copying/retrieval — the load-bearing caveat, sourced not from the proponents but a critic.</li>
+          <li><span class="lab">Watch-items <span class="proj">○ synthesized</span></span> Production hybrid releases (Jamba-class); a hybrid that closes the copying gap would flip this from "watch" to "act."</li>
+        </ul>
+      </div>
+    </div>
+
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Step 5, rethought — the design journey</h2></div>
+    <p class="lead">You've now seen the whole flow end to end. Two stages deserve a closer look because they're where the hard judgment lives — this one (§04) and the dossier that follows (§05). Step 5, the map to money, went through four positions in this project. The arc matters more than the endpoint: a documented rethink shows more judgment than a clean answer that skips the reasoning. Each row is the critique that moved us on.</p>
+    <div class="journey">
+      <div class="jrow">
+        <div class="jpos"><span class="step">v0 ·</span> Hand-written ticker file</div>
+        <div class="jcrit"><b>The hole:</b> a static file of my guesses, dressed as intelligence. Everything mapped to NVIDIA; single-direction; not something a fund would trust.</div>
+      </div>
+      <div class="jrow">
+        <div class="jpos"><span class="step">v1 ·</span> Grounded company / hardware mentions</div>
+        <div class="jcrit"><b>The hole:</b> "6/10 papers benchmark on H100" is nearly useless — <b>everyone</b> benchmarks on NVIDIA. Incumbent-citation frequency is consensus, already priced in; signals live in the <em>change</em>, not the level. And empirically, hardware mentions barely appear at abstract/intro/conclusion depth (2 in 376 claims).</div>
+      </div>
+      <div class="jrow">
+        <div class="jpos"><span class="step">v2 ·</span> Resource dimension (memory vs compute vs energy)</div>
+        <div class="jcrit"><b>Real, and it discriminates:</b> movements split cleanly — "inference-time reasoning" is pure compute; a cluster of surging movements (SSMs, compression, quantization) is a <em>memory</em> story with hard numbers (3TB KV-cache, 74% memory cut, 114× compression). <b>But:</b> it only illuminates the compute value chain — our own #1 movement (agents) is an application-layer story it would underrate.</div>
+      </div>
+      <div class="jrow">
+        <div class="jpos"><span class="step">v3 ·</span> Limitations → problem/solution graph</div>
+        <div class="jcrit"><b>Where it landed:</b> extract each paper's stated limitations (they span <em>every</em> layer, not just hardware), then map which later papers address them — gated on citation structure so the link is corroborated, not an LLM guess. Turns the system from "what's hot" into "what's the unmet need, and who's closing it" — the forward-looking view a fund actually pays for.</div>
+      </div>
+    </div>
+    <div class="jland">
+      <div class="k">Resolved stance</div>
+      <p>Layered, honestly labeled. A category→layer map spans all layers (crudely); grounded claims add hard evidence where it exists (deepest on compute, thinner on adoption); the dossier reasons the equity implication for the softer layers, flagged as judgment, not fact. The system's edge is <b>upstream</b> — early detection and mechanism — not stock-picking, which is the fund's home turf. As you move compute→adoption→application, groundedness fades and the work shifts from <em>our</em> extraction to <em>their</em> judgment. We stay sharp where we can be grounded and say so.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>The deep-dive dossier (agentic)</h2></div>
+    <div class="caveat" style="border-left-color: var(--flight); margin-top:0; margin-bottom:1.4rem;"><b>Where this sits — and status:</b> runs <em>after</em> JUDGE, only on the handful of movements it scored highest (triage → investigate); its writeups feed the final reports. You already saw an illustrative one for the Mamba movement in §03 — this is the general design behind it. <b>Designed, not yet built</b> — the next major build after the gold-set eval and judge branch. Unlike JUDGE (one fixed call per movement, two sentences out), the dossier is an <b>agent loop</b>: given a goal and read-only tools, it decides for itself what to read.</div>
+    <p class="lead">The core pipeline stays a deterministic workflow — that determinism is what makes it reproducible, budget-safe and backtestable. This is the <b>one</b> genuinely agentic component, because "investigate this movement properly" can't be scripted in advance: you don't know beforehand whether the deciding evidence is a paper's experiments table, a citation curve, or a rebuttal. An analyst decides as they go — so here, the model does too.</p>
+    <div class="cards">
+      <div class="card"><h3>Tools (read-only)</h3><p><span class="em">read_paper_section</span> over cached e-prints · <span class="em">get_claims</span> · <span class="em">get_citers</span> · <span class="em">get_citation_curve</span> (momentum) · <span class="em">get_signals</span> (HN/HF corroboration) · <span class="em">registry_lookup</span> (who's behind it).</p></div>
+      <div class="card"><h3>Required sections</h3><p>Thesis · strongest grounded evidence · numeric progression &amp; contradictions · who's behind it (lab concentration) · <span class="em">reported downsides</span> — split self-reported vs independent critiques · watch-items (become alert specs) · open questions.</p></div>
+      <div class="card"><h3>Guardrails</h3><p>Every turn ledgered · ~$0.50/dossier cap + max-turns · zero write access · no web search in v1 (injection surface) · tool outputs treated as untrusted; free-text fields tainted for rendering; tickers still impossible to emit.</p></div>
+    </div>
+    <div class="caveat"><b>Downsides thesis already validated by the data:</b> "Repeat After Me: Transformers are Better than State Space Models at Copying" is a bursting paper whose contribution is a grounded negative result about the Mamba movement — sitting in the same cluster as Mamba itself. A movement bursting <em>alongside its own rebuttals</em> is a different investment object than one bursting unopposed.</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>Why it's defensible</h2></div>
+    <div class="pillars">
+      <div class="pillar"><div class="t">Nothing is trusted</div><p>Labels pre-registered before the detector. Quotes verified before claims count. Tickers physically impossible for the LLM to emit — it picks an enum key; code does the lookup.</p></div>
+      <div class="pillar"><div class="t">Everything is auditable</div><p>Every insight traces score → claim → quoted span → source paper. Every dollar traces to a ledger row with tokens, model and result.</p></div>
+      <div class="pillar"><div class="t">LLMs only where judgment lives</div><p>Reading, naming, scoring, dossier reasoning. Statistics and plain code handle detection, clustering, grounding and money-mapping — which they do better.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>Status board</h2></div>
+    <div class="board">
+      <div class="col">
+        <h3><span class="swatch sw-done"></span>Done</h3>
+        <div class="item"><b>Ingestion</b> — arXiv + HN + HF adapters</div>
+        <div class="item"><b>Detection + backtest</b> — 5/5, pre-registered, no-lookahead</div>
+        <div class="item"><b>Registry + clustering</b> — 27 movements, provenance</div>
+        <div class="item"><b>Extraction layer</b> — 376 grounded claims, v2 taxonomy</div>
+        <div class="item"><b>LLM infra</b> — LiteLLM (pinned), two-phase ledger, $12 kill-switch, replay idempotency</div>
+        <div class="item"><b>Live run</b> — full pipeline, both personas scored</div>
+      </div>
+      <div class="col">
+        <h3><span class="swatch sw-flight"></span>In flight</h3>
+        <div class="item"><b>Gold-set evaluation</b> — extraction quality + Haiku A/B on 10 pre-registered papers</div>
+        <div class="item"><b>Gemini faithfulness judge</b> — cross-vendor, calibrated on gold labels</div>
+        <div class="item"><b>Step-5 redesign</b> — resource-dimension + limitations graph (this doc)</div>
+        <div class="item"><b>Dossier agent</b> — spec complete, adversarial review pending</div>
+        <div class="item"><b>Delivery</b> — two persona reports + alerting</div>
+      </div>
+      <div class="col">
+        <h3><span class="swatch sw-defer"></span>Deferred (productionization)</h3>
+        <div class="item"><b>Kaggle title-index</b> — closes documented 39.7% recall gap</div>
+        <div class="item"><b>Beyond-corpus solver search</b> — the real alpha; needs broader ingestion</div>
+        <div class="item"><b>Company mapping</b> — external data + injection surface</div>
+        <div class="item"><b>Correlation layer</b> — entity-week composites across channels</div>
+        <div class="item"><b>Daily cron</b> — accumulate the time series that "the mix is shifting" needs</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>Tokenomics — from the real ledger</h2></div>
+    <p class="lead">Every LLM call is a ledger row (model, tokens, cost, result). Model-per-task routing: Haiku for classification, Sonnet 5 for extraction, Opus 4.8 for split / naming / materiality / dossier; Gemini 3.1 Pro as the cross-vendor judge.</p>
+    <ul class="tight">
+      <li><b>$4.62 total</b> across 359 calls — 832K input / 172K output tokens — well under the $12 ceiling.</li>
+      <li><b>~$1.30 was the "encoding-bug tax":</b> LiteLLM's tool path double-encoded structured output in two distinct ways on day one. The ledger caught both; a rescue path now unwraps them. Honestly recorded — it's a real cost of the translation-layer choice, and a good tokenomics war story.</li>
+      <li><b>Re-runs never re-spend:</b> completed work replays from stored output; a prompt-version bump is the deliberate respend switch (that's how v2 cost only the delta).</li>
+      <li><b>Prompt caching</b> wired on Anthropic routes, with the honest caveat that prompts sit near the cacheable minimum at 53-paper scale — the payoff is at daily-ingest volume, and the ledger records what actually cached.</li>
+    </ul>
+    <div class="caveat"><b>Remember it as:</b> listen → detect → group → read (with receipts) → map → judge — validated backwards, budgeted downwards.</div>
+  </section>
+
+  <p class="foot">Frontier Lab Intelligence · living plan · every number on this page is from the real database, not a projection.</p>
+
+  </div><!-- /tab-overview -->
+
+  <div class="tabpanel" id="tab-detail" role="tabpanel" hidden>
+
+    <p class="eyebrow">Full detail · audit reference</p>
+    <h1 style="font-size:clamp(1.6rem,4vw,2.3rem)">The plan, in full</h1>
+    <p class="dintro" style="margin-top:1rem">Dense, self-contained spec for an independent reviewer with <b>no conversation context</b>. Repo: <code>frontier-intel</code> (Python 3.12 / uv / SQLite). Every metric here is read from the live database. Tags: <span class="dtag built">built</span> ran on real data · <span class="dtag design">designed</span> specified, not yet built. Read §L last — it's the explicit list of what to scrutinize.</p>
+
+    <div class="dsec">
+      <h3>A · Build state</h3>
+      <div class="dtbl-wrap"><table class="dtbl">
+        <tr><th>Where</th><th>Contains</th><th>State</th></tr>
+        <tr><td class="k">main</td><td>ingestion, detection+backtest, registry, clustering, full extraction/LLM layer (PRs #1–#6 merged)</td><td>merged</td></tr>
+        <tr><td class="k">feat/judge</td><td>LiteLLM swap (pinned 1.92.0), extraction v2 (contribution/novelty), all PR-review fixes, live-run rescue fixes</td><td>open, no PR yet</td></tr>
+      </table></div>
+      <p class="dlead">Workflow discipline used throughout: plan → adversarial cold-agent review with live verification → build → two-track PR review → fix → merge. Git history is the evidence trail (labels committed before detectors, etc.).</p>
+    </div>
+
+    <div class="dsec">
+      <h3>B · Data model <span class="dtag built">built</span></h3>
+      <p class="dlead">SQLite, one <code>schema.sql</code>, IF NOT EXISTS throughout + an additive column-migration path in <code>db.py</code>. Natural-key idempotency everywhere; immutable raw-acquisition layer.</p>
+      <div class="dtbl-wrap"><table class="dtbl">
+        <tr><th>Table</th><th>Holds</th><th>Key invariant</th></tr>
+        <tr><td class="k">raw_items</td><td>immutable acquisition blobs</td><td>UNIQUE(source, natural_key); never rewritten</td></tr>
+        <tr><td class="k">papers</td><td>arXiv metadata + abstract</td><td>versionless arxiv_id PK</td></tr>
+        <tr><td class="k">backtest_citations</td><td>S2-reconstructed citing edges (label/cohort papers)</td><td>separate from live edges; event-timed by citing v1 date</td></tr>
+        <tr><td class="k">bursts</td><td>fired papers</td><td>UNIQUE(paper_id, detector, channel)</td></tr>
+        <tr><td class="k">burst_clusters / cluster_runs</td><td>movement memberships + run lineage</td><td>post-split = NEW run_at, parent_run_at provenance</td></tr>
+        <tr><td class="k">entities / identities / entity_promotions</td><td>registry (labs, people) + why-promoted receipts</td><td>accumulator; provenance per promotion</td></tr>
+        <tr><td class="k">canonical_docs</td><td>normalized text the LLM saw</td><td>UNIQUE(paper_id, normalizer_version); input_scope=full|abstract_only</td></tr>
+        <tr><td class="k">llm_runs</td><td>ledger: one row per API call</td><td>two-phase pending→ok/error; output_json for replay</td></tr>
+        <tr><td class="k">claims</td><td>span-grounded claims</td><td>span offsets index the ORIGINAL canonical text; grounded flag + reject_reason</td></tr>
+        <tr><td class="k">paper_techniques</td><td>value-chain family per paper</td><td>UNIQUE(paper_id, prompt_version)</td></tr>
+        <tr><td class="k">cluster_names / cluster_materiality</td><td>LLM names + per-persona scores</td><td>keyed (run_at, cluster_key, [persona,] prompt_version)</td></tr>
+      </table></div>
+    </div>
+
+    <div class="dsec">
+      <h3>C · Detection &amp; backtest <span class="dtag built">built</span></h3>
+      <dl class="dl">
+        <dt>Method</dt><dd>Citation-acceleration detector <code>accel-q0.95-s3.0</code>: fires when a paper's cumulative-citation acceleration exceeds an empirical quantile of same-age-cohort curves. Operating point frozen = the backtest's ex-ante winner.</dd>
+        <dt>Signal trick</dt><dd>Reference lists of NEW papers = near-real-time citation stream (no citation-index lag). arXiv cs.LG+cs.CL+cs.AI.</dd>
+        <dt>Pre-registration</dt><dd>Labels (5 breakouts: Mamba, DPO, speculative decoding, test-time compute, GRPO; + controls) and the scoring protocol were committed to git BEFORE any detector code. Threshold selection bounded ex ante (≤5% cohort budget).</dd>
+        <dt>Results</dt><dd>5/5 breakouts fired in-window at a 3.4% cohort fire rate (30 fires / 884 cohort); expected-null-fires ≈ 2.9 vs 30 observed; leave-one-out 5/5. Mamba fired 2024-01-12 vs pre-registered breakout 2024-03-28 (Jamba) — ~11 weeks early. End-to-end recall vs Semantic Scholar ≈ 39.7% (gap = unbuilt title-index rung).</dd>
+        <dt>Honest caveats</dt><dd>n=5 (wide Clopper-Pearson interval — framed as calibration, never "N% validated"); S2 citation vintage includes v2-added citations; cohort clumping. No-lookahead enforced via observed_at vs event_at + availability lags.</dd>
+      </dl>
+    </div>
+
+    <div class="dsec">
+      <h3>D · Extraction (READ) <span class="dtag built">built</span></h3>
+      <dl class="dl">
+        <dt>Input</dt><dd>Per fired paper: abstract + intro + conclusion, LaTeX→canonical-text normalized (versioned). 52/53 full, 1 abstract-only (flagged).</dd>
+        <dt>Taxonomy (v2)</dt><dd>Up to 10 claims: <b>contribution</b> (required, 1) · <b>novelty</b> (only if explicitly stated) · result · method · resource · deployment.</dd>
+        <dt>Grounding</dt><dd>Every claim carries a verbatim span; code match-normalizes both sides and requires an exact substring in the ORIGINAL canonical text. Decomposed rejects: hallucinated / near_miss / no_span. Offsets stored index the source doc the hash identifies.</dd>
+        <dt>Result (v2, live)</dt><dd>376 grounded / 2 near-miss rejected / <b>0 hallucinations</b>. By type: contribution 52, novelty 43, result 137, method 84, resource 28, deployment 32.</dd>
+        <dt>Versioning</dt><dd>Prompts are versioned files; a bump = intentional respend, old outputs retained (v1 vs v2 diff is itself an artifact).</dd>
+      </dl>
+    </div>
+
+    <div class="dsec">
+      <h3>E · LLM infrastructure <span class="dtag built">built</span></h3>
+      <div class="dtbl-wrap"><table class="dtbl">
+        <tr><th>Task</th><th>Model (LiteLLM id)</th><th>Rationale</th></tr>
+        <tr><td class="k">classify_technique</td><td>anthropic/claude-haiku-4-5</td><td>13-way enum over extracted text; cheap, high-volume</td></tr>
+        <tr><td class="k">extract_claims</td><td>anthropic/claude-sonnet-5</td><td>span-verbatim quoting; on the structured-outputs support list (sonnet-4-6 is not); thinking explicitly disabled</td></tr>
+        <tr><td class="k">split / name / materiality</td><td>anthropic/claude-opus-4-8</td><td>hard semantic judgment; investor-facing wording</td></tr>
+        <tr><td class="k">judge_faithfulness</td><td>gemini/gemini-3.1-pro-preview</td><td>cross-vendor (de-correlated bias) — designed</td></tr>
+      </table></div>
+      <dl class="dl">
+        <dt>Ledger (two-phase)</dt><dd>A pending row with a pre-call estimate is committed BEFORE the request (crash never loses spend); updated to ok/error with real usage + request_id + output_json. Re-runs replay output_json — never re-spend.</dd>
+        <dt>Budget</dt><dd>Hard $12 ceiling; kill switch raises before the call; pending + error rows count toward spend (over-, never under-enforced).</dd>
+        <dt>Current ledger</dt><dd>359 calls · $4.62 · 277 ok / 81 error / 1 pending. The 81 errors + 1 orphan pending are the LiteLLM tool-output encoding-bug incidents (~$1.3 "tax"): two distinct mis-encodings (whole object as a string in one property; a "parameters" envelope wrapper) — both caught by the ledger, both now rescued in the client. Honestly retained.</dd>
+        <dt>Translation-layer guard</dt><dd>litellm pinned ==1.92.0; a schema sanitizer strips constraint keys LiteLLM forwards to Anthropic; a contract test round-trips every schema through LiteLLM's real transformation (the gate for version bumps); client-side pydantic validation enforces bounds the wire schema drops.</dd>
+      </dl>
+    </div>
+
+    <div class="dsec">
+      <h3>F · Map to economics (step 5) <span class="dtag design">redesigned</span></h3>
+      <p class="dlead">Resolved stance: layered and honestly labeled. The system's edge is upstream (early detection + mechanism), NOT stock-picking. The mapping is not an automated buy-signal.</p>
+      <dl class="dl">
+        <dt>Enforced boundary</dt><dd>The LLM emits only a technique-family enum key (mirror-tested against <code>config/value_chain.yaml</code>, 13 families); tickers come from a deterministic YAML lookup in pure code. No path from untrusted paper text to a ticker symbol.</dd>
+        <dt>Grounded signal (empirical)</dt><dd>Resource dimension discriminates: memory-claims concentrate in 4 movements; "Scaling reasoning at inference time" is pure compute (8 compute / 0 memory claims); the SSM/compression/quantization cluster is memory-lean (3TB KV-cache, 74% memory cut, 114× compression). Hardware/company mentions are near-absent at abstract-depth (2 in 376) — deferred to full-body extraction.</dd>
+        <dt>Honest limits</dt><dd>Only the compute value chain is deeply grounded (papers quantify it); application / model-labs layers are reasoned, not measured. Incumbent-citation frequency = consensus, not edge. The YAML's current tickers are illustrative placeholders — the file is the interface where analyst judgment plugs in.</dd>
+      </dl>
+    </div>
+
+    <div class="dsec">
+      <h3>G · Faithfulness judge <span class="dtag design">designed</span></h3>
+      <dl class="dl">
+        <dt>What it does</dt><dd>Grounding (does the quote exist) stays deterministic — never an LLM. The judge grades <b>faithfulness</b> (does claim_text accurately restate the quoted span) + relevance. Cross-vendor (Gemini) to de-correlate self-preference bias.</dd>
+        <dt>Discipline</dt><dd>Metric first, not a gate. MUST be calibrated against the pre-registered gold labels before its numbers are trusted; judge prompt frozen before viewing results.</dd>
+      </dl>
+    </div>
+
+    <div class="dsec">
+      <h3>H · Deep-dive dossier (agent) <span class="dtag design">designed</span></h3>
+      <dl class="dl">
+        <dt>Where</dt><dd>Runs after JUDGE, only on top-scored movements (triage → investigate). The one genuinely agentic component; everything else is a deterministic workflow.</dd>
+        <dt>Shape</dt><dd>Hand-rolled LiteLLM tool loop (Opus) given read-only tools: read_paper_section (full-body), get_claims, get_citers, get_citation_curve, get_signals, registry_lookup. It decides what to read; emits a structured dossier.</dd>
+        <dt>Output sections</dt><dd>thesis · strongest grounded evidence · numeric progression/contradictions · who's-behind-it (lab concentration + entities to promote) · <b>reported downsides</b> (self-reported vs independent critiques) · watch-items (become alert specs) · open questions.</dd>
+        <dt>Guardrails</dt><dd>Every turn ledgered · ~$0.50/dossier cap + max-turns · zero write tools · no web search in v1 (injection surface) · tool outputs treated as untrusted; free-text fields tainted for rendering.</dd>
+        <dt>Extension idea (v3)</dt><dd>Extract stated <em>limitations</em> → problem/solution graph: which later papers address each open problem, gated on citation structure (corroborated, not guessed). Solver may live outside the corpus = the real alpha, needs broader ingestion.</dd>
+      </dl>
+    </div>
+
+    <div class="dsec">
+      <h3>I · Delivery &amp; evaluation <span class="dtag design">designed</span></h3>
+      <dl class="dl">
+        <dt>Reports</dt><dd>Two persona reports rendered from the DB (investment: movements ranked by materiality + value-chain + grounded evidence; AI team: adopt/investigate + deployment evidence) + an alerting concept whose criteria come from dossier watch-items.</dd>
+        <dt>Gold set (pre-registered)</dt><dd><code>eval/labels/extraction_gold.yaml</code>: 10 papers stratified (6 dense-core across families, 4 singletons incl. 2 deliberate hard cases), labeled from abstracts BEFORE any live run. Disjoint 3-paper dev set for prompt iteration; gold touched once after prompts freeze.</dd>
+        <dt>Planned evals</dt><dd>Extraction quality vs gold (technique agreement, expected-claim coverage, rejection decomposition); Haiku-vs-Sonnet A/B on the gold 10; judge calibration vs human faithfulness labels. n=10 framed as spot-check calibration (rule-of-three bound), never "validated accuracy."</dd>
+        <dt>DSPy</dt><dd>Refused: optimizing prompts against historical breakout labels the backtest also scores = contamination. Prompts hand-written with rationale files.</dd>
+      </dl>
+    </div>
+
+    <div class="dsec">
+      <h3>J · Deferred (productionization) <span class="dtag design">designed</span></h3>
+      <p class="dlead">Documented as next steps, deliberately not half-built: Kaggle title-index (closes the 39.7% recall gap) · lab-blog adapters + Release-Radar · beyond-corpus solver search · correlation layer (entity-week composites across channels) · company mapping (external data + injection surface) · daily ingestion cron (builds the time series that "the mix is shifting" needs) · web UI · Bedrock/Vertex deployment (LiteLLM router config).</p>
+    </div>
+
+    <div class="dsec">
+      <h3>K · Cross-cutting guarantees <span class="dtag built">built</span></h3>
+      <ol style="color:var(--ink-2);font-size:.9rem;padding-left:1.3rem">
+        <li><b>Nothing trusted:</b> labels pre-registered before detector; quotes verified before claims count; tickers un-emittable by the LLM.</li>
+        <li><b>Everything auditable:</b> score → claim → quoted span → source paper; every dollar → ledger row. A [PURE]-zone contract test forbids HTTP/LLM imports in deterministic modules.</li>
+        <li><b>LLMs only where judgment lives:</b> reading, naming, scoring, dossier reasoning. Detection, clustering, grounding, money-mapping are deterministic code.</li>
+      </ol>
+    </div>
+
+    <div class="dsec">
+      <h3>L · Claims to verify / known risks <span class="dtag risk">audit this</span></h3>
+      <p class="dlead">The explicit list for a cold reviewer — where this plan is most likely wrong or over-claimed. Please scrutinize each.</p>
+      <div class="risklist"><ol>
+        <li><b>Statistical strength of the backtest.</b> 5/5 with n=5 is a calibration signal, not proof. Verify the no-lookahead discipline actually holds (observed_at vs event_at, availability lags) and that threshold selection was genuinely ex-ante. Does the git history support "labels before detector"?</li>
+        <li><b>Grounding ≠ truth.</b> A verified quote proves the text says it, not that it's correct or non-cherry-picked. 0 hallucinations measures span-matching, not factual accuracy — is that distinction stated honestly everywhere?</li>
+        <li><b>Faithfulness is unmeasured until the judge runs.</b> claim_text (the LLM restatement) is NOT grounding-checked — only span_text is. So a faithful-looking claim could misstate its own quote. The judge (designed) addresses this but isn't built or calibrated yet.</li>
+        <li><b>The map-to-money edge is narrow.</b> Only compute-value-chain claims are grounded; everything else is reasoning. Is the "we surface signals, the fund picks stocks" framing consistent, or does anything imply an automated trade?</li>
+        <li><b>Movement clustering is semantic and imperfect.</b> The 32-paper dense core was LLM-split; a bad split silently mis-scopes materiality. Post-split memberships are a new run — verify provenance is intact and the split is a valid partition.</li>
+        <li><b>Single-vendor concentration &amp; the LiteLLM layer.</b> 80/81 errors were a translation-layer bug found only at live run. Is the contract-test gate sufficient, or are there un-covered LiteLLM code paths?</li>
+        <li><b>n is small everywhere.</b> 53 fired papers, 10 gold, 27 movements. Every rate has wide intervals. Is anything reported as if it were precise?</li>
+        <li><b>Dossier / judge / reports are DESIGNED, not built.</b> Any claim about their behavior is a spec, not a result. Verify the artifact never presents them as run.</li>
+      </ol></div>
+    </div>
+
+    <div class="dsec">
+      <h3>M · Open decisions</h3>
+      <ol style="color:var(--ink-2);font-size:.9rem;padding-left:1.3rem">
+        <li>Step-5 output: sharp-and-narrow (lean into the grounded compute axis) vs layered-and-even. Current lean: sharp, honestly labeled.</li>
+        <li>Deep full-body extraction: two-pass funnel (cheap over all, deep only on top movements) — build now or via the dossier's read_paper_section tool?</li>
+        <li><code>limitation</code> as a first-class claim type (extraction v3) — do it now (also powers downsides) or after dossiers prove the value?</li>
+        <li>Dossier selection threshold: top-4 (score 4s) only, or include borderline 3/investigate movements?</li>
+      </ol>
+    </div>
+
+    <p class="foot">Full detail · for independent audit · built and designed items tagged distinctly · every built metric is from the live database.</p>
+
+  </div><!-- /tab-detail -->
+
+</div>
+
+<script>
+  (function () {
+    var btns = document.querySelectorAll('.tab-btn');
+    var panels = {
+      overview: document.getElementById('tab-overview'),
+      detail: document.getElementById('tab-detail')
+    };
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () {
+        btns.forEach(function (x) { x.setAttribute('aria-selected', String(x === b)); });
+        Object.keys(panels).forEach(function (k) { panels[k].hidden = (b.dataset.tab !== k); });
+        window.scrollTo(0, 0);
+      });
+    });
+  })();
+</script>
+</body>
+</html>
