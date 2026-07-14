@@ -90,7 +90,10 @@ def test_structured_output_actually_engaged(model):
 
 @pytest.mark.parametrize("model", sorted(set(ROUTES.values())))
 def test_registry_knows_every_routed_model(model):
+    # NOTE: for anthropic/* ids litellm.supports_response_schema returns True
+    # even for a nonexistent model string, so this does NOT catch a typo'd
+    # Anthropic id (that only fails live). It confirms the family supports
+    # structured output; the outbound-schema test above is the real gate.
     assert litellm.supports_response_schema(model), (
-        f"{model}: litellm registry lacks response-schema support — "
-        "wrong model string or registry lag; do not run live"
+        f"{model}: litellm reports no response-schema support for this family"
     )

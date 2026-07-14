@@ -43,6 +43,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any, TypeVar
 
+import openai  # true base of litellm's raised exceptions (see call())
 import pydantic
 from pydantic import BaseModel
 
@@ -113,10 +114,16 @@ def _usage_fields(resp: Any) -> dict[str, int]:
     cache_read = getattr(u, "cache_read_input_tokens", None)
     if cache_read is None:
         cache_read = getattr(details, "cached_tokens", 0) or 0
+    cache_creation = getattr(u, "cache_creation_input_tokens", 0) or 0
+    prompt = getattr(u, "prompt_tokens", 0) or 0
+    # LiteLLM's prompt_tokens on the Anthropic path already INCLUDES the cache
+    # read + creation tokens; the cost formula prices cache tokens separately,
+    # so input_tokens must be the UNCACHED remainder or cache tokens get billed
+    # twice (review fix C2). Store the breakdown so it sums back to prompt.
     return {
-        "input_tokens": getattr(u, "prompt_tokens", 0) or 0,
+        "input_tokens": max(prompt - cache_read - cache_creation, 0),
         "output_tokens": getattr(u, "completion_tokens", 0) or 0,
-        "cache_creation_input_tokens": getattr(u, "cache_creation_input_tokens", 0) or 0,
+        "cache_creation_input_tokens": cache_creation,
         "cache_read_input_tokens": cache_read,
     }
 
@@ -159,8 +166,6 @@ class LLMCaller:
         run_id = cur.lastrowid
         self._conn.commit()
 
-        import litellm  # heavyweight import kept out of module import time
-
         # System prompt marked cacheable on Anthropic models: it is byte-
         # identical across every call of a task, so repeat calls read it at
         # 0.1x. Honest caveat (tokenomics doc): current prompts sit near or
@@ -188,14 +193,20 @@ class LLMCaller:
 
         try:
             resp = self._completion(**kwargs)
-        except litellm.exceptions.APIConnectionError:
+        # litellm's raised errors subclass the openai bases, NOT
+        # litellm.exceptions.APIError — catching that misses every status error
+        # (401/429/5xx), stranding the pending ledger row (review fix C1).
+        except openai.APIConnectionError:
             self._finish(run_id, status="error", error_kind="connection")
             logger.error("%s %s: connection error", task, subject_id)
             return None, run_id
-        except litellm.exceptions.APIError as exc:
-            status = getattr(exc, "status_code", "unknown")
-            self._finish(run_id, status="error", error_kind=f"http_{status}")
-            logger.error("%s %s: API error %s", task, subject_id, status)
+        except openai.APIStatusError as exc:
+            self._finish(run_id, status="error", error_kind=f"http_{exc.status_code}")
+            logger.error("%s %s: API error %s", task, subject_id, exc.status_code)
+            return None, run_id
+        except openai.APIError as exc:  # base catch-all (validation, etc.)
+            self._finish(run_id, status="error", error_kind="api")
+            logger.error("%s %s: API error %s", task, subject_id, exc)
             return None, run_id
 
         # Usage and finish_reason FIRST — before any validation can raise (C3).

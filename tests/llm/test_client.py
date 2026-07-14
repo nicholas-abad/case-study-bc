@@ -191,3 +191,33 @@ def test_envelope_wrapped_tool_output_is_rescued(conn):
     parsed, _ = call(LLMCaller(conn, api))
     assert parsed == PARSED
     assert ledger(conn)[0]["status"] == "ok"
+
+
+def test_cache_tokens_not_double_billed(conn):
+    """Review C2: LiteLLM's prompt_tokens already includes cache read+creation.
+    input_tokens must be the uncached remainder, and cache tokens priced once
+    (read at 0.10x), not folded into full-price input AND priced again."""
+    api = FakeCompletion(lambda **kw: fake_response(PARSED, input_tokens=1000, cache_read=500))
+    parsed, _ = call(LLMCaller(conn, api))
+    assert parsed == PARSED
+    row = ledger(conn)[0]
+    # uncached input recovered; cache read stored separately
+    assert row["input_tokens"] == 1000 and row["cache_read_input_tokens"] == 500
+    # sonnet-5 $2/$10 per M: 1000*2 + 200*10 + 500*2*0.10 (read discount) /1e6
+    assert row["cost_usd"] == pytest.approx((1000 * 2 + 200 * 10 + 500 * 2 * 0.10) / 1e6)
+
+
+def test_litellm_status_error_recorded_not_crashed(conn):
+    """Review C1: litellm status errors subclass the openai bases; they must be
+    caught and logged (not propagated), leaving a reconciled error ledger row."""
+    import litellm
+
+    def raise_auth(**kw):
+        raise litellm.exceptions.AuthenticationError(
+            message="bad key", llm_provider="anthropic", model="claude-sonnet-5"
+        )
+
+    parsed, _ = call(LLMCaller(conn, FakeCompletion(raise_auth)))
+    assert parsed is None  # did NOT crash out of call()
+    row = ledger(conn)[0]
+    assert row["status"] == "error" and row["error_kind"] == "http_401"

@@ -21,10 +21,13 @@ def fake_response(
     parsed: BaseModel | None = None,
     finish_reason: str = "stop",
     content: str | None = None,
-    input_tokens: int = 1000,
+    input_tokens: int = 1000,  # UNCACHED base tokens
     output_tokens: int = 200,
+    cache_read: int = 0,
+    cache_creation: int = 0,
 ) -> SimpleNamespace:
-    """OpenAI-shaped response: content is a JSON string, as LiteLLM returns."""
+    """OpenAI-shaped response as LiteLLM returns it. Mirrors the real Anthropic
+    path where prompt_tokens is GROSSED UP to include cache read+creation."""
     if content is None:
         content = parsed.model_dump_json() if parsed is not None else ""
     return SimpleNamespace(
@@ -36,10 +39,10 @@ def fake_response(
             )
         ],
         usage=SimpleNamespace(
-            prompt_tokens=input_tokens,
+            prompt_tokens=input_tokens + cache_read + cache_creation,
             completion_tokens=output_tokens,
-            cache_creation_input_tokens=0,
-            cache_read_input_tokens=0,
+            cache_creation_input_tokens=cache_creation,
+            cache_read_input_tokens=cache_read,
             prompt_tokens_details=None,
         ),
     )
