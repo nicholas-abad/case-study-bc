@@ -357,3 +357,21 @@ CREATE TABLE IF NOT EXISTS cluster_materiality (
     observed_at  TEXT NOT NULL,
     UNIQUE (run_at, cluster_key, persona, prompt_version)
 );
+
+-- Deep-dive dossiers: the read-only agent's synthesis of a top movement.
+-- content_json is the RESOLVED, grounding-checked dossier (evidence quotes are
+-- filled from claims by claim_id, never trusted from the model). run_id anchors
+-- the terminal submit turn for spend provenance; cost_usd sums ALL turns of the
+-- agent run (the read turns cost money too). turns records loop length.
+CREATE TABLE IF NOT EXISTS dossiers (
+    run_at         TEXT NOT NULL,               -- clustering run the dossier is about
+    cluster_key    TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,               -- dossier agent prompt version
+    run_id         INTEGER NOT NULL REFERENCES llm_runs (id),  -- terminal submit turn
+    model          TEXT NOT NULL,
+    content_json   TEXT NOT NULL,               -- resolved Dossier (schemas.ResolvedDossier)
+    turns          INTEGER NOT NULL,            -- agent loop turns taken
+    cost_usd       REAL NOT NULL,               -- summed spend across all turns
+    observed_at    TEXT NOT NULL,
+    UNIQUE (run_at, cluster_key, prompt_version)
+);

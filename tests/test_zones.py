@@ -36,6 +36,8 @@ PURE_MODULES = [
     "frontier_intel/llm/router.py",
     "frontier_intel/delivery/model.py",
     "frontier_intel/delivery/render.py",
+    "frontier_intel/dossier/schemas.py",
+    "frontier_intel/dossier/render.py",
 ]
 
 # Repo-root modules under the same import contract (eval/ is not under src/).

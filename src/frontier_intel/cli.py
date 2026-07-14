@@ -283,6 +283,88 @@ def report(
 
 
 @app.command()
+def dossier(
+    top: int = typer.Option(3, "--top", help="How many top-scored movements to deep-dive."),
+    live: bool = typer.Option(
+        False, "--live", help="Actually run the agent (spends money). Default is a dry-run plan."
+    ),
+    out_dir: str = typer.Option(
+        "reports/dossiers", "--out", help="Directory for dossier Markdown."
+    ),
+    max_turns: int = typer.Option(12, "--max-turns", help="Per-dossier agent turn cap."),
+) -> None:
+    """Deep-dive the top-scored movements with the read-only dossier agent.
+
+    Live mode runs a bounded tool-use loop per movement through the spend
+    ledger; the budget module hard-stops before the ceiling. Dry-run prints
+    the plan (which movements, model, budget headroom) and makes no API calls.
+    """
+    from pathlib import Path
+
+    from frontier_intel.delivery.build import MATERIALITY_VERSION, latest_run
+    from frontier_intel.llm import budget
+    from frontier_intel.llm.router import model_for
+
+    conn = connect()
+    run_at = latest_run(conn)
+    if run_at is None:
+        typer.echo("no scored clustering run — run `fi extract --live` first.")
+        raise typer.Exit(1)
+
+    rows = conn.execute(
+        """SELECT cn.cluster_key, cn.name, MAX(cm.score) AS top_score
+           FROM cluster_names cn
+           JOIN cluster_materiality cm
+             ON cm.run_at=cn.run_at AND cm.cluster_key=cn.cluster_key
+                AND cm.prompt_version=cn.prompt_version
+           WHERE cn.run_at=? AND cn.prompt_version=?
+           GROUP BY cn.cluster_key, cn.name
+           ORDER BY top_score DESC, cn.cluster_key
+           LIMIT ?""",
+        (run_at, MATERIALITY_VERSION, top),
+    ).fetchall()
+    model = model_for("dossier")
+
+    if not live:
+        typer.echo(f"DRY RUN — no API calls. Would deep-dive {len(rows)} movements ({model}):")
+        for r in rows:
+            typer.echo(f"  [{r['top_score']}/5] {r['name']}  ({r['cluster_key']})")
+        typer.echo(
+            f"budget: ${budget.spent_usd(conn):.2f} spent of ${budget.CEILING_USD:.2f} ceiling"
+        )
+        typer.echo("re-run with --live to execute (needs ANTHROPIC_API_KEY / `just` env).")
+        return
+
+    from frontier_intel.dossier.agent import PROMPT_VERSION, persist_dossier, run_dossier
+    from frontier_intel.dossier.render import render as render_dossier
+    from frontier_intel.dossier.tools import ToolContext
+    from frontier_intel.extraction.value_chain import load_value_chain
+    from frontier_intel.llm.client import make_live_caller
+
+    families = load_value_chain()
+    caller = make_live_caller(conn)
+    dest = Path(out_dir)
+    dest.mkdir(parents=True, exist_ok=True)
+    for r in rows:
+        ctx = ToolContext(
+            conn=conn, run_at=run_at, target_cluster_key=r["cluster_key"], families=families
+        )
+        result = run_dossier(caller, ctx, movement_name=r["name"], model=model, max_turns=max_turns)
+        typer.echo(f"{r['name']}: {result.status} · {result.turns} turns · ${result.cost_usd:.3f}")
+        if result.status == "ok":
+            persist_dossier(conn, ctx, result, model)
+            path = dest / f"{r['cluster_key']}.md"
+            path.write_text(render_dossier(result.resolved), encoding="utf-8")
+            typer.echo(f"  wrote {path}")
+        if result.status == "budget":
+            break
+    typer.echo(
+        f"spend: ${budget.spent_usd(conn):.2f} of ${budget.CEILING_USD:.2f} "
+        f"(dossier prompt {PROMPT_VERSION})"
+    )
+
+
+@app.command()
 def status() -> None:
     """Row counts across all tables."""
     conn = connect()

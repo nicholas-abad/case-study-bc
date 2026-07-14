@@ -49,6 +49,7 @@ ROUTES: dict[str, str] = {
     "name_cluster": MODELS["opus"],
     "materiality_investment": MODELS["opus"],
     "materiality_ai_team": MODELS["opus"],
+    "dossier": MODELS["opus"],  # agentic deep-dive: multi-turn reasoning over grounded facts
 }
 
 
