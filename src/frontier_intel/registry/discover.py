@@ -14,9 +14,11 @@ rosters' author lists (ground truth) — kept independent of discovery
 from __future__ import annotations
 
 import sqlite3
+from dataclasses import dataclass, field
 
 from frontier_intel.ingestion.openalex.client import DiscoveredAuthor, OpenAlexClient
-from frontier_intel.registry import accumulator
+from frontier_intel.registry import accumulator, scoring
+from frontier_intel.registry.resolution import is_alphabetical, normalize_person
 
 # Each lab's LANDMARK REPORTS (arXiv ids) — the "official research output"
 # discovery channel. Fetching these author lists (a) recovers labs OpenAlex can't
@@ -116,25 +118,35 @@ def persist(
 
 def discover_reports(
     client: OpenAlexClient, lab_key: str, *, exclude_arxiv: set[str]
-) -> list[tuple[str, str]]:
-    """Author (name, report_arxiv_id) pairs from the lab's landmark reports.
-    Recovers labs OpenAlex can't find by institution + is immune to institution-id
-    fragmentation. Skips reports in exclude_arxiv (gold rosters) for non-circularity."""
-    out: list[tuple[str, str]] = []
+) -> list[tuple[str, str, int, int, bool]]:
+    """Author (name, report_arxiv_id, position, n_authors, is_alphabetical) tuples
+    from the lab's landmark reports. Recovers labs OpenAlex can't find by institution
+    + is immune to institution-id fragmentation. Skips reports in exclude_arxiv (gold
+    rosters) for non-circularity.
+
+    position is 0-based; is_alphabetical flags reports whose author list is ordered by
+    surname (position carries no seniority there — the scorer voids it)."""
+    out: list[tuple[str, str, int, int, bool]] = []
     for aid in LAB_REPORTS.get(lab_key, []):
         if aid in exclude_arxiv:
             continue
-        for name in client.work_authors_by_arxiv(aid) or []:
-            out.append((name, aid))
+        authors = client.work_authors_by_arxiv(aid) or []
+        n = len(authors)
+        alpha = is_alphabetical(authors)
+        for pos, name in enumerate(authors):
+            out.append((name, aid, pos, n, alpha))
     return out
 
 
 def persist_report_people(
-    conn: sqlite3.Connection, lab_key: str, pairs: list[tuple[str, str]], now: str
+    conn: sqlite3.Connection,
+    lab_key: str,
+    pairs: list[tuple[str, str, int, int, bool]],
+    now: str,
 ) -> int:
     """Persist report-discovered people (name only; no OpenAlex author id) with provenance."""
     seen = set()
-    for name, aid in pairs:
+    for name, aid, _pos, _n, _alpha in pairs:
         if name in seen:
             continue
         seen.add(name)
@@ -158,6 +170,161 @@ def persist_report_people(
         )
     conn.commit()
     return len(seen)
+
+
+@dataclass
+class SignalRecord:
+    """Aggregated per-person scoring signals (one person, across channels)."""
+
+    name: str
+    lab_key: str | None = None
+    n_lab_works: int = 0
+    n_reports: int = 0
+    first_author_n: int = 0
+    last_author_n: int = 0
+    alphabetical_n: int = 0
+    sources: set[str] = field(default_factory=set)
+
+
+def build_contributor_signals(
+    discovered: dict[str, list[DiscoveredAuthor]],
+    report_tuples: dict[str, list[tuple[str, str, int, int, bool]]],
+) -> dict[str, SignalRecord]:
+    """Aggregate discovery output into per-person signal records, keyed by
+    normalized name (the entity key). Pure (no DB, no HTTP): unit-testable, and
+    re-running discovery yields the same records so persistence stays idempotent."""
+    recs: dict[str, SignalRecord] = {}
+
+    def rec_for(name: str) -> SignalRecord:
+        key = normalize_person(name)
+        r = recs.get(key)
+        if r is None:
+            r = recs[key] = SignalRecord(name=name)
+        return r
+
+    # OpenAlex institution channel → frequency (recent lab works)
+    for lab_key, authors in discovered.items():
+        for a in authors:
+            r = rec_for(a.name)
+            r.lab_key = r.lab_key or lab_key
+            r.n_lab_works = max(r.n_lab_works, a.lab_works)
+            r.sources.add("openalex")
+
+    # Landmark-report channel → report count + author position (alphabetical-aware)
+    for lab_key, tuples in report_tuples.items():
+        seen: set[tuple[str, str]] = set()
+        for name, aid, pos, n, alpha in tuples:
+            dedup = (normalize_person(name), aid)
+            if dedup in seen:
+                continue
+            seen.add(dedup)
+            r = rec_for(name)
+            r.lab_key = r.lab_key or lab_key
+            r.n_reports += 1
+            r.sources.add("lab_report")
+            if alpha:
+                r.alphabetical_n += 1
+            else:
+                if pos == 0:
+                    r.first_author_n += 1
+                if n and pos == n - 1:
+                    r.last_author_n += 1
+    return recs
+
+
+def persist_contributor_signals(
+    conn: sqlite3.Connection, records: dict[str, SignalRecord], now: str
+) -> int:
+    """Upsert per-person signals. Recomputed fully each run; the ON CONFLICT touches
+    only the discovery-owned columns, so GitHub-owned columns (github_login,
+    n_repos_owned) survive a re-run."""
+    for r in records.values():
+        eid = accumulator.get_or_create_entity(
+            conn, kind="person", name=r.name, origin="openalex", now=now
+        )
+        conn.execute(
+            """INSERT INTO contributor_signals
+                   (entity_id, lab_key, n_lab_works, n_reports, first_author_n,
+                    last_author_n, alphabetical_n, sources, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(entity_id) DO UPDATE SET
+                   lab_key=excluded.lab_key,
+                   n_lab_works=excluded.n_lab_works,
+                   n_reports=excluded.n_reports,
+                   first_author_n=excluded.first_author_n,
+                   last_author_n=excluded.last_author_n,
+                   alphabetical_n=excluded.alphabetical_n,
+                   sources=excluded.sources,
+                   updated_at=excluded.updated_at""",
+            (
+                eid,
+                r.lab_key,
+                r.n_lab_works,
+                r.n_reports,
+                r.first_author_n,
+                r.last_author_n,
+                r.alphabetical_n,
+                ",".join(sorted(r.sources)),
+                now,
+            ),
+        )
+    conn.commit()
+    return len(records)
+
+
+def upsert_github_signal(
+    conn: sqlite3.Connection,
+    entity_id: int,
+    *,
+    github_login: str,
+    n_repos_owned: int,
+    lab_key: str | None,
+    now: str,
+) -> None:
+    """Write the GitHub-owned columns of contributor_signals, preserving the
+    discovery-owned columns (n_lab_works, n_reports, positions) and merging
+    'github' into the sources set. The inverse ownership of persist_contributor_signals."""
+    conn.execute(
+        """INSERT INTO contributor_signals
+               (entity_id, lab_key, github_login, n_repos_owned, sources, updated_at)
+           VALUES (?, ?, ?, ?, 'github', ?)
+           ON CONFLICT(entity_id) DO UPDATE SET
+               github_login=excluded.github_login,
+               n_repos_owned=excluded.n_repos_owned,
+               lab_key=COALESCE(contributor_signals.lab_key, excluded.lab_key),
+               sources=CASE
+                   WHEN instr(contributor_signals.sources, 'github') > 0
+                       THEN contributor_signals.sources
+                   WHEN contributor_signals.sources = '' THEN 'github'
+                   ELSE contributor_signals.sources || ',github' END,
+               updated_at=excluded.updated_at""",
+        (entity_id, lab_key, github_login, n_repos_owned, now),
+    )
+
+
+def load_contributor_signals(conn: sqlite3.Connection) -> list[scoring.ContributorSignals]:
+    """Read materialized signals into the (pure) scorer's input records, one per
+    person. sources is a comma-set; n_sources is its cardinality."""
+    rows = conn.execute(
+        """SELECT e.canonical_name AS name, s.n_lab_works, s.n_reports, s.first_author_n,
+                  s.last_author_n, s.n_repos_owned, s.sources
+           FROM contributor_signals s JOIN entities e ON e.id = s.entity_id"""
+    ).fetchall()
+    out: list[scoring.ContributorSignals] = []
+    for r in rows:
+        n_sources = len([x for x in (r["sources"] or "").split(",") if x])
+        out.append(
+            scoring.ContributorSignals(
+                name=r["name"],
+                n_lab_works=r["n_lab_works"],
+                n_reports=r["n_reports"],
+                first_author_n=r["first_author_n"],
+                last_author_n=r["last_author_n"],
+                n_repos_owned=r["n_repos_owned"],
+                n_sources=n_sources,
+            )
+        )
+    return out
 
 
 def register_inputs(

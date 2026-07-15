@@ -204,6 +204,25 @@ CREATE TABLE IF NOT EXISTS entity_promotions (
     UNIQUE (entity_id, reason, paper_id)
 );
 
+-- Per-person scoring signals, MATERIALIZED from discovery so the (pure) scorer
+-- ranks "who matters" from numbers, not by re-parsing promotion prose. One row
+-- per entity; discovery recomputes the full aggregate each run and REPLACEs it
+-- (idempotent). Author position is nulled on alphabetical author lists.
+CREATE TABLE IF NOT EXISTS contributor_signals (
+    entity_id      INTEGER PRIMARY KEY REFERENCES entities (id),
+    lab_key        TEXT,                          -- primary lab association
+    n_lab_works    INTEGER NOT NULL DEFAULT 0,    -- OpenAlex recent works under the lab
+    n_reports      INTEGER NOT NULL DEFAULT 0,    -- landmark reports authored
+    first_author_n INTEGER NOT NULL DEFAULT 0,    -- reports first-authored (non-alphabetical)
+    last_author_n  INTEGER NOT NULL DEFAULT 0,    -- reports last-authored (non-alphabetical)
+    alphabetical_n INTEGER NOT NULL DEFAULT 0,    -- reports whose list is alphabetical (position void)
+    github_login   TEXT,                          -- confirmed GitHub org membership (PR-B/2)
+    n_repos_owned  INTEGER NOT NULL DEFAULT 0,
+    latest_year    INTEGER,                        -- most recent activity year (recency)
+    sources        TEXT NOT NULL DEFAULT '',       -- comma-set: openalex,lab_report,github
+    updated_at     TEXT NOT NULL
+);
+
 -- ---------------------------------------------------------------------------
 -- Detection outputs: fired bursts + report-time co-citation clusters.
 -- ---------------------------------------------------------------------------

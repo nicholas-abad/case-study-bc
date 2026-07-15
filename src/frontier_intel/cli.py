@@ -31,16 +31,22 @@ def _make(source: str):
         from frontier_intel.ingestion.huggingface.pipeline import ingest_day
 
         return ingest_day, HFPapersClient()
-    raise typer.BadParameter(f"unknown source: {source} (known: hn, hf-papers)")
+    if source == "github":
+        from frontier_intel.ingestion.github.client import GitHubClient
+        from frontier_intel.ingestion.github.pipeline import ingest_day
+
+        return ingest_day, GitHubClient()
+    raise typer.BadParameter(f"unknown source: {source} (known: hn, hf-papers, github)")
 
 
 # Per-source default lookback windows (days) when --since is omitted.
-DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7}
+# github is a current-state snapshot (ignores the day) → single pull.
+DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 
 
 @app.command()
 def ingest(
-    source: str = typer.Argument(help="Source to ingest: hn | hf-papers"),
+    source: str = typer.Argument(help="Source to ingest: hn | hf-papers | github"),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
     ),
@@ -106,6 +112,35 @@ def export_registry() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_markdown(conn))
     typer.echo(f"registry export -> {out}")
+
+
+@app.command()
+def score(
+    top: int = typer.Option(25, "--top", help="How many top-ranked people to show."),
+) -> None:
+    """Rank contributors by the cheap weighted score, with a per-signal breakdown.
+
+    Reads the materialized contributor_signals (populate them via register
+    discovery — see scripts/register_eval_live.py). Deterministic; no API calls.
+    """
+    from frontier_intel.registry import discover, scoring
+
+    conn = connect()
+    signals = discover.load_contributor_signals(conn)
+    if not signals:
+        typer.echo(
+            "no contributor_signals — run register discovery first "
+            "(uv run python scripts/register_eval_live.py)."
+        )
+        raise typer.Exit(1)
+
+    ranked = scoring.rank(signals)
+    typer.echo(f"top {min(top, len(ranked))} of {len(ranked)} contributors:")
+    for z in ranked[:top]:
+        top_signals = " ".join(
+            f"{k}={v:.2f}" for k, v in sorted(z.breakdown.items(), key=lambda kv: -kv[1]) if v > 0
+        )
+        typer.echo(f"  {z.score:5.3f}  {z.name[:38]:38}  {top_signals}")
 
 
 @app.command()
