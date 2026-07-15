@@ -1,0 +1,123 @@
+"""register_harness: the ground-truth metrics, on synthetic registers with
+known-answer inputs. The harness is pure, so every number here is exact."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from eval.register_harness import DetectedMove, RegisterView, ident_key, name_key
+
+from eval import register_harness as rh
+
+GOLD_PATH = Path(__file__).resolve().parents[2] / "eval" / "labels" / "register_gold.yaml"
+
+
+def _view(names=(), clusters=None, moves=()):
+    return RegisterView(
+        person_names=frozenset(name_key(n) for n in names),
+        identity_clusters=clusters or {},
+        detected_moves=tuple(moves),
+    )
+
+
+# --- coverage: roster + rediscovery ---
+def test_roster_recall_counts_and_lists_missed():
+    view = _view(names=["Ada Lovelace", "Alan Turing"])
+    cov = rh.roster_recall(view.person_names, ["Ada Lovelace", "Alan Turing", "Grace Hopper"])
+    assert cov.found == 2 and cov.total == 3
+    assert cov.recall == pytest.approx(2 / 3)
+    assert cov.missed == (name_key("Grace Hopper"),)
+
+
+def test_recall_is_case_and_accent_normalized():
+    # matched via normalize_person: casefold + NFKC, accents PRESERVED
+    view = _view(names=["Guillaume Lample"])
+    assert rh.rediscovery_rate(view.person_names, ["guillaume  lample"]).recall == 1.0
+
+
+# --- ER: precision (over-merge) vs recall (under-merge) ---
+def _pair(sa, ia, sb, ib, same):
+    return {"a": {"source": sa, "id": ia}, "b": {"source": sb, "id": ib}, "same": same}
+
+
+def test_er_precision_recall_and_unscoreable():
+    # clusters: X on arxiv+github merged (0); a different Wei Wang alone (1)
+    clusters = {
+        ident_key("arxiv", "Andrej Karpathy"): 0,
+        ident_key("github", "karpathy"): 0,
+        ident_key("arxiv", "Wei Wang A"): 1,
+        ident_key("arxiv", "Wei Wang B"): 2,
+    }
+    pairs = [
+        _pair("arxiv", "Andrej Karpathy", "github", "karpathy", True),  # TP (correct merge)
+        _pair("arxiv", "Wei Wang A", "arxiv", "Wei Wang B", False),  # TN (correctly not merged)
+        _pair("arxiv", "Ghost", "github", "nobody", True),  # unscoreable (not in register)
+    ]
+    er = rh.er_scores(pairs, clusters)
+    assert er.tp == 1 and er.fp == 0 and er.fn == 0
+    assert er.scored == 2 and er.unscoreable == 1
+    assert er.precision == 1.0 and er.recall == 1.0 and er.f1 == 1.0
+
+
+def test_er_catches_over_merge_as_precision_hit():
+    clusters = {
+        ident_key("arxiv", "Wei Wang A"): 0,
+        ident_key("arxiv", "Wei Wang B"): 0,
+    }  # WRONG merge
+    er = rh.er_scores([_pair("arxiv", "Wei Wang A", "arxiv", "Wei Wang B", False)], clusters)
+    assert er.fp == 1 and er.precision == 0.0  # merged two different people
+
+
+def test_er_catches_under_merge_as_recall_hit():
+    clusters = {ident_key("arxiv", "X"): 0, ident_key("github", "x"): 1}  # SHOULD be merged
+    er = rh.er_scores([_pair("arxiv", "X", "github", "x", True)], clusters)
+    assert er.fn == 1 and er.recall == 0.0
+
+
+# --- affiliation precision (Wilson CI) ---
+def test_affiliation_precision_wilson():
+    ci = rh.affiliation_precision([True] * 9 + [False])
+    assert ci.n == 10 and ci.correct == 9 and ci.p == pytest.approx(0.9)
+    assert 0.0 < ci.lo < 0.9 < ci.hi <= 1.0  # interval brackets the estimate
+
+
+def test_affiliation_precision_none_without_sample():
+    assert rh.affiliation_precision([]) is None
+
+
+# --- moves recall + latency ---
+def test_moves_recall_and_latency():
+    detected = (DetectedMove(person="Jan Leike", to="anthropic", detected_at="2024-05-15"),)
+    gold = [
+        {"person": "Jan Leike", "date": "2024-05"},  # matched; latency measured
+        {"person": "Someone Else", "date": "2024-01"},  # missed
+    ]
+    res = rh.moves_recall(detected, gold)
+    assert res.total == 2 and res.recall == 0.5
+    assert res.matched[0][0] == "Jan Leike" and res.matched[0][1] == 14  # 2024-05-01 -> 05-15
+    assert res.missed == ("Someone Else",)
+
+
+# --- orchestration + judge hooks + real gold parses ---
+def test_run_profile_and_judge_hooks_empty():
+    gold = {
+        "held_out_people": [{"name": "Ada Lovelace"}, {"name": "Grace Hopper"}],
+        "er_pairs": [],
+        "known_moves": [],
+    }
+    view = _view(names=["Ada Lovelace"])
+    report = rh.run(gold, view)
+    assert report.rediscovery.recall == 0.5
+    assert report.affiliation is None  # no sample
+    assert report.judge.calibration_agreement is None  # hooks present, not run
+    assert "judge tier" in report.summary()
+    assert report.as_dict()["judge"]["faithfulness_rate"] is None
+
+
+def test_real_gold_file_parses_and_extractors_work():
+    gold = rh.load_gold(str(GOLD_PATH))
+    assert gold["labs"] and len(gold["labs"]) == 8
+    # extractors skip null placeholders
+    assert all(rh.gold_held_out_names(gold))
+    assert all(m.get("person") for m in rh.gold_moves(gold))

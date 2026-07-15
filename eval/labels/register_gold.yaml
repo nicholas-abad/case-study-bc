@@ -1,0 +1,193 @@
+# Register-eval gold set — PRE-REGISTERED (v2, register-first architecture).
+#
+# Committed BEFORE the discovery/ER code, same day-one discipline that made the
+# citation-burst backtest credible: you cannot tune to answers you fixed first.
+#
+# Scope (decided 2026-07-14): the register tracks FRONTIER AI LABS + their PEOPLE
+# only. Connecting fields (semiconductors / energy / cloud / applications) are the
+# VALUE-CHAIN layer, not register entities. The one place connecting fields touch
+# the register is a founder-exit MOVE (a registered person leaving a lab to found
+# or join a connecting-field company) — see known_moves.type == founder_exit.
+#
+# ACCURACY CAVEAT: drafted by an assistant with a Jan-2026 knowledge cutoff.
+# Entries carry `confidence` (high|med|low) and `verify: true` where a human must
+# confirm before this is trusted as ground truth. Affiliations DRIFT — prefer the
+# roster (frozen author lists) for recall; treat held_out_people affiliations as
+# point-in-time and verify. DO NOT let the assistant invent handles/IDs it is
+# unsure of; unknown identifiers are left null with verify: true.
+#
+# Metrics this file feeds (each reported separately — NOT a weighted sum):
+#   roster_recall           <- rosters[]            (did we capture the author list?)
+#   rediscovery_rate        <- held_out_people[]    (seed hides these; did discovery re-find them?)
+#   er_precision/recall/f1  <- er_pairs[]           (over-merge vs under-merge)
+#   affiliation_precision   <- spot-check (not here; sampled at eval time)
+#   moves_recall + latency  <- known_moves[]
+
+version: 1
+pre_registered_at: "2026-07-14"
+
+# ---------------------------------------------------------------------------
+# Labs — first-class entities, tracked via OFFICIAL CHANNELS (brief §3).
+# `channels` = what the ingestion front-end subscribes to.
+# `status`   = public_parent (the lab IS a tradable company) | private.
+# `public_proxies` = the ACTIONABILITY path for the investment persona — where a
+#   private lab's signal lands for a public-equity investor (brief: "connect lab
+#   developments to where they actually land"). Honestly marked: some private labs
+#   have NO clean proxy — their signal is realized only through the VALUE-CHAIN
+#   layer (semis/energy/cloud) and competitive pressure on incumbents, not by
+#   holding the lab. Empty list + comment = deliberate, not missing.
+# ---------------------------------------------------------------------------
+labs:
+  - key: openai
+    name: OpenAI
+    status: private
+    channels: {blog: "openai.com/research", x: "@OpenAI", github: "openai"}
+    public_proxies: [{ticker: MSFT, via: "investor + Azure compute partner", strength: strong}]
+  - key: anthropic
+    name: Anthropic
+    status: private
+    channels: {blog: "anthropic.com/research", x: "@AnthropicAI", github: "anthropics"}
+    public_proxies: [{ticker: AMZN, via: "largest investor + Trainium", strength: strong}, {ticker: GOOGL, via: "investor", strength: med}]
+  - key: google_deepmind
+    name: Google DeepMind
+    status: public_parent
+    channels: {blog: "deepmind.google/discover", x: "@GoogleDeepMind", github: "google-deepmind"}
+    public_proxies: [{ticker: GOOGL, via: "direct (Alphabet)", strength: direct}]
+  - key: meta_fair
+    name: Meta AI / FAIR
+    status: public_parent
+    channels: {blog: "ai.meta.com/research", x: "@AIatMeta", github: "facebookresearch"}
+    public_proxies: [{ticker: META, via: "direct", strength: direct}]
+  - key: xai
+    name: xAI
+    status: private
+    channels: {blog: "x.ai/news", x: "@xai", github: "xai-org"}
+    public_proxies: []   # NO clean proxy — Musk-complex; NVDA only as a compute buyer (indirect). Signal reads via value chain.
+  - key: mistral
+    name: Mistral AI
+    status: private
+    channels: {blog: "mistral.ai/news", x: "@MistralAI", github: "mistralai"}
+    public_proxies: []   # NO clean proxy — European; some public strategic investors but no faithful read. Signal reads via value chain / open-weights competitive pressure.
+  - key: deepseek
+    name: DeepSeek
+    status: private
+    channels: {blog: null, x: "@deepseek_ai", github: "deepseek-ai"}
+    public_proxies: []   # NO equity proxy (High-Flyer parent, private). Highest-value signal in the set REALIZED ONLY through the value chain: semis demand shock (NVDA/TSM/memory) + margin pressure on closed-model incumbents. R1 -> NVDA Jan-2025 is the archetype.
+  - key: qwen
+    name: Qwen (Alibaba)
+    status: public_parent
+    channels: {blog: "qwenlm.github.io", x: "@Alibaba_Qwen", github: "QwenLM"}
+    public_proxies: [{ticker: BABA, via: "direct (Alibaba)", strength: direct}]
+
+# ---------------------------------------------------------------------------
+# Landmark rosters — full author lists = FROZEN, immutable recall ground truth
+# (includes the layer-below ICs the brief cares about). At eval time we fetch
+# each report's full author list and measure what fraction the register captured.
+# arXiv ids are high-confidence-they-exist; VERIFY the id maps to the named report.
+# ---------------------------------------------------------------------------
+rosters:
+  - arxiv: "2407.21783"   # Llama 3 herd of models (Meta) — ~500+ authors, deep IC coverage
+    lab: meta_fair
+    verify: true
+  - arxiv: "2412.19437"   # DeepSeek-V3 technical report
+    lab: deepseek
+    verify: true
+  - arxiv: "2412.15115"   # Qwen2.5 technical report
+    lab: qwen
+    verify: true
+  # ADD: an OpenAI/Anthropic/DeepMind system-card or report with a full author/contributor list.
+
+# ---------------------------------------------------------------------------
+# Held-out people — HIDDEN from the seed to test REDISCOVERY. Mix of obvious
+# leads and the "layer below". role: lead | layer_below. Identity links are the
+# ER targets. THIS SECTION NEEDS YOUR EYES — affiliations drift and layer-below
+# names are exactly where the assistant is least reliable.
+# ---------------------------------------------------------------------------
+held_out_people:
+  # BEST-EFFORT DRAFT for pruning — ALL verify:true. Affiliations are point-in-time
+  # (~2024-25) and drift; layer_below names are the real rediscovery test.
+  # --- OpenAI ---
+  - {name: "Jason Wei", lab: openai, role: lead, identities: {arxiv: "Jason Wei", github: null, x: "@_jasonwei"}, confidence: med, verify: true}
+  - {name: "Jerry Tworek", lab: openai, role: layer_below, identities: {arxiv: "Jerry Tworek", github: null, x: null}, confidence: med, verify: true}
+  - {name: "Aidan Clark", lab: openai, role: layer_below, identities: {arxiv: "Aidan Clark", github: null, x: null}, confidence: low, verify: true}
+  # --- Anthropic (interpretability layer-below is a strong test) ---
+  - {name: "Chris Olah", lab: anthropic, role: lead, identities: {arxiv: "Christopher Olah", github: "colah", x: null}, confidence: med, verify: true}
+  - {name: "Nelson Elhage", lab: anthropic, role: layer_below, identities: {arxiv: "Nelson Elhage", github: null, x: null}, confidence: med, verify: true}
+  - {name: "Catherine Olsson", lab: anthropic, role: layer_below, identities: {arxiv: "Catherine Olsson", github: null, x: null}, confidence: med, verify: true}
+  - {name: "Trenton Bricken", lab: anthropic, role: layer_below, identities: {arxiv: "Trenton Bricken", github: null, x: null}, confidence: low, verify: true}
+  # --- Google DeepMind ---
+  - {name: "Oriol Vinyals", lab: google_deepmind, role: lead, identities: {arxiv: "Oriol Vinyals", github: null, x: null}, confidence: med, verify: true}
+  - {name: "Sebastian Borgeaud", lab: google_deepmind, role: layer_below, identities: {arxiv: "Sebastian Borgeaud", github: null, x: null}, confidence: med, verify: true}
+  - {name: "Jean-Baptiste Alayrac", lab: google_deepmind, role: layer_below, identities: {arxiv: "Jean-Baptiste Alayrac", github: null, x: null}, confidence: med, verify: true}
+  # --- Meta FAIR (Llama author lists = rich layer-below; several later moved) ---
+  - {name: "Hugo Touvron", lab: meta_fair, role: layer_below, identities: {arxiv: "Hugo Touvron", github: null, x: null}, confidence: low, verify: true}  # Llama lead author; likely moved
+  - {name: "Baptiste Rozière", lab: meta_fair, role: layer_below, identities: {arxiv: "Baptiste Rozière", github: null, x: null}, confidence: low, verify: true}  # Code Llama; -> Mistral?
+  - {name: "Naman Goyal", lab: meta_fair, role: layer_below, identities: {arxiv: "Naman Goyal", github: null, x: null}, confidence: low, verify: true}
+  # --- xAI ---
+  - {name: "Christian Szegedy", lab: xai, role: layer_below, identities: {arxiv: "Christian Szegedy", github: null, x: null}, confidence: low, verify: true}
+  - {name: "Jimmy Ba", lab: xai, role: layer_below, identities: {arxiv: "Jimmy Ba", github: null, x: null}, confidence: low, verify: true}
+  # --- Mistral ---
+  - {name: "Guillaume Lample", lab: mistral, role: lead, identities: {arxiv: "Guillaume Lample", github: null, x: null}, confidence: med, verify: true}
+  # --- Qwen / DeepSeek (coverage genuinely harder — few public individual profiles) ---
+  - {name: "Junyang Lin", lab: qwen, role: lead, identities: {arxiv: "Junyang Lin", github: null, x: null}, confidence: med, verify: true}
+  - {name: "Binyuan Hui", lab: qwen, role: layer_below, identities: {arxiv: "Binyuan Hui", github: null, x: null}, confidence: low, verify: true}
+  - {name: "Daya Guo", lab: deepseek, role: layer_below, identities: {arxiv: "Daya Guo", github: null, x: null}, confidence: low, verify: true}  # DeepSeek-Coder/Math author
+  # NOTE: DeepSeek/Qwen layer-below is thin here on purpose — a real coverage gap
+  # worth surfacing (these labs expose far fewer named-individual profiles publicly).
+
+# ---------------------------------------------------------------------------
+# ER pairs — labeled same/different for entity-resolution P/R/F1.
+# Include the HARD cases: namesakes, transliteration variants, cross-source links.
+# same: true  = these identities are ONE person;  same: false = different people.
+# ---------------------------------------------------------------------------
+er_pairs:
+  # cross-source TRUE link (same person, different platforms) — fill a confirmed one
+  - a: {source: arxiv, id: "Andrej Karpathy"}
+    b: {source: github, id: "karpathy"}
+    same: true
+    confidence: high
+  # namesake FALSE match (the Wei Wang problem) — same name, different people
+  - a: {source: arxiv, id: "Wei Wang (author A)"}
+    b: {source: arxiv, id: "Wei Wang (author B)"}
+    same: false
+    confidence: high
+    note: "same normalized name, different real people — must NOT merge"
+  # transliteration variant TRUE (one person, spelling variants) — from the DeepSeek probe
+  - a: {source: arxiv, id: "Chengqi Deng"}
+    b: {source: arxiv, id: "Chengqi Dengr"}
+    same: true
+    confidence: med
+    verify: true
+  # cross-source TRUE (verify the handle is really theirs)
+  - {a: {source: arxiv, id: "Christopher Olah"}, b: {source: github, id: "colah"}, same: true, confidence: med, verify: true}
+  - {a: {source: arxiv, id: "Yann LeCun"}, b: {source: x, id: "@ylecun"}, same: true, confidence: med, verify: true}
+  # name-variant TRUE (under-merge guard: initials vs full name, same person)
+  - {a: {source: arxiv, id: "J. Wei"}, b: {source: arxiv, id: "Jason Wei"}, same: false, confidence: low, verify: true, note: "TRAP: initials alone are NOT enough evidence to merge — should stay separate absent a confirmed link"}
+  # cross-lab namesake FALSE (common Chinese given/family names — the frequent collision)
+  - {a: {source: arxiv, id: "Yang Li (DeepMind)"}, b: {source: arxiv, id: "Yang Li (Meta)"}, same: false, confidence: high, verify: true}
+  # ADD more, balanced across true/false and easy/hard.
+
+# ---------------------------------------------------------------------------
+# Known moves — currency ground truth. type: lab_to_lab | founder_exit | join.
+# founder_exit = the flagship investment signal (person -> connecting-field startup).
+# Measured on: did we catch it (recall) and how fast (time-to-detect).
+# ALL need verify — moves + dates are where the cutoff hurts most.
+# ---------------------------------------------------------------------------
+known_moves:
+  # BEST-EFFORT DRAFT for pruning — ALL verify:true; dates approximate (cutoff hurts most here).
+  # --- lab_to_lab ---
+  - {person: "Jan Leike", from_lab: openai, to: anthropic, date: "2024-05", type: lab_to_lab, confidence: high, verify: true}
+  - {person: "John Schulman", from_lab: openai, to: anthropic, date: "2024-08", type: lab_to_lab, confidence: med, verify: true}  # reportedly left Anthropic later — verify chain
+  # --- founder_exit -> new AI lab/startup (the flagship investment signal) ---
+  - {person: "Ilya Sutskever", from_lab: openai, to: "Safe Superintelligence (SSI)", date: "2024-06", type: founder_exit, confidence: high, verify: true}
+  - {person: "Mira Murati", from_lab: openai, to: "Thinking Machines Lab", date: "2025-02", type: founder_exit, confidence: med, verify: true}
+  - {person: "Arthur Mensch", from_lab: google_deepmind, to: "Mistral AI", date: "2023-04", type: founder_exit, confidence: med, verify: true}
+  - {person: "Guillaume Lample", from_lab: meta_fair, to: "Mistral AI", date: "2023-04", type: founder_exit, confidence: med, verify: true}
+  - {person: "Timothée Lacroix", from_lab: meta_fair, to: "Mistral AI", date: "2023-04", type: founder_exit, confidence: med, verify: true}
+  - {person: "Igor Babuschkin", from_lab: xai, to: "Babuschkin Ventures", date: "2025-08", type: founder_exit, confidence: low, verify: true}  # near cutoff
+  # --- founder_exit -> CONNECTING FIELD (semis / AI-infra) — the value-chain touchpoint ---
+  - {person: "Jonathan Ross", from_lab: google_deepmind, to: "Groq (inference silicon)", date: "2016-01", type: founder_exit, connecting_field: semiconductors, confidence: med, verify: true}  # canonical example; older
+  - {person: "Noam Shazeer", from_lab: google_deepmind, to: "Character.AI (then returned to Google 2024)", date: "2021-11", type: founder_exit, confidence: med, verify: true}
+  # NOTE: a live founder_exit -> connecting-field (e.g. ex-lab people founding AI-chip
+  # startups like MatX/Etched) is the highest-value signal to validate against — add any
+  # you can date precisely.

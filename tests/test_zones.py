@@ -45,6 +45,7 @@ PURE_MODULES = [
 # listed — it stamps git rev + wall-clock time and says so in its docstring.
 PURE_ROOT_MODULES = [
     "eval/harness.py",
+    "eval/register_harness.py",
 ]
 
 FORBIDDEN_PREFIXES = (
