@@ -9,13 +9,13 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from datetime import UTC, datetime
 
 # repo root on path so the top-level `eval` package imports alongside frontier_intel
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from eval.register_harness import RegisterView, load_gold, run  # noqa: E402
 
-from frontier_intel.ingestion.arxiv.client import utcnow_iso  # noqa: E402
 from frontier_intel.ingestion.openalex.client import OpenAlexClient  # noqa: E402
 from frontier_intel.registry import discover  # noqa: E402
 from frontier_intel.storage import connect  # noqa: E402
@@ -31,7 +31,7 @@ def main() -> None:
     exclude = {r["arxiv"] for r in gold.get("rosters", [])}
     conn = connect()
     client = OpenAlexClient()
-    now = utcnow_iso()
+    now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     discovered: dict[str, list] = {}
     report_names: list[str] = []
