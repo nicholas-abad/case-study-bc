@@ -1,0 +1,577 @@
+{
+  "generated_at": "2026-07-15T16:12:29Z",
+  "pre_registered_at": "2026-07-14",
+  "labs": [
+    {
+      "key": "openai",
+      "name": "OpenAI",
+      "status": "private",
+      "channels": {
+        "blog": "https://openai.com/research",
+        "x": "https://x.com/OpenAI",
+        "github": "https://github.com/openai"
+      },
+      "public_proxies": [
+        {
+          "ticker": "MSFT",
+          "via": "investor + Azure compute partner",
+          "strength": "strong",
+          "source": "https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/"
+        }
+      ]
+    },
+    {
+      "key": "anthropic",
+      "name": "Anthropic",
+      "status": "private",
+      "channels": {
+        "blog": "https://www.anthropic.com/research",
+        "x": "https://x.com/AnthropicAI",
+        "github": "https://github.com/anthropics"
+      },
+      "public_proxies": [
+        {
+          "ticker": "AMZN",
+          "via": "largest investor + Trainium",
+          "strength": "strong",
+          "source": "https://www.anthropic.com/news/anthropic-amazon-trainium"
+        },
+        {
+          "ticker": "GOOGL",
+          "via": "investor + TPU compute",
+          "strength": "med",
+          "source": "https://www.anthropic.com/news/google-broadcom-partnership-compute"
+        }
+      ]
+    },
+    {
+      "key": "google_deepmind",
+      "name": "Google DeepMind",
+      "status": "public_parent",
+      "channels": {
+        "blog": "https://deepmind.google/discover",
+        "x": "https://x.com/GoogleDeepMind",
+        "github": "https://github.com/google-deepmind"
+      },
+      "public_proxies": [
+        {
+          "ticker": "GOOGL",
+          "via": "direct (Alphabet division)",
+          "strength": "direct",
+          "source": "https://deepmind.google/about/"
+        }
+      ]
+    },
+    {
+      "key": "meta_fair",
+      "name": "Meta AI / FAIR",
+      "status": "public_parent",
+      "channels": {
+        "blog": "https://ai.meta.com/research",
+        "x": "https://x.com/AIatMeta",
+        "github": "https://github.com/facebookresearch"
+      },
+      "public_proxies": [
+        {
+          "ticker": "META",
+          "via": "direct (Meta division)",
+          "strength": "direct",
+          "source": "https://ai.meta.com/about/"
+        }
+      ]
+    },
+    {
+      "key": "xai",
+      "name": "xAI",
+      "status": "private",
+      "channels": {
+        "blog": "https://x.ai/news",
+        "x": "https://x.com/xai",
+        "github": "https://github.com/xai-org"
+      },
+      "public_proxies": []
+    },
+    {
+      "key": "mistral",
+      "name": "Mistral AI",
+      "status": "private",
+      "channels": {
+        "blog": "https://mistral.ai/news",
+        "x": "https://x.com/MistralAI",
+        "github": "https://github.com/mistralai"
+      },
+      "public_proxies": []
+    },
+    {
+      "key": "deepseek",
+      "name": "DeepSeek",
+      "status": "private",
+      "channels": {
+        "blog": null,
+        "x": "https://x.com/deepseek_ai",
+        "github": "https://github.com/deepseek-ai"
+      },
+      "public_proxies": []
+    },
+    {
+      "key": "qwen",
+      "name": "Qwen (Alibaba)",
+      "status": "public_parent",
+      "channels": {
+        "blog": "https://qwenlm.github.io",
+        "x": "https://x.com/Alibaba_Qwen",
+        "github": "https://github.com/QwenLM"
+      },
+      "public_proxies": [
+        {
+          "ticker": "BABA",
+          "via": "direct (Alibaba Cloud)",
+          "strength": "direct",
+          "source": "https://qwenlm.github.io/about/"
+        }
+      ]
+    }
+  ],
+  "rosters": [
+    {
+      "arxiv": "2407.21783",
+      "lab": "meta_fair",
+      "verify": true
+    },
+    {
+      "arxiv": "2412.19437",
+      "lab": "deepseek",
+      "verify": true
+    },
+    {
+      "arxiv": "2412.15115",
+      "lab": "qwen",
+      "verify": true
+    }
+  ],
+  "held_out_people": [
+    {
+      "name": "Jason Wei",
+      "lab": "openai",
+      "role": "lead",
+      "identities": {
+        "arxiv": "Jason Wei",
+        "github": null,
+        "x": "@_jasonwei"
+      },
+      "urls": {
+        "x": "https://x.com/_jasonwei"
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Jerry Tworek",
+      "lab": "openai",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Jerry Tworek",
+        "github": null,
+        "x": null
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Aidan Clark",
+      "lab": "openai",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Aidan Clark",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "name": "Chris Olah",
+      "lab": "anthropic",
+      "role": "lead",
+      "identities": {
+        "arxiv": "Christopher Olah",
+        "github": "colah",
+        "x": null
+      },
+      "urls": {
+        "github": "https://github.com/colah"
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Nelson Elhage",
+      "lab": "anthropic",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Nelson Elhage",
+        "github": null,
+        "x": null
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Catherine Olsson",
+      "lab": "anthropic",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Catherine Olsson",
+        "github": null,
+        "x": null
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Trenton Bricken",
+      "lab": "anthropic",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Trenton Bricken",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "name": "Oriol Vinyals",
+      "lab": "google_deepmind",
+      "role": "lead",
+      "identities": {
+        "arxiv": "Oriol Vinyals",
+        "github": null,
+        "x": null
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Sebastian Borgeaud",
+      "lab": "google_deepmind",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Sebastian Borgeaud",
+        "github": null,
+        "x": null
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Jean-Baptiste Alayrac",
+      "lab": "google_deepmind",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Jean-Baptiste Alayrac",
+        "github": null,
+        "x": null
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Hugo Touvron",
+      "lab": "meta_fair",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Hugo Touvron",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "name": "Baptiste Rozière",
+      "lab": "meta_fair",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Baptiste Rozière",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "name": "Naman Goyal",
+      "lab": "meta_fair",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Naman Goyal",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "name": "Christian Szegedy",
+      "lab": "xai",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Christian Szegedy",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "name": "Jimmy Ba",
+      "lab": "xai",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Jimmy Ba",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "name": "Guillaume Lample",
+      "lab": "mistral",
+      "role": "lead",
+      "identities": {
+        "arxiv": "Guillaume Lample",
+        "github": null,
+        "x": null
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Junyang Lin",
+      "lab": "qwen",
+      "role": "lead",
+      "identities": {
+        "arxiv": "Junyang Lin",
+        "github": null,
+        "x": null
+      },
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "name": "Binyuan Hui",
+      "lab": "qwen",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Binyuan Hui",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "name": "Daya Guo",
+      "lab": "deepseek",
+      "role": "layer_below",
+      "identities": {
+        "arxiv": "Daya Guo",
+        "github": null,
+        "x": null
+      },
+      "confidence": "low",
+      "verify": true
+    }
+  ],
+  "er_pairs": [
+    {
+      "a": {
+        "source": "arxiv",
+        "id": "Andrej Karpathy"
+      },
+      "b": {
+        "source": "github",
+        "id": "karpathy",
+        "url": "https://github.com/karpathy"
+      },
+      "same": true,
+      "confidence": "high"
+    },
+    {
+      "a": {
+        "source": "arxiv",
+        "id": "Wei Wang (author A)"
+      },
+      "b": {
+        "source": "arxiv",
+        "id": "Wei Wang (author B)"
+      },
+      "same": false,
+      "confidence": "high",
+      "note": "same normalized name, different real people — must NOT merge"
+    },
+    {
+      "a": {
+        "source": "arxiv",
+        "id": "Chengqi Deng"
+      },
+      "b": {
+        "source": "arxiv",
+        "id": "Chengqi Dengr"
+      },
+      "same": true,
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "a": {
+        "source": "arxiv",
+        "id": "Christopher Olah"
+      },
+      "b": {
+        "source": "github",
+        "id": "colah",
+        "url": "https://github.com/colah"
+      },
+      "same": true,
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "a": {
+        "source": "arxiv",
+        "id": "Yann LeCun"
+      },
+      "b": {
+        "source": "x",
+        "id": "@ylecun",
+        "url": "https://x.com/ylecun"
+      },
+      "same": true,
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "a": {
+        "source": "arxiv",
+        "id": "J. Wei"
+      },
+      "b": {
+        "source": "arxiv",
+        "id": "Jason Wei"
+      },
+      "same": false,
+      "confidence": "low",
+      "verify": true,
+      "note": "TRAP: initials alone are NOT enough evidence to merge — should stay separate absent a confirmed link"
+    },
+    {
+      "a": {
+        "source": "arxiv",
+        "id": "Yang Li (DeepMind)"
+      },
+      "b": {
+        "source": "arxiv",
+        "id": "Yang Li (Meta)"
+      },
+      "same": false,
+      "confidence": "high",
+      "verify": true
+    }
+  ],
+  "known_moves": [
+    {
+      "person": "Jan Leike",
+      "from_lab": "openai",
+      "to": "anthropic",
+      "date": "2024-05",
+      "type": "lab_to_lab",
+      "confidence": "high",
+      "verify": true
+    },
+    {
+      "person": "John Schulman",
+      "from_lab": "openai",
+      "to": "anthropic",
+      "date": "2024-08",
+      "type": "lab_to_lab",
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "person": "Ilya Sutskever",
+      "from_lab": "openai",
+      "to": "Safe Superintelligence (SSI)",
+      "date": "2024-06",
+      "type": "founder_exit",
+      "confidence": "high",
+      "verify": true
+    },
+    {
+      "person": "Mira Murati",
+      "from_lab": "openai",
+      "to": "Thinking Machines Lab",
+      "date": "2025-02",
+      "type": "founder_exit",
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "person": "Arthur Mensch",
+      "from_lab": "google_deepmind",
+      "to": "Mistral AI",
+      "date": "2023-04",
+      "type": "founder_exit",
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "person": "Guillaume Lample",
+      "from_lab": "meta_fair",
+      "to": "Mistral AI",
+      "date": "2023-04",
+      "type": "founder_exit",
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "person": "Timothée Lacroix",
+      "from_lab": "meta_fair",
+      "to": "Mistral AI",
+      "date": "2023-04",
+      "type": "founder_exit",
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "person": "Igor Babuschkin",
+      "from_lab": "xai",
+      "to": "Babuschkin Ventures",
+      "date": "2025-08",
+      "type": "founder_exit",
+      "confidence": "low",
+      "verify": true
+    },
+    {
+      "person": "Jonathan Ross",
+      "from_lab": "google_deepmind",
+      "to": "Groq (inference silicon)",
+      "date": "2016-01",
+      "type": "founder_exit",
+      "connecting_field": "semiconductors",
+      "confidence": "med",
+      "verify": true
+    },
+    {
+      "person": "Noam Shazeer",
+      "from_lab": "google_deepmind",
+      "to": "Character.AI (then returned to Google 2024)",
+      "date": "2021-11",
+      "type": "founder_exit",
+      "confidence": "med",
+      "verify": true
+    }
+  ]
+}
