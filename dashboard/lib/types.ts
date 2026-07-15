@@ -71,3 +71,31 @@ export interface GoldData {
 export function isVerified(v?: Verified): boolean {
   return Boolean(v);
 }
+
+// --- Scoring view (exported to public/data/ranked.json) ---
+
+export interface RankedPerson {
+  rank: number;
+  name: string;
+  lab: string | null;
+  score: number;
+  sources: string[];
+  breakdown: Record<string, number>; // signal -> weighted contribution (sums to score)
+}
+export interface SweepRow {
+  name: string;
+  auc: number;
+}
+export interface RankedData {
+  generated_at: string;
+  n_people: number;
+  headline_auc: number;
+  n_lead: number;
+  n_low: number;
+  default_transform: string;
+  default_position_model: string;
+  weights: Record<string, number>;
+  people: RankedPerson[];
+  transform_sweep: SweepRow[];
+  position_sweep: SweepRow[];
+}

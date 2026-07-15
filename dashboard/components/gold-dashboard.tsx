@@ -1,12 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import * as Tabs from "@radix-ui/react-tabs";
-import {
-  Building2, Users, ArrowLeftRight, FileText, Route, Moon, Sun, Search, X,
-  ShieldCheck, Database, Newspaper, FolderKanban,
-} from "lucide-react";
+import { ArrowLeftRight, Building2, FileText, Route, Search, Users, X } from "lucide-react";
 import { Badge, Card, Progress, SourceLink } from "./ui";
 import { cn } from "@/lib/cn";
 import { type GoldData, type Confidence, type Verified, isVerified } from "@/lib/types";
@@ -262,26 +259,10 @@ function Kpi({ label, value, hint }: { label: string; value: string; hint?: stri
   );
 }
 
-const NAV = [
-  { key: "gold", label: "Gold set", icon: ShieldCheck, active: true },
-  { key: "register", label: "Register", icon: Database, active: false },
-  { key: "insights", label: "Insights", icon: Newspaper, active: false },
-  { key: "dossiers", label: "Dossiers", icon: FolderKanban, active: false },
-];
-
 export function GoldDashboard({ data }: { data: GoldData }) {
   const [tab, setTab] = useState("labs");
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<Item | null>(null);
-  const [dark, setDark] = useState(false);
-  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
-  function toggleTheme() {
-    const el = document.documentElement;
-    const next = !el.classList.contains("dark");
-    el.classList.toggle("dark", next);
-    localStorage.setItem("theme", next ? "dark" : "light");
-    setDark(next);
-  }
 
   const sections = useMemo(
     () => [
@@ -297,38 +278,7 @@ export function GoldDashboard({ data }: { data: GoldData }) {
   const totalVerified = all.filter((i) => i.verified).length;
 
   return (
-    <div className="flex min-h-full">
-      {/* sidebar */}
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-hair bg-panel/60 p-5 md:flex">
-        <div className="mb-8">
-          <div className="font-mono text-[11px] font-semibold tracking-[0.18em] text-accent uppercase">BIT Capital</div>
-          <div className="mt-1 text-[15px] leading-tight font-semibold text-ink">Frontier Lab<br />Intelligence</div>
-        </div>
-        <nav className="flex flex-col gap-1">
-          {NAV.map((n) => (
-            <div
-              key={n.key}
-              className={cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm",
-                n.active ? "bg-accentsoft font-medium text-accent" : "text-faint",
-              )}
-            >
-              <n.icon className="h-4 w-4" />
-              {n.label}
-              {!n.active && <span className="ml-auto font-mono text-[9px] tracking-wider uppercase">soon</span>}
-            </div>
-          ))}
-        </nav>
-        <button
-          onClick={toggleTheme}
-          className="mt-auto flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted hover:bg-hair/50"
-        >
-          {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          {dark ? "Light" : "Dark"}
-        </button>
-      </aside>
-
-      {/* main */}
+    <>
       <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
         <header className="mb-6">
           <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
@@ -462,6 +412,6 @@ export function GoldDashboard({ data }: { data: GoldData }) {
           </>
         )}
       </AnimatePresence>
-    </div>
+    </>
   );
 }
