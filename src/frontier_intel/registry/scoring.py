@@ -153,7 +153,7 @@ def _log(x: float, cap: float) -> float:
     return math.log1p(min(x, cap)) / math.log1p(cap) if cap else 0.0
 
 
-def _percentile_fn(values: list[int]) -> Callable[[float], float]:
+def _percentile_fn(values: list[float]) -> Callable[[float], float]:
     ordered = sorted(values)
     n = len(ordered)
 
@@ -189,11 +189,11 @@ def _score_one(
 
 
 def score(s: ContributorSignals) -> Scored:
-    """Single-record weighted, explainable score in [0, 1] (linear transform).
-
-    For the cohort-relative percentile transform use rank(); a single record has
-    no cohort. Kept for callers that score one person at a time."""
-    return _score_one(s, _normalizers([s], "linear"))
+    """Single-record convenience wrapper — scores one person under the register's
+    default transform (delegates to rank), so a lone score can't diverge from a
+    ranked score. (percentile is cohort-relative and degenerate for one record;
+    the default is log, which is per-record.)"""
+    return rank([s])[0]
 
 
 def rank(signals: list[ContributorSignals], transform: Transform = "log") -> list[Scored]:
