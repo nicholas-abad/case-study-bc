@@ -30,54 +30,76 @@ pre_registered_at: "2026-07-14"
 # Labs — first-class entities, tracked via OFFICIAL CHANNELS (brief §3).
 # `channels` = what the ingestion front-end subscribes to.
 # `status`   = public_parent (the lab IS a tradable company) | private.
-# `public_proxies` = the ACTIONABILITY path for the investment persona — where a
-#   private lab's signal lands for a public-equity investor (brief: "connect lab
-#   developments to where they actually land"). Honestly marked: some private labs
-#   have NO clean proxy — their signal is realized only through the VALUE-CHAIN
-#   layer (semis/energy/cloud) and competitive pressure on incumbents, not by
-#   holding the lab. Empty list + comment = deliberate, not missing.
+#
+# `public_proxies` = the ACTIONABILITY map. Most labs are private — you can't
+#   buy them — so this answers: if a signal fires at this lab, which PUBLIC
+#   stocks does it "read through" for a public-equity investor? (brief §"connect
+#   lab developments to where they actually land"). Each entry:
+#     ticker   — the tradable public name exposed to the lab
+#     via      — WHY it's a proxy: the actual relationship (investor / compute /
+#                parent division) that transmits the lab's fortunes to the stock
+#     strength — how FAITHFULLY the signal transmits:
+#                direct = the lab IS a division of this company (GOOGL/META/BABA);
+#                strong = primary backer + deep compute tie (cleanest read);
+#                med    = real but secondary/diluted exposure.
+#                (a read, NOT a pure play — a private lab is only a slice of the
+#                proxy's total value, which is exactly what strength encodes)
+#     source   — citation to verify the relationship
+#   Downstream, the investment report never says "buy <lab>"; it says the signal
+#   "reads through TICKER (strength)". An EMPTY list + comment is deliberate:
+#   some private labs (xAI/Mistral/DeepSeek) have NO clean proxy — their signal
+#   is realized only through the VALUE-CHAIN layer (value_chain.yaml: technique ->
+#   where value accrues -> tickers) and competitive pressure on incumbents.
+#   So public_proxies = ORG-level actionability (lab -> holders); value_chain =
+#   MECHANISM-level (technique -> exposed names). A signal routes through either/both.
 # ---------------------------------------------------------------------------
 labs:
   - key: openai
     name: OpenAI
     status: private
-    channels: {blog: "openai.com/research", x: "@OpenAI", github: "openai"}
-    public_proxies: [{ticker: MSFT, via: "investor + Azure compute partner", strength: strong}]
+    channels: {blog: "https://openai.com/research", x: "https://x.com/OpenAI", github: "https://github.com/openai"}
+    public_proxies:
+      - {ticker: MSFT, via: "investor + Azure compute partner", strength: strong, source: "https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/"}
   - key: anthropic
     name: Anthropic
     status: private
-    channels: {blog: "anthropic.com/research", x: "@AnthropicAI", github: "anthropics"}
-    public_proxies: [{ticker: AMZN, via: "largest investor + Trainium", strength: strong}, {ticker: GOOGL, via: "investor", strength: med}]
+    channels: {blog: "https://www.anthropic.com/research", x: "https://x.com/AnthropicAI", github: "https://github.com/anthropics"}
+    public_proxies:
+      - {ticker: AMZN, via: "largest investor + Trainium", strength: strong, source: "https://www.anthropic.com/news/anthropic-amazon-trainium"}
+      - {ticker: GOOGL, via: "investor + TPU compute", strength: med, source: "https://www.anthropic.com/news/google-broadcom-partnership-compute"}
   - key: google_deepmind
     name: Google DeepMind
     status: public_parent
-    channels: {blog: "deepmind.google/discover", x: "@GoogleDeepMind", github: "google-deepmind"}
-    public_proxies: [{ticker: GOOGL, via: "direct (Alphabet)", strength: direct}]
+    channels: {blog: "https://deepmind.google/discover", x: "https://x.com/GoogleDeepMind", github: "https://github.com/google-deepmind"}
+    public_proxies:
+      - {ticker: GOOGL, via: "direct (Alphabet division)", strength: direct, source: "https://deepmind.google/about/"}
   - key: meta_fair
     name: Meta AI / FAIR
     status: public_parent
-    channels: {blog: "ai.meta.com/research", x: "@AIatMeta", github: "facebookresearch"}
-    public_proxies: [{ticker: META, via: "direct", strength: direct}]
+    channels: {blog: "https://ai.meta.com/research", x: "https://x.com/AIatMeta", github: "https://github.com/facebookresearch"}
+    public_proxies:
+      - {ticker: META, via: "direct (Meta division)", strength: direct, source: "https://ai.meta.com/about/"}
   - key: xai
     name: xAI
     status: private
-    channels: {blog: "x.ai/news", x: "@xai", github: "xai-org"}
+    channels: {blog: "https://x.ai/news", x: "https://x.com/xai", github: "https://github.com/xai-org"}
     public_proxies: []   # NO clean proxy — Musk-complex; NVDA only as a compute buyer (indirect). Signal reads via value chain.
   - key: mistral
     name: Mistral AI
     status: private
-    channels: {blog: "mistral.ai/news", x: "@MistralAI", github: "mistralai"}
+    channels: {blog: "https://mistral.ai/news", x: "https://x.com/MistralAI", github: "https://github.com/mistralai"}
     public_proxies: []   # NO clean proxy — European; some public strategic investors but no faithful read. Signal reads via value chain / open-weights competitive pressure.
   - key: deepseek
     name: DeepSeek
     status: private
-    channels: {blog: null, x: "@deepseek_ai", github: "deepseek-ai"}
+    channels: {blog: null, x: "https://x.com/deepseek_ai", github: "https://github.com/deepseek-ai"}
     public_proxies: []   # NO equity proxy (High-Flyer parent, private). Highest-value signal in the set REALIZED ONLY through the value chain: semis demand shock (NVDA/TSM/memory) + margin pressure on closed-model incumbents. R1 -> NVDA Jan-2025 is the archetype.
   - key: qwen
     name: Qwen (Alibaba)
     status: public_parent
-    channels: {blog: "qwenlm.github.io", x: "@Alibaba_Qwen", github: "QwenLM"}
-    public_proxies: [{ticker: BABA, via: "direct (Alibaba)", strength: direct}]
+    channels: {blog: "https://qwenlm.github.io", x: "https://x.com/Alibaba_Qwen", github: "https://github.com/QwenLM"}
+    public_proxies:
+      - {ticker: BABA, via: "direct (Alibaba Cloud)", strength: direct, source: "https://qwenlm.github.io/about/"}
 
 # ---------------------------------------------------------------------------
 # Landmark rosters — full author lists = FROZEN, immutable recall ground truth
@@ -107,11 +129,11 @@ held_out_people:
   # BEST-EFFORT DRAFT for pruning — ALL verify:true. Affiliations are point-in-time
   # (~2024-25) and drift; layer_below names are the real rediscovery test.
   # --- OpenAI ---
-  - {name: "Jason Wei", lab: openai, role: lead, identities: {arxiv: "Jason Wei", github: null, x: "@_jasonwei"}, confidence: med, verify: true}
+  - {name: "Jason Wei", lab: openai, role: lead, identities: {arxiv: "Jason Wei", github: null, x: "@_jasonwei"}, urls: {x: "https://x.com/_jasonwei"}, confidence: med, verify: true}
   - {name: "Jerry Tworek", lab: openai, role: layer_below, identities: {arxiv: "Jerry Tworek", github: null, x: null}, confidence: med, verify: true}
   - {name: "Aidan Clark", lab: openai, role: layer_below, identities: {arxiv: "Aidan Clark", github: null, x: null}, confidence: low, verify: true}
   # --- Anthropic (interpretability layer-below is a strong test) ---
-  - {name: "Chris Olah", lab: anthropic, role: lead, identities: {arxiv: "Christopher Olah", github: "colah", x: null}, confidence: med, verify: true}
+  - {name: "Chris Olah", lab: anthropic, role: lead, identities: {arxiv: "Christopher Olah", github: "colah", x: null}, urls: {github: "https://github.com/colah"}, confidence: med, verify: true}
   - {name: "Nelson Elhage", lab: anthropic, role: layer_below, identities: {arxiv: "Nelson Elhage", github: null, x: null}, confidence: med, verify: true}
   - {name: "Catherine Olsson", lab: anthropic, role: layer_below, identities: {arxiv: "Catherine Olsson", github: null, x: null}, confidence: med, verify: true}
   - {name: "Trenton Bricken", lab: anthropic, role: layer_below, identities: {arxiv: "Trenton Bricken", github: null, x: null}, confidence: low, verify: true}
@@ -143,7 +165,7 @@ held_out_people:
 er_pairs:
   # cross-source TRUE link (same person, different platforms) — fill a confirmed one
   - a: {source: arxiv, id: "Andrej Karpathy"}
-    b: {source: github, id: "karpathy"}
+    b: {source: github, id: "karpathy", url: "https://github.com/karpathy"}
     same: true
     confidence: high
   # namesake FALSE match (the Wei Wang problem) — same name, different people
@@ -159,8 +181,8 @@ er_pairs:
     confidence: med
     verify: true
   # cross-source TRUE (verify the handle is really theirs)
-  - {a: {source: arxiv, id: "Christopher Olah"}, b: {source: github, id: "colah"}, same: true, confidence: med, verify: true}
-  - {a: {source: arxiv, id: "Yann LeCun"}, b: {source: x, id: "@ylecun"}, same: true, confidence: med, verify: true}
+  - {a: {source: arxiv, id: "Christopher Olah"}, b: {source: github, id: "colah", url: "https://github.com/colah"}, same: true, confidence: med, verify: true}
+  - {a: {source: arxiv, id: "Yann LeCun"}, b: {source: x, id: "@ylecun", url: "https://x.com/ylecun"}, same: true, confidence: med, verify: true}
   # name-variant TRUE (under-merge guard: initials vs full name, same person)
   - {a: {source: arxiv, id: "J. Wei"}, b: {source: arxiv, id: "Jason Wei"}, same: false, confidence: low, verify: true, note: "TRAP: initials alone are NOT enough evidence to merge — should stay separate absent a confirmed link"}
   # cross-lab namesake FALSE (common Chinese given/family names — the frequent collision)
