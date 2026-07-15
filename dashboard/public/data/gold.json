@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-15T16:12:29Z",
+  "generated_at": "2026-07-15T18:36:20Z",
   "pre_registered_at": "2026-07-14",
   "labs": [
     {
@@ -134,8 +134,13 @@
   ],
   "rosters": [
     {
-      "arxiv": "2407.21783",
-      "lab": "meta_fair",
+      "arxiv": "2403.05530",
+      "lab": "google_deepmind",
+      "verify": true
+    },
+    {
+      "arxiv": "2312.11805",
+      "lab": "google_deepmind",
       "verify": true
     },
     {

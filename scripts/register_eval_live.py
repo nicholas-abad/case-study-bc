@@ -34,8 +34,12 @@ def main() -> None:
     now = utcnow_iso()
 
     discovered: dict[str, list] = {}
-    print(f"DISCOVERY (OpenAlex works since {args.since}, max {args.max_works}/lab, "
-          f"excluding {len(exclude)} gold rosters):")
+    report_names: list[str] = []
+    print(
+        f"DISCOVERY (OpenAlex works since {args.since}, max {args.max_works}/lab, "
+        f"excluding {len(exclude)} gold rosters):"
+    )
+    print(f"{'lab':16} {'institution':16} {'inst-authors':>12} {'report-authors':>14}")
     for lab in gold["labs"]:
         key = lab["key"]
         inst_id, authors = discover.discover_lab(
@@ -44,9 +48,15 @@ def main() -> None:
         if inst_id:
             discover.persist(conn, key, inst_id, authors, now)
         discovered[key] = authors
-        print(f"  {key:16} inst={inst_id or 'UNRESOLVED':12}  authors={len(authors)}")
+        # NEW: lab landmark-report authors (covers Anthropic etc.; fragmentation-immune)
+        pairs = discover.discover_reports(client, key, exclude_arxiv=exclude)
+        discover.persist_report_people(conn, key, pairs, now)
+        rnames = [n for n, _ in pairs]
+        report_names.extend(rnames)
+        print(f"  {key:16} {inst_id or 'UNRESOLVED':16} {len(authors):>12} {len(set(rnames)):>14}")
 
     names, identities = discover.register_inputs(discovered)
+    names = names + report_names  # institution + report discovery merged
     view = RegisterView.build(names=names, identities=identities)
     print("\nfetching gold roster author lists (ground truth)…")
     rosters = discover.fetch_rosters(client, gold)
@@ -59,8 +69,10 @@ def main() -> None:
 
     # who among the held-out did we (miss)?
     if report.rediscovery and report.rediscovery.missed:
-        print(f"\nrediscovery misses ({len(report.rediscovery.missed)}): "
-              + ", ".join(sorted(report.rediscovery.missed)[:25]))
+        print(
+            f"\nrediscovery misses ({len(report.rediscovery.missed)}): "
+            + ", ".join(sorted(report.rediscovery.missed)[:25])
+        )
 
 
 if __name__ == "__main__":

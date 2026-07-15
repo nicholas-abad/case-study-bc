@@ -108,16 +108,23 @@ labs:
 # arXiv ids are high-confidence-they-exist; VERIFY the id maps to the named report.
 # ---------------------------------------------------------------------------
 rosters:
-  - arxiv: "2407.21783"   # Llama 3 herd of models (Meta) — ~500+ authors, deep IC coverage
-    lab: meta_fair
+  # Well-covered-lab rosters (DeepMind) — OpenAlex has their full author lists, so
+  # roster-recall is a FAIR test against labs discovery can actually see.
+  - arxiv: "2403.05530"   # Gemini 1.5 (DeepMind) — ~1137 authors, deep IC coverage
+    lab: google_deepmind
     verify: true
-  - arxiv: "2412.19437"   # DeepSeek-V3 technical report
+  - arxiv: "2312.11805"   # Gemini 1.0 (DeepMind) — ~1351 authors
+    lab: google_deepmind
+    verify: true
+  # Low-coverage labs — kept to HONESTLY show the gap (discovery finds ~0 here):
+  - arxiv: "2412.19437"   # DeepSeek-V3 technical report (~200 authors)
     lab: deepseek
     verify: true
-  - arxiv: "2412.15115"   # Qwen2.5 technical report
+  - arxiv: "2412.15115"   # Qwen2.5 technical report (~44)
     lab: qwen
     verify: true
-  # ADD: an OpenAI/Anthropic/DeepMind system-card or report with a full author/contributor list.
+  # NOTE: Meta Llama 3 (2407.21783) and OpenAI GPT-4 (2303.08774) return 0 authors
+  # from OpenAlex — not usable as ground truth via this source (an OpenAlex coverage gap).
 
 # ---------------------------------------------------------------------------
 # Held-out people — HIDDEN from the seed to test REDISCOVERY. Mix of obvious
