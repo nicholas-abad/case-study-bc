@@ -63,3 +63,33 @@ def test_role_separation_perfect_and_inverted():
 def test_role_separation_nan_when_a_class_is_absent():
     auc, n_lead, n_low = role_separation_auc({"a": 0.5}, {"a": "lead"})
     assert math.isnan(auc) and n_lead == 1 and n_low == 0
+
+
+# --- transforms ------------------------------------------------------------
+
+
+def test_all_transforms_stay_bounded_and_preserve_lead_over_junior():
+    lead = ContributorSignals("lead", n_lab_works=18, last_author_n=3, n_reports=3, n_sources=3)
+    junior = ContributorSignals("junior", n_lab_works=2, first_author_n=1, n_sources=1)
+    for t in ("linear", "log", "percentile"):
+        ranked = rank([lead, junior], transform=t)
+        assert [z.name for z in ranked] == ["lead", "junior"]
+        assert all(0.0 <= z.score <= 1.0 for z in ranked)
+
+
+def test_log_compresses_the_tail_vs_linear():
+    # below the cap, log gives a mid value MORE credit than linear (concave)
+    sigs = [ContributorSignals("x", n_lab_works=5)]
+    lin = rank(sigs, transform="linear")[0].breakdown["frequency"]
+    log = rank(sigs, transform="log")[0].breakdown["frequency"]
+    assert log > lin  # log1p(5)/log1p(20) > 5/20
+
+
+def test_percentile_is_cohort_relative():
+    # identical person scores differently depending on the cohort around them
+    top = ContributorSignals("top", n_lab_works=10)
+    peers_low = [top] + [ContributorSignals(f"p{i}", n_lab_works=1) for i in range(9)]
+    peers_high = [top] + [ContributorSignals(f"p{i}", n_lab_works=100) for i in range(9)]
+    s_low = next(z for z in rank(peers_low, transform="percentile") if z.name == "top").score
+    s_high = next(z for z in rank(peers_high, transform="percentile") if z.name == "top").score
+    assert s_low > s_high  # same person ranks higher among weaker peers

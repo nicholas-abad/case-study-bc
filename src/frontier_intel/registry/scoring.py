@@ -27,7 +27,11 @@ Deferred (documented, not silently dropped):
 
 from __future__ import annotations
 
+import bisect
+import math
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Literal
 
 WEIGHTS: dict[str, float] = {
     "frequency": 0.30,
@@ -65,27 +69,85 @@ class Scored:
     breakdown: dict[str, float]  # per-signal weighted contribution (sums to score)
 
 
-def _sat(x: int, cap: int) -> float:
+# Which raw attribute + cap backs each weighted signal (corroboration is binary,
+# handled separately). Used to build the per-signal value transforms.
+_SIGNAL_CAPS: dict[str, tuple[str, int]] = {
+    "frequency": ("n_lab_works", CAP_WORKS),
+    "last_author": ("last_author_n", CAP_LAST),
+    "first_author": ("first_author_n", CAP_FIRST),
+    "reports": ("n_reports", CAP_REPORTS),
+    "github": ("n_repos_owned", CAP_REPOS),
+}
+
+# Transform: how a raw count becomes a [0,1] signal before weighting.
+#   linear     min(x,cap)/cap            — a linear ramp then hard clip (simple)
+#   log        log1p(min(x,cap))/log1p(cap) — compresses the heavy tail (count data)
+#   percentile fraction of the cohort <= x  — distribution-free, rank-native
+# The signals are power-law-ish (Lotka's law), so linear over-rewards the tail;
+# log and percentile are the distribution-aware alternatives. Which one wins is
+# an empirical question — see scripts/scoring_experiment.py (role-separation AUC).
+Transform = Literal["linear", "log", "percentile"]
+
+
+def _linear(x: float, cap: int) -> float:
     return min(x, cap) / cap if cap else 0.0
 
 
-def score(s: ContributorSignals) -> Scored:
-    """Weighted, saturated, explainable score in [0, 1]."""
-    parts = {
-        "frequency": _sat(s.n_lab_works, CAP_WORKS),
-        "last_author": _sat(s.last_author_n, CAP_LAST),
-        "first_author": _sat(s.first_author_n, CAP_FIRST),
-        "reports": _sat(s.n_reports, CAP_REPORTS),
-        "github": _sat(s.n_repos_owned, CAP_REPOS),
-        "corroboration": 1.0 if s.n_sources >= 2 else 0.0,
-    }
+def _log(x: float, cap: int) -> float:
+    return math.log1p(min(x, cap)) / math.log1p(cap) if cap else 0.0
+
+
+def _percentile_fn(values: list[int]) -> Callable[[float], float]:
+    ordered = sorted(values)
+    n = len(ordered)
+
+    def pctl(x: float) -> float:
+        return bisect.bisect_right(ordered, x) / n if n else 0.0
+
+    return pctl
+
+
+def _normalizers(
+    signals: list[ContributorSignals], transform: Transform
+) -> dict[str, tuple[str, Callable[[float], float]]]:
+    """One (attr, fn) per weighted signal for the chosen transform. percentile is
+    cohort-relative, so it's built from the whole `signals` population."""
+    fns: dict[str, tuple[str, Callable[[float], float]]] = {}
+    for key, (attr, cap) in _SIGNAL_CAPS.items():
+        if transform == "percentile":
+            fns[key] = (attr, _percentile_fn([getattr(s, attr) for s in signals]))
+        elif transform == "log":
+            fns[key] = (attr, lambda x, cap=cap: _log(x, cap))
+        else:
+            fns[key] = (attr, lambda x, cap=cap: _linear(x, cap))
+    return fns
+
+
+def _score_one(
+    s: ContributorSignals, fns: dict[str, tuple[str, Callable[[float], float]]]
+) -> Scored:
+    parts = {k: fn(getattr(s, attr)) for k, (attr, fn) in fns.items()}
+    parts["corroboration"] = 1.0 if s.n_sources >= 2 else 0.0
     breakdown = {k: round(WEIGHTS[k] * v, 4) for k, v in parts.items()}
     return Scored(name=s.name, score=round(sum(breakdown.values()), 4), breakdown=breakdown)
 
 
-def rank(signals: list[ContributorSignals]) -> list[Scored]:
-    """Score everyone and sort best-first (ties broken by name for determinism)."""
-    return sorted((score(s) for s in signals), key=lambda z: (-z.score, z.name))
+def score(s: ContributorSignals) -> Scored:
+    """Single-record weighted, explainable score in [0, 1] (linear transform).
+
+    For the cohort-relative percentile transform use rank(); a single record has
+    no cohort. Kept for callers that score one person at a time."""
+    return _score_one(s, _normalizers([s], "linear"))
+
+
+def rank(signals: list[ContributorSignals], transform: Transform = "log") -> list[Scored]:
+    """Score everyone and sort best-first (ties broken by name for determinism).
+
+    Default transform is `log`: on the live register it gave the best gold
+    role-separation AUC (0.74 vs 0.72 linear, 0.57 percentile — percentile flattens
+    the heavy tail that identifies leads). See scripts/scoring_experiment.py."""
+    fns = _normalizers(signals, transform)
+    return sorted((_score_one(s, fns) for s in signals), key=lambda z: (-z.score, z.name))
 
 
 def role_separation_auc(
