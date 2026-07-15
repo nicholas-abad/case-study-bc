@@ -35,3 +35,26 @@ def display_person(name: str) -> str:
     n = unicodedata.normalize("NFKC", name)
     n = _DOTS.sub(". ", n)
     return _WS.sub(" ", n).strip()
+
+
+def _surname_key(name: str) -> str:
+    """Sort key for alphabetical-order detection: last whitespace token,
+    casefolded (large lab reports order by surname)."""
+    parts = normalize_person(name).split()
+    return parts[-1] if parts else ""
+
+
+def is_alphabetical(names: list[str], *, min_authors: int = 8, threshold: float = 0.9) -> bool:
+    """Heuristic: is this author list ordered alphabetically (by surname)?
+
+    Big lab reports (Gemini, Llama, ...) list authors alphabetically, which
+    makes first/last-author POSITION meaningless — the scorer must not read
+    seniority into it. Small lists are never flagged (position IS meaningful,
+    and short lists sort alphabetically by chance too often). Returns True when
+    at least `threshold` of adjacent surname pairs are non-decreasing.
+    """
+    if len(names) < min_authors:
+        return False
+    keys = [_surname_key(n) for n in names]
+    in_order = sum(1 for a, b in zip(keys, keys[1:], strict=False) if a <= b)
+    return in_order / (len(keys) - 1) >= threshold
