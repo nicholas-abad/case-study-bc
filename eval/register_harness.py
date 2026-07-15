@@ -57,6 +57,24 @@ class RegisterView:
     identity_clusters: dict[tuple[str, str], int]  # ident_key -> ER cluster id
     detected_moves: tuple[DetectedMove, ...] = ()
 
+    @classmethod
+    def build(
+        cls,
+        *,
+        names,
+        identities=(),
+        moves: tuple[DetectedMove, ...] = (),
+    ) -> RegisterView:
+        """Contract-safe constructor for the discovery layer: normalizes names
+        via name_key and keys identities via ident_key, so a caller passing raw
+        strings can't silently zero out coverage/ER. `identities` = iterable of
+        (source, id, cluster_id). Prefer this over the raw fields."""
+        return cls(
+            person_names=frozenset(name_key(n) for n in names),
+            identity_clusters={ident_key(s, i): c for s, i, c in identities},
+            detected_moves=tuple(moves),
+        )
+
 
 # --- result types ---------------------------------------------------------------
 @dataclass(frozen=True)
@@ -234,7 +252,12 @@ def _parse_date(s: str | None) -> date | None:
 
 # --- metrics (pure functions on passed-in data) ---------------------------------
 def roster_recall(view_names: frozenset[str], roster_authors: list[str]) -> Coverage:
-    """Coverage against a landmark report's FULL author list (immutable ground truth)."""
+    """Coverage against a landmark report's FULL author list (immutable ground truth).
+
+    Authors are de-duplicated by normalized name, so two genuinely different
+    same-name people in one roster collapse to one slot (the documented v1
+    resolution limit); roster_overall (in run()) sums found/total across
+    rosters, so an author in two rosters counts twice in the aggregate."""
     wanted = {name_key(a) for a in roster_authors}
     missed = tuple(sorted(a for a in wanted if a not in view_names))
     return Coverage(found=len(wanted) - len(missed), total=len(wanted), missed=missed)
@@ -279,23 +302,49 @@ def affiliation_precision(judgments: list[bool]) -> PrecisionCI | None:
     return PrecisionCI(n=len(judgments), correct=correct, p=p, lo=lo, hi=hi)
 
 
-def moves_recall(detected: tuple[DetectedMove, ...], gold_moves: list[dict]) -> MoveResult:
-    """Did we catch known moves, and how fast (time-to-detect in days)?"""
-    det_by_person: dict[str, DetectedMove] = {name_key(d.person): d for d in detected}
+def moves_recall(detected: tuple[DetectedMove, ...], gold_move_rows: list[dict]) -> MoveResult:
+    """Did we catch known moves, and how fast (time-to-detect in days)?
+
+    Matching is PERSON-granular: destination (`to`) is not required to match,
+    because the register's recorded destination and the gold's are free-form and
+    a mismatch there is a lead, not a miss. But a person can legitimately have
+    MORE THAN ONE move (e.g. a founder-exit then a return), so detections are
+    kept per-person as a list and each gold move consumes its nearest-by-date
+    detection — a single detection can satisfy at most one gold move.
+
+    Latency = detected_at − gold date, in days. Gold dates at month precision
+    are treated as the 1st, which biases latency upward by up to ~a month;
+    negative latency (detected before the official date) is kept as-is — it's
+    meaningful signal, not an error."""
+    from collections import defaultdict
+
+    det_by_person: dict[str, list[DetectedMove]] = defaultdict(list)
+    for d in detected:
+        det_by_person[name_key(d.person)].append(d)
+
     matched: list[tuple[str, int | None]] = []
     missed: list[str] = []
-    for gm in gold_moves:
+    for gm in gold_move_rows:
         person = gm.get("person")
         if not person:
             continue
-        d = det_by_person.get(name_key(person))
-        if d is None:
+        cands = det_by_person.get(name_key(person), [])
+        if not cands:
             missed.append(person)
             continue
-        gd, dd = _parse_date(gm.get("date")), _parse_date(d.detected_at)
+        gd = _parse_date(gm.get("date"))
+        # consume the detection nearest the gold date (undated -> first available)
+        best = min(
+            cands,
+            key=lambda d: abs(
+                ((_parse_date(d.detected_at) or gd or date.min) - (gd or date.min)).days
+            ),
+        )
+        cands.remove(best)
+        dd = _parse_date(best.detected_at)
         latency = (dd - gd).days if (gd and dd) else None
         matched.append((person, latency))
-    total = sum(1 for gm in gold_moves if gm.get("person"))
+    total = sum(1 for gm in gold_move_rows if gm.get("person"))
     return MoveResult(total=total, matched=tuple(matched), missed=tuple(missed))
 
 

@@ -30,10 +30,17 @@ def test_roster_recall_counts_and_lists_missed():
     assert cov.missed == (name_key("Grace Hopper"),)
 
 
-def test_recall_is_case_and_accent_normalized():
-    # matched via normalize_person: casefold + NFKC, accents PRESERVED
+def test_recall_casefold_and_whitespace_normalized():
     view = _view(names=["Guillaume Lample"])
     assert rh.rediscovery_rate(view.person_names, ["guillaume  lample"]).recall == 1.0
+
+
+def test_recall_preserves_accents_as_distinct():
+    # normalize_person keeps accents (dropping them would merge distinct people).
+    # Register has the accented spelling; the un-accented query must MISS it.
+    view = _view(names=["Baptiste Rozière"])
+    assert rh.rediscovery_rate(view.person_names, ["Baptiste Roziere"]).recall == 0.0
+    assert rh.rediscovery_rate(view.person_names, ["Baptiste Rozière"]).recall == 1.0
 
 
 # --- ER: precision (over-merge) vs recall (under-merge) ---
@@ -99,6 +106,23 @@ def test_moves_recall_and_latency():
     assert res.missed == ("Someone Else",)
 
 
+def test_moves_multiple_per_person_are_not_collapsed():
+    # A person with TWO real moves (e.g. founder-exit then return) must match TWO
+    # detections, each consuming its nearest-by-date detection — not collapse to one.
+    detected = (
+        DetectedMove(person="Noam Shazeer", to="Character.AI", detected_at="2021-11-10"),
+        DetectedMove(person="Noam Shazeer", to="google_deepmind", detected_at="2024-08-05"),
+    )
+    gold = [
+        {"person": "Noam Shazeer", "date": "2021-11"},
+        {"person": "Noam Shazeer", "date": "2024-08"},
+    ]
+    res = rh.moves_recall(detected, gold)
+    assert res.recall == 1.0 and len(res.matched) == 2
+    # each gold move consumed its nearest detection (small latencies, not cross-matched)
+    assert all(0 <= lat <= 10 for _, lat in res.matched)
+
+
 # --- orchestration + judge hooks + real gold parses ---
 def test_run_profile_and_judge_hooks_empty():
     gold = {
@@ -113,6 +137,17 @@ def test_run_profile_and_judge_hooks_empty():
     assert report.judge.calibration_agreement is None  # hooks present, not run
     assert "judge tier" in report.summary()
     assert report.as_dict()["judge"]["faithfulness_rate"] is None
+
+
+def test_registerview_build_normalizes_for_the_caller():
+    # discovery can pass RAW names/ids; build() normalizes so coverage/ER can't
+    # silently zero out from an unnormalized caller.
+    view = RegisterView.build(
+        names=["Andrej  KARPATHY"],
+        identities=[("arxiv", "Andrej Karpathy", 0), ("github", "Karpathy", 0)],
+    )
+    assert name_key("Andrej Karpathy") in view.person_names
+    assert view.identity_clusters[ident_key("github", "karpathy")] == 0
 
 
 def test_real_gold_file_parses_and_extractors_work():
