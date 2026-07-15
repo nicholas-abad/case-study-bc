@@ -16,7 +16,7 @@ import json
 import logging
 from datetime import date
 
-from frontier_intel.ingestion.arxiv.resolve import BARE_NEW_ID, VALID_YYMM
+from frontier_intel.ingestion.arxiv_ids import BARE_NEW_ID, VALID_YYMM
 from frontier_intel.storage.queries import Signal
 
 logger = logging.getLogger(__name__)

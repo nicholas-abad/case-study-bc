@@ -4,7 +4,7 @@ Scans THREE fields of an Algolia hit: url, title, and story_text. Ask/Show HN
 text posts carry HTML-escaped links (https:&#x2F;&#x2F;arxiv.org&#x2F;abs&#x2F;...),
 so story_text is html.unescape()d BEFORE any regex runs.
 
-Adapts the arXiv-context patterns from ingestion.arxiv.resolve (pure -> pure
+Adapts the arXiv-context patterns from ingestion.arxiv_ids (pure -> pure
 import, zone-legal) and adds forms bibliographies never carry but HN links
 do: the /html/ renderer URLs, the DOI form doi.org/10.48550/arXiv.<id>, and
 textual 'arXiv:<id>' mentions in titles. Versions are stripped; new-style IDs
@@ -16,7 +16,7 @@ from __future__ import annotations
 import html
 import re
 
-from frontier_intel.ingestion.arxiv.resolve import NEW_ID_HINTED, VALID_YYMM
+from frontier_intel.ingestion.arxiv_ids import NEW_ID_HINTED, VALID_YYMM
 
 # resolve's URL pattern covers abs|pdf (bibliography reality); HN also links
 # the HTML renderer, so /html/ is added here.

@@ -7,8 +7,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from frontier_intel.delivery.value_chain import load_value_chain
 from frontier_intel.dossier.tools import ToolContext
-from frontier_intel.extraction.value_chain import load_value_chain
 from frontier_intel.storage import connect
 
 RUN = "2026-07-13T05:55:18Z"

@@ -30,8 +30,8 @@ from frontier_intel.delivery.model import (
     TickerImplication,
 )
 from frontier_intel.delivery.render import PERSONAS
-from frontier_intel.extraction.value_chain import DEFAULT_PATH as VALUE_CHAIN_PATH
-from frontier_intel.extraction.value_chain import Family, load_value_chain
+from frontier_intel.delivery.value_chain import DEFAULT_PATH as VALUE_CHAIN_PATH
+from frontier_intel.delivery.value_chain import Family, load_value_chain
 
 MATERIALITY_VERSION = "v2"
 CLAIMS_VERSION = "v2"

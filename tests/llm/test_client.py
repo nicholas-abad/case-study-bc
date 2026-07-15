@@ -8,11 +8,11 @@ read before any validation can raise.
 
 import pytest
 
-from frontier_intel.extraction.schemas import ClaimExtraction, ExtractedClaim
 from frontier_intel.llm import budget
 from frontier_intel.llm.client import LLMCaller
 from frontier_intel.llm.pricing import PRICE_TABLE_VERSION
 
+from ._schemas import ClaimExtraction, ExtractedClaim
 from .conftest import FakeCompletion, fake_response
 
 PARSED = ClaimExtraction(
@@ -95,7 +95,7 @@ def test_invalid_json_is_schema_error_with_real_cost(conn):
 def test_client_side_validation_enforces_stripped_constraints(conn):
     """ge/le are removed from the wire schema (sanitizer) but must still be
     enforced locally: an out-of-bounds response is a schema error."""
-    from frontier_intel.extraction.schemas import InvestmentMateriality
+    from ._schemas import InvestmentMateriality
 
     bad = '{"score": 9, "verdict": "watch", "rationale": "x"}'  # score > 5
     api = FakeCompletion(lambda **kw: fake_response(content=bad))

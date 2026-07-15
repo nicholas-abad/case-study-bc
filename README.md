@@ -1,46 +1,67 @@
 # Frontier Lab Intelligence
 
-Tracks frontier AI labs and the people inside them; detects emerging research
-technologies via statistical burst detection on citation, discussion, and
-implementation streams; extracts structured, cited insights; and delivers
-persona-tailored intelligence to two audiences (investment team, AI team).
+Tracks frontier AI labs and the people inside them, and delivers persona-tailored
+intelligence to two audiences (investment team, AI team).
 
 Built for the BIT Capital AI Engineer case study.
 
-> **Status:** work in progress. Built so far: the arXiv slice (daily metadata
-> + LaTeX e-prints + reference/affiliation parsing into citation edges — the
-> substrate for near-real-time citation statistics) and two corroboration
-> channels (Hacker News, HuggingFace Papers) writing into a shared signals
-> layer.
+## Architecture: register-first
+
+The system starts from the **register** — the who's-who of each frontier lab — and works
+outward, as the brief specified:
+
+```
+ingestion → register (discover people) → rank (who matters) → enrich (top-N) → deliver
+```
+
+- **Discover** the people at each lab from their research output (OpenAlex works +
+  curated landmark reports) and code (GitHub org membership), each carrying a
+  disambiguated id for entity resolution.
+- **Rank** who matters with a cheap, deterministic, *validated* contributor score.
+- **Enrich** only the top of that list (agents; optionally licensed data) — the
+  tokenomics discipline: cheap signal ranks everyone, budget is spent only on the few.
+- **Deliver** two persona reports plus on-demand agentic deep-dives.
+
+Everything is scored against a **pre-registered gold set** by a replay-deterministic eval
+harness (`eval/register_harness.py`).
+
+> **On `legacy/`:** the first architecture was *idea/technology-first* (citation-burst
+> detection → LLM technique-extraction). It was archived after we proved citation-burst
+> has a ~2-year latency floor — fatal for a low-latency system. That work lives under
+> [`legacy/`](legacy/README.md) and at the `v1-idea-first` git tag; the post-mortem
+> artifact explains the pivot. It is not part of the active system.
 
 ## Quickstart
 
 ```bash
 uv sync
-cp .env.example .env      # no keys needed for any current source
-just ingest               # arXiv: recent papers + e-prints (polite rate: be patient)
-just ingest-hn            # HN stories mentioning arXiv papers
-just ingest-hf            # HuggingFace daily-papers features
+cp .env.example .env          # no keys needed for the free core
+just seed-registry            # seed the register from config
+just register-eval            # live discovery + score vs the gold set
+just ingest-hn                # attention channel: HN stories citing arXiv
+just ingest-hf                # attention channel: HuggingFace daily papers
+uv run fi --help              # all commands
 ```
 
 ## Layout
 
 ```
 src/frontier_intel/
-├── storage/          # SQLite schema + typed queries (natural keys = idempotency;
-│                     #   signals table + SOURCE_TIERS costliness registry)
-└── ingestion/
-    ├── base.py       # SourceAdapter protocol + yield-floor alerting
-    ├── throttle.py   # polite rate limiting, backoff + jitter, circuit breaker
-    ├── arxiv/        # client [HTTP] · references/resolve/affiliations [PURE]
-    ├── hn/           # Algolia client [HTTP] · extract [PURE] — replayable channel
-    └── huggingface/  # daily-papers client [HTTP] · parse [PURE] — corroboration-only
-eval/                 # pre-registered labels + protocol · backtest harness · committed reports
-detection/            # (under src/) cohort curves · burst detectors · corroboration gate [PURE]
-scripts/              # spike/backfill · S2 acquisition · cohort sampling · run_backtest · recall_bridge
-tests/                # incl. zone contract test, tar-attack fixtures, MockTransport client tests
+├── storage/          # SQLite schema + typed queries (natural keys = idempotency)
+├── ingestion/
+│   ├── openalex/     # [HTTP] register-discovery backbone (works → authors + ids)
+│   ├── hn/           # Algolia client [HTTP] · extract [PURE] — attention channel
+│   ├── huggingface/  # daily-papers client [HTTP] · parse [PURE] — attention channel
+│   └── arxiv_ids.py  # [PURE] shared arXiv-id patterns
+├── registry/         # discovery, entity resolution, accumulator, export
+├── llm/              # LiteLLM client · budget ledger · router · sanitizer
+├── delivery/         # two persona reports from one shared core · value-chain map
+└── dossier/          # read-only tool-use deep-dive agent (the agentic component)
+eval/                 # register_harness.py [PURE] + pre-registered gold set
+dashboard/            # Next.js register/gold dashboard (BIT-themed)
+legacy/               # archived v1 (idea-first) — not maintained; see legacy/README.md
+tests/                # incl. the [PURE] zone contract test
 ```
 
-`[PURE]` modules contain no HTTP or LLM imports — enforced by
-`tests/test_zones.py`. This keeps the parsing layer deterministic and fully
-replayable for backtests.
+`[PURE]` modules contain no HTTP or LLM imports — enforced by `tests/test_zones.py`,
+keeping the deterministic layers fully replayable for the eval.

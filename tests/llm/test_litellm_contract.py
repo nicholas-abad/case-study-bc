@@ -25,7 +25,10 @@ import litellm
 import pytest
 from litellm.llms.anthropic.chat.transformation import AnthropicConfig
 
-from frontier_intel.extraction.schemas import (
+from frontier_intel.llm.router import ROUTES
+from frontier_intel.llm.sanitize import UNSUPPORTED_KEYS, response_format_for
+
+from ._schemas import (
     AiTeamMateriality,
     ClaimExtraction,
     ClusterName,
@@ -33,8 +36,6 @@ from frontier_intel.extraction.schemas import (
     InvestmentMateriality,
     TechniqueClassification,
 )
-from frontier_intel.llm.router import ROUTES
-from frontier_intel.llm.sanitize import UNSUPPORTED_KEYS, response_format_for
 
 TASK_SCHEMAS = [
     ClaimExtraction,

@@ -21,11 +21,6 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message
 # (per-day construction would reset both every iteration).
 def _make(source: str):
     """Return (ingest_day_fn, client_or_None) for a source."""
-    if source == "arxiv":
-        from frontier_intel.ingestion.arxiv.client import ArxivClient
-        from frontier_intel.ingestion.arxiv.pipeline import ingest_day
-
-        return ingest_day, ArxivClient()
     if source == "hn":
         from frontier_intel.ingestion.hn.client import HNClient
         from frontier_intel.ingestion.hn.pipeline import ingest_day
@@ -36,23 +31,22 @@ def _make(source: str):
         from frontier_intel.ingestion.huggingface.pipeline import ingest_day
 
         return ingest_day, HFPapersClient()
-    raise typer.BadParameter(f"unknown source: {source} (known: arxiv, hn, hf-papers)")
+    raise typer.BadParameter(f"unknown source: {source} (known: hn, hf-papers)")
 
 
 # Per-source default lookback windows (days) when --since is omitted.
-DEFAULT_LOOKBACK = {"arxiv": 3, "hn": 2, "hf-papers": 7}
+DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7}
 
 
 @app.command()
 def ingest(
-    source: str = typer.Argument(help="Source to ingest: arxiv | hn | hf-papers"),
+    source: str = typer.Argument(help="Source to ingest: hn | hf-papers"),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
     ),
     until: str = typer.Option(
         None, help="Latest day inclusive; default: same as --since, else today (UTC)"
     ),
-    max_eprints: int = typer.Option(None, help="arXiv only: cap e-print downloads per day"),
 ) -> None:
     """Pull data from a source for a day range. Idempotent; safe to re-run.
 
@@ -70,12 +64,8 @@ def ingest(
     day = start
     try:
         while day <= end:
-            # No weekday skip: submissions/features happen 7 days a week; only
-            # arXiv *announcements* are weekday-bound (handled by yield floors).
-            kwargs: dict = {"client": client}
-            if source == "arxiv":
-                kwargs["max_eprints"] = max_eprints
-            result = ingest_day(conn, day, **kwargs)
+            # No weekday skip: submissions/features happen 7 days a week.
+            result = ingest_day(conn, day, client=client)
             typer.echo(
                 f"{day}  seen={result.items_seen} new={result.items_new} errors={result.errors}"
             )
@@ -86,73 +76,6 @@ def ingest(
             close()
     stats = counts(conn)
     typer.echo(f"totals: {stats}")
-
-
-@app.command()
-def detect() -> None:
-    """Detect bursts, fetch fired papers' metadata, promote authors, cluster."""
-    from frontier_intel.detection.live import (
-        cluster_bursts,
-        detect_s2_channel,
-        fired_paper_ids,
-        promote_all_bursts,
-    )
-    from frontier_intel.registry.accumulator import registry_summary
-    from frontier_intel.storage.queries import PaperMeta, upsert_paper
-
-    conn = connect()
-    result = detect_s2_channel(conn)
-    typer.echo(f"detect[s2]: {result}")
-
-    # fetch author metadata for fired papers we don't hold locally (the
-    # accumulator records visible gaps otherwise)
-    fired = fired_paper_ids(conn)
-    have = (
-        {
-            r["arxiv_id"]
-            for r in conn.execute(
-                "SELECT arxiv_id FROM papers WHERE arxiv_id IN ({})".format(
-                    ",".join("?" * len(fired))
-                ),
-                tuple(fired),
-            )
-        }
-        if fired
-        else set()
-    )
-    missing = sorted(fired - have)
-    if missing:
-        from frontier_intel.ingestion.arxiv.client import ArxivClient, utcnow_iso
-
-        typer.echo(f"fetching metadata for {len(missing)} fired papers ...")
-        client = ArxivClient()
-        try:
-            entries = client.fetch_by_ids(missing)
-        finally:
-            client.close()
-        now = utcnow_iso()
-        for e in entries:
-            upsert_paper(
-                conn,
-                PaperMeta(
-                    arxiv_id=e.arxiv_id,
-                    latest_version=e.version,
-                    title=e.title,
-                    abstract=e.abstract,
-                    primary_category=e.primary_category,
-                    categories=e.categories,
-                    published_at=e.published_at,
-                    updated_at=e.updated_at,
-                    retrieved_at=now,
-                    authors=e.authors,
-                ),
-            )
-        conn.commit()
-
-    promoted = promote_all_bursts(conn)
-    n_clusters = cluster_bursts(conn)
-    typer.echo(f"promoted author-links: {promoted}; clusters: {n_clusters}")
-    typer.echo(f"registry: {registry_summary(conn)}")
 
 
 @app.command(name="seed-registry")
@@ -183,61 +106,6 @@ def export_registry() -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(render_markdown(conn))
     typer.echo(f"registry export -> {out}")
-
-
-@app.command()
-def extract(
-    live: bool = typer.Option(
-        False,
-        "--live",
-        help="Actually call the Anthropic API (spends money). Default is a dry-run plan.",
-    ),
-) -> None:
-    """LLM extraction pipeline: canonical docs -> claims -> techniques ->
-    split dense clusters -> name -> materiality (order is load-bearing).
-
-    Live mode is an explicit flag, never inferred from credential presence.
-    The budget module hard-stops the run before the ceiling is breached.
-    """
-    from frontier_intel.extraction.tasks import (
-        PROMPT_VERSIONS,
-        build_canonical_docs,
-        run_pipeline,
-    )
-    from frontier_intel.llm import budget
-    from frontier_intel.llm.router import ROUTES
-
-    conn = connect()
-    if not live:
-        stats = build_canonical_docs(conn)  # no API calls; safe in dry-run
-        typer.echo(f"canonical docs: {stats}")
-        n_papers = conn.execute("SELECT COUNT(DISTINCT paper_id) c FROM bursts").fetchone()["c"]
-        done_runs = {
-            task: conn.execute(
-                "SELECT COUNT(*) c FROM llm_runs WHERE task=? AND prompt_version=? AND status='ok'",
-                (task, PROMPT_VERSIONS[task]),
-            ).fetchone()["c"]
-            for task in ROUTES
-        }
-        typer.echo(f"DRY RUN — no API calls made. {n_papers} fired papers in scope.")
-        typer.echo(f"routing: {ROUTES}")
-        typer.echo(f"already-done runs per task (replayed free on --live): {done_runs}")
-        typer.echo(
-            f"budget: ${budget.spent_usd(conn):.2f} spent of ${budget.CEILING_USD:.2f} ceiling"
-        )
-        typer.echo(
-            "re-run with --live to execute (needs ANTHROPIC_API_KEY exported, or in"
-            " .env when run via `just extract-live`)."
-        )
-        return
-
-    from frontier_intel.llm.client import make_live_caller
-
-    caller = make_live_caller(conn)
-    result = run_pipeline(conn, caller)
-    for stage, stats in result.items():
-        typer.echo(f"{stage}: {stats}")
-    typer.echo(f"spend: ${budget.spent_usd(conn):.2f} of ${budget.CEILING_USD:.2f}")
 
 
 @app.command()
@@ -308,7 +176,10 @@ def dossier(
     conn = connect()
     run_at = latest_run(conn)
     if run_at is None:
-        typer.echo("no scored clustering run — run `fi extract --live` first.")
+        typer.echo(
+            "no scored clustering run — scoring lived in the archived v1 extract"
+            " pipeline (see legacy/)."
+        )
         raise typer.Exit(1)
 
     rows = conn.execute(
@@ -335,10 +206,10 @@ def dossier(
         typer.echo("re-run with --live to execute (needs ANTHROPIC_API_KEY / `just` env).")
         return
 
+    from frontier_intel.delivery.value_chain import load_value_chain
     from frontier_intel.dossier.agent import PROMPT_VERSION, persist_dossier, run_dossier
     from frontier_intel.dossier.render import render as render_dossier
     from frontier_intel.dossier.tools import ToolContext
-    from frontier_intel.extraction.value_chain import load_value_chain
     from frontier_intel.llm.client import make_live_caller
 
     families = load_value_chain()
