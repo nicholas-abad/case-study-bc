@@ -176,7 +176,10 @@ def dossier(
     conn = connect()
     run_at = latest_run(conn)
     if run_at is None:
-        typer.echo("no scored clustering run — run `fi extract --live` first.")
+        typer.echo(
+            "no scored clustering run — scoring lived in the archived v1 extract"
+            " pipeline (see legacy/)."
+        )
         raise typer.Exit(1)
 
     rows = conn.execute(
