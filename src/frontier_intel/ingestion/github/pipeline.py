@@ -37,6 +37,7 @@ LAB_GITHUB_ORGS: dict[str, str] = {
 }
 
 REPO_SAMPLE = 20  # ownership tally is bounded to this many recent repos per org
+NAME_LOOKUP_CAP = 300  # display-name fetch is 1 call/member — bound the fan-out
 
 
 def _utcnow() -> str:
@@ -75,11 +76,26 @@ def ingest_day(
             ownership = tally_repo_ownership(
                 [client.repo_contributor_logins(org, r) for r in repos]
             )
-            names = {login: client.user_name(login) for login in logins}
+            # display names cost one /users call each: bound the fan-out and say so
+            named = logins[:NAME_LOOKUP_CAP]
+            if len(logins) > NAME_LOOKUP_CAP:
+                logger.info(
+                    "github: %s has %d members; fetching names for the first %d "
+                    "(the rest are keyed by login)",
+                    org,
+                    len(logins),
+                    NAME_LOOKUP_CAP,
+                )
+            names = {login: client.user_name(login) for login in named}
 
         records = build_member_records(logins, names, ownership, lab_key)
         logger.info("github: %s (%s) — %d public members", lab_key, org, len(records))
         for rec in records:
+            # Without a display name we key by LOGIN, which won't match a
+            # name-keyed discovery entity ("colah" != "chris olah") — so
+            # login-only members land as separate entities (the documented ER
+            # limitation; cross-source ID linkage via the github identity is the
+            # next step).
             display = rec.name or rec.login
             eid = accumulator.get_or_create_entity(
                 conn, kind="person", name=display, origin="github", now=now

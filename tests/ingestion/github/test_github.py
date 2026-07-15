@@ -121,3 +121,31 @@ def test_github_upsert_preserves_discovery_columns(tmp_path):
     assert row["n_lab_works"] == 7  # discovery column preserved through github upsert
     assert row["github_login"] == "colah" and row["n_repos_owned"] == 1
     assert set(row["sources"].split(",")) == {"openalex", "github"}
+
+
+def test_discovery_rerun_after_github_keeps_corroboration(tmp_path):
+    """Reverse ordering (GitHub then a discovery RE-RUN) must not drop the github
+    marker: n_sources is derived from columns, so corroboration stays intact."""
+    c = connect(tmp_path / "t.sqlite")
+    disc = {"anthropic": [DiscoveredAuthor("A1", "Chris Olah", 7, 0)]}
+    discover.persist_contributor_signals(c, discover.build_contributor_signals(disc, {}), NOW)
+    gh = FakeGH(
+        members={"anthropics": ["colah"]},
+        repos={"anthropics": ["r1"]},
+        contributors={"r1": ["colah"]},
+        names={"colah": "Chris Olah"},
+    )
+    pipeline.ingest_day(c, date(2026, 7, 15), client=gh)
+    # discovery runs AGAIN (the previously-failing order)
+    discover.persist_contributor_signals(c, discover.build_contributor_signals(disc, {}), NOW)
+
+    loaded = {s.name: s for s in discover.load_contributor_signals(c)}["chris olah"]
+    assert loaded.n_lab_works == 7
+    # openalex (n_lab_works>0) + github (github_login set) = 2 → corroboration holds
+    assert loaded.n_sources == 2
+    row = c.execute(
+        "SELECT github_login, sources FROM contributor_signals s JOIN entities e "
+        "ON e.id=s.entity_id WHERE e.canonical_name='chris olah'"
+    ).fetchone()
+    assert row["github_login"] == "colah"
+    assert "github" in row["sources"].split(",")  # stored label kept honest too

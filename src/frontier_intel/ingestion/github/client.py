@@ -13,11 +13,14 @@ than the labs that keep membership private.
 
 from __future__ import annotations
 
+import logging
 import os
 import time
 from dataclasses import dataclass
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 API = "https://api.github.com"
 USER_AGENT = "frontier-intel/0.1 (register discovery; polite; contact via repo)"
@@ -60,9 +63,13 @@ class GitHubClient:
                 r = self._http.get(url, params=params)
                 if r.status_code == 404:
                     return None
-                # primary/secondary rate limits: back off and retry
+                # rate limits: honor Retry-After (secondary limits) when present;
+                # primary limits reset hourly (X-RateLimit-Reset) which we won't
+                # wait for, so the delay is capped and exhaustion truncates + logs.
                 if r.status_code in (403, 429):
-                    time.sleep(2 + 3 * attempt)
+                    retry_after = r.headers.get("Retry-After", "")
+                    delay = min(int(retry_after), 60) if retry_after.isdigit() else 2 + 3 * attempt
+                    time.sleep(delay)
                     continue
                 r.raise_for_status()
                 return r.json()
@@ -70,6 +77,7 @@ class GitHubClient:
                 if attempt == 3:
                     raise
                 time.sleep(1 + attempt)
+        logger.warning("github: gave up on %s (rate limit/errors) — results may be truncated", path)
         return None
 
     def _paginate(self, path: str, params: dict | None = None, max_pages: int = 20) -> list:

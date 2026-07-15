@@ -225,6 +225,8 @@ def build_contributor_signals(
             if alpha:
                 r.alphabetical_n += 1
             else:
+                # a sole-author report (n == 1) satisfies both — a solo author
+                # IS both the first and the senior author (intentional).
                 if pos == 0:
                     r.first_author_n += 1
                 if n and pos == n - 1:
@@ -254,7 +256,12 @@ def persist_contributor_signals(
                    first_author_n=excluded.first_author_n,
                    last_author_n=excluded.last_author_n,
                    alphabetical_n=excluded.alphabetical_n,
-                   sources=excluded.sources,
+                   -- keep the github marker if a github pass already set it
+                   -- (n_sources is derived from columns, but keep the label honest)
+                   sources=CASE
+                       WHEN instr(contributor_signals.sources, 'github') > 0
+                           THEN excluded.sources || ',github'
+                       ELSE excluded.sources END,
                    updated_at=excluded.updated_at""",
             (
                 eid,
@@ -304,15 +311,21 @@ def upsert_github_signal(
 
 def load_contributor_signals(conn: sqlite3.Connection) -> list[scoring.ContributorSignals]:
     """Read materialized signals into the (pure) scorer's input records, one per
-    person. sources is a comma-set; n_sources is its cardinality."""
+    person. n_sources is derived from the COLUMNS (which channels actually have
+    data), not the stored `sources` label — so cross-channel upsert ordering can
+    never corrupt the corroboration signal."""
     rows = conn.execute(
         """SELECT e.canonical_name AS name, s.n_lab_works, s.n_reports, s.first_author_n,
-                  s.last_author_n, s.n_repos_owned, s.sources
+                  s.last_author_n, s.n_repos_owned, s.github_login
            FROM contributor_signals s JOIN entities e ON e.id = s.entity_id"""
     ).fetchall()
     out: list[scoring.ContributorSignals] = []
     for r in rows:
-        n_sources = len([x for x in (r["sources"] or "").split(",") if x])
+        n_sources = (
+            (1 if r["n_lab_works"] > 0 else 0)
+            + (1 if r["n_reports"] > 0 else 0)
+            + (1 if r["github_login"] else 0)
+        )
         out.append(
             scoring.ContributorSignals(
                 name=r["name"],

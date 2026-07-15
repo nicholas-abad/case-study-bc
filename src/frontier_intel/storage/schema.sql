@@ -206,8 +206,10 @@ CREATE TABLE IF NOT EXISTS entity_promotions (
 
 -- Per-person scoring signals, MATERIALIZED from discovery so the (pure) scorer
 -- ranks "who matters" from numbers, not by re-parsing promotion prose. One row
--- per entity; discovery recomputes the full aggregate each run and REPLACEs it
--- (idempotent). Author position is nulled on alphabetical author lists.
+-- per entity, upserted (ON CONFLICT) so the discovery and GitHub channels each
+-- own their columns; discovery recomputes its aggregate fully each run
+-- (idempotent). Alphabetical author lists earn no first/last-author credit;
+-- latest_year is reserved (recency deferred).
 CREATE TABLE IF NOT EXISTS contributor_signals (
     entity_id      INTEGER PRIMARY KEY REFERENCES entities (id),
     lab_key        TEXT,                          -- primary lab association
