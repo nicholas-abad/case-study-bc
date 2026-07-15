@@ -93,11 +93,16 @@ class OpenAlexClient:
         since: str,
         max_works: int = 200,
         exclude_arxiv: set[str] | None = None,
+        require_affiliation: bool = False,
     ) -> list[DiscoveredAuthor]:
         """Authors on the institution's works published on/after `since` (YYYY-MM-DD).
-        Precise discovery: a person is included only if they co-authored a lab work
-        in the window WITH the lab affiliation on that authorship. `exclude_arxiv`
-        drops specific reports (e.g. gold rosters) to keep recall non-circular."""
+        `lab_works` counts a person's appearances on the lab's works — threshold it
+        (>=2) for a precision/recall balance that survives OpenAlex's institution-id
+        fragmentation (Google / Google DeepMind / DeepMind-UK are distinct ids, so a
+        strict per-authorship exact-id match drops real members). Set
+        require_affiliation=True for the strict (higher-precision, lower-recall)
+        variant. `exclude_arxiv` drops reports (e.g. gold rosters) to keep recall
+        non-circular."""
         exclude_arxiv = exclude_arxiv or set()
         by_author: dict[str, dict] = {}
         per_page = 200
@@ -122,11 +127,12 @@ class OpenAlexClient:
                 if arxiv and self._short(arxiv) in exclude_arxiv:
                     continue
                 for a in w.get("authorships", []):
-                    inst_ids = {
-                        self._short(i["id"]) for i in a.get("institutions", []) if i.get("id")
-                    }
-                    if institution_id not in inst_ids:
-                        continue  # only count authorships WITH the lab affiliation
+                    if require_affiliation:
+                        inst_ids = {
+                            self._short(i["id"]) for i in a.get("institutions", []) if i.get("id")
+                        }
+                        if institution_id not in inst_ids:
+                            continue  # strict: only authorships WITH the exact lab id
                     au = a.get("author", {})
                     aid = au.get("id")
                     if not aid:
