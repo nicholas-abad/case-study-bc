@@ -144,15 +144,15 @@ def persist_report_people(
     pairs: list[tuple[str, str, int, int, bool]],
     now: str,
 ) -> int:
-    """Persist report-discovered people (name only; no OpenAlex author id) with provenance."""
-    seen = set()
-    for name, aid, _pos, _n, _alpha in pairs:
-        if name in seen:
-            continue
-        seen.add(name)
+    """Persist report-discovered people with provenance AND the raw per-report
+    author position (report_authorships). All inserts are idempotent, so we record
+    every (person, report) authorship — one person on two reports = two rows."""
+    names = set()
+    for name, aid, pos, n, alpha in pairs:
         eid = accumulator.get_or_create_entity(
             conn, kind="person", name=name, origin="lab_report", now=now
         )
+        names.add(name)
         accumulator.add_identity(
             conn,
             eid,
@@ -168,8 +168,14 @@ def persist_report_people(
                VALUES (?, 'lab_report_author', ?, NULL, ?, ?)""",
             (eid, aid, f"author of {lab_key} report {aid}", now),
         )
+        conn.execute(
+            """INSERT OR IGNORE INTO report_authorships
+               (entity_id, arxiv_id, position, n_authors, alphabetical)
+               VALUES (?, ?, ?, ?, ?)""",
+            (eid, aid, pos, n, 1 if alpha else 0),
+        )
     conn.commit()
-    return len(seen)
+    return len(names)
 
 
 @dataclass
@@ -180,8 +186,7 @@ class SignalRecord:
     lab_key: str | None = None
     n_lab_works: int = 0
     n_reports: int = 0
-    first_author_n: int = 0
-    last_author_n: int = 0
+    position_credit: float = 0.0  # summed U-shaped author-position credit
     alphabetical_n: int = 0
     sources: set[str] = field(default_factory=set)
 
@@ -223,14 +228,11 @@ def build_contributor_signals(
             r.n_reports += 1
             r.sources.add("lab_report")
             if alpha:
-                r.alphabetical_n += 1
+                r.alphabetical_n += 1  # alphabetical list → position carries no signal
             else:
-                # a sole-author report (n == 1) satisfies both — a solo author
-                # IS both the first and the senior author (intentional).
-                if pos == 0:
-                    r.first_author_n += 1
-                if n and pos == n - 1:
-                    r.last_author_n += 1
+                # U-shaped credit: first AND last authors score high, middle low
+                # (a sole author scores highest — they are both ends).
+                r.position_credit += scoring.position_weight(pos, n)
     return recs
 
 
@@ -246,15 +248,14 @@ def persist_contributor_signals(
         )
         conn.execute(
             """INSERT INTO contributor_signals
-                   (entity_id, lab_key, n_lab_works, n_reports, first_author_n,
-                    last_author_n, alphabetical_n, sources, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                   (entity_id, lab_key, n_lab_works, n_reports, position_credit,
+                    alphabetical_n, sources, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(entity_id) DO UPDATE SET
                    lab_key=excluded.lab_key,
                    n_lab_works=excluded.n_lab_works,
                    n_reports=excluded.n_reports,
-                   first_author_n=excluded.first_author_n,
-                   last_author_n=excluded.last_author_n,
+                   position_credit=excluded.position_credit,
                    alphabetical_n=excluded.alphabetical_n,
                    -- keep the github marker if a github pass already set it
                    -- (n_sources is derived from columns, but keep the label honest)
@@ -268,8 +269,7 @@ def persist_contributor_signals(
                 r.lab_key,
                 r.n_lab_works,
                 r.n_reports,
-                r.first_author_n,
-                r.last_author_n,
+                round(r.position_credit, 4),
                 r.alphabetical_n,
                 ",".join(sorted(r.sources)),
                 now,
@@ -315,8 +315,8 @@ def load_contributor_signals(conn: sqlite3.Connection) -> list[scoring.Contribut
     data), not the stored `sources` label — so cross-channel upsert ordering can
     never corrupt the corroboration signal."""
     rows = conn.execute(
-        """SELECT e.canonical_name AS name, s.n_lab_works, s.n_reports, s.first_author_n,
-                  s.last_author_n, s.n_repos_owned, s.github_login
+        """SELECT e.canonical_name AS name, s.n_lab_works, s.n_reports, s.position_credit,
+                  s.n_repos_owned, s.github_login
            FROM contributor_signals s JOIN entities e ON e.id = s.entity_id"""
     ).fetchall()
     out: list[scoring.ContributorSignals] = []
@@ -331,11 +331,28 @@ def load_contributor_signals(conn: sqlite3.Connection) -> list[scoring.Contribut
                 name=r["name"],
                 n_lab_works=r["n_lab_works"],
                 n_reports=r["n_reports"],
-                first_author_n=r["first_author_n"],
-                last_author_n=r["last_author_n"],
+                position_credit=r["position_credit"],
                 n_repos_owned=r["n_repos_owned"],
                 n_sources=n_sources,
             )
+        )
+    return out
+
+
+def load_report_authorships(
+    conn: sqlite3.Connection,
+) -> dict[str, list[tuple[int, int, bool]]]:
+    """Per-person raw author positions: canonical_name -> [(position, n_authors,
+    alphabetical), ...]. Feeds scripts/position_sweep.py so the position model can
+    be re-derived and re-measured without re-running discovery."""
+    out: dict[str, list[tuple[int, int, bool]]] = {}
+    rows = conn.execute(
+        """SELECT e.canonical_name AS name, a.position, a.n_authors, a.alphabetical
+           FROM report_authorships a JOIN entities e ON e.id = a.entity_id"""
+    ).fetchall()
+    for r in rows:
+        out.setdefault(r["name"], []).append(
+            (r["position"], r["n_authors"], bool(r["alphabetical"]))
         )
     return out
 

@@ -213,16 +213,32 @@ CREATE TABLE IF NOT EXISTS entity_promotions (
 CREATE TABLE IF NOT EXISTS contributor_signals (
     entity_id      INTEGER PRIMARY KEY REFERENCES entities (id),
     lab_key        TEXT,                          -- primary lab association
-    n_lab_works    INTEGER NOT NULL DEFAULT 0,    -- OpenAlex recent works under the lab
-    n_reports      INTEGER NOT NULL DEFAULT 0,    -- landmark reports authored
-    first_author_n INTEGER NOT NULL DEFAULT 0,    -- reports first-authored (non-alphabetical)
-    last_author_n  INTEGER NOT NULL DEFAULT 0,    -- reports last-authored (non-alphabetical)
-    alphabetical_n INTEGER NOT NULL DEFAULT 0,    -- reports whose list is alphabetical (position void)
+    n_lab_works     INTEGER NOT NULL DEFAULT 0,   -- OpenAlex recent works under the lab
+    n_reports       INTEGER NOT NULL DEFAULT 0,   -- landmark reports authored
+    position_credit REAL NOT NULL DEFAULT 0.0,    -- U-shaped author-position credit
+                                                  --   (sum over non-alphabetical reports of
+                                                  --    scoring.position_weight: high at first
+                                                  --    AND last author, hollow in the middle)
+    alphabetical_n  INTEGER NOT NULL DEFAULT 0,   -- reports whose list is alphabetical (position void)
     github_login   TEXT,                          -- confirmed GitHub org membership (PR-B/2)
     n_repos_owned  INTEGER NOT NULL DEFAULT 0,
     latest_year    INTEGER,                        -- most recent activity year (recency)
     sources        TEXT NOT NULL DEFAULT '',       -- comma-set: openalex,lab_report,github
     updated_at     TEXT NOT NULL
+);
+
+-- Retained RAW author-position evidence: one row per (person, landmark report).
+-- position_credit in contributor_signals is DERIVED from these rows, so the
+-- position model (which U shape? what weight?) can be re-swept and measured
+-- without re-running discovery (see scripts/position_sweep.py). Also a derived
+-- cache; INSERT OR IGNORE keeps re-runs idempotent.
+CREATE TABLE IF NOT EXISTS report_authorships (
+    entity_id    INTEGER NOT NULL REFERENCES entities (id),
+    arxiv_id     TEXT NOT NULL,              -- the landmark report
+    position     INTEGER NOT NULL,           -- 0-based author order on that report
+    n_authors    INTEGER NOT NULL,           -- author-list length
+    alphabetical INTEGER NOT NULL,           -- 1 = list is alphabetical (position void)
+    PRIMARY KEY (entity_id, arxiv_id)
 );
 
 -- ---------------------------------------------------------------------------

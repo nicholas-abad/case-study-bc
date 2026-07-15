@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import pytest
+
 from frontier_intel.ingestion.openalex.client import DiscoveredAuthor
+from frontier_intel.registry import discover, scoring
 from frontier_intel.registry.discover import build_contributor_signals
 from frontier_intel.registry.resolution import is_alphabetical
+from frontier_intel.storage import connect
 
 
 def test_is_alphabetical_flags_surname_sorted_big_lists():
@@ -37,16 +41,21 @@ def test_build_signals_merges_channels_and_reads_position():
     }
     recs = build_contributor_signals(discovered, report_tuples)
 
-    ilya = recs["ilya sutskever"]
+    # position_credit tracks the default position model (asymmetric U) — assert
+    # against scoring.position_weight so the test follows the chosen model.
+    ilya = recs["ilya sutskever"]  # first of 3
     assert ilya.n_lab_works == 5 and ilya.n_reports == 1
-    assert ilya.first_author_n == 1 and ilya.last_author_n == 0
+    assert ilya.position_credit == pytest.approx(scoring.position_weight(0, 3))
     assert ilya.sources == {"openalex", "lab_report"}
 
-    jane = recs["jane doe"]
-    assert jane.n_lab_works == 2 and jane.last_author_n == 1 and jane.first_author_n == 0
+    jane = recs["jane doe"]  # last of 3 — outweighs the first (senior-heavy U)
+    assert jane.n_lab_works == 2
+    assert jane.position_credit == pytest.approx(scoring.position_weight(2, 3))
+    assert jane.position_credit > ilya.position_credit
 
-    bob = recs["bob smith"]  # report-only, middle author
-    assert bob.n_lab_works == 0 and bob.first_author_n == 0 and bob.sources == {"lab_report"}
+    bob = recs["bob smith"]  # report-only, MIDDLE of 3 (the U's floor)
+    assert bob.n_lab_works == 0 and bob.sources == {"lab_report"}
+    assert bob.position_credit == pytest.approx(scoring.position_weight(1, 3))
 
 
 def test_build_signals_voids_position_on_alphabetical_reports():
@@ -59,6 +68,26 @@ def test_build_signals_voids_position_on_alphabetical_reports():
     }
     recs = build_contributor_signals({}, report_tuples)
     first = recs["aaa author"]
-    # alphabetical → counted as a report, but NO first/last-author credit
+    # alphabetical → counted as a report, but NO position credit
     assert first.n_reports == 1 and first.alphabetical_n == 1
-    assert first.first_author_n == 0 and first.last_author_n == 0
+    assert first.position_credit == 0.0
+
+
+def test_report_authorships_persisted_and_idempotent(tmp_path):
+    c = connect(tmp_path / "t.sqlite")
+    tuples = [
+        ("Ilya Sutskever", "2203.02155", 0, 3, False),
+        ("Bob Smith", "2203.02155", 1, 3, False),
+    ]
+    discover.persist_report_people(c, "openai", tuples, "2026-07-15T00:00:00Z")
+    rows = c.execute(
+        "SELECT e.canonical_name AS name, a.position, a.n_authors, a.alphabetical "
+        "FROM report_authorships a JOIN entities e ON e.id = a.entity_id ORDER BY a.position"
+    ).fetchall()
+    assert [(r["name"], r["position"], r["n_authors"], r["alphabetical"]) for r in rows] == [
+        ("ilya sutskever", 0, 3, 0),
+        ("bob smith", 1, 3, 0),
+    ]
+    # re-run: raw positions are retained, not duplicated
+    discover.persist_report_people(c, "openai", tuples, "2026-07-15T00:00:00Z")
+    assert c.execute("SELECT COUNT(*) n FROM report_authorships").fetchone()["n"] == 2

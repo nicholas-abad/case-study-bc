@@ -7,16 +7,18 @@ explainable, and each signal is saturated at a cap so no single prolific
 dimension dominates.
 
 Signals (all free, from contributor_signals):
-  frequency      n_lab_works    — centrality to the lab's recent output
-  last_author    last_author_n  — seniority / PI-ness (non-alphabetical reports only)
-  first_author   first_author_n — did-the-work (non-alphabetical reports only)
-  reports        n_reports      — presence on the lab's landmark work
-  github         n_repos_owned  — ships code (reaches non-publishing engineers)
-  corroboration  n_sources>=2   — found by more than one independent channel
+  frequency      n_lab_works     — centrality to the lab's recent output
+  position       position_credit — U-shaped author-position credit: high at the
+                                    FIRST author (did-the-work) AND the LAST author
+                                    (senior/PI), hollow in the middle (see
+                                    position_weight); accumulated over reports
+  reports        n_reports       — presence on the lab's landmark work
+  github         n_repos_owned   — ships code (reaches non-publishing engineers)
+  corroboration  n_sources>=2    — found by more than one independent channel
 
-Author position is ALREADY alphabetical-aware upstream: first/last counts exclude
+Author position is alphabetical-aware upstream: position_credit excludes
 alphabetically-ordered author lists (discover.build_contributor_signals), so a
-name that is merely alphabetically first earns no seniority credit here.
+name that is merely alphabetically first earns no position credit here.
 
 Deferred (documented, not silently dropped):
   * recency — needs per-author affiliation years (an extra OpenAlex call/author).
@@ -35,8 +37,7 @@ from typing import Literal
 
 WEIGHTS: dict[str, float] = {
     "frequency": 0.30,
-    "last_author": 0.25,
-    "first_author": 0.15,
+    "position": 0.40,  # U-shaped author position (first+last); was first 0.15 + last 0.25
     "reports": 0.15,
     "github": 0.10,
     "corroboration": 0.05,
@@ -45,8 +46,7 @@ WEIGHTS: dict[str, float] = {
 # Saturation caps: a signal at/above its cap contributes its full weight;
 # beyond that it adds nothing (diminishing returns, dominance control).
 CAP_WORKS = 20
-CAP_LAST = 3
-CAP_FIRST = 3
+CAP_POSITION = 3.0  # ~3 strong-position (first/last) reports saturates
 CAP_REPORTS = 3
 CAP_REPOS = 10
 
@@ -56,8 +56,7 @@ class ContributorSignals:
     name: str
     n_lab_works: int = 0
     n_reports: int = 0
-    first_author_n: int = 0
-    last_author_n: int = 0
+    position_credit: float = 0.0  # summed U-shaped author-position credit
     n_repos_owned: int = 0
     n_sources: int = 0  # number of independent channels that found this person
 
@@ -69,12 +68,69 @@ class Scored:
     breakdown: dict[str, float]  # per-signal weighted contribution (sums to score)
 
 
+def _guard(pos: int, n: int) -> bool:
+    return n > 0 and 0 <= pos < n
+
+
+def _pos_flat_ends(pos: int, n: int) -> float:
+    """Binary bathtub: only first and last author, each 1.0 (the pre-U scheme)."""
+    return 1.0 if _guard(pos, n) and (pos == 0 or pos == n - 1) else 0.0
+
+
+def _pos_u_harmonic(pos: int, n: int) -> float:
+    """Smooth U by absolute rank from BOTH ends: 1/(p+1) + 1/(n-p)."""
+    return 1.0 / (pos + 1) + 1.0 / (n - pos) if _guard(pos, n) else 0.0
+
+
+def _pos_u_sqrt(pos: int, n: int) -> float:
+    """Gentler U (slower decay): 1/sqrt(p+1) + 1/sqrt(n-p)."""
+    return 1.0 / math.sqrt(pos + 1) + 1.0 / math.sqrt(n - pos) if _guard(pos, n) else 0.0
+
+
+def _pos_front_only(pos: int, n: int) -> float:
+    """Front decay only — did-the-work, no senior/PI bump at the end."""
+    return 1.0 / (pos + 1) if _guard(pos, n) else 0.0
+
+
+def _pos_u_last_heavy(pos: int, n: int) -> float:
+    """Asymmetric U: front gradient (did-work) + a HEAVIER senior/PI end
+    (last-authorship weighted 2x), matching the convention that the last author
+    outranks the first while still crediting 2nd > 3rd > 4th up front."""
+    return 1.0 / (pos + 1) + 2.0 / (n - pos) if _guard(pos, n) else 0.0
+
+
+# Candidate author-position models, swept in scripts/position_sweep.py.
+POSITION_MODELS: dict[str, Callable[[int, int], float]] = {
+    "flat_ends": _pos_flat_ends,
+    "u_harmonic": _pos_u_harmonic,
+    "u_sqrt": _pos_u_sqrt,
+    "u_last_heavy": _pos_u_last_heavy,
+    "front_only": _pos_front_only,
+}
+
+# Default model, chosen by the sweep (gold role-separation AUC): the asymmetric U
+# won (0.80 vs 0.68 symmetric, 0.66 flat first/last, 0.30 front-only).
+DEFAULT_POSITION_MODEL = "u_last_heavy"
+
+
+def position_weight(pos: int, n_authors: int) -> float:
+    """Author-position credit for one authorship, under the default model.
+
+    The default is an ASYMMETRIC U (``u_last_heavy``): a front gradient by absolute
+    rank (1st > 2nd > 3rd …, so did-the-work is graded, not binary) PLUS a heavier
+    senior/PI bump at the last author (weighted 2x). So position dips through the
+    middle and rises highest at the end — a U tilted toward seniority, which the
+    gold role-separation sweep preferred. Absolute rank (not pos/n) keeps the
+    front gradient meaningful while collapsing the middle of a 200-author list.
+    See scripts/position_sweep.py for the model comparison."""
+    return POSITION_MODELS[DEFAULT_POSITION_MODEL](pos, n_authors)
+
+
 # Which raw attribute + cap backs each weighted signal (corroboration is binary,
 # handled separately). Used to build the per-signal value transforms.
-_SIGNAL_CAPS: dict[str, tuple[str, int]] = {
+_SIGNAL_CAPS: dict[str, tuple[str, float]] = {
     "frequency": ("n_lab_works", CAP_WORKS),
-    "last_author": ("last_author_n", CAP_LAST),
-    "first_author": ("first_author_n", CAP_FIRST),
+    "position": ("position_credit", CAP_POSITION),
     "reports": ("n_reports", CAP_REPORTS),
     "github": ("n_repos_owned", CAP_REPOS),
 }
@@ -89,11 +145,11 @@ _SIGNAL_CAPS: dict[str, tuple[str, int]] = {
 Transform = Literal["linear", "log", "percentile"]
 
 
-def _linear(x: float, cap: int) -> float:
+def _linear(x: float, cap: float) -> float:
     return min(x, cap) / cap if cap else 0.0
 
 
-def _log(x: float, cap: int) -> float:
+def _log(x: float, cap: float) -> float:
     return math.log1p(min(x, cap)) / math.log1p(cap) if cap else 0.0
 
 

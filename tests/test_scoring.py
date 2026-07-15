@@ -7,23 +7,49 @@ import math
 from frontier_intel.registry.scoring import (
     WEIGHTS,
     ContributorSignals,
+    position_weight,
     rank,
     role_separation_auc,
     score,
 )
 
 
+def test_default_position_is_an_asymmetric_u():
+    n = 10
+    w = [position_weight(p, n) for p in range(n)]
+    half = n // 2
+    assert all(w[i] > w[i + 1] for i in range(half - 1))  # front decays to the middle
+    assert all(w[i] < w[i + 1] for i in range(half, n - 1))  # rises back to the last
+    assert w[-1] > w[0]  # asymmetric: senior/PI end outweighs the first author
+    assert position_weight(0, 1) == 3.0  # sole author: both ends, senior-weighted
+    assert position_weight(0, 0) == 0.0 and position_weight(5, 3) == 0.0  # guards
+
+
+def test_position_models_have_expected_shapes():
+    from frontier_intel.registry.scoring import POSITION_MODELS
+
+    n = 10
+    flat = POSITION_MODELS["flat_ends"]
+    assert flat(0, n) == 1.0 and flat(n - 1, n) == 1.0 and flat(5, n) == 0.0  # ends only
+    front = POSITION_MODELS["front_only"]
+    assert front(0, n) > front(1, n) > front(n - 1, n)  # no back bump
+    uh, us = POSITION_MODELS["u_harmonic"], POSITION_MODELS["u_sqrt"]
+    assert us(4, n) > uh(4, n)  # sqrt is the gentler U (more mid-list credit)
+    for fn in POSITION_MODELS.values():
+        assert fn(0, 0) == 0.0 and fn(5, 3) == 0.0  # guards on every model
+
+
 def test_breakdown_sums_to_score_and_is_bounded():
-    s = score(ContributorSignals("x", n_lab_works=10, last_author_n=2, n_reports=1, n_sources=2))
+    s = score(ContributorSignals("x", n_lab_works=10, position_credit=1.5, n_sources=2))
     assert abs(sum(s.breakdown.values()) - s.score) < 1e-9
     assert 0.0 <= s.score <= 1.0
 
 
 def test_a_senior_lead_outranks_a_junior():
     lead = ContributorSignals(
-        "lead", n_lab_works=18, last_author_n=3, n_reports=3, n_repos_owned=5, n_sources=3
+        "lead", n_lab_works=18, position_credit=2.5, n_reports=3, n_repos_owned=5, n_sources=3
     )
-    junior = ContributorSignals("junior", n_lab_works=2, first_author_n=1, n_sources=1)
+    junior = ContributorSignals("junior", n_lab_works=2, position_credit=0.5, n_sources=1)
     assert score(lead).score > score(junior).score
 
 
@@ -44,7 +70,7 @@ def test_corroboration_needs_two_sources():
 def test_rank_orders_best_first():
     sigs = [
         ContributorSignals("low", n_lab_works=1),
-        ContributorSignals("high", n_lab_works=18, last_author_n=3),
+        ContributorSignals("high", n_lab_works=18, position_credit=2.5),
         ContributorSignals("mid", n_lab_works=8),
     ]
     assert [z.name for z in rank(sigs)] == ["high", "mid", "low"]
@@ -69,8 +95,8 @@ def test_role_separation_nan_when_a_class_is_absent():
 
 
 def test_all_transforms_stay_bounded_and_preserve_lead_over_junior():
-    lead = ContributorSignals("lead", n_lab_works=18, last_author_n=3, n_reports=3, n_sources=3)
-    junior = ContributorSignals("junior", n_lab_works=2, first_author_n=1, n_sources=1)
+    lead = ContributorSignals("lead", n_lab_works=18, position_credit=2.5, n_reports=3, n_sources=3)
+    junior = ContributorSignals("junior", n_lab_works=2, position_credit=0.5, n_sources=1)
     for t in ("linear", "log", "percentile"):
         ranked = rank([lead, junior], transform=t)
         assert [z.name for z in ranked] == ["lead", "junior"]
