@@ -7,16 +7,18 @@ explainable, and each signal is saturated at a cap so no single prolific
 dimension dominates.
 
 Signals (all free, from contributor_signals):
-  frequency      n_lab_works    — centrality to the lab's recent output
-  last_author    last_author_n  — seniority / PI-ness (non-alphabetical reports only)
-  first_author   first_author_n — did-the-work (non-alphabetical reports only)
-  reports        n_reports      — presence on the lab's landmark work
-  github         n_repos_owned  — ships code (reaches non-publishing engineers)
-  corroboration  n_sources>=2   — found by more than one independent channel
+  frequency      n_lab_works     — centrality to the lab's recent output
+  position       position_credit — U-shaped author-position credit: high at the
+                                    FIRST author (did-the-work) AND the LAST author
+                                    (senior/PI), hollow in the middle (see
+                                    position_weight); accumulated over reports
+  reports        n_reports       — presence on the lab's landmark work
+  github         n_repos_owned   — ships code (reaches non-publishing engineers)
+  corroboration  n_sources>=2    — found by more than one independent channel
 
-Author position is ALREADY alphabetical-aware upstream: first/last counts exclude
+Author position is alphabetical-aware upstream: position_credit excludes
 alphabetically-ordered author lists (discover.build_contributor_signals), so a
-name that is merely alphabetically first earns no seniority credit here.
+name that is merely alphabetically first earns no position credit here.
 
 Deferred (documented, not silently dropped):
   * recency — needs per-author affiliation years (an extra OpenAlex call/author).
@@ -27,12 +29,15 @@ Deferred (documented, not silently dropped):
 
 from __future__ import annotations
 
+import bisect
+import math
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Literal
 
 WEIGHTS: dict[str, float] = {
     "frequency": 0.30,
-    "last_author": 0.25,
-    "first_author": 0.15,
+    "position": 0.40,  # U-shaped author position (first+last); was first 0.15 + last 0.25
     "reports": 0.15,
     "github": 0.10,
     "corroboration": 0.05,
@@ -41,8 +46,7 @@ WEIGHTS: dict[str, float] = {
 # Saturation caps: a signal at/above its cap contributes its full weight;
 # beyond that it adds nothing (diminishing returns, dominance control).
 CAP_WORKS = 20
-CAP_LAST = 3
-CAP_FIRST = 3
+CAP_POSITION = 3.0  # ~3 strong-position (first/last) reports saturates
 CAP_REPORTS = 3
 CAP_REPOS = 10
 
@@ -52,8 +56,7 @@ class ContributorSignals:
     name: str
     n_lab_works: int = 0
     n_reports: int = 0
-    first_author_n: int = 0
-    last_author_n: int = 0
+    position_credit: float = 0.0  # summed U-shaped author-position credit
     n_repos_owned: int = 0
     n_sources: int = 0  # number of independent channels that found this person
 
@@ -65,27 +68,142 @@ class Scored:
     breakdown: dict[str, float]  # per-signal weighted contribution (sums to score)
 
 
-def _sat(x: int, cap: int) -> float:
+def _guard(pos: int, n: int) -> bool:
+    return n > 0 and 0 <= pos < n
+
+
+def _pos_flat_ends(pos: int, n: int) -> float:
+    """Binary bathtub: only first and last author, each 1.0 (the pre-U scheme)."""
+    return 1.0 if _guard(pos, n) and (pos == 0 or pos == n - 1) else 0.0
+
+
+def _pos_u_harmonic(pos: int, n: int) -> float:
+    """Smooth U by absolute rank from BOTH ends: 1/(p+1) + 1/(n-p)."""
+    return 1.0 / (pos + 1) + 1.0 / (n - pos) if _guard(pos, n) else 0.0
+
+
+def _pos_u_sqrt(pos: int, n: int) -> float:
+    """Gentler U (slower decay): 1/sqrt(p+1) + 1/sqrt(n-p)."""
+    return 1.0 / math.sqrt(pos + 1) + 1.0 / math.sqrt(n - pos) if _guard(pos, n) else 0.0
+
+
+def _pos_front_only(pos: int, n: int) -> float:
+    """Front decay only — did-the-work, no senior/PI bump at the end."""
+    return 1.0 / (pos + 1) if _guard(pos, n) else 0.0
+
+
+def _pos_u_last_heavy(pos: int, n: int) -> float:
+    """Asymmetric U: front gradient (did-work) + a HEAVIER senior/PI end
+    (last-authorship weighted 2x), matching the convention that the last author
+    outranks the first while still crediting 2nd > 3rd > 4th up front."""
+    return 1.0 / (pos + 1) + 2.0 / (n - pos) if _guard(pos, n) else 0.0
+
+
+# Candidate author-position models, swept in scripts/position_sweep.py.
+POSITION_MODELS: dict[str, Callable[[int, int], float]] = {
+    "flat_ends": _pos_flat_ends,
+    "u_harmonic": _pos_u_harmonic,
+    "u_sqrt": _pos_u_sqrt,
+    "u_last_heavy": _pos_u_last_heavy,
+    "front_only": _pos_front_only,
+}
+
+# Default model, chosen by the sweep (gold role-separation AUC): the asymmetric U
+# won (0.80 vs 0.68 symmetric, 0.66 flat first/last, 0.30 front-only).
+DEFAULT_POSITION_MODEL = "u_last_heavy"
+
+
+def position_weight(pos: int, n_authors: int) -> float:
+    """Author-position credit for one authorship, under the default model.
+
+    The default is an ASYMMETRIC U (``u_last_heavy``): a front gradient by absolute
+    rank (1st > 2nd > 3rd …, so did-the-work is graded, not binary) PLUS a heavier
+    senior/PI bump at the last author (weighted 2x). So position dips through the
+    middle and rises highest at the end — a U tilted toward seniority, which the
+    gold role-separation sweep preferred. Absolute rank (not pos/n) keeps the
+    front gradient meaningful while collapsing the middle of a 200-author list.
+    See scripts/position_sweep.py for the model comparison."""
+    return POSITION_MODELS[DEFAULT_POSITION_MODEL](pos, n_authors)
+
+
+# Which raw attribute + cap backs each weighted signal (corroboration is binary,
+# handled separately). Used to build the per-signal value transforms.
+_SIGNAL_CAPS: dict[str, tuple[str, float]] = {
+    "frequency": ("n_lab_works", CAP_WORKS),
+    "position": ("position_credit", CAP_POSITION),
+    "reports": ("n_reports", CAP_REPORTS),
+    "github": ("n_repos_owned", CAP_REPOS),
+}
+
+# Transform: how a raw count becomes a [0,1] signal before weighting.
+#   linear     min(x,cap)/cap            — a linear ramp then hard clip (simple)
+#   log        log1p(min(x,cap))/log1p(cap) — compresses the heavy tail (count data)
+#   percentile fraction of the cohort <= x  — distribution-free, rank-native
+# The signals are power-law-ish (Lotka's law), so linear over-rewards the tail;
+# log and percentile are the distribution-aware alternatives. Which one wins is
+# an empirical question — see scripts/scoring_experiment.py (role-separation AUC).
+Transform = Literal["linear", "log", "percentile"]
+
+
+def _linear(x: float, cap: float) -> float:
     return min(x, cap) / cap if cap else 0.0
 
 
-def score(s: ContributorSignals) -> Scored:
-    """Weighted, saturated, explainable score in [0, 1]."""
-    parts = {
-        "frequency": _sat(s.n_lab_works, CAP_WORKS),
-        "last_author": _sat(s.last_author_n, CAP_LAST),
-        "first_author": _sat(s.first_author_n, CAP_FIRST),
-        "reports": _sat(s.n_reports, CAP_REPORTS),
-        "github": _sat(s.n_repos_owned, CAP_REPOS),
-        "corroboration": 1.0 if s.n_sources >= 2 else 0.0,
-    }
+def _log(x: float, cap: float) -> float:
+    return math.log1p(min(x, cap)) / math.log1p(cap) if cap else 0.0
+
+
+def _percentile_fn(values: list[float]) -> Callable[[float], float]:
+    ordered = sorted(values)
+    n = len(ordered)
+
+    def pctl(x: float) -> float:
+        return bisect.bisect_right(ordered, x) / n if n else 0.0
+
+    return pctl
+
+
+def _normalizers(
+    signals: list[ContributorSignals], transform: Transform
+) -> dict[str, tuple[str, Callable[[float], float]]]:
+    """One (attr, fn) per weighted signal for the chosen transform. percentile is
+    cohort-relative, so it's built from the whole `signals` population."""
+    fns: dict[str, tuple[str, Callable[[float], float]]] = {}
+    for key, (attr, cap) in _SIGNAL_CAPS.items():
+        if transform == "percentile":
+            fns[key] = (attr, _percentile_fn([getattr(s, attr) for s in signals]))
+        elif transform == "log":
+            fns[key] = (attr, lambda x, cap=cap: _log(x, cap))
+        else:
+            fns[key] = (attr, lambda x, cap=cap: _linear(x, cap))
+    return fns
+
+
+def _score_one(
+    s: ContributorSignals, fns: dict[str, tuple[str, Callable[[float], float]]]
+) -> Scored:
+    parts = {k: fn(getattr(s, attr)) for k, (attr, fn) in fns.items()}
+    parts["corroboration"] = 1.0 if s.n_sources >= 2 else 0.0
     breakdown = {k: round(WEIGHTS[k] * v, 4) for k, v in parts.items()}
     return Scored(name=s.name, score=round(sum(breakdown.values()), 4), breakdown=breakdown)
 
 
-def rank(signals: list[ContributorSignals]) -> list[Scored]:
-    """Score everyone and sort best-first (ties broken by name for determinism)."""
-    return sorted((score(s) for s in signals), key=lambda z: (-z.score, z.name))
+def score(s: ContributorSignals) -> Scored:
+    """Single-record convenience wrapper — scores one person under the register's
+    default transform (delegates to rank), so a lone score can't diverge from a
+    ranked score. (percentile is cohort-relative and degenerate for one record;
+    the default is log, which is per-record.)"""
+    return rank([s])[0]
+
+
+def rank(signals: list[ContributorSignals], transform: Transform = "log") -> list[Scored]:
+    """Score everyone and sort best-first (ties broken by name for determinism).
+
+    Default transform is `log`: on the live register it gave the best gold
+    role-separation AUC (0.74 vs 0.72 linear, 0.57 percentile — percentile flattens
+    the heavy tail that identifies leads). See scripts/scoring_experiment.py."""
+    fns = _normalizers(signals, transform)
+    return sorted((_score_one(s, fns) for s in signals), key=lambda z: (-z.score, z.name))
 
 
 def role_separation_auc(

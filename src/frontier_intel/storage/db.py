@@ -36,4 +36,15 @@ def _migrate(conn: sqlite3.Connection) -> None:
         cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if column not in cols:
             conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
+
+    # contributor_signals replaced the binary first/last-author counts with a
+    # single U-shaped position_credit. It's a DERIVED cache — discovery repopulates
+    # the OpenAlex/report columns and `fi ingest github` repopulates the github
+    # columns — so a stale-shape table is dropped and recreated from schema.sql
+    # (re-run both passes after an upgrade to fully repopulate).
+    cs_cols = {r[1] for r in conn.execute("PRAGMA table_info(contributor_signals)")}
+    if cs_cols and "position_credit" not in cs_cols:
+        conn.execute("DROP TABLE contributor_signals")
+        schema = resources.files("frontier_intel.storage").joinpath("schema.sql").read_text()
+        conn.executescript(schema)
     conn.commit()
