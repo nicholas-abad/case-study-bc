@@ -16,6 +16,8 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass, field
 
+import yaml
+
 from frontier_intel.ingestion.openalex.client import DiscoveredAuthor, OpenAlexClient
 from frontier_intel.registry import accumulator, moves, scoring
 from frontier_intel.registry.resolution import is_alphabetical, normalize_person
@@ -425,8 +427,6 @@ def load_registry(path: str = "config/registry.yaml") -> dict:
     """Load the LIVING reference/config (labs + bit_capital) — the companion to the
     frozen answer-key gold. Kept in a separate file so the pre-registered gold is
     never mixed with data that changes freely."""
-    import yaml
-
     with open(path) as f:
         return yaml.safe_load(f)
 

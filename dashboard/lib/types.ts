@@ -8,6 +8,7 @@ export interface Proxy {
   via: string;
   strength: "direct" | "strong" | "med";
   source?: string;
+  verify?: Verified;
 }
 export interface Lab {
   key: string;
@@ -58,6 +59,23 @@ export interface Move {
   verify?: boolean;
   manually_verified?: Verified;
 }
+// BIT Capital overlay (staged in gold.json ahead of UI; sourced from public
+// disclosures — reference data, touches no eval metric).
+export interface BitHolding {
+  ticker: string;
+  fund?: string;
+  weight_pct?: number;
+  as_of?: string;
+  verify?: Verified;
+}
+export interface BitCapital {
+  aum_eur_bn?: number;
+  source?: string;
+  tilt?: string[];
+  tilt_note?: string;
+  holdings?: BitHolding[];
+  other_ai_holdings?: string[];
+}
 export interface GoldData {
   generated_at: string;
   pre_registered_at?: string;
@@ -66,6 +84,7 @@ export interface GoldData {
   held_out_people: Person[];
   er_pairs: ERPair[];
   known_moves: Move[];
+  bit_capital?: BitCapital;
 }
 
 export function isVerified(v?: Verified): boolean {
