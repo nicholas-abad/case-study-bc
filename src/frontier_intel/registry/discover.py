@@ -16,6 +16,8 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass, field
 
+import yaml
+
 from frontier_intel.ingestion.openalex.client import DiscoveredAuthor, OpenAlexClient
 from frontier_intel.registry import accumulator, moves, scoring
 from frontier_intel.registry.resolution import is_alphabetical, normalize_person
@@ -421,12 +423,20 @@ def build_identity_clusters(
     return names, identities
 
 
-def build_lab_institution_map(client: OpenAlexClient, gold: dict) -> dict[str, str]:
+def load_registry(path: str = "config/registry.yaml") -> dict:
+    """Load the LIVING reference/config (labs + bit_capital) — the companion to the
+    frozen answer-key gold. Kept in a separate file so the pre-registered gold is
+    never mixed with data that changes freely."""
+    with open(path) as f:
+        return yaml.safe_load(f)
+
+
+def build_lab_institution_map(client: OpenAlexClient, labs: list[dict]) -> dict[str, str]:
     """institution_id -> lab_key, from resolve_institution per lab. Best-effort:
     fragmented labs (Google/DeepMind siblings) expose ids this misses, so moves
     through a sibling id go undetected — a documented ceiling of the free signal."""
     out: dict[str, str] = {}
-    for lab in gold["labs"]:
+    for lab in labs:
         key = lab["key"]
         inst = client.resolve_institution(LAB_SEARCH.get(key, key))
         if inst:

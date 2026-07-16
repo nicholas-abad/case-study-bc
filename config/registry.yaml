@@ -1,0 +1,153 @@
+# Registry reference/config (LIVING — updated freely, with sources).
+#
+# Companion to the PRE-REGISTERED answer-key gold (eval/labels/register_gold.yaml).
+# Split out deliberately: the gold is a frozen yardstick (committed before the code,
+# never tuned to results); THIS file is reference data that SHOULD change as facts do.
+# Nothing here feeds an eval metric — it drives discovery targeting (labs/channels) +
+# the investment-persona delivery (public_proxies + the BIT overlay). verify:true =
+# confirm before trusting.
+
+# ---------------------------------------------------------------------------
+# Labs — first-class entities, tracked via OFFICIAL CHANNELS (brief §3).
+# `channels` = what the ingestion front-end subscribes to.
+# `status`   = public_parent (the lab IS a tradable company) | private.
+#
+# `public_proxies` = the ACTIONABILITY map. Most labs are private — you can't
+#   buy them — so this answers: if a signal fires at this lab, which PUBLIC
+#   stocks does it "read through" for a public-equity investor? (brief §"connect
+#   lab developments to where they actually land"). Each entry:
+#     ticker   — the tradable public name exposed to the lab
+#     via      — WHY it's a proxy: the actual relationship (investor / compute /
+#                parent division) that transmits the lab's fortunes to the stock
+#     strength — how FAITHFULLY the signal transmits:
+#                direct = the lab IS a division of this company (GOOGL/META/BABA);
+#                strong = primary backer + deep compute tie (cleanest read);
+#                med    = real but secondary/diluted exposure.
+#                (a read, NOT a pure play — a private lab is only a slice of the
+#                proxy's total value, which is exactly what strength encodes)
+#     source   — citation to verify the relationship
+#   Downstream, the investment report never says "buy <lab>"; it says the signal
+#   "reads through TICKER (strength)". An EMPTY list + comment is deliberate:
+#   some private labs (xAI/Mistral/DeepSeek) have NO clean proxy — their signal
+#   is realized only through the VALUE-CHAIN layer (value_chain.yaml: technique ->
+#   where value accrues -> tickers) and competitive pressure on incumbents.
+#   So public_proxies = ORG-level actionability (lab -> holders); value_chain =
+#   MECHANISM-level (technique -> exposed names). A signal routes through either/both.
+# ---------------------------------------------------------------------------
+labs:
+  - key: openai
+    name: OpenAI
+    status: private
+    channels: {blog: "https://openai.com/research", x: "https://x.com/OpenAI", github: "https://github.com/openai"}
+    # public_proxies: verify:true entries folded from 2024-2026 partnership research
+    # (sources below) — LEADS to confirm, not yet manually verified. See notes.
+    public_proxies:
+      - {ticker: MSFT, via: "~27% equity stake + Azure compute", strength: direct, verify: true, source: "https://blogs.microsoft.com/blog/2025/10/28/the-next-chapter-of-the-microsoft-openai-partnership/"}
+      - {ticker: NVDA, via: "compute + up to $100B (LOI, unsigned late-2025 — verify)", strength: strong, verify: true, source: "https://openai.com/index/openai-nvidia-systems-partnership/"}
+      - {ticker: AMZN, via: "$50B investment + AWS/Trainium", strength: direct, verify: true, source: "https://openai.com/index/amazon-partnership/"}
+      - {ticker: ORCL, via: "Stargate cloud (~$300B / 4.5GW)", strength: direct, verify: true, source: "https://openai.com/index/five-new-stargate-sites/"}
+      - {ticker: AMD, via: "6GW Instinct GPUs + equity warrant", strength: direct, verify: true, source: "https://ir.amd.com/news-events/press-releases/detail/1260/amd-and-openai-announce-strategic-partnership-to-deploy-6-gigawatts-of-amd-gpus"}
+      - {ticker: AVGO, via: "co-designed custom AI accelerators (~10GW)", strength: strong, verify: true, source: "https://investors.broadcom.com/news-releases/news-release-details/openai-and-broadcom-announce-strategic-collaboration-deploy-10"}
+      # SoftBank (largest single investor) — no clean US ticker (Tokyo 9984 / ADR SFTBY)
+  - key: anthropic
+    name: Anthropic
+    status: private
+    channels: {blog: "https://www.anthropic.com/research", x: "https://x.com/AnthropicAI", github: "https://github.com/anthropics"}
+    public_proxies:
+      - {ticker: AMZN, via: "primary cloud + Trainium; ~$8B+ invested (up to $25B)", strength: direct, verify: true, source: "https://www.aboutamazon.com/news/aws/amazon-invests-additional-4-billion-anthropic-ai"}
+      - {ticker: GOOGL, via: "investor + up to ~1M TPUs", strength: direct, verify: true, source: "https://www.anthropic.com/news/expanding-our-use-of-google-cloud-tpus-and-services"}
+      - {ticker: MSFT, via: "up to $5B + $30B Azure commitment", strength: strong, verify: true, source: "https://blogs.microsoft.com/blog/2025/11/18/microsoft-nvidia-and-anthropic-announce-strategic-partnerships/"}
+      - {ticker: NVDA, via: "up to $10B investment + compute", strength: strong, verify: true, source: "https://www.anthropic.com/news/microsoft-nvidia-anthropic-announce-strategic-partnerships"}
+      - {ticker: AVGO, via: "Google/Broadcom TPU capacity (~3.5GW from 2027)", strength: strong, verify: true, source: "https://www.anthropic.com/news/google-broadcom-partnership-compute"}
+  - key: google_deepmind
+    name: Google DeepMind
+    status: public_parent
+    channels: {blog: "https://deepmind.google/discover", x: "https://x.com/GoogleDeepMind", github: "https://github.com/google-deepmind"}
+    public_proxies:
+      - {ticker: GOOGL, via: "direct (Alphabet division)", strength: direct, source: "https://deepmind.google/about/"}
+      - {ticker: AVGO, via: "primary TPU co-design partner (Ironwood)", strength: direct, verify: true, source: "https://cloud.google.com/blog/products/compute/inside-the-ironwood-tpu-codesigned-ai-stack"}
+      - {ticker: TSM, via: "sole fab for Google TPUs (3nm)", strength: strong, verify: true, source: "https://www.jonpeddie.com/news/ironwood-chetyorka-google-broadcom-mediatek-and-tsmc/"}
+      - {ticker: AAPL, via: "Gemini licensed to power Siri (~$1B/yr)", strength: strong, verify: true, source: "https://www.bloomberg.com/news/articles/2025-11-05/apple-plans-to-use-1-2-trillion-parameter-google-gemini-model-to-power-new-siri"}
+      # MediaTek (TPU I/O co-design) — no clean US ticker (Taiwan 2454.TW)
+  - key: meta_fair
+    name: Meta AI / FAIR
+    status: public_parent
+    channels: {blog: "https://ai.meta.com/research", x: "https://x.com/AIatMeta", github: "https://github.com/facebookresearch"}
+    public_proxies:
+      - {ticker: META, via: "direct (Meta division)", strength: direct, source: "https://ai.meta.com/about/"}
+      - {ticker: NVDA, via: "multiyear GPU supply (Blackwell/Rubin)", strength: direct, verify: true, source: "https://www.cnbc.com/2026/02/17/meta-nvidia-deal-ai-data-center-chips.html"}
+      - {ticker: AMD, via: "up to $100B / 6GW MI450 + warrant (~10% AMD)", strength: direct, verify: true, source: "https://fortune.com/2026/02/24/meta-signs-ai-chips-deal/"}
+      - {ticker: AVGO, via: "MTIA custom-silicon co-development (2nm)", strength: direct, verify: true, source: "https://investors.broadcom.com/news-releases"}
+      - {ticker: CRWV, via: "~$21B AI cloud capacity to 2032", strength: direct, verify: true, source: "https://investors.coreweave.com/"}
+      - {ticker: CEG, via: "1.1GW nuclear PPA (20yr) — energy proxy", strength: strong, verify: true, source: "https://www.cnbc.com/2025/06/03/constellation-energy-meta-nuclear-power-deal.html"}
+  - key: xai
+    name: xAI
+    status: private
+    channels: {blog: "https://x.ai/news", x: "https://x.com/xai", github: "https://github.com/xai-org"}
+    public_proxies:
+      # ⚠ SPCX: research reports SpaceX absorbed xAI + IPO'd (2026) — EXTRAORDINARY, no
+      # precise source captured; VERIFY before trusting (do not treat as fact).
+      - {ticker: SPCX, via: "parent? SpaceX reportedly absorbed xAI + IPO 2026 — UNVERIFIED", strength: direct, verify: true}
+      - {ticker: NVDA, via: "investor + Colossus GPU supplier", strength: direct, verify: true, source: "https://www.bloomberg.com/news/articles/2025-10-07/nvidia-to-invest-in-xai"}
+      - {ticker: TSLA, via: "investor (Series E) + Megapack customer", strength: strong, verify: true, source: "https://techcrunch.com/2025/xai-tesla-investment/"}
+      - {ticker: DELL, via: "Colossus servers (~$5B, press-reported)", strength: strong, verify: true, source: "https://www.datacenterdynamics.com/en/news/xai-colossus-dell/"}
+      - {ticker: SMCI, via: "~half of Colossus liquid-cooled GPU servers", strength: strong, verify: true, source: "https://fortune.com/2025/supermicro-xai-colossus/"}
+  - key: mistral
+    name: Mistral AI
+    status: private
+    channels: {blog: "https://mistral.ai/news", x: "https://x.com/MistralAI", github: "https://github.com/mistralai"}
+    # European/private — no direct ticker; ASML/NVDA are the cleanest reads.
+    public_proxies:
+      - {ticker: ASML, via: "lead investor ~11% / €1.3B (Amsterdam + Nasdaq)", strength: direct, verify: true, source: "https://www.cnbc.com/2025/09/09/asml-leads-mistral-funding-round.html"}
+      - {ticker: NVDA, via: "investor + GPU supply (Paris DC)", strength: strong, verify: true, source: "https://www.cnbc.com/2026/03/30/nvidia-mistral-data-center.html"}
+      - {ticker: STLA, via: "enterprise customer (in-car + manufacturing)", strength: med, verify: true, source: "https://www.stellantis.com/en/news/2025/02/mistral-ai-partnership"}
+      - {ticker: MSFT, via: "sub-1% stake + Azure distribution (small)", strength: med, verify: true, source: "https://techcrunch.com/2024/02/27/microsoft-mistral-ai/"}
+  - key: deepseek
+    name: DeepSeek
+    status: private
+    channels: {blog: null, x: "https://x.com/deepseek_ai", github: "https://github.com/deepseek-ai"}
+    # NO ownable equity (High-Flyer parent private; Huawei unlisted). Reads only via
+    # the value chain: semis demand-shock + margin pressure on closed-model incumbents.
+    public_proxies:
+      - {ticker: NVDA, via: "compute dependency being SEVERED by export controls — sentiment (R1->NVDA Jan-2025 selloff)", strength: med, verify: true, source: "https://www.csis.org/analysis/deepseek-deep-dive"}
+      - {ticker: "0981.HK", via: "SMIC — domestic foundry, 2nd-order (fabs Huawei Ascend); CMIC-listed", strength: med, verify: true, source: "https://www.csis.org/analysis/deepseek-huawei-export-controls-and-future-us-china-ai-race"}
+  - key: qwen
+    name: Qwen (Alibaba)
+    status: public_parent
+    channels: {blog: "https://qwenlm.github.io", x: "https://x.com/Alibaba_Qwen", github: "https://github.com/QwenLM"}
+    public_proxies:
+      - {ticker: BABA, via: "direct (parent; Alibaba Cloud + in-house T-Head silicon)", strength: direct, source: "https://qwenlm.github.io/about/"}
+      - {ticker: "0981.HK", via: "SMIC — fabs Alibaba T-Head accelerators (2nd-order)", strength: med, verify: true, source: "https://www.alibabacloud.com/blog/alibaba-announces-comprehensive-full-stack-ai-upgrade-for-the-agentic-era_603149"}
+      - {ticker: NVDA, via: "H20 buyer (export-constrained) + Physical-AI tooling", strength: med, verify: true, source: "https://techcrunch.com/2025/09/24/alibaba-to-offer-nvidias-physical-ai-development-tools-in-its-ai-platform/"}
+
+
+# ---------------------------------------------------------------------------
+# BIT Capital overlay (REFERENCE — NOT eval ground-truth; touches no metric).
+# Turns lab->ticker proxies into "is this in BIT's book?" for the investment
+# persona. Sourced from PUBLIC fund disclosures only, which are LAGGED (monthly)
+# and TOP-10-ONLY: "not held" = "not in the disclosed top-10", not "not owned".
+# In production, swap in BIT's real internal book. All verify:true = confirm.
+# Derived tag per proxy ticker: held (in `holdings`) | thesis-aligned (sector in
+# `tilt`) | new-name (neither).
+# ---------------------------------------------------------------------------
+bit_capital:
+  aum_eur_bn: 3.0
+  source: "https://bitcap.com/en"
+  tilt: [ai_compute, semis_memory, ai_datacenter_energy, mega_cap_platforms]
+  tilt_note: >
+    AI-infrastructure first: memory/semis (MU, SK Hynix, MRVL, IFX, TSM),
+    AI data-center/energy (IREN, Bloom Energy), mega-cap AI platforms
+    (AMZN, GOOGL, NVDA). Mid/large-growth tilt (~$2-100bn), outside the
+    mega-cap index. Crypto is a separate dedicated fund line.
+  funds:
+    - {name: "BIT Global Technology Leaders", isin: DE000A2N8127, aum_eur_m: 1600, as_of: "2026-07-15", source: "https://diebayerische.tools.factsheetslive.com/product/DE000A2N8127/factsheet", verify: true}
+    - {name: "BIT Global Leaders", isin: DE000A2QDRW2, aum_eur_m: 106, as_of: "2026-06-30", source: "https://extraetf.com/de/fund-profile/DE000A2QDRW2", verify: true}
+  # disclosed top-10 holdings that INTERSECT our lab->ticker map (= "held"):
+  holdings:
+    - {ticker: AMZN,  fund: tech_leaders,   weight_pct: 10.4, as_of: "2026-07-15", verify: true}
+    - {ticker: TSM,   fund: tech_leaders,   weight_pct: 4.6,  as_of: "2026-07-15", verify: true}
+    - {ticker: GOOGL, fund: tech_leaders,   weight_pct: 8.2,  as_of: "2026-05-31", verify: true}
+    - {ticker: NVDA,  fund: global_leaders, weight_pct: 6.3,  as_of: "2026-07",    verify: true}
+    - {ticker: AMD,   fund: global_leaders, weight_pct: 5.0,  as_of: "2026-07",    verify: true}
+  # big AI-infra positions BIT holds that are NOT in our lab-partnership map (context):
+  other_ai_holdings: [MU, IREN, MRVL, IFX, SNDK, BE]  # memory/semis + AI-datacenter/energy
