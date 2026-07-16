@@ -1,0 +1,194 @@
+"""[PURE] Parse a lab blog's RSS/Atom feed into posts and their authors.
+
+The blog channel is the one source that sees the labs OpenAlex can't — Anthropic
+publishes its research on its site, not arXiv — so this is the discovery lane that
+closes that hole. Parsing is stdlib `xml.etree` only (no `feedparser`, which the
+zone contract forbids, and no HTTP — the client fetches, this shapes), which keeps
+the byline-extraction logic (where the brittleness lives) unit-testable offline
+against fixture feeds.
+
+Handles both feed dialects and the common author conventions:
+  * RSS 2.0  — <item>, author in <dc:creator> (or a name-shaped <author>)
+  * Atom 1.0 — <entry>, author in <author><name>
+Namespaces are stripped by local tag name so a feed's declared prefixes don't matter.
+"""
+
+from __future__ import annotations
+
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+
+from frontier_intel.registry.resolution import normalize_person
+
+
+@dataclass(frozen=True)
+class BlogPost:
+    title: str
+    url: str
+    published: str | None  # raw feed date string (unparsed; provenance only)
+    authors: tuple[str, ...]  # display-name bylines, in feed order, emails dropped
+
+
+@dataclass(frozen=True)
+class BlogAuthor:
+    name: str  # display name (first spelling seen)
+    n_posts: int  # posts on this feed bylined to them
+    latest: str | None  # most recent post date string seen
+
+
+def _local(tag: str) -> str:
+    """Strip an XML namespace: '{http://www.w3.org/2005/Atom}entry' -> 'entry'."""
+    return tag.rsplit("}", 1)[-1].lower()
+
+
+def _looks_like_name(text: str) -> bool:
+    """RSS <author> is conventionally an email; keep only name-shaped bylines."""
+    t = text.strip()
+    return bool(t) and "@" not in t and not t.startswith("http")
+
+
+def _first_child_text(el: ET.Element, want: str) -> str | None:
+    for child in el:
+        if _local(child.tag) == want and child.text and child.text.strip():
+            return child.text.strip()
+    return None
+
+
+def _entry_authors(entry: ET.Element) -> list[str]:
+    """Collect bylines from an item/entry across the known author conventions,
+    de-duplicated in first-seen order."""
+    out: list[str] = []
+
+    def _add(name: str | None) -> None:
+        if name and _looks_like_name(name) and name.strip() not in out:
+            out.append(name.strip())
+
+    for child in entry:
+        tag = _local(child.tag)
+        if tag == "creator":  # dc:creator (RSS)
+            _add(child.text)
+        elif tag == "author":
+            # Atom: <author><name>…</name>; RSS: text (often an email → dropped)
+            name_child = _first_child_text(child, "name")
+            _add(name_child if name_child else child.text)
+    return out
+
+
+def _entry_url(entry: ET.Element) -> str:
+    """RSS <link> carries the URL as text; Atom <link href=…> as an attribute."""
+    for child in entry:
+        if _local(child.tag) != "link":
+            continue
+        if child.text and child.text.strip():
+            return child.text.strip()
+        href = child.attrib.get("href")
+        if href:
+            return href.strip()
+    return ""
+
+
+def _entry_date(entry: ET.Element) -> str | None:
+    for want in ("pubdate", "published", "updated", "date"):
+        found = _first_child_text(entry, want)
+        if found:
+            return found
+    return None
+
+
+def parse_feed(xml_text: str) -> list[BlogPost]:
+    """RSS/Atom XML → posts. Returns [] on malformed XML (a flaky feed must not
+    sink a run) rather than raising."""
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+    posts: list[BlogPost] = []
+    for el in root.iter():
+        if _local(el.tag) not in ("item", "entry"):
+            continue
+        title = _first_child_text(el, "title") or ""
+        posts.append(
+            BlogPost(
+                title=title,
+                url=_entry_url(el),
+                published=_entry_date(el),
+                authors=tuple(_entry_authors(el)),
+            )
+        )
+    return posts
+
+
+# --- HTML path (for labs with no feed, e.g. Anthropic) ---------------------
+# Feeds carry posts but seldom bylines; the bylines live on the server-rendered
+# post pages. These pull post links off an index page and author names off a post
+# page. Heuristic, not a full DOM parse (kept dependency-free + pure) — brittle to
+# a site redesign, so the pipeline treats a miss as coverage loss, never an error.
+
+_EM_RE = re.compile(r"<em>(.*?)</em>", re.IGNORECASE | re.DOTALL)
+_TAG_RE = re.compile(r"<[^>]+>")
+# A name token: capitalised (unicode-aware) word, or a lowercase particle.
+_NAME_TOKEN = r"(?:[A-ZÀ-Þ][\wÀ-ÿ.'’-]*|van|von|de|der|del|di|da|bin|al|el|the)"
+_PERSON_RE = re.compile(rf"^{_NAME_TOKEN}(?:\s+{_NAME_TOKEN}){{1,3}}$")
+
+
+def extract_post_links(index_html: str, prefix: str) -> list[str]:
+    """Distinct post paths under `prefix` (e.g. '/research/') found in an index
+    page's raw HTML, in stable sorted order. The bare prefix root is dropped."""
+    root = prefix.rstrip("/")
+    found = re.findall(re.escape(prefix) + r"[a-z0-9][a-z0-9\-]+", index_html)
+    return sorted({p for p in found if p != root})
+
+
+def _split_names(text: str) -> list[str]:
+    text = re.sub(r"\s+(?:and|&)\s+", ", ", text.strip())
+    return [p.strip() for p in text.split(",") if p.strip()]
+
+
+def _is_byline(inner: str) -> list[str] | None:
+    """A byline <em> is a short, all-names list ('A, B, and C'). Returns the names,
+    or None. Requiring every part to be a ≥2-token name keeps single-word italic
+    emphasis in the body from masquerading as a byline."""
+    inner = _TAG_RE.sub("", inner).strip()
+    if not inner or len(inner) > 200:
+        return None
+    parts = _split_names(inner)
+    if not parts or not all(_PERSON_RE.match(p) and len(p.split()) >= 2 for p in parts):
+        return None
+    return parts
+
+
+def extract_bylines(post_html: str) -> list[str]:
+    """Author names from a post page. Scans <em> spans (the byline convention) and
+    returns the names of the strongest candidate — the one with the most name-parts
+    (a multi-author byline beats an incidental italicised full name). [] if none."""
+    best: list[str] = []
+    for m in _EM_RE.finditer(post_html):
+        names = _is_byline(m.group(1))
+        if names and len(names) > len(best):
+            best = names
+    return best
+
+
+def build_author_records(posts: list[BlogPost]) -> list[BlogAuthor]:
+    """Roll posts up to distinct authors. Deduped by normalized name (so spelling
+    drift doesn't split a person), counting posts and keeping the first-seen
+    display spelling. Stable order = first appearance."""
+    order: list[str] = []
+    display: dict[str, str] = {}
+    counts: dict[str, int] = {}
+    latest: dict[str, str | None] = {}
+    for post in posts:
+        for raw in post.authors:
+            key = normalize_person(raw)
+            if not key:
+                continue
+            if key not in display:
+                display[key] = raw
+                order.append(key)
+                latest[key] = post.published
+            counts[key] = counts.get(key, 0) + 1
+            # keep a date if we didn't have one yet (feeds are newest-first)
+            if latest.get(key) is None:
+                latest[key] = post.published
+    return [BlogAuthor(display[k], counts[k], latest[k]) for k in order]
