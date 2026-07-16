@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-16T09:31:00Z",
+  "generated_at": "2026-07-16T10:32:17Z",
   "pre_registered_at": "2026-07-14",
   "labs": [
     {
@@ -556,7 +556,7 @@
       "confidence": "med",
       "verify": true,
       "date_manually_verified": "16 July 2026",
-      "notes": "OpenAI from Aug 2016 to May 2017l Google from Oct 2017 to Jan 2019; Anthropic form Mar 2021 to present",
+      "notes": "OpenAI from Aug 2016 to May 2017; Google from Oct 2017 to Jan 2019; Anthropic from Mar 2021 to present",
       "manually_verified": "16 July 2026"
     },
     {
@@ -586,7 +586,7 @@
       "confidence": "med",
       "verify": true,
       "date_manually_verified": "16 July 2026",
-      "notes": "Google from Nov 2013 to Jan 2016; VP or Research DeepMind since Jan 2016",
+      "notes": "Google from Nov 2013 to Jan 2016; VP of Research at DeepMind since Jan 2016",
       "manually_verified": "16 July 2026"
     },
     {
@@ -698,7 +698,7 @@
       "date_manually_verified": "16 July 2026",
       "departed": true,
       "current_org": "uncertain (likely academia — UofT)",
-      "notes": "Unknown current roll but I believe he's in academia",
+      "notes": "Unknown current role but I believe he's in academia",
       "manually_verified": "16 July 2026"
     },
     {

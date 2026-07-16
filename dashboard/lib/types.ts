@@ -28,7 +28,7 @@ export interface Person {
   name: string;
   lab: string;
   role: "lead" | "layer_below";
-  identities: { arxiv?: string | null; github?: string | null; x?: string | null };
+  identities: { arxiv?: string | null; github?: string | null; x?: string | null; website?: string | null };
   urls?: { arxiv?: string; github?: string; x?: string };
   confidence?: Confidence;
   verify?: boolean;

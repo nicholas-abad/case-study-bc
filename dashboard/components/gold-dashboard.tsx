@@ -129,17 +129,27 @@ function rosterInfo(g: GoldData): Item[] {
   }));
 }
 
+const cleanUrlLabel = (v: string) => v.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
+
 function peopleInfo(g: GoldData): Item[] {
+  const movers = new Set(g.known_moves.map((m) => m.person));
   return g.held_out_people.map((p) => {
     const ids = p.identities || {};
-    const urls = p.urls || {};
-    const idNodes = (["arxiv", "github", "x"] as const)
+    const urls = (p.urls ?? {}) as Record<string, string | undefined>;
+    // An identity value may be a bare handle ("@name") or a full URL. Link it when we
+    // have an href — an explicit urls[k] wins, else the value itself if it is a URL —
+    // and show a clean label (strip scheme/www) so a raw URL never renders as text.
+    const idNodes = (["arxiv", "github", "x", "website"] as const)
       .filter((k) => ids[k])
-      .map((k) => (
-        <span key={k} className="text-muted">
-          {k}: {urls[k] ? <SourceLink href={urls[k]!}>{ids[k]}</SourceLink> : <span className="text-ink">{ids[k]}</span>}
-        </span>
-      ));
+      .map((k) => {
+        const v = ids[k] as string;
+        const href = urls[k] ?? (/^https?:\/\//.test(v) ? v : undefined);
+        return (
+          <span key={k} className="text-muted">
+            {k}: {href ? <SourceLink href={href}>{cleanUrlLabel(v)}</SourceLink> : <span className="text-ink">{v}</span>}
+          </span>
+        );
+      });
     return {
       id: p.name,
       title: p.name,
@@ -162,7 +172,12 @@ function peopleInfo(g: GoldData): Item[] {
           {p.departed && (
             <Field label="Departed → now">
               <span className="text-ink">{p.current_org}</span>{" "}
-              <span className="text-faint">(anchor {p.lab} kept for rediscovery; departure tracked in Moves)</span>
+              <span className="text-faint">
+                (anchor {p.lab} kept for rediscovery
+                {movers.has(p.name)
+                  ? "; departure tracked in Moves)"
+                  : "; destination unconfirmed — no move recorded)"}
+              </span>
             </Field>
           )}
           <Field label="Identities">
