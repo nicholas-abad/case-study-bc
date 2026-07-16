@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, Trophy, X } from "lucide-react";
 import { Badge, Card } from "./ui";
@@ -77,14 +77,13 @@ function SweepPanel({
   rows: SweepRow[];
   chosen: string;
 }) {
-  const best = Math.max(...rows.map((r) => r.auc));
   return (
     <Card className="p-4">
       <div className="font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">{title}</div>
       <div className="mt-0.5 mb-3 text-[12px] text-muted">{subtitle}</div>
       <div className="space-y-2">
         {rows.map((r) => {
-          const win = r.auc === best;
+          const win = r.name === chosen; // emphasize the ADOPTED row (ties don't read as co-winners)
           return (
             <div key={r.name} className="flex items-center gap-2.5">
               <div className="w-28 shrink-0 truncate font-mono text-[12px] text-inksoft">
@@ -114,7 +113,16 @@ function SweepPanel({
 export function RegisterScoring({ data }: { data: RankedData }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<RankedPerson | null>(null);
-  const maxScore = data.people.length ? data.people[0].score : 1;
+  const maxScore = data.people[0]?.score || 1; // people are pre-sorted; guard all-zero/empty
+
+  useEffect(() => {
+    if (!sel) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSel(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sel]);
 
   const filtered = useMemo(() => {
     const needle = q.toLowerCase();
@@ -142,7 +150,7 @@ export function RegisterScoring({ data }: { data: RankedData }) {
         <div className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Kpi label="Role-sep AUC" value={data.headline_auc.toFixed(2)} hint={`leads ${data.n_lead} vs layer-below ${data.n_low} (gold)`} />
           <Kpi label="People scored" value={data.n_people.toLocaleString()} hint="8 labs, free signals" />
-          <Kpi label="Transform" value={data.default_transform} hint="won the sweep" />
+          <Kpi label="Transform" value={data.default_transform} hint="adopted (ties linear here)" />
           <Kpi label="Position model" value="U (senior)" hint={data.default_position_model} />
         </div>
 

@@ -110,7 +110,7 @@ def export_ranked(g: dict) -> None:
         "headline_auc": round(headline_auc, 3),
         "n_lead": n_lead,
         "n_low": n_low,
-        "default_transform": "log",
+        "default_transform": scoring.DEFAULT_TRANSFORM,
         "default_position_model": scoring.DEFAULT_POSITION_MODEL,
         "weights": scoring.WEIGHTS,
         "people": people,
@@ -118,7 +118,12 @@ def export_ranked(g: dict) -> None:
         "position_sweep": position_sweep,
     }
     out = OUT_DIR / "ranked.json"
-    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    # allow_nan=False: an all-empty gold would make AUC NaN, which json.dumps would
+    # otherwise emit as the invalid token `NaN` and break the dashboard import —
+    # fail loudly at export time instead.
+    out.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
     print(
         f"wrote {out}  people={len(people)} auc={payload['headline_auc']} "
         f"transforms={len(transform_sweep)} position_models={len(position_sweep)}"
