@@ -162,5 +162,20 @@ def test_registry_config_parses_with_labs_and_bit():
     import yaml
 
     reg = yaml.safe_load((GOLD_PATH.parents[2] / "config" / "registry.yaml").read_text())
-    assert len(reg["labs"]) == 8
+    assert len(reg["labs"]) == 9  # 8 labs + Meta Superintelligence Labs (meta)
     assert reg["bit_capital"]["holdings"]
+
+
+def test_held_out_lab_keys_resolve_to_registry():
+    """Every held_out_people.lab is a rediscovery ANCHOR — it must be a real registry
+    lab key. A person who has LEFT their lab is anchored to their ORIGIN lab (the
+    departure lives in known_moves, flagged `departed: true` here), never to an
+    off-world org — otherwise the rediscovery test is meaningless and this silently
+    breaks. Guards the whole MathInc/unknown class of bug."""
+    import yaml
+
+    gold = rh.load_gold(str(GOLD_PATH))
+    reg = yaml.safe_load((GOLD_PATH.parents[2] / "config" / "registry.yaml").read_text())
+    valid = {lab["key"] for lab in reg["labs"]}
+    bad = [(p["name"], p["lab"]) for p in gold["held_out_people"] if p.get("lab") not in valid]
+    assert not bad, f"held_out_people anchored to non-registry lab keys: {bad}"

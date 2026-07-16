@@ -76,32 +76,41 @@ labs:
     public_proxies:
       - {ticker: META, via: "direct (Meta division)", strength: direct, source: "https://ai.meta.com/about/"}
       - {ticker: NVDA, via: "multiyear GPU supply (Blackwell/Rubin)", strength: direct, verify: true, source: "https://www.cnbc.com/2026/02/17/meta-nvidia-deal-ai-data-center-chips.html"}
-      - {ticker: AMD, via: "up to $100B / 6GW MI450 + warrant (~10% AMD)", strength: direct, verify: true, source: "https://fortune.com/2026/02/24/meta-signs-ai-chips-deal/"}
-      - {ticker: AVGO, via: "MTIA custom-silicon co-development (2nm)", strength: direct, verify: true, source: "https://investors.broadcom.com/news-releases"}
+      - {ticker: AMD, via: "up to $60B / 6GW MI450 + warrant (~10% AMD)", strength: direct, verify: true, source: "https://ir.amd.com/news-events/press-releases/detail/1279/amd-and-meta-announce-expanded-strategic-partnership-to-deploy-6-gigawatts-of-amd-gpus"}
+      - {ticker: AVGO, via: "MTIA custom-silicon co-development (2nm)", strength: direct, verify: true, source: "https://about.fb.com/news/2026/04/meta-partners-with-broadcom-to-co-develop-custom-ai-silicon/"}
       - {ticker: CRWV, via: "~$21B AI cloud capacity to 2032", strength: direct, verify: true, source: "https://investors.coreweave.com/"}
-      - {ticker: CEG, via: "1.1GW nuclear PPA (20yr) — energy proxy", strength: strong, verify: true, source: "https://www.cnbc.com/2025/06/03/constellation-energy-meta-nuclear-power-deal.html"}
+      - {ticker: CEG, via: "1.1GW nuclear PPA (20yr) — energy proxy", strength: strong, verify: true, source: "https://www.constellationenergy.com/news/2025/constellation-meta-sign-20-year-deal-for-clean-reliable-nuclear-energy-in-illinois.html"}
+  - key: meta
+    name: Meta Superintelligence Labs (MSL)
+    status: public_parent
+    # Distinct org from FAIR (meta_fair) — the 2025 superintelligence unit that absorbed
+    # senior hires (e.g. Jason Wei) — but the SAME public parent, so its value-chain
+    # actionability is Meta's: reuse the META + infra proxies listed under meta_fair above.
+    channels: {blog: "https://ai.meta.com/blog", x: "https://x.com/AIatMeta", github: "https://github.com/facebookresearch"}
+    public_proxies:
+      - {ticker: META, via: "direct (Meta division)", strength: direct, source: "https://ai.meta.com/about/"}
   - key: xai
     name: xAI
     status: private
     channels: {blog: "https://x.ai/news", x: "https://x.com/xai", github: "https://github.com/xai-org"}
     public_proxies:
-      # ⚠ SPCX: research reports SpaceX absorbed xAI + IPO'd (2026) — EXTRAORDINARY, no
-      # precise source captured; VERIFY before trusting (do not treat as fact).
-      - {ticker: SPCX, via: "parent? SpaceX reportedly absorbed xAI + IPO 2026 — UNVERIFIED", strength: direct, verify: true}
+      # SPCX: SpaceX acquired xAI all-stock (Feb 2026) + combined co IPO'd on Nasdaq
+      # (SPCX, Jun 2026) — VERIFIED (Wikipedia + CNBC).
+      - {ticker: SPCX, via: "parent — SpaceX acquired xAI (Feb 2026); combined co IPO'd on Nasdaq (SPCX, Jun 2026)", strength: direct, verify: true, source: "https://en.wikipedia.org/wiki/SpaceXAI"}
       - {ticker: NVDA, via: "investor + Colossus GPU supplier", strength: direct, verify: true, source: "https://www.bloomberg.com/news/articles/2025-10-07/nvidia-to-invest-in-xai"}
-      - {ticker: TSLA, via: "investor (Series E) + Megapack customer", strength: strong, verify: true, source: "https://techcrunch.com/2025/xai-tesla-investment/"}
+      - {ticker: TSLA, via: "investor (~$2B Series E) + Megapack customer", strength: strong, verify: true, source: "https://techcrunch.com/2026/01/28/tesla-invested-2b-in-elon-musks-xai/"}
       - {ticker: DELL, via: "Colossus servers (~$5B, press-reported)", strength: strong, verify: true, source: "https://www.datacenterdynamics.com/en/news/xai-colossus-dell/"}
-      - {ticker: SMCI, via: "~half of Colossus liquid-cooled GPU servers", strength: strong, verify: true, source: "https://fortune.com/2025/supermicro-xai-colossus/"}
+      - {ticker: SMCI, via: "~half of Colossus liquid-cooled GPU servers", strength: strong, verify: true, source: "https://learn-more.supermicro.com/data-center-stories/how-supermicro-built-the-xai-colossus-supercomputer"}
   - key: mistral
     name: Mistral AI
     status: private
     channels: {blog: "https://mistral.ai/news", x: "https://x.com/MistralAI", github: "https://github.com/mistralai"}
     # European/private — no direct ticker; ASML/NVDA are the cleanest reads.
     public_proxies:
-      - {ticker: ASML, via: "lead investor ~11% / €1.3B (Amsterdam + Nasdaq)", strength: direct, verify: true, source: "https://www.cnbc.com/2025/09/09/asml-leads-mistral-funding-round.html"}
-      - {ticker: NVDA, via: "investor + GPU supply (Paris DC)", strength: strong, verify: true, source: "https://www.cnbc.com/2026/03/30/nvidia-mistral-data-center.html"}
-      - {ticker: STLA, via: "enterprise customer (in-car + manufacturing)", strength: med, verify: true, source: "https://www.stellantis.com/en/news/2025/02/mistral-ai-partnership"}
-      - {ticker: MSFT, via: "sub-1% stake + Azure distribution (small)", strength: med, verify: true, source: "https://techcrunch.com/2024/02/27/microsoft-mistral-ai/"}
+      - {ticker: ASML, via: "lead investor ~11% / €1.3B (Amsterdam + Nasdaq)", strength: direct, verify: true, source: "https://www.asml.com/en/news/press-releases/2025/asml-mistral-ai-enter-strategic-partnership"}
+      - {ticker: NVDA, via: "investor + GPU supply (Paris DC)", strength: strong, verify: true, source: "https://mistral.ai/news/mistral-ai-and-nvidia-partner-to-accelerate-open-frontier-models/"}
+      - {ticker: STLA, via: "enterprise customer (in-car + manufacturing)", strength: med, verify: true, source: "https://www.stellantis.com/en/news/press-releases/2025/february/stellantis-and-mistral-ai-strengthen-strategic-partnership-to-enhance-customer-experience-vehicle-development-and-manufacturing"}
+      - {ticker: MSFT, via: "sub-1% stake + Azure distribution (small)", strength: med, verify: true, source: "https://techcrunch.com/2024/02/27/microsoft-made-a-16-million-investment-in-mistral-ai/"}
   - key: deepseek
     name: DeepSeek
     status: private

@@ -29,6 +29,17 @@ OUT_DIR = Path("dashboard/public/data")
 TOP_N = 60
 
 
+def _with_verified(row: dict) -> dict:
+    """Surface the gold's human-verified marker under the field the dashboard reads.
+    Curation entries record `date_manually_verified: <ISO>`; the UI's Verified
+    badge/KPI reads `manually_verified` (Verified = bool | date-string), so mirror
+    the date across when present without mutating the source row."""
+    d = row.get("date_manually_verified")
+    if d and not row.get("manually_verified"):
+        return {**row, "manually_verified": d}
+    return row
+
+
 def export_gold(g: dict, reg: dict) -> None:
     # labs + bit_capital now live in the registry config; answer-keys in the gold
     payload = {
@@ -37,9 +48,11 @@ def export_gold(g: dict, reg: dict) -> None:
         "labs": reg.get("labs", []),
         "bit_capital": reg.get("bit_capital"),
         "rosters": g.get("rosters", []),
-        "held_out_people": [p for p in g.get("held_out_people", []) if p.get("name")],
-        "er_pairs": g.get("er_pairs", []),
-        "known_moves": [m for m in g.get("known_moves", []) if m.get("person")],
+        "held_out_people": [
+            _with_verified(p) for p in g.get("held_out_people", []) if p.get("name")
+        ],
+        "er_pairs": [_with_verified(p) for p in g.get("er_pairs", [])],
+        "known_moves": [_with_verified(m) for m in g.get("known_moves", []) if m.get("person")],
     }
     out = OUT_DIR / "gold.json"
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
