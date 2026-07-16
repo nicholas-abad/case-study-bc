@@ -17,7 +17,10 @@ from dataclasses import dataclass
 class Move:
     person: str
     to: str  # lab_key of the most-recent known-lab affiliation (a lead, not scored)
-    detected_at: str  # ISO date: year the most-recent lab affiliation began
+    # affiliation START year (ISO). NB: a VISIBILITY proxy, not a true detection date —
+    # so the harness's "latency" is affiliation-start vs gold move-date (publication
+    # lag), not time-to-detect.
+    detected_at: str
 
 
 def detect_moves(
@@ -43,9 +46,14 @@ def detect_moves(
         spans[lab] = (min(cur[0], first), max(cur[1], last)) if cur else (first, last)
     if len(spans) < 2:
         return []
-    recent_lab, (recent_first, _last) = max(spans.items(), key=lambda kv: (kv[1][1], kv[1][0]))
-    earliest_lab = min(spans.items(), key=lambda kv: (kv[1][0], kv[1][1]))[0]
-    if recent_lab == earliest_lab:
+    recent_lab, (recent_first, recent_last) = max(
+        spans.items(), key=lambda kv: (kv[1][1], kv[1][0])
+    )
+    earliest_lab, (_ef, earliest_last) = min(spans.items(), key=lambda kv: (kv[1][0], kv[1][1]))
+    # Require the destination to end STRICTLY later than the earliest lab — else the
+    # two affiliations are concurrent/standing (a dual affiliation, e.g. an academic
+    # who also joined industry but never left), not a move. Precision over recall.
+    if recent_lab == earliest_lab or recent_last <= earliest_last:
         return []
     return [Move(person=person, to=recent_lab, detected_at=f"{recent_first}-01-01")]
 

@@ -35,6 +35,13 @@ def test_enduring_lab_spanning_a_visit_is_not_a_move():
     assert detect_moves("X", affs, LAB) == []
 
 
+def test_concurrent_dual_affiliation_is_not_a_move():
+    # both affiliations still current (equal latest year) → standing dual affiliation,
+    # not a move — the destination must end STRICTLY later to count.
+    affs = [_aff("I_openai", [2018, 2024]), _aff("I_dm", [2020, 2024])]
+    assert detect_moves("X", affs, LAB) == []
+
+
 def test_unknown_institutions_ignored():
     # only one KNOWN lab → not a detectable move (founder-exit ceiling in miniature)
     affs = [_aff("I_unknown_startup", [2024]), _aff("I_openai", [2021, 2022])]

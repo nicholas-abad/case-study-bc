@@ -390,7 +390,12 @@ def build_identity_clusters(
     so two real people sharing a name (different ids) stay in different clusters
     (the Wei-Wang guard). A handle is attached ONLY when its person's normalized
     name maps to exactly ONE discovered OpenAlex id — an ambiguous (namesake) or
-    unknown name leaves the handle unattached (unscoreable, never a false-merge)."""
+    unknown name leaves the handle unattached (unscoreable).
+
+    NOTE: namesake-RESISTANT, not namesake-proof. The one-id guard only resolves
+    ambiguity WITHIN OpenAlex discovery; the name→handle link is still exact-name, so
+    a handle could still attach to a same-named person. Cross-source ID linkage
+    (PDL handles) is the real fix; here handles are confirmed/strong-tier only."""
     names, identities = register_inputs(discovered)
 
     # normalized name -> set of OpenAlex ids seen for it, and the cluster per id
@@ -407,7 +412,7 @@ def build_identity_clusters(
     rows = conn.execute(
         """SELECT e.canonical_name AS name, i.namespace AS ns, i.value AS value
            FROM identities i JOIN entities e ON e.id = i.entity_id
-           WHERE i.namespace IN ('github', 'x')"""
+           WHERE i.namespace IN ('github', 'x') AND i.tier IN ('confirmed', 'strong')"""
     ).fetchall()
     for r in rows:
         ids = name_ids.get(normalize_person(r["name"]))
@@ -440,6 +445,8 @@ def collect_affiliation_moves(
     id_of: dict[str, tuple[str, str]] = {}
     for authors in discovered.values():
         for a in authors:
+            # for a namesake this keeps the first id seen — unresolved here (moves are
+            # leads, not scored; disambiguating the affiliation target is future work)
             id_of.setdefault(normalize_person(a.name), (a.name, a.openalex_id))
     out: list[moves.Move] = []
     seen: set[str] = set()
