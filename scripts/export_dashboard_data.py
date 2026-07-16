@@ -24,15 +24,18 @@ from frontier_intel.registry.resolution import normalize_person
 from frontier_intel.storage import connect
 
 GOLD = Path("eval/labels/register_gold.yaml")
+REGISTRY = Path("config/registry.yaml")
 OUT_DIR = Path("dashboard/public/data")
 TOP_N = 60
 
 
-def export_gold(g: dict) -> None:
+def export_gold(g: dict, reg: dict) -> None:
+    # labs + bit_capital now live in the registry config; answer-keys in the gold
     payload = {
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "pre_registered_at": g.get("pre_registered_at"),
-        "labs": g.get("labs", []),
+        "labs": reg.get("labs", []),
+        "bit_capital": reg.get("bit_capital"),
         "rosters": g.get("rosters", []),
         "held_out_people": [p for p in g.get("held_out_people", []) if p.get("name")],
         "er_pairs": g.get("er_pairs", []),
@@ -42,6 +45,10 @@ def export_gold(g: dict) -> None:
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
     counts = {k: len(v) for k, v in payload.items() if isinstance(v, list)}
     print(f"wrote {out}  {counts}")
+
+
+def _load(path: Path) -> dict:
+    return yaml.safe_load(path.read_text())
 
 
 def _auc(sigs, roles, **rank_kwargs) -> float:
@@ -132,8 +139,9 @@ def export_ranked(g: dict) -> None:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    g = yaml.safe_load(GOLD.read_text())
-    export_gold(g)
+    g = _load(GOLD)
+    reg = _load(REGISTRY)
+    export_gold(g, reg)
     export_ranked(g)
 
 

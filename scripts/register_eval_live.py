@@ -29,7 +29,9 @@ def main() -> None:
     ap.add_argument("--top-moves", type=int, default=150, help="affiliations for top-N ranked")
     args = ap.parse_args()
 
-    gold = load_gold("eval/labels/register_gold.yaml")
+    gold = load_gold("eval/labels/register_gold.yaml")  # frozen answer keys
+    registry = discover.load_registry()  # living reference: labs + bit_capital
+    labs = registry["labs"]
     exclude = {r["arxiv"] for r in gold.get("rosters", [])}
     conn = connect()
     client = OpenAlexClient()
@@ -43,7 +45,7 @@ def main() -> None:
         f"excluding {len(exclude)} gold rosters):"
     )
     print(f"{'lab':16} {'institution':16} {'inst-authors':>12} {'report-authors':>14}")
-    for lab in gold["labs"]:
+    for lab in labs:
         key = lab["key"]
         inst_id, authors = discover.discover_lab(
             client, key, since=args.since, max_works=args.max_works, exclude_arxiv=exclude
@@ -73,7 +75,7 @@ def main() -> None:
     names = names + report_names  # institution + report discovery merged
 
     # MOVES (free): OpenAlex affiliation transitions for the top-N ranked people
-    lab_map = discover.build_lab_institution_map(client, gold)
+    lab_map = discover.build_lab_institution_map(client, labs)
     found = discover.collect_affiliation_moves(client, discovered, top_names, lab_map)
     detected = tuple(DetectedMove(m.person, m.to, m.detected_at) for m in found)
 
@@ -96,7 +98,7 @@ def main() -> None:
 
     # detected moves + the persona payoff (target lab's public-proxy tickers)
     if found:
-        labs_by_key = {lab["key"]: lab for lab in gold["labs"]}
+        labs_by_key = {lab["key"]: lab for lab in labs}
         print(f"\ndetected moves ({len(found)}) — free affiliation signal:")
         for m in found:
             tickers, note = moves.move_actionability(m, labs_by_key)

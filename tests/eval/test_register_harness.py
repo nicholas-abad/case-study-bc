@@ -152,7 +152,15 @@ def test_registerview_build_normalizes_for_the_caller():
 
 def test_real_gold_file_parses_and_extractors_work():
     gold = rh.load_gold(str(GOLD_PATH))
-    assert gold["labs"] and len(gold["labs"]) == 8
+    assert "labs" not in gold  # labs + bit_capital moved to config/registry.yaml
     # extractors skip null placeholders
     assert all(rh.gold_held_out_names(gold))
     assert all(m.get("person") for m in rh.gold_moves(gold))
+
+
+def test_registry_config_parses_with_labs_and_bit():
+    import yaml
+
+    reg = yaml.safe_load((GOLD_PATH.parents[2] / "config" / "registry.yaml").read_text())
+    assert len(reg["labs"]) == 8
+    assert reg["bit_capital"]["holdings"]
