@@ -144,6 +144,9 @@ _SIGNAL_CAPS: dict[str, tuple[str, float]] = {
 # an empirical question — see scripts/scoring_experiment.py (role-separation AUC).
 Transform = Literal["linear", "log", "percentile"]
 
+# Default transform, chosen by the sweep (see scripts/scoring_experiment.py).
+DEFAULT_TRANSFORM: Transform = "log"
+
 
 def _linear(x: float, cap: float) -> float:
     return min(x, cap) / cap if cap else 0.0
@@ -196,7 +199,9 @@ def score(s: ContributorSignals) -> Scored:
     return rank([s])[0]
 
 
-def rank(signals: list[ContributorSignals], transform: Transform = "log") -> list[Scored]:
+def rank(
+    signals: list[ContributorSignals], transform: Transform = DEFAULT_TRANSFORM
+) -> list[Scored]:
     """Score everyone and sort best-first (ties broken by name for determinism).
 
     Default transform is `log`: on the live register it gave the best gold

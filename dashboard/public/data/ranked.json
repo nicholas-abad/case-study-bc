@@ -1,0 +1,1024 @@
+{
+  "generated_at": "2026-07-16T04:03:53Z",
+  "n_people": 1361,
+  "headline_auc": 0.795,
+  "n_lead": 4,
+  "n_low": 11,
+  "default_transform": "log",
+  "default_position_model": "u_last_heavy",
+  "weights": {
+    "frequency": 0.3,
+    "position": 0.4,
+    "reports": 0.15,
+    "github": 0.1,
+    "corroboration": 0.05
+  },
+  "people": [
+    {
+      "rank": 1,
+      "name": "jared kaplan",
+      "lab": "anthropic",
+      "score": 0.55,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.4,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 2,
+      "name": "guillaume lample",
+      "lab": "meta_fair",
+      "score": 0.5198,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3698,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 3,
+      "name": "william el sayed",
+      "lab": "mistral",
+      "score": 0.5189,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.4,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 4,
+      "name": "zhihong shao",
+      "lab": "deepseek",
+      "score": 0.5189,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.4,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 5,
+      "name": "timothée lacroix",
+      "lab": "meta_fair",
+      "score": 0.5105,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3605,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 6,
+      "name": "karen simonyan",
+      "lab": "google_deepmind",
+      "score": 0.4798,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3609,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 7,
+      "name": "oriol vinyals",
+      "lab": "google_deepmind",
+      "score": 0.458,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.308,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 8,
+      "name": "laurent sifre",
+      "lab": "google_deepmind",
+      "score": 0.4552,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3363,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 9,
+      "name": "albert q. jiang",
+      "lab": "mistral",
+      "score": 0.4534,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3345,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 10,
+      "name": "ethan perez",
+      "lab": "anthropic",
+      "score": 0.449,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3301,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 11,
+      "name": "thibaut lavril",
+      "lab": "meta_fair",
+      "score": 0.4434,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2934,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 12,
+      "name": "andrew zisserman",
+      "lab": "google_deepmind",
+      "score": 0.4388,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1083,
+        "position": 0.2055,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 13,
+      "name": "hugo touvron",
+      "lab": "meta_fair",
+      "score": 0.4244,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2744,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 14,
+      "name": "devendra singh chaplot",
+      "lab": "mistral",
+      "score": 0.4102,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1083,
+        "position": 0.133,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 15,
+      "name": "arthur mensch",
+      "lab": "google_deepmind",
+      "score": 0.409,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.259,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 16,
+      "name": "sam mccandlish",
+      "lab": "anthropic",
+      "score": 0.4084,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2895,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 17,
+      "name": "ilya sutskever",
+      "lab": "openai",
+      "score": 0.4076,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3326,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 18,
+      "name": "zeyu cui",
+      "lab": "qwen",
+      "score": 0.3974,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1083,
+        "position": 0.1202,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 19,
+      "name": "ryan lowe",
+      "lab": "openai",
+      "score": 0.3968,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3218,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 20,
+      "name": "chris olah",
+      "lab": "anthropic",
+      "score": 0.3957,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3207,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 21,
+      "name": "gabriel synnaeve",
+      "lab": "meta_fair",
+      "score": 0.3957,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3207,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 22,
+      "name": "zhihao fan",
+      "lab": "qwen",
+      "score": 0.3935,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3185,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 23,
+      "name": "kathleen kenealy",
+      "lab": "google_deepmind",
+      "score": 0.3929,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.3179,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 24,
+      "name": "demis hassabis",
+      "lab": "google_deepmind",
+      "score": 0.3806,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.2049,
+        "position": 0.0507,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 25,
+      "name": "baptiste rozière",
+      "lab": "meta_fair",
+      "score": 0.3798,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2609,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 26,
+      "name": "tom brown",
+      "lab": "anthropic",
+      "score": 0.3793,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2604,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 27,
+      "name": "thomas j. wang",
+      "lab": "mistral",
+      "score": 0.376,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2571,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 28,
+      "name": "jingren zhou",
+      "lab": "qwen",
+      "score": 0.3715,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1766,
+        "position": 0.026,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 29,
+      "name": "amanda askell",
+      "lab": "openai",
+      "score": 0.3694,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2194,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 30,
+      "name": "marie-anne lachaux",
+      "lab": "meta_fair",
+      "score": 0.3519,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2019,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 31,
+      "name": "catherine olsson",
+      "lab": "anthropic",
+      "score": 0.3477,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2288,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 32,
+      "name": "alexandre sablayrolles",
+      "lab": "mistral",
+      "score": 0.3461,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2272,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 33,
+      "name": "sebastian borgeaud",
+      "lab": "google_deepmind",
+      "score": 0.3423,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.1923,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 34,
+      "name": "armand joulin",
+      "lab": "google_deepmind",
+      "score": 0.3411,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2222,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 35,
+      "name": "nicholas schiefer",
+      "lab": "anthropic",
+      "score": 0.3395,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2206,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 36,
+      "name": "pamela mishkin",
+      "lab": "openai",
+      "score": 0.3373,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1366,
+        "position": 0.0757,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 37,
+      "name": "simon osindero",
+      "lab": "google_deepmind",
+      "score": 0.3288,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1083,
+        "position": 0.0955,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 38,
+      "name": "thomas scialom",
+      "lab": "meta_fair",
+      "score": 0.3246,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2057,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 39,
+      "name": "yang an",
+      "lab": "qwen",
+      "score": 0.3235,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2046,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 40,
+      "name": "diego de las casas",
+      "lab": "google_deepmind",
+      "score": 0.3226,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.1726,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 41,
+      "name": "alec radford",
+      "lab": "openai",
+      "score": 0.3195,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2445,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 42,
+      "name": "paul christiano",
+      "lab": "openai",
+      "score": 0.3155,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.1966,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 43,
+      "name": "sophia yang",
+      "lab": "mistral",
+      "score": 0.3096,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1083,
+        "position": 0.0763,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 44,
+      "name": "christine mcleavey",
+      "lab": "openai",
+      "score": 0.3025,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2275,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 45,
+      "name": "faisal azhar",
+      "lab": "meta_fair",
+      "score": 0.3012,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.1823,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 46,
+      "name": "joëlle barral",
+      "lab": "google_deepmind",
+      "score": 0.3,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1083,
+        "position": 0.0667,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 47,
+      "name": "johannes welbl",
+      "lab": "google_deepmind",
+      "score": 0.2986,
+      "sources": [
+        "lab_report",
+        "openalex"
+      ],
+      "breakdown": {
+        "frequency": 0.1083,
+        "position": 0.0653,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.05
+      }
+    },
+    {
+      "rank": 48,
+      "name": "nicholas joseph",
+      "lab": "anthropic",
+      "score": 0.2976,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.1787,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 49,
+      "name": "teven le scao",
+      "lab": "mistral",
+      "score": 0.2968,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.1779,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 50,
+      "name": "long ouyang",
+      "lab": "openai",
+      "score": 0.2891,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2141,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 51,
+      "name": "dario amodei",
+      "lab": "anthropic",
+      "score": 0.2889,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.17,
+        "reports": 0.1189,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 52,
+      "name": "jordan hoffmann",
+      "lab": "google_deepmind",
+      "score": 0.2878,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2128,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 53,
+      "name": "édouard grave",
+      "lab": "meta_fair",
+      "score": 0.2859,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2109,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 54,
+      "name": "jean-baptiste alayrac",
+      "lab": "google_deepmind",
+      "score": 0.2855,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2105,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 55,
+      "name": "kamal ndousse",
+      "lab": "anthropic",
+      "score": 0.285,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.135,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 56,
+      "name": "jan leike",
+      "lab": "openai",
+      "score": 0.2825,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2075,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 57,
+      "name": "evan hubinger",
+      "lab": "anthropic",
+      "score": 0.2823,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2073,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 58,
+      "name": "nova dassarma",
+      "lab": "anthropic",
+      "score": 0.2819,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.1319,
+        "reports": 0.15,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 59,
+      "name": "bai, yuntao",
+      "lab": "anthropic",
+      "score": 0.2806,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2056,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    },
+    {
+      "rank": 60,
+      "name": "gemma team",
+      "lab": "google_deepmind",
+      "score": 0.2777,
+      "sources": [
+        "lab_report"
+      ],
+      "breakdown": {
+        "frequency": 0.0,
+        "position": 0.2027,
+        "reports": 0.075,
+        "github": 0.0,
+        "corroboration": 0.0
+      }
+    }
+  ],
+  "transform_sweep": [
+    {
+      "name": "linear",
+      "auc": 0.795
+    },
+    {
+      "name": "log",
+      "auc": 0.795
+    },
+    {
+      "name": "percentile",
+      "auc": 0.682
+    }
+  ],
+  "position_sweep": [
+    {
+      "name": "flat_ends",
+      "auc": 0.659
+    },
+    {
+      "name": "u_harmonic",
+      "auc": 0.682
+    },
+    {
+      "name": "u_sqrt",
+      "auc": 0.682
+    },
+    {
+      "name": "u_last_heavy",
+      "auc": 0.795
+    },
+    {
+      "name": "front_only",
+      "auc": 0.295
+    }
+  ]
+}
