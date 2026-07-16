@@ -147,6 +147,7 @@ function peopleInfo(g: GoldData): Item[] {
         <span className="flex items-center gap-1.5">
           <Badge tone="mut">{p.lab}</Badge>
           <Badge tone={p.role === "lead" ? "accent" : "mut"}>{p.role}</Badge>
+          {p.departed && <Badge tone="warn">⚠ departed</Badge>}
         </span>
       ),
       badges: (
@@ -158,13 +159,19 @@ function peopleInfo(g: GoldData): Item[] {
       detail: (
         <div className="space-y-3 text-sm">
           <Field label="Affiliation">{p.lab} · {p.role}</Field>
+          {p.departed && (
+            <Field label="Departed → now">
+              <span className="text-ink">{p.current_org}</span>{" "}
+              <span className="text-faint">(anchor {p.lab} kept for rediscovery; departure tracked in Moves)</span>
+            </Field>
+          )}
           <Field label="Identities">
             <div className="flex flex-col gap-1">{idNodes.length ? idNodes : <span className="text-faint">arXiv name only</span>}</div>
           </Field>
           <Field label="What to verify">Affiliation is current (drifts!) and each handle really belongs to this person.</Field>
         </div>
       ),
-      search: `${p.name} ${p.lab} ${p.role}`.toLowerCase(),
+      search: `${p.name} ${p.lab} ${p.role} ${p.current_org ?? ""}`.toLowerCase(),
       verified: isVerified(p.manually_verified),
     };
   });
@@ -292,10 +299,11 @@ export function GoldDashboard({ data }: { data: GoldData }) {
         </header>
 
         {/* KPIs */}
-        <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           <Kpi label="Entries" value={String(all.length)} hint="across 5 sections" />
           <Kpi label="Verified" value={`${totalVerified}/${all.length}`} hint="manually_verified" />
           <Kpi label="People" value={String(data.held_out_people.length)} hint="rediscovery targets" />
+          <Kpi label="Departed" value={String(data.held_out_people.filter((p) => p.departed).length)} hint="left the tracked labs" />
           <Kpi label="ER pairs" value={String(data.er_pairs.length)} hint="over/under-merge" />
           <Kpi label="Moves" value={String(data.known_moves.length)} hint="currency" />
         </div>

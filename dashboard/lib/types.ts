@@ -33,6 +33,10 @@ export interface Person {
   confidence?: Confidence;
   verify?: boolean;
   manually_verified?: Verified;
+  // Departed the tracked world: `lab` stays the rediscovery ANCHOR (origin lab), while
+  // `current_org` records where they went — the founder/flight signal (cross-refs known_moves).
+  departed?: boolean;
+  current_org?: string;
 }
 export interface ERIdent {
   source: string;

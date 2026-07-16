@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-16T06:42:20Z",
+  "generated_at": "2026-07-16T09:31:00Z",
   "pre_registered_at": "2026-07-14",
   "labs": [
     {
@@ -167,17 +167,17 @@
         },
         {
           "ticker": "AMD",
-          "via": "up to $100B / 6GW MI450 + warrant (~10% AMD)",
+          "via": "up to $60B / 6GW MI450 + warrant (~10% AMD)",
           "strength": "direct",
           "verify": true,
-          "source": "https://fortune.com/2026/02/24/meta-signs-ai-chips-deal/"
+          "source": "https://ir.amd.com/news-events/press-releases/detail/1279/amd-and-meta-announce-expanded-strategic-partnership-to-deploy-6-gigawatts-of-amd-gpus"
         },
         {
           "ticker": "AVGO",
           "via": "MTIA custom-silicon co-development (2nm)",
           "strength": "direct",
           "verify": true,
-          "source": "https://investors.broadcom.com/news-releases"
+          "source": "https://about.fb.com/news/2026/04/meta-partners-with-broadcom-to-co-develop-custom-ai-silicon/"
         },
         {
           "ticker": "CRWV",
@@ -191,7 +191,25 @@
           "via": "1.1GW nuclear PPA (20yr) — energy proxy",
           "strength": "strong",
           "verify": true,
-          "source": "https://www.cnbc.com/2025/06/03/constellation-energy-meta-nuclear-power-deal.html"
+          "source": "https://www.constellationenergy.com/news/2025/constellation-meta-sign-20-year-deal-for-clean-reliable-nuclear-energy-in-illinois.html"
+        }
+      ]
+    },
+    {
+      "key": "meta",
+      "name": "Meta Superintelligence Labs (MSL)",
+      "status": "public_parent",
+      "channels": {
+        "blog": "https://ai.meta.com/blog",
+        "x": "https://x.com/AIatMeta",
+        "github": "https://github.com/facebookresearch"
+      },
+      "public_proxies": [
+        {
+          "ticker": "META",
+          "via": "direct (Meta division)",
+          "strength": "direct",
+          "source": "https://ai.meta.com/about/"
         }
       ]
     },
@@ -207,9 +225,10 @@
       "public_proxies": [
         {
           "ticker": "SPCX",
-          "via": "parent? SpaceX reportedly absorbed xAI + IPO 2026 — UNVERIFIED",
+          "via": "parent — SpaceX acquired xAI (Feb 2026); combined co IPO'd on Nasdaq (SPCX, Jun 2026)",
           "strength": "direct",
-          "verify": true
+          "verify": true,
+          "source": "https://en.wikipedia.org/wiki/SpaceXAI"
         },
         {
           "ticker": "NVDA",
@@ -220,10 +239,10 @@
         },
         {
           "ticker": "TSLA",
-          "via": "investor (Series E) + Megapack customer",
+          "via": "investor (~$2B Series E) + Megapack customer",
           "strength": "strong",
           "verify": true,
-          "source": "https://techcrunch.com/2025/xai-tesla-investment/"
+          "source": "https://techcrunch.com/2026/01/28/tesla-invested-2b-in-elon-musks-xai/"
         },
         {
           "ticker": "DELL",
@@ -237,7 +256,7 @@
           "via": "~half of Colossus liquid-cooled GPU servers",
           "strength": "strong",
           "verify": true,
-          "source": "https://fortune.com/2025/supermicro-xai-colossus/"
+          "source": "https://learn-more.supermicro.com/data-center-stories/how-supermicro-built-the-xai-colossus-supercomputer"
         }
       ]
     },
@@ -256,28 +275,28 @@
           "via": "lead investor ~11% / €1.3B (Amsterdam + Nasdaq)",
           "strength": "direct",
           "verify": true,
-          "source": "https://www.cnbc.com/2025/09/09/asml-leads-mistral-funding-round.html"
+          "source": "https://www.asml.com/en/news/press-releases/2025/asml-mistral-ai-enter-strategic-partnership"
         },
         {
           "ticker": "NVDA",
           "via": "investor + GPU supply (Paris DC)",
           "strength": "strong",
           "verify": true,
-          "source": "https://www.cnbc.com/2026/03/30/nvidia-mistral-data-center.html"
+          "source": "https://mistral.ai/news/mistral-ai-and-nvidia-partner-to-accelerate-open-frontier-models/"
         },
         {
           "ticker": "STLA",
           "via": "enterprise customer (in-car + manufacturing)",
           "strength": "med",
           "verify": true,
-          "source": "https://www.stellantis.com/en/news/2025/02/mistral-ai-partnership"
+          "source": "https://www.stellantis.com/en/news/press-releases/2025/february/stellantis-and-mistral-ai-strengthen-strategic-partnership-to-enhance-customer-experience-vehicle-development-and-manufacturing"
         },
         {
           "ticker": "MSFT",
           "via": "sub-1% stake + Azure distribution (small)",
           "strength": "med",
           "verify": true,
-          "source": "https://techcrunch.com/2024/02/27/microsoft-mistral-ai/"
+          "source": "https://techcrunch.com/2024/02/27/microsoft-made-a-16-million-investment-in-mistral-ai/"
         }
       ]
     },
@@ -439,18 +458,22 @@
   "held_out_people": [
     {
       "name": "Jason Wei",
-      "lab": "openai",
+      "lab": "meta",
       "role": "lead",
       "identities": {
         "arxiv": "Jason Wei",
         "github": null,
-        "x": "@_jasonwei"
+        "x": "@_jasonwei",
+        "website": "https://www.jasonwei.net"
       },
       "urls": {
         "x": "https://x.com/_jasonwei"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Google from Oct 2020 to Feb 2023; OpenAI from Feb 2023 to Jul 2025; Meta since July 2025",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Jerry Tworek",
@@ -459,10 +482,16 @@
       "identities": {
         "arxiv": "Jerry Tworek",
         "github": null,
-        "x": null
+        "x": "https://x.com/MillionInt",
+        "website": "https://millionintegrals.com"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "departed": true,
+      "current_org": "Core Automation (CEO)",
+      "notes": "OpenAI from March 2019 to Jan 2026; CEO now of Core Automation since Jan 2026",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Aidan Clark",
@@ -471,10 +500,14 @@
       "identities": {
         "arxiv": "Aidan Clark",
         "github": null,
-        "x": null
+        "x": "https://x.com/_aidan_clark_?lang=en",
+        "website": "https://aidanbclark.com"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Staff Research Engineer at DeepMind from Aug 2017 to April 2022; OpenAI from July 2022 to present",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Chris Olah",
@@ -483,13 +516,17 @@
       "identities": {
         "arxiv": "Christopher Olah",
         "github": "colah",
-        "x": null
+        "x": "https://x.com/ch402?lang=en",
+        "website": "https://colah.github.io"
       },
       "urls": {
         "github": "https://github.com/colah"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Google Brain from May 2015 to Sep 2018; OpenAI from Sep 2018 to Dec 2020; Cofounder, Interpretability Research Lead at Anthropic since Mar 2021",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Nelson Elhage",
@@ -497,11 +534,15 @@
       "role": "layer_below",
       "identities": {
         "arxiv": "Nelson Elhage",
-        "github": null,
-        "x": null
+        "github": "https://github.com/nelhage",
+        "x": null,
+        "website": "https://nelhage.com"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Detailed description of his work history are on his website.",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Catherine Olsson",
@@ -509,11 +550,14 @@
       "role": "layer_below",
       "identities": {
         "arxiv": "Catherine Olsson",
-        "github": null,
-        "x": null
+        "github": "https://github.com/catherio",
+        "x": "https://x.com/catherineols?lang=en"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "OpenAI from Aug 2016 to May 2017l Google from Oct 2017 to Jan 2019; Anthropic form Mar 2021 to present",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Trenton Bricken",
@@ -521,11 +565,14 @@
       "role": "layer_below",
       "identities": {
         "arxiv": "Trenton Bricken",
-        "github": null,
-        "x": null
+        "github": "https://github.com/TrentBrick",
+        "x": "https://x.com/TrentonBricken?lang=en",
+        "website": "https://www.trentonbricken.com"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Oriol Vinyals",
@@ -534,10 +581,13 @@
       "identities": {
         "arxiv": "Oriol Vinyals",
         "github": null,
-        "x": null
+        "x": "https://x.com/OriolVinyalsML"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Google from Nov 2013 to Jan 2016; VP or Research DeepMind since Jan 2016",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Sebastian Borgeaud",
@@ -545,11 +595,14 @@
       "role": "layer_below",
       "identities": {
         "arxiv": "Sebastian Borgeaud",
-        "github": null,
-        "x": null
+        "github": "https://github.com/seb5666",
+        "x": "https://x.com/borgeaud_s?lang=en"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "DeepMind since Sep 2018",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Jean-Baptiste Alayrac",
@@ -558,10 +611,14 @@
       "identities": {
         "arxiv": "Jean-Baptiste Alayrac",
         "github": null,
-        "x": null
+        "x": null,
+        "website": "https://www.jbalayrac.com"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "DeepMind since Sep 2018",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Hugo Touvron",
@@ -569,35 +626,45 @@
       "role": "layer_below",
       "identities": {
         "arxiv": "Hugo Touvron",
-        "github": null,
-        "x": null
+        "github": "https://github.com/TouvronHugo/",
+        "x": "https://x.com/HugoTouvron"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Meta FAIR since Apr 2019",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Baptiste Rozière",
-      "lab": "meta_fair",
+      "lab": "mistral",
       "role": "layer_below",
       "identities": {
         "arxiv": "Baptiste Rozière",
         "github": null,
-        "x": null
+        "x": "https://x.com/b_roziere?lang=en"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Meta from Aug 2019 to Aug 2024; MistralAI since Aug 2024",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Naman Goyal",
-      "lab": "meta_fair",
+      "lab": "google_deepmind",
       "role": "layer_below",
       "identities": {
         "arxiv": "Naman Goyal",
-        "github": null,
-        "x": null
+        "github": "https://github.com/thenamangoyal/",
+        "x": "https://x.com/NamanGoyal21",
+        "website": "https://namangoyal.com"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "ML Engineer at DeepMind since Jul 2024",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Christian Szegedy",
@@ -606,10 +673,15 @@
       "identities": {
         "arxiv": "Christian Szegedy",
         "github": null,
-        "x": null
+        "x": "https://x.com/ChrSzegedy"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "departed": true,
+      "current_org": "Math Inc (co-founder)",
+      "notes": "Google from Dec 2010 to Apr 2023; CoFound of xAI from May 2023 to Feb 2025; MorphLabs from May 2025 to Aug 2025; Cofounder of Math Inc from Sep 2025 to Nov 2025",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Jimmy Ba",
@@ -618,10 +690,16 @@
       "identities": {
         "arxiv": "Jimmy Ba",
         "github": null,
-        "x": null
+        "x": "https://x.com/jimmybajimmyba?lang=en",
+        "website": "https://jimmylba.github.io"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "departed": true,
+      "current_org": "uncertain (likely academia — UofT)",
+      "notes": "Unknown current roll but I believe he's in academia",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Guillaume Lample",
@@ -629,11 +707,14 @@
       "role": "lead",
       "identities": {
         "arxiv": "Guillaume Lample",
-        "github": null,
-        "x": null
+        "github": "https://github.com/glample",
+        "x": "https://x.com/GuillaumeLample?lang=en"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Facebook from May 2014 to Jan 2023; Cofounder / Chief Scientist at Mistral AI since May 2023",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Junyang Lin",
@@ -641,11 +722,15 @@
       "role": "lead",
       "identities": {
         "arxiv": "Junyang Lin",
-        "github": null,
-        "x": null
+        "github": "https://github.com/justinlin610",
+        "x": "https://x.com/JustinLin610",
+        "website": "https://justinlin610.github.io"
       },
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Research Scientist at Qwen since Apr 2023",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Binyuan Hui",
@@ -654,10 +739,14 @@
       "identities": {
         "arxiv": "Binyuan Hui",
         "github": null,
-        "x": null
+        "x": null,
+        "website": "https://huybery.github.io"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "Alibaba from Mar 2021 to Present; LinkedIn also says Scientific Researcher at Qwen from April 2023 to present",
+      "manually_verified": "16 July 2026"
     },
     {
       "name": "Daya Guo",
@@ -666,10 +755,14 @@
       "identities": {
         "arxiv": "Daya Guo",
         "github": null,
-        "x": null
+        "x": "https://x.com/Guodaya",
+        "website": "https://guoday.github.io"
       },
       "confidence": "low",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "",
+      "manually_verified": "16 July 2026"
     }
   ],
   "er_pairs": [
@@ -684,7 +777,10 @@
         "url": "https://github.com/karpathy"
       },
       "same": true,
-      "confidence": "high"
+      "confidence": "high",
+      "date_manually_verified": "16 July 2026",
+      "notes": "",
+      "manually_verified": "16 July 2026"
     },
     {
       "a": {
@@ -697,7 +793,10 @@
       },
       "same": false,
       "confidence": "high",
-      "note": "same normalized name, different real people — must NOT merge"
+      "note": "same normalized name, different real people — must NOT merge",
+      "date_manually_verified": "16 July 2026",
+      "notes": "",
+      "manually_verified": "16 July 2026"
     },
     {
       "a": {
@@ -710,7 +809,10 @@
       },
       "same": true,
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "",
+      "manually_verified": "16 July 2026"
     },
     {
       "a": {
@@ -724,7 +826,10 @@
       },
       "same": true,
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "",
+      "manually_verified": "16 July 2026"
     },
     {
       "a": {
@@ -738,7 +843,10 @@
       },
       "same": true,
       "confidence": "med",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "",
+      "manually_verified": "16 July 2026"
     },
     {
       "a": {
@@ -752,7 +860,10 @@
       "same": false,
       "confidence": "low",
       "verify": true,
-      "note": "TRAP: initials alone are NOT enough evidence to merge — should stay separate absent a confirmed link"
+      "note": "TRAP: initials alone are NOT enough evidence to merge — should stay separate absent a confirmed link",
+      "date_manually_verified": "16 July 2026",
+      "notes": "",
+      "manually_verified": "16 July 2026"
     },
     {
       "a": {
@@ -765,10 +876,112 @@
       },
       "same": false,
       "confidence": "high",
-      "verify": true
+      "verify": true,
+      "date_manually_verified": "16 July 2026",
+      "notes": "",
+      "manually_verified": "16 July 2026"
     }
   ],
   "known_moves": [
+    {
+      "person": "Jason Wei",
+      "from_lab": "openai",
+      "to": "meta",
+      "date": "2025-07",
+      "type": "lab_to_lab",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "Google (Oct 2020) -> OpenAI (Feb 2023) -> Meta Superintelligence Labs (Jul 2025); src jasonwei.net",
+      "manually_verified": "2026-07-16"
+    },
+    {
+      "person": "Aidan Clark",
+      "from_lab": "google_deepmind",
+      "to": "openai",
+      "date": "2022-07",
+      "type": "lab_to_lab",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "DeepMind (Aug 2017-Apr 2022) -> OpenAI (Jul 2022-present); src aidanbclark.com",
+      "manually_verified": "2026-07-16"
+    },
+    {
+      "person": "Catherine Olsson",
+      "from_lab": "Google",
+      "to": "anthropic",
+      "date": "2021-03",
+      "type": "lab_to_lab",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "OpenAI (2016-17) -> Google (2017-19) -> Anthropic (Mar 2021-present)",
+      "manually_verified": "2026-07-16"
+    },
+    {
+      "person": "Baptiste Rozière",
+      "from_lab": "meta_fair",
+      "to": "mistral",
+      "date": "2024-08",
+      "type": "lab_to_lab",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "Meta (Aug 2019-Aug 2024) -> Mistral AI (Aug 2024-present); Code Llama author",
+      "manually_verified": "2026-07-16"
+    },
+    {
+      "person": "Naman Goyal",
+      "from_lab": "meta_fair",
+      "to": "google_deepmind",
+      "date": "2024-07",
+      "type": "lab_to_lab",
+      "confidence": "med",
+      "date_manually_verified": "2026-07-16",
+      "notes": "Llama author at Meta -> ML Engineer at DeepMind (Jul 2024); from_lab inferred from Llama authorship",
+      "manually_verified": "2026-07-16"
+    },
+    {
+      "person": "Chris Olah",
+      "from_lab": "openai",
+      "to": "anthropic",
+      "date": "2021-03",
+      "type": "founder_exit",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "Google Brain (2015-18) -> OpenAI (2018-20) -> co-founded Anthropic (Mar 2021), interpretability lead",
+      "manually_verified": "2026-07-16"
+    },
+    {
+      "person": "Jerry Tworek",
+      "from_lab": "openai",
+      "to": "Core Automation",
+      "date": "2026-01",
+      "type": "founder_exit",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "OpenAI (Mar 2019-Jan 2026) -> CEO of Core Automation (Jan 2026); src millionintegrals.com",
+      "manually_verified": "2026-07-16"
+    },
+    {
+      "person": "Christian Szegedy",
+      "from_lab": "google_deepmind",
+      "to": "xai",
+      "date": "2023-05",
+      "type": "founder_exit",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "Google (2010-Apr 2023) -> co-founded xAI (May 2023)",
+      "manually_verified": "2026-07-16"
+    },
+    {
+      "person": "Christian Szegedy",
+      "from_lab": "xai",
+      "to": "Math Inc",
+      "date": "2025-09",
+      "type": "founder_exit",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "xAI (to Feb 2025) -> MorphLabs (May-Aug 2025) -> co-founded Math Inc (Sep 2025)",
+      "manually_verified": "2026-07-16"
+    },
     {
       "person": "Jan Leike",
       "from_lab": "openai",
@@ -818,10 +1031,12 @@
       "person": "Guillaume Lample",
       "from_lab": "meta_fair",
       "to": "Mistral AI",
-      "date": "2023-04",
+      "date": "2023-05",
       "type": "founder_exit",
-      "confidence": "med",
-      "verify": true
+      "confidence": "high",
+      "date_manually_verified": "2026-07-16",
+      "notes": "Facebook/FAIR (May 2014-Jan 2023) -> co-founded Mistral AI (May 2023), Chief Scientist",
+      "manually_verified": "2026-07-16"
     },
     {
       "person": "Timothée Lacroix",

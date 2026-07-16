@@ -40,17 +40,17 @@ pre_registered_at: "2026-07-14"
 rosters:
   # Well-covered-lab rosters (DeepMind) — OpenAlex has their full author lists, so
   # roster-recall is a FAIR test against labs discovery can actually see.
-  - arxiv: "2403.05530"   # Gemini 1.5 (DeepMind) — ~1137 authors, deep IC coverage
+  - arxiv: "2403.05530" # Gemini 1.5 (DeepMind) — ~1137 authors, deep IC coverage
     lab: google_deepmind
     verify: true
-  - arxiv: "2312.11805"   # Gemini 1.0 (DeepMind) — ~1351 authors
+  - arxiv: "2312.11805" # Gemini 1.0 (DeepMind) — ~1351 authors
     lab: google_deepmind
     verify: true
   # Low-coverage labs — kept to HONESTLY show the gap (discovery finds ~0 here):
-  - arxiv: "2412.19437"   # DeepSeek-V3 technical report (~200 authors)
+  - arxiv: "2412.19437" # DeepSeek-V3 technical report (~200 authors)
     lab: deepseek
     verify: true
-  - arxiv: "2412.15115"   # Qwen2.5 technical report (~44)
+  - arxiv: "2412.15115" # Qwen2.5 technical report (~44)
     lab: qwen
     verify: true
   # NOTE: Meta Llama 3 (2407.21783) and OpenAI GPT-4 (2303.08774) return 0 authors
@@ -66,31 +66,209 @@ held_out_people:
   # BEST-EFFORT DRAFT for pruning — ALL verify:true. Affiliations are point-in-time
   # (~2024-25) and drift; layer_below names are the real rediscovery test.
   # --- OpenAI ---
-  - {name: "Jason Wei", lab: openai, role: lead, identities: {arxiv: "Jason Wei", github: null, x: "@_jasonwei"}, urls: {x: "https://x.com/_jasonwei"}, confidence: med, verify: true}
-  - {name: "Jerry Tworek", lab: openai, role: layer_below, identities: {arxiv: "Jerry Tworek", github: null, x: null}, confidence: med, verify: true}
-  - {name: "Aidan Clark", lab: openai, role: layer_below, identities: {arxiv: "Aidan Clark", github: null, x: null}, confidence: low, verify: true}
+  - {
+      name: "Jason Wei",
+      lab: meta,
+      role: lead,
+      identities: { arxiv: "Jason Wei", github: null, x: "@_jasonwei", website: "https://www.jasonwei.net" },
+      urls: { x: "https://x.com/_jasonwei" },
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Google from Oct 2020 to Feb 2023; OpenAI from Feb 2023 to Jul 2025; Meta since July 2025"
+    }
+  - {
+      name: "Jerry Tworek",
+      lab: openai, # anchor = OpenAI (rediscovery); departure captured in known_moves
+      role: layer_below,
+      identities: { arxiv: "Jerry Tworek", github: null, x: "https://x.com/MillionInt", website: "https://millionintegrals.com"},
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      departed: true,
+      current_org: "Core Automation (CEO)",
+      notes: "OpenAI from March 2019 to Jan 2026; CEO now of Core Automation since Jan 2026"
+    }
+  - {
+      name: "Aidan Clark",
+      lab: openai,
+      role: layer_below,
+      identities: { arxiv: "Aidan Clark", github: null, x: "https://x.com/_aidan_clark_?lang=en", website: "https://aidanbclark.com"},
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Staff Research Engineer at DeepMind from Aug 2017 to April 2022; OpenAI from July 2022 to present"
+    }
   # --- Anthropic (interpretability layer-below is a strong test) ---
-  - {name: "Chris Olah", lab: anthropic, role: lead, identities: {arxiv: "Christopher Olah", github: "colah", x: null}, urls: {github: "https://github.com/colah"}, confidence: med, verify: true}
-  - {name: "Nelson Elhage", lab: anthropic, role: layer_below, identities: {arxiv: "Nelson Elhage", github: null, x: null}, confidence: med, verify: true}
-  - {name: "Catherine Olsson", lab: anthropic, role: layer_below, identities: {arxiv: "Catherine Olsson", github: null, x: null}, confidence: med, verify: true}
-  - {name: "Trenton Bricken", lab: anthropic, role: layer_below, identities: {arxiv: "Trenton Bricken", github: null, x: null}, confidence: low, verify: true}
+  - {
+      name: "Chris Olah",
+      lab: anthropic,
+      role: lead,
+      identities: { arxiv: "Christopher Olah", github: "colah", x: "https://x.com/ch402?lang=en", website: "https://colah.github.io"},
+      urls: { github: "https://github.com/colah" },
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Google Brain from May 2015 to Sep 2018; OpenAI from Sep 2018 to Dec 2020; Cofounder, Interpretability Research Lead at Anthropic since Mar 2021"
+    }
+  - {
+      name: "Nelson Elhage",
+      lab: anthropic,
+      role: layer_below,
+      identities: { arxiv: "Nelson Elhage", github: "https://github.com/nelhage", x: null, website: "https://nelhage.com" },
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Detailed description of his work history are on his website."
+    }
+  - {
+      name: "Catherine Olsson",
+      lab: anthropic,
+      role: layer_below,
+      identities: { arxiv: "Catherine Olsson", github: "https://github.com/catherio", x: "https://x.com/catherineols?lang=en"},
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "OpenAI from Aug 2016 to May 2017l Google from Oct 2017 to Jan 2019; Anthropic form Mar 2021 to present"
+    }
+  - {
+      name: "Trenton Bricken",
+      lab: anthropic,
+      role: layer_below,
+      identities: { arxiv: "Trenton Bricken", github: "https://github.com/TrentBrick", x: "https://x.com/TrentonBricken?lang=en", website: "https://www.trentonbricken.com"},
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+    }
   # --- Google DeepMind ---
-  - {name: "Oriol Vinyals", lab: google_deepmind, role: lead, identities: {arxiv: "Oriol Vinyals", github: null, x: null}, confidence: med, verify: true}
-  - {name: "Sebastian Borgeaud", lab: google_deepmind, role: layer_below, identities: {arxiv: "Sebastian Borgeaud", github: null, x: null}, confidence: med, verify: true}
-  - {name: "Jean-Baptiste Alayrac", lab: google_deepmind, role: layer_below, identities: {arxiv: "Jean-Baptiste Alayrac", github: null, x: null}, confidence: med, verify: true}
+  - {
+      name: "Oriol Vinyals",
+      lab: google_deepmind,
+      role: lead,
+      identities: { arxiv: "Oriol Vinyals", github: null, x: "https://x.com/OriolVinyalsML" },
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Google from Nov 2013 to Jan 2016; VP or Research DeepMind since Jan 2016"
+    }
+  - {
+      name: "Sebastian Borgeaud",
+      lab: google_deepmind,
+      role: layer_below,
+      identities: { arxiv: "Sebastian Borgeaud", github: "https://github.com/seb5666", x: "https://x.com/borgeaud_s?lang=en" },
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "DeepMind since Sep 2018"
+    }
+  - {
+      name: "Jean-Baptiste Alayrac",
+      lab: google_deepmind,
+      role: layer_below,
+      identities: { arxiv: "Jean-Baptiste Alayrac", github: null, x: null, website: "https://www.jbalayrac.com"},
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "DeepMind since Sep 2018"
+    }
   # --- Meta FAIR (Llama author lists = rich layer-below; several later moved) ---
-  - {name: "Hugo Touvron", lab: meta_fair, role: layer_below, identities: {arxiv: "Hugo Touvron", github: null, x: null}, confidence: low, verify: true}  # Llama lead author; likely moved
-  - {name: "Baptiste Rozière", lab: meta_fair, role: layer_below, identities: {arxiv: "Baptiste Rozière", github: null, x: null}, confidence: low, verify: true}  # Code Llama; -> Mistral?
-  - {name: "Naman Goyal", lab: meta_fair, role: layer_below, identities: {arxiv: "Naman Goyal", github: null, x: null}, confidence: low, verify: true}
+  - {
+      name: "Hugo Touvron",
+      lab: meta_fair,
+      role: layer_below,
+      identities: { arxiv: "Hugo Touvron", github: "https://github.com/TouvronHugo/", x: "https://x.com/HugoTouvron" },
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Meta FAIR since Apr 2019"
+    } # Llama lead author; likely moved
+  - {
+      name: "Baptiste Rozière",
+      lab: mistral,
+      role: layer_below,
+      identities: { arxiv: "Baptiste Rozière", github: null, x: "https://x.com/b_roziere?lang=en" },
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Meta from Aug 2019 to Aug 2024; MistralAI since Aug 2024"
+    } # Code Llama; -> Mistral?
+  - {
+      name: "Naman Goyal",
+      lab: google_deepmind,
+      role: layer_below,
+      identities: { arxiv: "Naman Goyal", github: "https://github.com/thenamangoyal/", x: "https://x.com/NamanGoyal21", website: "https://namangoyal.com"},
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "ML Engineer at DeepMind since Jul 2024"
+    }
   # --- xAI ---
-  - {name: "Christian Szegedy", lab: xai, role: layer_below, identities: {arxiv: "Christian Szegedy", github: null, x: null}, confidence: low, verify: true}
-  - {name: "Jimmy Ba", lab: xai, role: layer_below, identities: {arxiv: "Jimmy Ba", github: null, x: null}, confidence: low, verify: true}
+  - {
+      name: "Christian Szegedy",
+      lab: xai, # anchor = founding lab (rediscovery); departure captured in known_moves
+      role: layer_below,
+      identities: { arxiv: "Christian Szegedy", github: null, x: "https://x.com/ChrSzegedy" },
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      departed: true,
+      current_org: "Math Inc (co-founder)",
+      notes: "Google from Dec 2010 to Apr 2023; CoFound of xAI from May 2023 to Feb 2025; MorphLabs from May 2025 to Aug 2025; Cofounder of Math Inc from Sep 2025 to Nov 2025"
+    }
+  - {
+      name: "Jimmy Ba",
+      lab: xai, # anchor = xAI founding member (rediscovery); current whereabouts uncertain
+      role: layer_below,
+      identities: { arxiv: "Jimmy Ba", github: null, x: "https://x.com/jimmybajimmyba?lang=en", website: "https://jimmylba.github.io" },
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      departed: true,
+      current_org: "uncertain (likely academia — UofT)",
+      notes: "Unknown current roll but I believe he's in academia"
+    }
   # --- Mistral ---
-  - {name: "Guillaume Lample", lab: mistral, role: lead, identities: {arxiv: "Guillaume Lample", github: null, x: null}, confidence: med, verify: true}
+  - {
+      name: "Guillaume Lample",
+      lab: mistral,
+      role: lead,
+      identities: { arxiv: "Guillaume Lample", github: "https://github.com/glample", x: "https://x.com/GuillaumeLample?lang=en" },
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Facebook from May 2014 to Jan 2023; Cofounder / Chief Scientist at Mistral AI since May 2023"
+    }
   # --- Qwen / DeepSeek (coverage genuinely harder — few public individual profiles) ---
-  - {name: "Junyang Lin", lab: qwen, role: lead, identities: {arxiv: "Junyang Lin", github: null, x: null}, confidence: med, verify: true}
-  - {name: "Binyuan Hui", lab: qwen, role: layer_below, identities: {arxiv: "Binyuan Hui", github: null, x: null}, confidence: low, verify: true}
-  - {name: "Daya Guo", lab: deepseek, role: layer_below, identities: {arxiv: "Daya Guo", github: null, x: null}, confidence: low, verify: true}  # DeepSeek-Coder/Math author
+  - {
+      name: "Junyang Lin",
+      lab: qwen,
+      role: lead,
+      identities: { arxiv: "Junyang Lin", github: "https://github.com/justinlin610", x: "https://x.com/JustinLin610", website: "https://justinlin610.github.io"},
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Research Scientist at Qwen since Apr 2023"
+    }
+  - {
+      name: "Binyuan Hui",
+      lab: qwen,
+      role: layer_below,
+      identities: { arxiv: "Binyuan Hui", github: null, x: null, website: "https://huybery.github.io"},
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: "Alibaba from Mar 2021 to Present; LinkedIn also says Scientific Researcher at Qwen from April 2023 to present"
+    }
+  - {
+      name: "Daya Guo",
+      lab: deepseek,
+      role: layer_below,
+      identities: { arxiv: "Daya Guo", github: null, x: "https://x.com/Guodaya", website: "https://guoday.github.io"},
+      confidence: low,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: ""
+    } # DeepSeek-Coder/Math author
   # NOTE: DeepSeek/Qwen layer-below is thin here on purpose — a real coverage gap
   # worth surfacing (these labs expose far fewer named-individual profiles publicly).
 
@@ -101,29 +279,68 @@ held_out_people:
 # ---------------------------------------------------------------------------
 er_pairs:
   # cross-source TRUE link (same person, different platforms) — fill a confirmed one
-  - a: {source: arxiv, id: "Andrej Karpathy"}
-    b: {source: github, id: "karpathy", url: "https://github.com/karpathy"}
+  - a: { source: arxiv, id: "Andrej Karpathy" }
+    b: { source: github, id: "karpathy", url: "https://github.com/karpathy" }
     same: true
     confidence: high
+    date_manually_verified: "16 July 2026"
+    notes: ""
   # namesake FALSE match (the Wei Wang problem) — same name, different people
-  - a: {source: arxiv, id: "Wei Wang (author A)"}
-    b: {source: arxiv, id: "Wei Wang (author B)"}
+  - a: { source: arxiv, id: "Wei Wang (author A)" }
+    b: { source: arxiv, id: "Wei Wang (author B)" }
     same: false
     confidence: high
     note: "same normalized name, different real people — must NOT merge"
+    date_manually_verified: "16 July 2026"
+    notes: ""
   # transliteration variant TRUE (one person, spelling variants) — from the DeepSeek probe
-  - a: {source: arxiv, id: "Chengqi Deng"}
-    b: {source: arxiv, id: "Chengqi Dengr"}
+  - a: { source: arxiv, id: "Chengqi Deng" }
+    b: { source: arxiv, id: "Chengqi Dengr" }
     same: true
     confidence: med
     verify: true
+    date_manually_verified: "16 July 2026"
+    notes: ""
   # cross-source TRUE (verify the handle is really theirs)
-  - {a: {source: arxiv, id: "Christopher Olah"}, b: {source: github, id: "colah", url: "https://github.com/colah"}, same: true, confidence: med, verify: true}
-  - {a: {source: arxiv, id: "Yann LeCun"}, b: {source: x, id: "@ylecun", url: "https://x.com/ylecun"}, same: true, confidence: med, verify: true}
+  - {
+      a: { source: arxiv, id: "Christopher Olah" },
+      b: { source: github, id: "colah", url: "https://github.com/colah" },
+      same: true,
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: ""
+    }
+  - {
+      a: { source: arxiv, id: "Yann LeCun" },
+      b: { source: x, id: "@ylecun", url: "https://x.com/ylecun" },
+      same: true,
+      confidence: med,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: ""
+    }
   # name-variant TRUE (under-merge guard: initials vs full name, same person)
-  - {a: {source: arxiv, id: "J. Wei"}, b: {source: arxiv, id: "Jason Wei"}, same: false, confidence: low, verify: true, note: "TRAP: initials alone are NOT enough evidence to merge — should stay separate absent a confirmed link"}
+  - {
+      a: { source: arxiv, id: "J. Wei" },
+      b: { source: arxiv, id: "Jason Wei" },
+      same: false,
+      confidence: low,
+      verify: true,
+      note: "TRAP: initials alone are NOT enough evidence to merge — should stay separate absent a confirmed link",
+      date_manually_verified: "16 July 2026",
+      notes: ""
+    }
   # cross-lab namesake FALSE (common Chinese given/family names — the frequent collision)
-  - {a: {source: arxiv, id: "Yang Li (DeepMind)"}, b: {source: arxiv, id: "Yang Li (Meta)"}, same: false, confidence: high, verify: true}
+  - {
+      a: { source: arxiv, id: "Yang Li (DeepMind)" },
+      b: { source: arxiv, id: "Yang Li (Meta)" },
+      same: false,
+      confidence: high,
+      verify: true,
+      date_manually_verified: "16 July 2026",
+      notes: ""
+    }
   # ADD more, balanced across true/false and easy/hard.
 
 # ---------------------------------------------------------------------------
@@ -133,20 +350,202 @@ er_pairs:
 # ALL need verify — moves + dates are where the cutoff hurts most.
 # ---------------------------------------------------------------------------
 known_moves:
-  # BEST-EFFORT DRAFT for pruning — ALL verify:true; dates approximate (cutoff hurts most here).
+  # Two tiers:
+  #   VERIFIED — lifted from held_out_people tenure timelines a human confirmed
+  #              (date_manually_verified 2026-07-16); confidence high, no verify flag.
+  #   DRAFT    — assistant best-effort (cutoff caveats); verify: true until sourced.
+  # The harness scores person + date only; from_lab/to/type drive actionability + reporting.
+
+  # === VERIFIED from the roster (2026-07-16) ================================
   # --- lab_to_lab ---
-  - {person: "Jan Leike", from_lab: openai, to: anthropic, date: "2024-05", type: lab_to_lab, confidence: high, verify: true}
-  - {person: "John Schulman", from_lab: openai, to: anthropic, date: "2024-08", type: lab_to_lab, confidence: med, verify: true}  # reportedly left Anthropic later — verify chain
+  - {
+      person: "Jason Wei",
+      from_lab: openai,
+      to: meta,
+      date: "2025-07",
+      type: lab_to_lab,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "Google (Oct 2020) -> OpenAI (Feb 2023) -> Meta Superintelligence Labs (Jul 2025); src jasonwei.net"
+    }
+  - {
+      person: "Aidan Clark",
+      from_lab: google_deepmind,
+      to: openai,
+      date: "2022-07",
+      type: lab_to_lab,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "DeepMind (Aug 2017-Apr 2022) -> OpenAI (Jul 2022-present); src aidanbclark.com"
+    }
+  - {
+      person: "Catherine Olsson",
+      from_lab: "Google",
+      to: anthropic,
+      date: "2021-03",
+      type: lab_to_lab,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "OpenAI (2016-17) -> Google (2017-19) -> Anthropic (Mar 2021-present)"
+    }
+  - {
+      person: "Baptiste Rozière",
+      from_lab: meta_fair,
+      to: mistral,
+      date: "2024-08",
+      type: lab_to_lab,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "Meta (Aug 2019-Aug 2024) -> Mistral AI (Aug 2024-present); Code Llama author"
+    }
+  - {
+      person: "Naman Goyal",
+      from_lab: meta_fair,
+      to: google_deepmind,
+      date: "2024-07",
+      type: lab_to_lab,
+      confidence: med,
+      date_manually_verified: "2026-07-16",
+      notes: "Llama author at Meta -> ML Engineer at DeepMind (Jul 2024); from_lab inferred from Llama authorship"
+    }
+  # --- founder_exit -> new lab / startup (the flagship investment signal) ---
+  - {
+      person: "Chris Olah",
+      from_lab: openai,
+      to: anthropic,
+      date: "2021-03",
+      type: founder_exit,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "Google Brain (2015-18) -> OpenAI (2018-20) -> co-founded Anthropic (Mar 2021), interpretability lead"
+    }
+  - {
+      person: "Jerry Tworek",
+      from_lab: openai,
+      to: "Core Automation",
+      date: "2026-01",
+      type: founder_exit,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "OpenAI (Mar 2019-Jan 2026) -> CEO of Core Automation (Jan 2026); src millionintegrals.com"
+    }
+  - {
+      person: "Christian Szegedy",
+      from_lab: google_deepmind,
+      to: xai,
+      date: "2023-05",
+      type: founder_exit,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "Google (2010-Apr 2023) -> co-founded xAI (May 2023)"
+    }
+  - {
+      person: "Christian Szegedy",
+      from_lab: xai,
+      to: "Math Inc",
+      date: "2025-09",
+      type: founder_exit,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "xAI (to Feb 2025) -> MorphLabs (May-Aug 2025) -> co-founded Math Inc (Sep 2025)"
+    }
+
+  # === DRAFT (assistant best-effort; verify: true until sourced) ============
+  # --- lab_to_lab ---
+  - {
+      person: "Jan Leike",
+      from_lab: openai,
+      to: anthropic,
+      date: "2024-05",
+      type: lab_to_lab,
+      confidence: high,
+      verify: true,
+    }
+  - {
+      person: "John Schulman",
+      from_lab: openai,
+      to: anthropic,
+      date: "2024-08",
+      type: lab_to_lab,
+      confidence: med,
+      verify: true,
+    } # reportedly left Anthropic later — verify chain
   # --- founder_exit -> new AI lab/startup (the flagship investment signal) ---
-  - {person: "Ilya Sutskever", from_lab: openai, to: "Safe Superintelligence (SSI)", date: "2024-06", type: founder_exit, confidence: high, verify: true}
-  - {person: "Mira Murati", from_lab: openai, to: "Thinking Machines Lab", date: "2025-02", type: founder_exit, confidence: med, verify: true}
-  - {person: "Arthur Mensch", from_lab: google_deepmind, to: "Mistral AI", date: "2023-04", type: founder_exit, confidence: med, verify: true}
-  - {person: "Guillaume Lample", from_lab: meta_fair, to: "Mistral AI", date: "2023-04", type: founder_exit, confidence: med, verify: true}
-  - {person: "Timothée Lacroix", from_lab: meta_fair, to: "Mistral AI", date: "2023-04", type: founder_exit, confidence: med, verify: true}
-  - {person: "Igor Babuschkin", from_lab: xai, to: "Babuschkin Ventures", date: "2025-08", type: founder_exit, confidence: low, verify: true}  # near cutoff
+  - {
+      person: "Ilya Sutskever",
+      from_lab: openai,
+      to: "Safe Superintelligence (SSI)",
+      date: "2024-06",
+      type: founder_exit,
+      confidence: high,
+      verify: true,
+    }
+  - {
+      person: "Mira Murati",
+      from_lab: openai,
+      to: "Thinking Machines Lab",
+      date: "2025-02",
+      type: founder_exit,
+      confidence: med,
+      verify: true,
+    }
+  - {
+      person: "Arthur Mensch",
+      from_lab: google_deepmind,
+      to: "Mistral AI",
+      date: "2023-04",
+      type: founder_exit,
+      confidence: med,
+      verify: true,
+    }
+  - {
+      person: "Guillaume Lample",
+      from_lab: meta_fair,
+      to: "Mistral AI",
+      date: "2023-05",
+      type: founder_exit,
+      confidence: high,
+      date_manually_verified: "2026-07-16",
+      notes: "Facebook/FAIR (May 2014-Jan 2023) -> co-founded Mistral AI (May 2023), Chief Scientist"
+    }
+  - {
+      person: "Timothée Lacroix",
+      from_lab: meta_fair,
+      to: "Mistral AI",
+      date: "2023-04",
+      type: founder_exit,
+      confidence: med,
+      verify: true,
+    }
+  - {
+      person: "Igor Babuschkin",
+      from_lab: xai,
+      to: "Babuschkin Ventures",
+      date: "2025-08",
+      type: founder_exit,
+      confidence: low,
+      verify: true,
+    } # near cutoff
   # --- founder_exit -> CONNECTING FIELD (semis / AI-infra) — the value-chain touchpoint ---
-  - {person: "Jonathan Ross", from_lab: google_deepmind, to: "Groq (inference silicon)", date: "2016-01", type: founder_exit, connecting_field: semiconductors, confidence: med, verify: true}  # canonical example; older
-  - {person: "Noam Shazeer", from_lab: google_deepmind, to: "Character.AI (then returned to Google 2024)", date: "2021-11", type: founder_exit, confidence: med, verify: true}
+  - {
+      person: "Jonathan Ross",
+      from_lab: google_deepmind,
+      to: "Groq (inference silicon)",
+      date: "2016-01",
+      type: founder_exit,
+      connecting_field: semiconductors,
+      confidence: med,
+      verify: true,
+    } # canonical example; older
+  - {
+      person: "Noam Shazeer",
+      from_lab: google_deepmind,
+      to: "Character.AI (then returned to Google 2024)",
+      date: "2021-11",
+      type: founder_exit,
+      confidence: med,
+      verify: true,
+    }
   # NOTE: a live founder_exit -> connecting-field (e.g. ex-lab people founding AI-chip
   # startups like MatX/Etched) is the highest-value signal to validate against — add any
   # you can date precisely.
