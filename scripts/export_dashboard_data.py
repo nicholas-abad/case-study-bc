@@ -1,7 +1,7 @@
 """Export dashboard snapshots as JSON (the dashboard is a pure read-only view).
 
-  register_gold.yaml         -> dashboard/public/data/gold.json    (curation view)
-  contributor_signals + gold -> dashboard/public/data/ranked.json  (scoring view)
+  register_gold.yaml + config/registry.yaml -> dashboard/public/data/gold.json   (curation view)
+  contributor_signals + gold roles           -> dashboard/public/data/ranked.json (scoring view)
 
 The ranked snapshot is derived from the live register DB (populate it via
 scripts/register_eval_live.py). Local + free — no OpenAlex/PDL/LLM calls here.
