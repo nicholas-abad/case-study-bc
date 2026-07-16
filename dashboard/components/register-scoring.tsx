@@ -243,7 +243,43 @@ export function RegisterScoring({ data }: { data: RankedData }) {
           )}
         </div>
 
-        <div className="mt-10 border-t border-hair pt-4 font-mono text-[11px] text-faint">
+        <Card className="mt-10 p-4">
+          <div className="font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">
+            Scope &amp; source coverage
+          </div>
+          <p className="mt-2 text-[13px] text-muted">
+            <b className="text-inksoft">Closed-world by design</b> — a curated set of frontier labs; the register
+            surfaces new <em>people</em> within them, not new <em>organizations</em>. Open-world surfacing
+            (attention / co-author graph / trending GitHub orgs → candidate nominations) is a documented extension,
+            deliberately deferred.
+          </p>
+          <div className="mt-3 grid gap-1.5 text-[12.5px] text-inksoft sm:grid-cols-2">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> Papers — OpenAlex + landmark reports
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> GitHub — org members + repo ownership
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> HN / HuggingFace — attention
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--warn)" }} /> Lab blogs — channels configured, not yet ingested
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--crit)" }} /> X — brief-emphasized; not built
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--crit)" }} /> Conference talks — not addressed
+            </span>
+          </div>
+          <p className="mt-2.5 text-[11.5px] text-faint">
+            X is the intended source for the fresh lab-to-lab / founder-exit moves that publication data
+            (papers, affiliations) structurally can&rsquo;t see in time.
+          </p>
+        </Card>
+
+        <div className="mt-6 border-t border-hair pt-4 font-mono text-[11px] text-faint">
           Snapshot {data.generated_at} · {data.n_people.toLocaleString()} people scored · AUC on{" "}
           {data.n_lead}×{data.n_low} = {data.n_lead * data.n_low} gold pairs (carries noise; trust the model
           ordering) · free signals only, no PDL/LLM
