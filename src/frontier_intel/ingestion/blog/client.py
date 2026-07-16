@@ -47,10 +47,10 @@ class BlogClient:
             time.sleep(wait)
         self._last = time.monotonic()
 
-    def _get(self, url: str) -> str | None:
+    def _get(self, url: str, headers: dict | None = None) -> str | None:
         self._throttle()
         try:
-            resp = self._http.get(url)
+            resp = self._http.get(url, headers=headers)
         except httpx.HTTPError as exc:
             logger.debug("blog: GET %s failed: %s", url, exc)
             return None
@@ -74,10 +74,12 @@ class BlogClient:
         logger.info("blog: no feed found for %s (coverage gap)", blog_or_feed_url)
         return None
 
-    def fetch_page(self, url: str) -> str | None:
+    def fetch_page(self, url: str, headers: dict | None = None) -> str | None:
         """Fetch a page's raw HTML (for feed-less blogs whose bylines live on the
-        server-rendered post pages). None on error/4xx."""
-        return self._get(url)
+        server-rendered post pages). `headers` overlays the client defaults —
+        some sites (Meta) 400 without browser-shaped Sec-Fetch headers. None on
+        error/4xx."""
+        return self._get(url, headers=headers)
 
     def close(self) -> None:
         self._http.close()

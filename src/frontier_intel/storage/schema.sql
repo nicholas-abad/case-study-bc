@@ -412,3 +412,32 @@ CREATE TABLE IF NOT EXISTS dossiers (
     observed_at    TEXT NOT NULL,
     UNIQUE (run_at, cluster_key, prompt_version)
 );
+
+-- Blog posts: per-source table (design: docs/artifacts.md data-model). The row itself
+-- carries the lab-theme signal (category); authorship is a SEPARATE optional link
+-- table because blog bylines are weak — absent, prose, or team-authored — unlike
+-- papers (ordered list) or tweets (single column). publisher covers non-lab feeds
+-- (newsletters ride along with lab_key NULL).
+CREATE TABLE IF NOT EXISTS blog_posts (
+    id           INTEGER PRIMARY KEY,
+    lab_key      TEXT,                        -- tracked-lab key, NULL for newsletters
+    publisher    TEXT NOT NULL,               -- lab key or newsletter slug
+    url          TEXT NOT NULL,               -- natural key (idempotent upsert)
+    title        TEXT,
+    category     TEXT,                        -- lab's own taxonomy -> lab-theme rollup
+    published_at TEXT,                        -- raw feed/page date string
+    retrieved_at TEXT NOT NULL,
+    UNIQUE (url)
+);
+
+-- MAY be zero rows for a post (author-less/team posts). entity_id NULL until the
+-- byline resolves to a register entity (never a false merge). byline_source records
+-- HOW the name was extracted (jsonld | em | written_by | feed) — evidence tiering.
+CREATE TABLE IF NOT EXISTS blog_post_authors (
+    blog_post_id  INTEGER NOT NULL REFERENCES blog_posts (id),
+    entity_id     INTEGER REFERENCES entities (id),
+    name          TEXT NOT NULL,              -- byline as written
+    position      INTEGER NOT NULL,
+    byline_source TEXT NOT NULL,
+    PRIMARY KEY (blog_post_id, position)
+);

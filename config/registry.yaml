@@ -59,6 +59,9 @@ labs:
       - {ticker: MSFT, via: "up to $5B + $30B Azure commitment", strength: strong, verify: true, source: "https://blogs.microsoft.com/blog/2025/11/18/microsoft-nvidia-and-anthropic-announce-strategic-partnerships/"}
       - {ticker: NVDA, via: "up to $10B investment + compute", strength: strong, verify: true, source: "https://www.anthropic.com/news/microsoft-nvidia-anthropic-announce-strategic-partnerships"}
       - {ticker: AVGO, via: "Google/Broadcom TPU capacity (~3.5GW from 2027)", strength: strong, verify: true, source: "https://www.anthropic.com/news/google-broadcom-partnership-compute"}
+      # Surfaced by the Wayback lane (x.ai/news is 403-walled; archived copy read instead).
+      # xAI's own announcement — primary but self-interested; cross-check Anthropic's side.
+      - {ticker: SPCX, via: "compute supplier — Colossus 1 access agreement (220k+ GPUs, May 2026); orbital-compute interest", strength: strong, verify: true, source: "https://web.archive.org/web/20260506/https://x.ai/news/anthropic-compute-partnership"}
   - key: google_deepmind
     name: Google DeepMind
     status: public_parent

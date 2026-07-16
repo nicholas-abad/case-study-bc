@@ -7,7 +7,9 @@ from frontier_intel.ingestion.blog.parse import (
     BlogPost,
     build_author_records,
     extract_bylines,
+    extract_jsonld_meta,
     extract_post_links,
+    extract_written_by,
     parse_feed,
 )
 
@@ -138,3 +140,86 @@ def test_extract_bylines_rejects_emphasis_and_prose():
 def test_extract_bylines_picks_the_longest_candidate():
     html = "<em>Ada Byron</em> … <em>Grace Hopper, Katherine Johnson</em>"
     assert extract_bylines(html) == ["Grace Hopper", "Katherine Johnson"]
+
+
+# --- JSON-LD (DeepMind pattern — NB: unquoted script attributes) -------------
+
+LDJSON_NAMED = (
+    "<script type=application/ld+json>"  # unquoted attrs, as DeepMind serves them
+    '{"@type": "BlogPosting", "articleSection": "Responsibility & Safety",'
+    ' "author": [{"@type": "Person", "name": "Four Flynn"},'
+    ' {"@type": "Person", "name": "Rohin Shah"}]}'
+    "</script>"
+)
+LDJSON_ORG = (
+    '<script type="application/ld+json">'
+    '{"@type": "BlogPosting", "author": {"@type": "Organization", "name": "SIMA team"}}'
+    "</script>"
+)
+
+
+def test_jsonld_named_persons_and_section_with_unquoted_attrs():
+    authors, section = extract_jsonld_meta(LDJSON_NAMED)
+    assert authors == ["Four Flynn", "Rohin Shah"]
+    assert section == "Responsibility & Safety"
+
+
+def test_jsonld_organization_author_yields_no_person():
+    authors, section = extract_jsonld_meta(LDJSON_ORG)
+    assert authors == [] and section is None
+
+
+def test_jsonld_malformed_json_is_skipped():
+    assert extract_jsonld_meta("<script type=application/ld+json>{oops</script>") == ([], None)
+
+
+# --- "Written by:" (Meta pattern — names in the SECOND italic span) ----------
+
+META_BYLINE = (
+    "<p><i>Written by:</i><br /><i>Yee Jiun Song, Andrew Tulloch, Harikrishna Reddy, "
+    "CQ Tang, Vijay Thakkar</i></p>"
+)
+
+
+def test_written_by_extracts_the_name_list():
+    assert extract_written_by(META_BYLINE) == [
+        "Yee Jiun Song",
+        "Andrew Tulloch",
+        "Harikrishna Reddy",
+        "CQ Tang",
+        "Vijay Thakkar",
+    ]
+
+
+def test_written_by_rejects_org_level_byline():
+    html = "<p><i>Written by:</i><br /><i>Meta Superintelligence Labs</i></p>"
+    assert extract_written_by(html) == []
+
+
+def test_written_by_absent_returns_empty():
+    assert extract_written_by("<p>no byline here</p>") == []
+
+
+# --- feed categories (OpenAI RSS CDATA + Atom term attribute) ----------------
+
+RSS_CAT = """<?xml version="1.0"?>
+<rss version="2.0"><channel>
+  <item><title>Post A</title><link>https://x/a</link>
+    <category><![CDATA[Research]]></category></item>
+  <item><title>Post B</title><link>https://x/b</link></item>
+</channel></rss>"""
+
+ATOM_CAT = """<?xml version="1.0"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <entry><title>Post C</title><link href="https://x/c"/>
+    <category term="Alignment"/></entry>
+</feed>"""
+
+
+def test_feed_category_rss_cdata_and_absent():
+    posts = parse_feed(RSS_CAT)
+    assert posts[0].category == "Research" and posts[1].category is None
+
+
+def test_feed_category_atom_term_attribute():
+    assert parse_feed(ATOM_CAT)[0].category == "Alignment"

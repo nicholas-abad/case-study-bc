@@ -15,9 +15,10 @@ Namespaces are stripped by local tag name so a feed's declared prefixes don't ma
 
 from __future__ import annotations
 
+import json
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from frontier_intel.registry.resolution import normalize_person
 
@@ -28,6 +29,7 @@ class BlogPost:
     url: str
     published: str | None  # raw feed date string (unparsed; provenance only)
     authors: tuple[str, ...]  # display-name bylines, in feed order, emails dropped
+    category: str | None = field(default=None)  # feed <category> / JSON-LD articleSection
 
 
 @dataclass(frozen=True)
@@ -114,9 +116,24 @@ def parse_feed(xml_text: str) -> list[BlogPost]:
                 url=_entry_url(el),
                 published=_entry_date(el),
                 authors=tuple(_entry_authors(el)),
+                category=_entry_category(el),
             )
         )
     return posts
+
+
+def _entry_category(entry: ET.Element) -> str | None:
+    """First category of an item/entry: RSS carries it as text (often CDATA),
+    Atom as a `term` attribute."""
+    for child in entry:
+        if _local(child.tag) != "category":
+            continue
+        if child.text and child.text.strip():
+            return child.text.strip()
+        term = child.attrib.get("term")
+        if term:
+            return term.strip()
+    return None
 
 
 # --- HTML path (for labs with no feed, e.g. Anthropic) ---------------------
@@ -156,6 +173,74 @@ def _is_byline(inner: str) -> list[str] | None:
     if not parts or not all(_PERSON_RE.match(p) and len(p.split()) >= 2 for p in parts):
         return None
     return parts
+
+
+# Unquoted-attr tolerant on purpose: DeepMind serves `<script type=application/ld+json>`
+# (no quotes) — a quoted-attribute regex silently yields nothing (smoke-test finding).
+_LDJSON_RE = re.compile(
+    r"<script[^>]*type=[\"']?application/ld\+json[\"']?[^>]*>(.*?)</script>",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+def extract_jsonld_meta(post_html: str) -> tuple[list[str], str | None]:
+    """(named Person authors, articleSection) from a post page's JSON-LD blocks.
+    Organization/empty authors are correctly skipped (a team post has no person
+    byline). ([], None) when absent — the caller falls back to visible-byline
+    heuristics."""
+    authors: list[str] = []
+    section: str | None = None
+    for m in _LDJSON_RE.finditer(post_html):
+        try:
+            data = json.loads(m.group(1))
+        except json.JSONDecodeError:
+            continue
+        for d in data if isinstance(data, list) else [data]:
+            if not isinstance(d, dict) or d.get("@type") not in (
+                "BlogPosting",
+                "Article",
+                "NewsArticle",
+            ):
+                continue
+            raw = d.get("author") or []
+            for a in raw if isinstance(raw, list) else [raw]:
+                if isinstance(a, dict) and a.get("@type") == "Person":
+                    name = (a.get("name") or "").strip()
+                    if name and name not in authors:
+                        authors.append(name)
+            section = d.get("articleSection") or section
+    return authors, section
+
+
+# Meta's convention (smoke-verified): <i>Written by:</i><br/><i>Name, Name, …</i> —
+# the names live in the NEXT italic span, not adjacent text.
+_WRITTEN_BY_RE = re.compile(r"Written by:?", re.IGNORECASE)
+# Org-shaped strings pass the person regex ("Meta Superintelligence Labs" is three
+# capitalised tokens) — reject any part carrying an org word.
+_ORG_TOKENS = frozenset({"team", "teams", "labs", "lab", "ai", "inc", "research", "group"})
+
+
+def _org_shaped(part: str) -> bool:
+    return any(tok in _ORG_TOKENS for tok in part.lower().split())
+
+
+def extract_written_by(post_html: str) -> list[str]:
+    """Names from a free-text 'Written by:' byline block. [] when absent or when
+    the span is org-level ("Meta Superintelligence Labs") rather than person names."""
+    m = _WRITTEN_BY_RE.search(post_html)
+    if not m:
+        return []
+    tail = post_html[m.start() : m.start() + 600]
+    for span in re.findall(r"<(?:i|em)>([^<]{4,200})</(?:i|em)>", tail):
+        parts = [p.strip() for p in re.split(r",|\s+and\s+", span) if p.strip()]
+        names = [
+            p for p in parts if _PERSON_RE.match(p) and len(p.split()) >= 2 and not _org_shaped(p)
+        ]
+        # accept only a span that is (almost) all names — skips the "Written by:"
+        # label span itself and org-level lines
+        if names and len(names) >= len(parts) - 1:
+            return names
+    return []
 
 
 def extract_bylines(post_html: str) -> list[str]:

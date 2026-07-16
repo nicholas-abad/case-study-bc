@@ -1,58 +1,127 @@
-"""blog.pipeline: the HTML byline path persists people (offline — fake client)."""
+"""blog.pipeline: feed + HTML modes persist into blog_posts/blog_post_authors,
+idempotently, with the category rollup on top (offline — fake client)."""
 
 from __future__ import annotations
 
-from frontier_intel.ingestion.blog.pipeline import ingest
+from frontier_intel.ingestion.blog.pipeline import category_counts, ingest
 from frontier_intel.storage import connect
 
 BASE = "https://www.anthropic.com"
 
+HTML_SOURCE = {
+    "publisher": "anthropic",
+    "lab_key": "anthropic",
+    "mode": "html",
+    "base": BASE,
+    "index": f"{BASE}/research",
+    "prefix": "/research/",
+}
+FEED_SOURCE = {
+    "publisher": "openai",
+    "lab_key": "openai",
+    "mode": "feed",
+    "feed": "https://openai.com/news/rss.xml",
+}
+
+FEED_XML = """<?xml version="1.0"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel>
+  <item><title>Post One</title><link>https://openai.com/index/one</link>
+    <pubDate>Tue, 01 Jul 2026 00:00:00 GMT</pubDate>
+    <category><![CDATA[Research]]></category></item>
+  <item><title>Post Two</title><link>https://openai.com/index/two</link>
+    <category><![CDATA[Research]]></category></item>
+  <item><title>Post Three</title><link>https://openai.com/index/three</link>
+    <category><![CDATA[Safety]]></category><dc:creator>Jan Doe</dc:creator></item>
+</channel></rss>"""
+
 
 class FakeClient:
-    """Stands in for BlogClient: canned index + post HTML, no network."""
-
-    def __init__(self, index: str, posts: dict[str, str]):
+    def __init__(self, index: str = "", posts: dict | None = None, feed: str | None = None):
         self.index = index
-        self.posts = posts
+        self.posts = posts or {}
+        self.feed = feed
 
-    def fetch_page(self, url: str) -> str | None:
+    def fetch_page(self, url: str, headers=None) -> str | None:
         if url == f"{BASE}/research":
             return self.index
-        return self.posts.get(url)
+        return self.posts.get(url.rstrip("/")) or self.posts.get(url)
 
-    def fetch_feed(self, url: str) -> str | None:  # unused on the HTML path
-        return None
+    def fetch_feed(self, url: str) -> str | None:
+        return self.feed
 
 
-def test_html_path_registers_bylined_people(tmp_path):
-    conn = connect(tmp_path / "t.sqlite")
+def _html_client() -> FakeClient:
     index = '<a href="/research/p1">a</a><a href="/research/p2">b</a>'
     posts = {
-        f"{BASE}/research/p1": "<p><em>Chris Olah, Nelson Elhage</em></p>",
-        f"{BASE}/research/p2": "<p>We measured <em>value axes</em>.</p>",  # no byline
+        f"{BASE}/research/p1": (
+            "<title>Post P1 | Anthropic</title><p><em>Chris Olah, Nelson Elhage</em></p>"
+        ),
+        f"{BASE}/research/p2": "<title>Post P2</title><p>We measured <em>value axes</em>.</p>",
     }
-    labs = [{"key": "anthropic", "channels": {"blog": f"{BASE}/research"}}]
+    return FakeClient(index=index, posts=posts)
 
-    res = ingest(conn, client=FakeClient(index, posts), labs=labs)
 
-    assert res.source == "blog" and res.errors == 0
-    assert res.items_seen == 2 and res.items_new == 2  # Olah + Elhage; p2 yields none
-    people = conn.execute("SELECT COUNT(*) c FROM entities WHERE kind='person'").fetchone()["c"]
+def test_html_mode_persists_posts_and_linked_bylines(tmp_path):
+    conn = connect(tmp_path / "t.sqlite")
+    res = ingest(conn, client=_html_client(), sources=[HTML_SOURCE])
+    assert res.errors == 0 and res.items_seen == 2 and res.items_new == 2
+
+    posts = conn.execute("SELECT * FROM blog_posts ORDER BY url").fetchall()
+    assert [p["publisher"] for p in posts] == ["anthropic", "anthropic"]
+    assert posts[0]["title"] == "Post P1"  # og/title captured, ' | ' suffix stripped
+
+    authors = conn.execute(
+        "SELECT name, byline_source, entity_id FROM blog_post_authors ORDER BY position"
+    ).fetchall()
+    assert [a["name"] for a in authors] == ["Chris Olah", "Nelson Elhage"]
+    assert all(a["byline_source"] == "em" for a in authors)
+    assert all(a["entity_id"] is not None for a in authors)  # linked into the register
     proms = conn.execute(
         "SELECT COUNT(*) c FROM entity_promotions WHERE reason='blog_author'"
     ).fetchone()["c"]
-    assert people == 2 and proms == 2
+    assert proms == 2
+
+
+def test_feed_mode_persists_categories(tmp_path):
+    conn = connect(tmp_path / "t.sqlite")
+    res = ingest(conn, client=FakeClient(feed=FEED_XML), sources=[FEED_SOURCE])
+    assert res.errors == 0 and res.items_seen == 3
+
+    cats = category_counts(conn, lab_key="openai")
+    assert cats == [("Research", 2), ("Safety", 1)]  # the lab-theme rollup
+    # feed byline landed with its source marker
+    a = conn.execute("SELECT name, byline_source FROM blog_post_authors").fetchone()
+    assert a["name"] == "Jan Doe" and a["byline_source"] == "feed"
 
 
 def test_rerun_is_idempotent(tmp_path):
     conn = connect(tmp_path / "t.sqlite")
-    index = '<a href="/research/p1">a</a>'
-    posts = {f"{BASE}/research/p1": "<p><em>Chris Olah, Nelson Elhage</em></p>"}
-    labs = [{"key": "anthropic", "channels": {"blog": f"{BASE}/research"}}]
-    ingest(conn, client=FakeClient(index, posts), labs=labs)
-    ingest(conn, client=FakeClient(index, posts), labs=labs)  # again
-    people = conn.execute("SELECT COUNT(*) c FROM entities WHERE kind='person'").fetchone()["c"]
-    proms = conn.execute(
+    ingest(conn, client=_html_client(), sources=[HTML_SOURCE])
+    res2 = ingest(conn, client=_html_client(), sources=[HTML_SOURCE])
+    assert res2.items_new == 0  # same urls upserted, nothing new
+    n_posts = conn.execute("SELECT COUNT(*) c FROM blog_posts").fetchone()["c"]
+    n_auth = conn.execute("SELECT COUNT(*) c FROM blog_post_authors").fetchone()["c"]
+    n_prom = conn.execute(
         "SELECT COUNT(*) c FROM entity_promotions WHERE reason='blog_author'"
     ).fetchone()["c"]
-    assert people == 2 and proms == 2  # no duplication on re-run
+    assert (n_posts, n_auth, n_prom) == (2, 2, 2)  # no duplication anywhere
+
+
+def test_bad_source_does_not_sink_the_rest(tmp_path):
+    conn = connect(tmp_path / "t.sqlite")
+
+    class ExplodingClient(FakeClient):
+        def fetch_feed(self, url):
+            raise RuntimeError("boom")
+
+    good = _html_client()
+
+    class Both(FakeClient):
+        def fetch_feed(self, url):
+            raise RuntimeError("boom")
+
+        def fetch_page(self, url, headers=None):
+            return good.fetch_page(url, headers)
+
+    res = ingest(conn, client=Both(), sources=[FEED_SOURCE, HTML_SOURCE])
+    assert res.errors == 1 and res.items_seen == 2  # feed exploded, html landed
