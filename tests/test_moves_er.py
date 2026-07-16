@@ -1,0 +1,87 @@
+"""Free move detection (pure) + namesake-safe identity clustering (DB)."""
+
+from __future__ import annotations
+
+from frontier_intel.ingestion.openalex.client import DiscoveredAuthor
+from frontier_intel.registry import accumulator, discover
+from frontier_intel.registry.moves import Move, detect_moves, move_actionability
+from frontier_intel.storage import connect
+
+LAB = {"I_openai": "openai", "I_anthropic": "anthropic", "I_dm": "google_deepmind"}
+
+
+def _aff(inst: str, years: list[int]) -> dict:
+    return {"institution_id": inst, "institution": inst, "years": years}
+
+
+# --- pure move detection ---------------------------------------------------
+
+
+def test_clean_transition_emits_one_move():
+    affs = [_aff("I_openai", [2020, 2021, 2022]), _aff("I_anthropic", [2023, 2024])]
+    mv = detect_moves("Jan Leike", affs, LAB)
+    assert len(mv) == 1
+    assert mv[0].to == "anthropic" and mv[0].detected_at == "2023-01-01"
+
+
+def test_single_lab_no_move():
+    assert detect_moves("X", [_aff("I_openai", [2021, 2022])], LAB) == []
+
+
+def test_enduring_lab_spanning_a_visit_is_not_a_move():
+    # OpenAlex 2018-2024 spans a DeepMind visit 2020-2021 → OpenAI is both the
+    # earliest and the most-recent lab, so it's a stay, not a move.
+    affs = [_aff("I_openai", [2018, 2024]), _aff("I_dm", [2020, 2021])]
+    assert detect_moves("X", affs, LAB) == []
+
+
+def test_concurrent_dual_affiliation_is_not_a_move():
+    # both affiliations still current (equal latest year) → standing dual affiliation,
+    # not a move — the destination must end STRICTLY later to count.
+    affs = [_aff("I_openai", [2018, 2024]), _aff("I_dm", [2020, 2024])]
+    assert detect_moves("X", affs, LAB) == []
+
+
+def test_unknown_institutions_ignored():
+    # only one KNOWN lab → not a detectable move (founder-exit ceiling in miniature)
+    affs = [_aff("I_unknown_startup", [2024]), _aff("I_openai", [2021, 2022])]
+    assert detect_moves("X", affs, LAB) == []
+
+
+def test_move_actionability_maps_to_target_lab_tickers():
+    labs = {"openai": {"key": "openai", "name": "OpenAI", "public_proxies": [{"ticker": "MSFT"}]}}
+    tickers, note = move_actionability(Move("Ilya", "openai", "2024-01-01"), labs)
+    assert tickers == ["MSFT"] and "Ilya" in note and "OpenAI" in note
+
+
+# --- namesake-safe identity clustering (DB) --------------------------------
+
+
+def test_identity_clusters_keep_namesakes_split_and_link_unambiguous_handles(tmp_path):
+    c = connect(tmp_path / "t.sqlite")
+    now = "2026-07-16T00:00:00Z"
+    discovered = {
+        "lab": [
+            DiscoveredAuthor("A_ww1", "Wei Wang", 3, 0),  # two distinct real people,
+            DiscoveredAuthor("A_ww2", "Wei Wang", 2, 0),  # same name, different ids
+            DiscoveredAuthor("A_ak", "Andrej Karpathy", 5, 0),
+        ]
+    }
+    # a github handle on an UNAMBIGUOUS name (Karpathy) and one on an AMBIGUOUS name (Wei Wang)
+    def _gh(name: str, handle: str) -> None:
+        eid = accumulator.get_or_create_entity(c, kind="person", name=name, origin="x", now=now)
+        accumulator.add_identity(
+            c, eid, namespace="github", value=handle, tier="confirmed", evidence_url=None, now=now
+        )
+
+    _gh("Andrej Karpathy", "karpathy")
+    _gh("Wei Wang", "weiwang")
+    c.commit()
+
+    _names, idents = discover.build_identity_clusters(discovered, c)
+    oa = {i[1]: i[2] for i in idents if i[0] == "openalex"}
+    gh = {i[1]: i[2] for i in idents if i[0] == "github"}
+
+    assert oa["A_ww1"] != oa["A_ww2"]  # namesakes are NOT merged (precision)
+    assert gh.get("karpathy") == oa["A_ak"]  # unambiguous handle → right cluster
+    assert "weiwang" not in gh  # ambiguous name (2 ids) → handle left unattached, never an FP

@@ -14,10 +14,10 @@ from datetime import UTC, datetime
 # repo root on path so the top-level `eval` package imports alongside frontier_intel
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from eval.register_harness import RegisterView, load_gold, run  # noqa: E402
+from eval.register_harness import DetectedMove, RegisterView, load_gold, run  # noqa: E402
 
 from frontier_intel.ingestion.openalex.client import OpenAlexClient  # noqa: E402
-from frontier_intel.registry import discover, scoring  # noqa: E402
+from frontier_intel.registry import discover, moves, scoring  # noqa: E402
 from frontier_intel.registry.resolution import normalize_person  # noqa: E402
 from frontier_intel.storage import connect  # noqa: E402
 
@@ -26,6 +26,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-works", type=int, default=100)
     ap.add_argument("--since", default="2024-06-01")
+    ap.add_argument("--top-moves", type=int, default=150, help="affiliations for top-N ranked")
     args = ap.parse_args()
 
     gold = load_gold("eval/labels/register_gold.yaml")
@@ -63,9 +64,20 @@ def main() -> None:
     n_sig = discover.persist_contributor_signals(conn, signals, now)
     print(f"\ncontributor_signals: {n_sig} people")
 
-    names, identities = discover.register_inputs(discovered)
+    # rank once — drives both the move-focus set and the scoring validation below
+    scored = scoring.rank(discover.load_contributor_signals(conn))
+    top_names = [z.name for z in scored[: args.top_moves]]
+
+    # ER: identity clusters (OpenAlex-id keyed → namesake-safe) + github/x handles
+    names, identities = discover.build_identity_clusters(discovered, conn)
     names = names + report_names  # institution + report discovery merged
-    view = RegisterView.build(names=names, identities=identities)
+
+    # MOVES (free): OpenAlex affiliation transitions for the top-N ranked people
+    lab_map = discover.build_lab_institution_map(client, gold)
+    found = discover.collect_affiliation_moves(client, discovered, top_names, lab_map)
+    detected = tuple(DetectedMove(m.person, m.to, m.detected_at) for m in found)
+
+    view = RegisterView.build(names=names, identities=identities, moves=detected)
     print("\nfetching gold roster author lists (ground truth)…")
     rosters = discover.fetch_rosters(client, gold)
     for aid, auth in rosters.items():
@@ -82,8 +94,16 @@ def main() -> None:
             + ", ".join(sorted(report.rediscovery.missed)[:25])
         )
 
-    # scoring: rank contributors + validate lead-vs-layer_below separation on the gold
-    scored = scoring.rank(discover.load_contributor_signals(conn))
+    # detected moves + the persona payoff (target lab's public-proxy tickers)
+    if found:
+        labs_by_key = {lab["key"]: lab for lab in gold["labs"]}
+        print(f"\ndetected moves ({len(found)}) — free affiliation signal:")
+        for m in found:
+            tickers, note = moves.move_actionability(m, labs_by_key)
+            extra = f"  invest: {', '.join(tickers)}" if tickers else ""
+            print(f"  [{m.detected_at[:4]}] {note}{extra}")
+
+    # scoring: validate lead-vs-layer_below separation on the gold (ranked above)
     scores_by_name = {z.name: z.score for z in scored}
     roles = {
         normalize_person(p["name"]): p["role"]
