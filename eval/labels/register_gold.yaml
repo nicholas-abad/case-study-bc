@@ -212,7 +212,7 @@ held_out_people:
       verify: true,
       date_manually_verified: "16 July 2026",
       departed: true,
-      current_org: "Math Inc (co-founder)",
+      current_org: "uncertain (last known: co-founded Math Inc, to Nov 2025)",
       notes: "Google from Dec 2010 to Apr 2023; CoFound of xAI from May 2023 to Feb 2025; MorphLabs from May 2025 to Aug 2025; Cofounder of Math Inc from Sep 2025 to Nov 2025"
     }
   - {
