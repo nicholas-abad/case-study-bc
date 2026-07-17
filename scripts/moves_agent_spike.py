@@ -18,10 +18,13 @@ every turn is a ledger row). Without it: prints the queue/plan + estimate.
 from __future__ import annotations
 
 import argparse
+import logging
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 from frontier_intel.llm import budget  # noqa: E402
 from frontier_intel.moves.agent import run_lead_verification, run_moves_agent  # noqa: E402
@@ -38,11 +41,14 @@ def main() -> None:
     ap.add_argument("--live", action="store_true", help="actually call the API (spends budget)")
     ap.add_argument("--limit", type=int, default=None, help="max leads/people this run")
     ap.add_argument("--person", action="append", help="discover mode: override the probe set")
+    ap.add_argument("--lead-id", action="append", type=int, help="verify mode: specific lead id(s)")
     args = ap.parse_args()
 
     conn = connect()
     if args.mode == "verify":
         queue = load_leads(conn, status="unverified")
+        if args.lead_id:
+            queue = [r for r in queue if r["id"] in set(args.lead_id)]
         if args.limit:
             queue = queue[: args.limit]
         if not args.live:
@@ -50,13 +56,16 @@ def main() -> None:
             for r in queue[:20]:
                 frm = f"{r['from_org']} -> " if r["from_org"] else ""
                 print(f"  [{r['id']:>4}] [{r['source']:10}] {r['person']:26} {frm}{r['to_org']}")
-            print(f"\nestimate ~${0.05 * len(queue):.2f} (~$0.03-0.08/lead, search turns vary); "
-                  f"budget ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f}")
+            print(
+                f"\nestimate ~${0.18 * len(queue):.2f} (~$0.15-0.20/lead, measured live: "
+                "search results bill as input tokens); "
+                f"budget ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f}"
+            )
             return
         from frontier_intel.llm.client import make_live_caller
 
         outcomes = run_lead_verification(
-            conn, make_live_caller(conn), model=MODEL, limit=args.limit
+            conn, make_live_caller(conn), model=MODEL, limit=args.limit, lead_ids=args.lead_id
         )
         print(f"\nverified {len(outcomes)} lead(s):")
         for o in outcomes:
@@ -72,8 +81,10 @@ def main() -> None:
         people = people[: args.limit]
     if not args.live:
         print(f"DRY RUN — discover sweep over {len(people)}: {', '.join(people)}")
-        print(f"estimate ~${0.05 * len(people):.2f}; "
-              f"budget ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f}")
+        print(
+            f"estimate ~${0.05 * len(people):.2f}; "
+            f"budget ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f}"
+        )
         return
     from frontier_intel.llm.client import make_live_caller
 
@@ -83,8 +94,10 @@ def main() -> None:
         if v.move:
             line += f"\n      -> {v.move.to}  [{v.move.date}]  {v.move.source_url}"
         print(line)
-    print(f"cited moves staged+confirmed: {len(result.moves)} | "
-          f"budget ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f}")
+    print(
+        f"cited moves staged+confirmed: {len(result.moves)} | "
+        f"budget ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f}"
+    )
 
 
 if __name__ == "__main__":

@@ -266,7 +266,7 @@ def run_moves_agent(
             ):
                 set_status(conn, lead_id, "confirmed", evidence_url=v.move.source_url)
             else:
-                logger.info(
+                logger.warning(
                     "moves %s: cited move staged UNVERIFIED (corroboration failed "
                     "or lead already terminal)",
                     v.move.person,
@@ -476,6 +476,7 @@ def run_lead_verification(
     limit: int | None = None,
     max_turns: int = MAX_TURNS,
     fetch_page=None,
+    lead_ids: list[int] | None = None,
 ) -> list[LeadOutcome]:
     """VERIFICATION mode: work the move_leads queue. confirmed -> status
     'confirmed' (+ deciding URL/date attached); refuted -> 'rejected';
@@ -487,6 +488,9 @@ def run_lead_verification(
     (evidence-against), by design."""
     fetch_page = fetch_page or _default_fetch
     queue = load_leads(conn, status="unverified")
+    if lead_ids is not None:
+        wanted = set(lead_ids)
+        queue = [lead for lead in queue if lead["id"] in wanted]
     if limit is not None:
         queue = queue[:limit]
     outcomes: list[LeadOutcome] = []
