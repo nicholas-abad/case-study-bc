@@ -18,6 +18,7 @@ from eval.register_harness import DetectedMove, RegisterView, load_gold, run  # 
 
 from frontier_intel.ingestion.arxiv.client import ArxivClient  # noqa: E402
 from frontier_intel.ingestion.openalex.client import OpenAlexClient  # noqa: E402
+from frontier_intel.ingestion.wayback import pipeline as wayback  # noqa: E402
 from frontier_intel.registry import discover, moves, scoring  # noqa: E402
 from frontier_intel.registry.leads import confirmed_moves  # noqa: E402
 from frontier_intel.registry.resolution import normalize_person  # noqa: E402
@@ -72,13 +73,20 @@ def main() -> None:
     n_sig = discover.persist_contributor_signals(conn, signals, now)
     print(f"\ncontributor_signals: {n_sig} people")
 
+    # xAI is invisible to OpenAlex/reports — recover its founding roster from the
+    # archived x.ai/about page (Wayback). Persists xAI members directly; names flow
+    # into the view below so rediscovery credits them (Szegedy, Jimmy Ba).
+    wb = wayback.ingest(conn)
+    xai_names = wayback.xai_member_names(conn)
+    print(f"wayback xAI roster: {wb.items_new} founders (register was 0)")
+
     # rank once — drives both the move-focus set and the scoring validation below
     scored = scoring.rank(discover.load_contributor_signals(conn))
     top_names = [z.name for z in scored[: args.top_moves]]
 
     # ER: identity clusters (OpenAlex-id keyed → namesake-safe) + github/x handles
     names, identities = discover.build_identity_clusters(discovered, conn)
-    names = names + report_names  # institution + report discovery merged
+    names = names + report_names + xai_names  # institution + report + xAI-roster discovery
 
     # MOVES: free OpenAlex affiliation transitions for the top-N ranked people,
     # MERGED with CONFIRMED leads from the staging table (the agent + human
