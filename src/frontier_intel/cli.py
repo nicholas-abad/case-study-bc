@@ -46,7 +46,9 @@ DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 
 @app.command()
 def ingest(
-    source: str = typer.Argument(help="Source to ingest: hn | hf-papers | github | blog"),
+    source: str = typer.Argument(
+        help="Source to ingest: hn | hf-papers | github | blog | conference"
+    ),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
     ),
@@ -58,14 +60,19 @@ def ingest(
 
     Day semantics are UTC throughout (pipelines define days as UTC windows).
     """
-    if source == "blog":
-        # current-state snapshot, not a day stream — one pull, no day loop;
-        # the pipeline closes its own client
-        from frontier_intel.ingestion.blog.pipeline import ingest as blog_ingest
+    if source in ("blog", "conference"):
+        # current-state snapshots, not day streams — one pull, no day loop;
+        # each pipeline closes its own client
+        if source == "blog":
+            from frontier_intel.ingestion.blog.pipeline import ingest as snap_ingest
+        else:
+            from frontier_intel.ingestion.conference.pipeline import ingest as snap_ingest
 
         conn = connect()
-        result = blog_ingest(conn)
-        typer.echo(f"blog  seen={result.items_seen} new={result.items_new} errors={result.errors}")
+        result = snap_ingest(conn)
+        typer.echo(
+            f"{source}  seen={result.items_seen} new={result.items_new} errors={result.errors}"
+        )
         typer.echo(f"totals: {counts(conn)}")
         return
     ingest_day, client = _make(source)
