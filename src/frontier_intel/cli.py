@@ -6,9 +6,16 @@ import logging
 from datetime import UTC, date, datetime, timedelta
 
 import typer
+from dotenv import load_dotenv
 
 from frontier_intel.storage import connect
 from frontier_intel.storage.queries import counts
+
+# Load .env at CLI startup so NON-LLM clients see it too. litellm auto-loads .env
+# for LLM keys, but plain os.environ clients (the GitHub token) don't — which
+# silently ran `fi ingest github` in degraded login-only mode (no display names,
+# no ownership). One load here fixes it for every source.
+load_dotenv()
 
 app = typer.Typer(help="Frontier Lab Intelligence", no_args_is_help=True)
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
