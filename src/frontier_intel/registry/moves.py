@@ -10,6 +10,7 @@ best-effort. Pure: the HTTP fetch of affiliations lives in the collector.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 
@@ -21,6 +22,25 @@ class Move:
     # so the harness's "latency" is affiliation-start vs gold move-date (publication
     # lag), not time-to-detect.
     detected_at: str
+
+
+def merge_moves(*groups: Iterable[Move]) -> list[Move]:
+    """Union detected moves across sources (free OpenAlex affiliations + the cited
+    agent), deduped by (normalized person, normalized destination) so the same
+    transition surfacing in two sources counts once. First occurrence wins, so
+    passing the higher-trust source first keeps its date/casing. Distinct moves
+    for one person (e.g. xAI→…→Math Inc) are preserved — the key includes the
+    destination, not just the name. Pure."""
+    seen: set[tuple[str, str]] = set()
+    out: list[Move] = []
+    for group in groups:
+        for m in group:
+            key = (m.person.strip().lower(), str(m.to).strip().lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(m)
+    return out
 
 
 def detect_moves(

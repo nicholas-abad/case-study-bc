@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from frontier_intel.registry.moves import Move
 from frontier_intel.registry.resolution import normalize_person
 
 _STATUSES = ("unverified", "confirmed", "rejected")
@@ -38,8 +39,9 @@ def record_lead(
     when_hint: str | None = None,
     evidence_quote: str | None = None,
     evidence_url: str | None = None,
-) -> None:
-    """Upsert one lead. person is normalized and matched (not minted) to the
+) -> int:
+    """Upsert one lead, returning its row id. person is normalized and matched
+    (not minted) to the
     register. On conflict: refresh evidence + last_seen, but PRESERVE status and
     first_seen — a re-run must never un-confirm a verified lead.
 
@@ -75,6 +77,10 @@ def record_lead(
             now,
         ),
     )
+    return conn.execute(
+        "SELECT id FROM move_leads WHERE source=? AND person=? AND to_org=?",
+        (source, person_n, to_org),
+    ).fetchone()["id"]
 
 
 def load_leads(conn: sqlite3.Connection, *, status: str | None = None) -> list[dict]:
@@ -90,9 +96,39 @@ def load_leads(conn: sqlite3.Connection, *, status: str | None = None) -> list[d
     return [dict(r) for r in rows]
 
 
-def set_status(conn: sqlite3.Connection, lead_id: int, status: str) -> None:
+def set_status(
+    conn: sqlite3.Connection,
+    lead_id: int,
+    status: str,
+    *,
+    evidence_url: str | None = None,
+    when_hint: str | None = None,
+) -> None:
     """The verification action: unverified -> confirmed | rejected. Only a
-    confirmed lead may later feed merge_moves."""
+    confirmed lead may later feed merge_moves. The verifier may attach the
+    deciding evidence (URL + date) alongside the verdict. NB: on a REJECTED
+    lead the attached URL is the CONTRADICTING source (evidence-against) —
+    the column holds whichever evidence DECIDED the status."""
     if status not in _STATUSES:
         raise ValueError(f"status must be one of {_STATUSES}, got {status!r}")
-    conn.execute("UPDATE move_leads SET status=? WHERE id=?", (status, lead_id))
+    conn.execute(
+        """UPDATE move_leads SET status=?,
+             evidence_url=COALESCE(?, evidence_url),
+             when_hint=COALESCE(?, when_hint)
+           WHERE id=?""",
+        (status, evidence_url, when_hint, lead_id),
+    )
+
+
+def confirmed_moves(conn: sqlite3.Connection) -> list[Move]:
+    """The bridge to the eval: CONFIRMED leads as registry Moves, ready for
+    merge_moves alongside the free OpenAlex detections. Only confirmed leads
+    ever cross this line — the whole point of the staging table."""
+    return [
+        Move(
+            person=r["person"],
+            to=r["to_org"],
+            detected_at=(r["when_hint"] or r["first_seen"] or "")[:10],
+        )
+        for r in load_leads(conn, status="confirmed")
+    ]

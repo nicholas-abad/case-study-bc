@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from frontier_intel.ingestion.openalex.client import DiscoveredAuthor
 from frontier_intel.registry import accumulator, discover
-from frontier_intel.registry.moves import Move, detect_moves, move_actionability
+from frontier_intel.registry.moves import Move, detect_moves, merge_moves, move_actionability
 from frontier_intel.storage import connect
 
 LAB = {"I_openai": "openai", "I_anthropic": "anthropic", "I_dm": "google_deepmind"}
@@ -52,6 +52,30 @@ def test_move_actionability_maps_to_target_lab_tickers():
     labs = {"openai": {"key": "openai", "name": "OpenAI", "public_proxies": [{"ticker": "MSFT"}]}}
     tickers, note = move_actionability(Move("Ilya", "openai", "2024-01-01"), labs)
     assert tickers == ["MSFT"] and "Ilya" in note and "OpenAI" in note
+
+
+# --- merge_moves (pure union across free + agent sources) ------------------
+
+
+def test_merge_dedupes_same_person_same_destination():
+    free = [Move("Chris Olah", "anthropic", "2021-01-01")]
+    agent = [Move("Chris Olah", "Anthropic", "2021-03")]  # same move, different casing
+    merged = merge_moves(free, agent)
+    assert len(merged) == 1
+    assert merged[0].detected_at == "2021-01-01"  # first source (free) wins
+
+
+def test_merge_keeps_distinct_moves_for_one_person():
+    # a two-hop career (xAI -> Math Inc) must NOT collapse to one row
+    agent = [Move("Szegedy", "xai", "2023-05"), Move("Szegedy", "Math Inc", "2025-09")]
+    assert len(merge_moves(agent)) == 2
+
+
+def test_merge_unions_disjoint_sources():
+    free = [Move("A", "anthropic", "2024-01-01")]
+    agent = [Move("B", "SSI", "2024-06")]
+    merged = merge_moves(free, agent)
+    assert {m.person for m in merged} == {"A", "B"}
 
 
 # --- namesake-safe identity clustering (DB) --------------------------------
