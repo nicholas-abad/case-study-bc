@@ -58,7 +58,11 @@ def employments_from_entity(
 ) -> list[Employment]:
     """Lab-mapped employment spans from a Wikidata entity's P108 claims. Employers
     not in employer_to_lab are dropped (never a move to an untracked org)."""
-    claims = (entity.get("entities", {}).get(qid, {}).get("claims", {}) or {}).get("P108", [])
+    # guard each level with `or {}`: a live API can return null-VALUED keys
+    # (e.g. {"entities": {"Q1": null}}), where .get(k, default) returns the null,
+    # not the default — so a plain chain would AttributeError on the next .get.
+    ent = (entity or {}).get("entities") or {}
+    claims = ((ent.get(qid) or {}).get("claims") or {}).get("P108") or []
     out: list[Employment] = []
     for c in claims:
         try:

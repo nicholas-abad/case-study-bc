@@ -12,8 +12,8 @@ import httpx
 
 from frontier_intel.ingestion.throttle import Throttle
 
-CDX = "http://web.archive.org/cdx/search/cdx"
-SNAPSHOT = "http://web.archive.org/web/{ts}id_/{url}"
+CDX = "https://web.archive.org/cdx/search/cdx"
+SNAPSHOT = "https://web.archive.org/web/{ts}id_/{url}"
 USER_AGENT = "frontier-intel/0.1 (register discovery; polite; contact via repo)"
 
 

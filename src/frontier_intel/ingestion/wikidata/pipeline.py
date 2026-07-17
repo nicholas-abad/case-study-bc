@@ -14,9 +14,12 @@ YIELD (smoke-measured 2026-07-17): PRECISION-first, LOW-recall on the closed
 because real Wikidata entries (a) name PARENT companies (Google Q95, Tesla) we
 deliberately DON'T map — mapping the parent would falsely attribute every
 Googler; (b) are incomplete (Jan Leike's entry omits Anthropic); (c) involve
-untracked orgs (SSI). The upside: ZERO false moves, and when an entry IS clean
-(e.g. dated OpenAI->Anthropic as specific items) the lead lands precisely dated —
-which news/conference sources can't match. A supplementary marquee source, not a
+untracked orgs (SSI). The upside: NEAR-zero false moves, and when an entry IS
+clean (e.g. dated OpenAI->Anthropic as specific items) the lead lands precisely
+dated — which news/conference sources can't match. (One false-move path: qid_for
+takes the first search hit undisambiguated, so a common-name collision could
+attach another person's history — low-probability, surfaces as an unverified lead
+the agent rejects.) A supplementary marquee source, not a
 volume driver; that trade is the point.
 """
 
@@ -58,15 +61,19 @@ def ingest(
     register = names if names is not None else _register_names(conn)
     people = register[:limit] if limit else register
 
-    seen = new = errors = 0
+    seen = new = errors = no_entry = 0
     try:
         for person in people:
             qid = client.qid_for(person)
             if qid is None:
-                errors += 1  # search failed (vs simply no entry) — count as an error
+                # No Wikidata entry is the COMMON, expected case (most register
+                # people have none) — a skip, NOT an error. (A transport failure
+                # here is indistinguishable at the client and folds into this skip;
+                # genuine errors are counted at the entity-fetch step below.)
+                no_entry += 1
                 continue
             entity = client.entity(qid)
-            if entity is None:
+            if entity is None:  # had a QID but the entity fetch failed — a real error
                 errors += 1
                 continue
             seen += 1
@@ -87,5 +94,8 @@ def ingest(
     finally:
         if own:
             client.close()
-    logger.info("wikidata: %d people with entries, %d dated move leads", seen, new)
+    logger.info(
+        "wikidata: %d with entries, %d no-entry (skipped), %d dated move leads",
+        seen, no_entry, new,
+    )
     return IngestResult(source=SOURCE, items_seen=seen, items_new=new, errors=errors)

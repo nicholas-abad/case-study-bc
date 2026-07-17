@@ -98,3 +98,20 @@ def test_origin_only_mention_is_not_a_destination_lead():
     # "After leaving OpenAI …" — OpenAI is purely the origin; no destination lead.
     items = [NewsItem("Mira Murati drops a model after leaving OpenAI", "http://x", None, None)]
     assert detect_leads(items, ["Mira Murati"]) == []
+
+
+def test_one_comma_headline_not_reordered():
+    # regression: _fold must NOT surname-swap (normalize_person does) — a one-comma
+    # headline was reordered, flipping the destination. Truth here is Anthropic.
+    items = [NewsItem("At OpenAI, Jane Roe departs for Anthropic", "http://x", None, None)]
+    leads = detect_leads(items, ["Jane Roe"])
+    assert leads and leads[0].to_org == "anthropic"
+
+
+def test_cue_matching_is_word_bounded():
+    # "format"/"chat" end in "at" but must NOT count as the "at" destination cue.
+    # Here OpenAI has no real cue and Anthropic follows "joins" -> Anthropic wins.
+    items = [NewsItem("New chat format from OpenAI as Jane Roe joins Anthropic",
+                      "http://x", None, None)]
+    leads = detect_leads(items, ["Jane Roe"])
+    assert leads and leads[0].to_org == "anthropic"

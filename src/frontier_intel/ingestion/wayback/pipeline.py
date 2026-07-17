@@ -24,7 +24,7 @@ from datetime import UTC, datetime
 from frontier_intel.ingestion.base import IngestResult
 from frontier_intel.ingestion.wayback.client import WaybackClient
 from frontier_intel.ingestion.wayback.parse import parse_team_members
-from frontier_intel.registry import accumulator, discover, scoring
+from frontier_intel.registry import accumulator, scoring
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,7 @@ def ingest(
 
         members = parse_team_members(html)
         seen = len(members)
-        evidence = f"http://web.archive.org/web/{ts}/{original}"
+        evidence = f"https://web.archive.org/web/{ts}/{original}"
         weight = scoring.report_size_weight(len(members)) if members else 0.0
         for m in members:
             eid = accumulator.get_or_create_entity(
@@ -74,21 +74,22 @@ def ingest(
                     conn, eid, namespace="x", value=m.x_handle.lower(),
                     tier="strong", evidence_url=evidence, now=now,
                 )
-            # register membership as a report-like signal under xai
-            discover.persist_contributor_signals(
-                conn,
-                {m.name.lower(): discover.SignalRecord(
-                    name=m.name, lab_key=LAB_KEY, n_reports=1,
-                    report_credit=weight, sources={"wayback"},
-                )},
-                now,
+            # Register xAI membership as a minimal signal row — but INSERT OR IGNORE,
+            # NOT persist_contributor_signals (which overwrites): a founder already
+            # scored via OpenAlex/reports (e.g. Szegedy) keeps their RICHER discovery
+            # signal; only a wayback-ONLY founder gets this minimal xai row.
+            conn.execute(
+                """INSERT OR IGNORE INTO contributor_signals
+                       (entity_id, lab_key, n_reports, report_credit, sources, updated_at)
+                   VALUES (?, ?, 1, ?, 'wayback', ?)""",
+                (eid, LAB_KEY, round(weight, 4), now),
             )
             new += 1
         conn.commit()
     finally:
         if own:
             client.close()
-    logger.info("wayback: xAI roster — %d founders persisted (snapshot %s)", new, SOURCE)
+    logger.info("wayback: xAI roster — %d founders persisted (snapshot %s)", new, ts)
     return IngestResult(source=SOURCE, items_seen=seen, items_new=new, errors=errors)
 
 

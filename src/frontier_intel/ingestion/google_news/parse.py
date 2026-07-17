@@ -12,6 +12,7 @@ Pure string work; the HTTP fetch lives in client.py.
 from __future__ import annotations
 
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from frontier_intel.registry.resolution import normalize_person
@@ -25,17 +26,19 @@ _CDATA = re.compile(r"<!\[CDATA\[(.*?)\]\]>", re.DOTALL)
 _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 
 # Move-language in a headline (any one is enough to flag the item for scanning).
+# NB cues are matched against the FOLDED title, which collapses hyphens to spaces,
+# so write multi-word forms with spaces ("co founded"), never hyphens.
 _MOVE_CUES = (
     "joins", "joined", "to join", "will join", "joining",
     "leaves", "leaving", "left", "departs", "departing", "exits", "exit",
     "hires", "hired", "poaches", "poached", "recruits", "recruited",
-    "founded", "founding", "co-founded", "co-founds", "launches", "starts",
+    "founded", "founding", "co founded", "co founds", "launches", "starts",
     "moves to", "jumps to", "defects",
 )
 # A lab right AFTER one of these is the DESTINATION ("joins OpenAI", "for OpenAI").
 _DEST_CUES = (
     "to join", "joins", "joined", "will join", "joining", "for", "to", "at",
-    "founds", "founded", "founding", "co-founded", "co-founds", "launches", "starts",
+    "founds", "founded", "founding", "co founded", "co founds", "launches", "starts",
 )
 # A lab right BEFORE one of these is the DESTINATION (the hirer): "Anthropic hires …".
 _HIRE_CUES = ("hires", "hired", "recruits", "recruited", "poaches", "poached")
@@ -75,8 +78,21 @@ def _clean(text: str) -> str:
     return (m.group(1) if m else text).strip()
 
 
-def _flat(text: str) -> str:
-    return " " + _NON_ALNUM.sub(" ", normalize_person(text)).strip() + " "
+def _fold(text: str) -> str:
+    """Title-safe flatten for substring matching: lowercase, accents folded,
+    non-alnum -> space, space-wrapped. Deliberately NOT normalize_person: that
+    surname-swaps on a single comma, which REORDERS a one-comma headline ("At
+    OpenAI, X departs for Anthropic") and flips the order-dependent destination
+    heuristic. Folding must preserve word order."""
+    t = unicodedata.normalize("NFD", text.lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return " " + _NON_ALNUM.sub(" ", t).strip() + " "
+
+
+def _ends_with_cue(before: str, cues: tuple[str, ...]) -> bool:
+    """True if `before` ends with one of `cues` as a WHOLE word (space-bounded),
+    so "at" matches "researcher at" but not "format"/"chat"."""
+    return any(before.endswith(f" {c}") or before == c for c in cues)
 
 
 def parse_feed(xml: str) -> list[NewsItem]:
@@ -114,11 +130,11 @@ def _destination_lab(flat_title: str) -> str | None:
         after = flat_title[idx + len(alias) + 2 :].lstrip()
         first_after = after.split(" ", 1)[0] if after else ""
         score = 0
-        if any(before.endswith(c) for c in _DEST_CUES):  # "joins OpenAI"
+        if _ends_with_cue(before, _DEST_CUES):  # "joins OpenAI"
             score += 3
         if first_after in _HIRE_CUES:  # "Anthropic hires …" — the hirer is the destination
             score += 3
-        if any(before.endswith(c) for c in _ORIGIN_CUES):  # "former OpenAI", "leaving OpenAI"
+        if _ends_with_cue(before, _ORIGIN_CUES):  # "former OpenAI", "leaving OpenAI"
             score -= 3
         # tiebreak: a destination usually trails the origin in a headline
         rank = (score, idx)
@@ -133,18 +149,23 @@ def _destination_lab(flat_title: str) -> str | None:
 def detect_leads(items: list[NewsItem], register_names: list[str]) -> list[NewsLead]:
     """Register-gated move leads: a headline naming a register person, a move cue,
     and a destination lab. One lead per (person, to_org, link)."""
-    norm_names = {normalize_person(n): n for n in register_names}
+    # match on the title-safe fold of BOTH the title and each register name (no
+    # surname swap on either side, so news order "First Last" meets the canonical);
+    # the stored lead.person is still the canonical register key (record_lead
+    # re-normalizes anyway).
+    folded = {name: _fold(name).strip() for name in register_names}
     seen: set[tuple[str, str]] = set()
     out: list[NewsLead] = []
     for it in items:
-        ft = _flat(it.title)
+        ft = _fold(it.title)
         if not any(cue in ft for cue in _MOVE_CUES):
             continue
         to_org = _destination_lab(ft)
         if to_org is None:
             continue
-        for nkey in norm_names:
-            if f" {nkey} " in ft and (nkey, to_org) not in seen:
-                seen.add((nkey, to_org))
-                out.append(NewsLead(nkey, to_org, it.title, it.link, it.published))
+        for name, fname in folded.items():
+            person = normalize_person(name)
+            if fname and f" {fname} " in ft and (person, to_org) not in seen:
+                seen.add((person, to_org))
+                out.append(NewsLead(person, to_org, it.title, it.link, it.published))
     return out
