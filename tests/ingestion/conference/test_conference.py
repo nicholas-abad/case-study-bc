@@ -157,3 +157,87 @@ def test_same_lab_across_years_is_not_a_transition(tmp_path):
     client = FakeClient({SRC_2024["url"]: y2024, SRC_2025["url"]: y2025})
     ingest(conn, client=client, sources=[SRC_2024, SRC_2025])
     assert affiliation_transitions(conn) == []
+
+
+def test_missing_starttime_yields_null_date_not_the_string_none():
+    p = _paper("X", [("A One", "OpenAI")])
+    del p["starttime"]
+    talks = shape_talks(
+        {"results": [p]},
+        conference="icml",
+        year=2025,
+        base_url="https://icml.cc",
+        compiled_patterns=COMPILED,
+    )
+    assert talks[0].date is None  # str(None) must never be stored as "None"
+
+
+def test_same_year_dual_affiliation_is_not_a_transition(tmp_path):
+    # two labs stated in the SAME year = concurrent dual affiliation, not a move
+    conn = connect(tmp_path / "t.sqlite")
+    y2025 = {
+        "results": [
+            _paper("A", [("Dual Person", "Anthropic")], vurl="/virtual/10"),
+            _paper("B", [("Dual Person", "Meta AI")], vurl="/virtual/20"),
+        ]
+    }
+    ingest(conn, client=FakeClient({SRC_2025["url"]: y2025}), sources=[SRC_2025])
+    assert affiliation_transitions(conn) == []
+
+
+def test_non_dict_author_entries_are_skipped_not_fatal():
+    p = _paper("X", [("A One", "OpenAI")])
+    p["authors"].append("corrupt string entry")
+    p["authors"].append(None)
+    talks = shape_talks(
+        {"results": [p]},
+        conference="icml",
+        year=2025,
+        base_url="https://icml.cc",
+        compiled_patterns=COMPILED,
+    )
+    assert [s.name for s in talks[0].speakers] == ["A One"]
+
+
+def test_unknown_eventtype_collapses_to_other():
+    assert session_type_of(None, "Expo Talk Panel") == "other"
+    assert session_type_of(None, None) == "poster"
+
+
+def test_transition_endpoint_is_chronological_within_a_year(tmp_path):
+    # 2024 anthropic -> 2025: iclr(Apr) meta, neurips(Dec) openai. The TO endpoint
+    # must be the calendar-latest (openai), never the lab-alphabetical one (meta).
+    conn = connect(tmp_path / "t.sqlite")
+    srcs = [
+        dict(
+            SRC_2024,
+            conference="neurips",
+            url="https://neurips.cc/2024.json",
+            base_url="https://neurips.cc",
+        ),
+        dict(
+            SRC_2025, conference="iclr", url="https://iclr.cc/2025.json", base_url="https://iclr.cc"
+        ),
+        dict(
+            SRC_2025,
+            conference="neurips",
+            url="https://neurips.cc/2025.json",
+            base_url="https://neurips.cc",
+        ),
+    ]
+    client = FakeClient(
+        {
+            "https://neurips.cc/2024.json": {
+                "results": [_paper("A", [("Cara Move", "Anthropic")], vurl="/v/1")]
+            },
+            "https://iclr.cc/2025.json": {
+                "results": [_paper("B", [("Cara Move", "Meta AI")], vurl="/v/2")]
+            },
+            "https://neurips.cc/2025.json": {
+                "results": [_paper("C", [("Cara Move", "OpenAI")], vurl="/v/3")]
+            },
+        }
+    )
+    ingest(conn, client=client, sources=srcs)
+    trans = affiliation_transitions(conn)
+    assert len(trans) == 1 and trans[0]["to_lab"] == "openai"

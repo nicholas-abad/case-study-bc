@@ -452,7 +452,7 @@ CREATE TABLE IF NOT EXISTS conference_talks (
     conference   TEXT NOT NULL,               -- neurips | icml | iclr
     year         INTEGER NOT NULL,
     title        TEXT NOT NULL,
-    session_type TEXT NOT NULL,               -- oral | spotlight | poster | keynote
+    session_type TEXT NOT NULL,               -- oral | spotlight | poster | keynote | other
     decision     TEXT,                        -- raw decision string (provenance)
     topic        TEXT,
     url          TEXT NOT NULL,               -- virtual-site URL (natural key)

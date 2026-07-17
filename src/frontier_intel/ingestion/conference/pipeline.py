@@ -38,8 +38,11 @@ logger = logging.getLogger(__name__)
 SOURCE = "conference"
 
 # lab_key -> institution word (word-boundary matched; see compile_lab_patterns).
-# 'alibaba' covers Qwen (its institution string at conferences); 'fair' would
-# over-match ("fair comparison") so Meta relies on the word 'meta'.
+# 'alibaba' covers Qwen (its stated institution at conferences) but OVER-ATTRIBUTES:
+# DAMO/Ant/Cloud researchers also state "Alibaba Group", so qwen-tagged rows carry
+# conglomerate noise — acceptable for LEADS, refine with an allow/deny list if the
+# lane graduates beyond leads. 'fair' would over-match ("fair comparison") so Meta
+# relies on the word 'meta'; '\bxai\b' can rarely hit the explainable-AI acronym.
 LAB_INSTITUTION_PATTERNS: dict[str, str] = {
     "anthropic": "anthropic",
     "openai": "openai",
@@ -85,6 +88,7 @@ def _persist_talk(conn: sqlite3.Connection, talk: Talk, now: str) -> tuple[int, 
             date, retrieved_at)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(url) DO UPDATE SET
+             conference=excluded.conference, year=excluded.year,
              title=excluded.title, session_type=excluded.session_type,
              decision=excluded.decision, topic=excluded.topic,
              paper_url=excluded.paper_url,
@@ -137,6 +141,12 @@ def ingest(
             key = f"{cfg['conference']}-{cfg['year']}"
             try:
                 payload = client.fetch_json(cfg["url"])
+                if isinstance(payload, dict):
+                    n_raw = len(payload.get("results", []))
+                elif isinstance(payload, list):
+                    n_raw = len(payload)
+                else:
+                    n_raw = 0
                 talks = (
                     shape_talks(
                         payload,
@@ -148,8 +158,11 @@ def ingest(
                     if payload is not None
                     else []
                 )
+                # floor on what the SOURCE returned (base.py contract), not the
+                # post-filter count — a healthy payload with few lab-relevant
+                # papers is not a broken source (review)
                 per_source = IngestResult(
-                    source=f"conference:{key}", items_seen=len(talks), items_new=0, errors=0
+                    source=f"conference:{key}", items_seen=n_raw, items_new=0, errors=0
                 )
                 if not check_yield_floor(per_source, cfg.get("yield_floor", 1)):
                     errors += 1
@@ -181,31 +194,39 @@ def affiliation_transitions(conn: sqlite3.Connection) -> list[dict]:
            FROM talk_speakers ts JOIN conference_talks ct ON ct.id = ts.talk_id
            WHERE ts.affiliation IS NOT NULL"""
     ).fetchall()
-    # name -> {(year, lab_key, affiliation, conference)}
-    seen: dict[str, set[tuple[int, str, str, str]]] = {}
+    # Chronological ordering: (year, conference-calendar-position, lab). Sorting
+    # must never be lab-alphabetical within a year — that inverts direction for
+    # intra-year histories (review). iclr(Apr) < icml(Jul) < neurips(Dec).
+    conf_order = {"iclr": 0, "icml": 1, "neurips": 2}
+    # name -> {(year, conf_pos, lab_key, affiliation, conference)}
+    seen: dict[str, set[tuple[int, int, str, str, str]]] = {}
     for r in rows:
         lab = lab_of_institution(r["affiliation"], compiled)
         if lab is None:
             continue
         seen.setdefault(normalize_person(r["name"]), set()).add(
-            (r["year"], lab, r["affiliation"], r["conference"])
+            (r["year"], conf_order.get(r["conference"], 9), lab, r["affiliation"], r["conference"])
         )
     out: list[dict] = []
     for name, points in seen.items():
-        labs = {p[1] for p in points}
+        labs = {p[2] for p in points}
         if len(labs) < 2:
             continue
         ordered = sorted(points)
         first, last = ordered[0], ordered[-1]
-        if first[1] == last[1]:
+        # same lab at the ends, or no YEAR separation (two labs inside one year is
+        # a concurrent dual affiliation until proven otherwise — the same
+        # precision-first guard the free OpenAlex detector applies): not a lead.
+        # Cost accepted: a genuine intra-year move is deferred to the cited lane.
+        if first[2] == last[2] or last[0] <= first[0]:
             continue
         out.append(
             {
                 "person": name,
-                "from_lab": first[1],
-                "from_stated": f"{first[2]} ({first[3]} {first[0]})",
-                "to_lab": last[1],
-                "to_stated": f"{last[2]} ({last[3]} {last[0]})",
+                "from_lab": first[2],
+                "from_stated": f"{first[3]} ({first[4]} {first[0]})",
+                "to_lab": last[2],
+                "to_stated": f"{last[3]} ({last[4]} {last[0]})",
             }
         )
     return sorted(out, key=lambda d: d["person"])

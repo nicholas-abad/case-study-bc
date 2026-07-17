@@ -9,9 +9,9 @@ publication-lagged OpenAlex, and it covers labs OpenAlex can't see (13 Anthropic
 26 OpenAI author rows measured on ICML 2025 alone).
 
 Volume control is a RELEVANCE FILTER, not a cap: keep a paper iff (a) any author's
-institution maps to a tracked lab, or (b) it's an oral/spotlight (the prominence
-surface). Everything else is out-of-world academia. No HTTP here — the client
-fetches; this shapes. Pure: stdlib only.
+institution maps to a tracked lab, or (b) it's an oral/spotlight/keynote (the
+prominence surface). Everything else is out-of-world academia. No HTTP here — the
+client fetches; this shapes. Pure: stdlib only.
 """
 
 from __future__ import annotations
@@ -58,14 +58,16 @@ def lab_of_institution(institution: str | None, compiled: dict[str, re.Pattern])
 
 def session_type_of(decision: str | None, eventtype: str | None) -> str:
     """Spotlights live in `decision` ("Accept (spotlight poster)") while their
-    eventtype stays Poster — decision outranks eventtype."""
+    eventtype stays Poster — decision outranks eventtype. Unknown eventtypes
+    ("Expo Talk Panel", "Tutorial") collapse to 'other' so the stored values stay
+    within the schema's documented enum (oral|spotlight|poster|keynote|other)."""
     d = (decision or "").lower()
     if "oral" in d:
         return "oral"
     if "spotlight" in d:
         return "spotlight"
     e = (eventtype or "").lower()
-    return e if e in ("oral", "poster", "keynote") else (e or "poster")
+    return e if e in ("oral", "poster", "keynote") else ("poster" if not e else "other")
 
 
 def shape_talks(
@@ -84,7 +86,8 @@ def shape_talks(
         if not isinstance(p, dict) or not p.get("name"):
             continue
         stype = session_type_of(p.get("decision"), p.get("eventtype"))
-        authors = p.get("authors") or []
+        # a malformed (non-dict) author entry must not sink the venue-year (review)
+        authors = [a for a in (p.get("authors") or []) if isinstance(a, dict)]
         lab_hit = any(lab_of_institution(a.get("institution"), compiled_patterns) for a in authors)
         if not lab_hit and stype not in ("oral", "spotlight", "keynote"):
             continue
@@ -102,7 +105,8 @@ def shape_talks(
                 topic=p.get("topic") or None,
                 url=url,
                 paper_url=p.get("paper_url") or None,
-                date=(str(p.get("starttime")) or "")[:10] or None,
+                # str(None) is "None", not falsy — coalesce BEFORE stringifying
+                date=str(p.get("starttime") or "")[:10] or None,
                 speakers=tuple(
                     Speaker(
                         name=str(a.get("fullname", "")).strip(),
