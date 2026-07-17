@@ -223,9 +223,223 @@ def run_moves_agent(
     people: list[str],
     model: str,
     max_turns: int = MAX_TURNS,
+    conn=None,
 ) -> MovesAgentResult:
-    """Run the bounded cited loop once per person. Sequential (the budget gate is
-    not concurrency-safe) and ordered, so a mid-sweep budget stop leaves a clean
-    prefix of verdicts."""
-    verdicts = [_run_one(caller, p, model, max_turns) for p in people]
+    """DISCOVERY mode: the bounded cited loop once per person. Sequential (the
+    budget gate is not concurrency-safe) and ordered, so a mid-sweep budget stop
+    leaves a clean prefix of verdicts. With `conn`, each cited move is also
+    staged in move_leads AND marked confirmed — an agent-discovered move is born
+    verified (it exists only because a web search just cited it)."""
+    verdicts = []
+    for p in people:
+        v = _run_one(caller, p, model, max_turns)
+        verdicts.append(v)
+        if conn is not None and v.move is not None:
+            from datetime import UTC, datetime
+
+            from frontier_intel.registry.leads import record_lead, set_status
+
+            now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+            lead_id = record_lead(
+                conn,
+                source="agent",
+                person=v.move.person,
+                to_org=v.move.to,
+                from_org=v.move.from_lab,
+                when_hint=v.move.date,
+                evidence_url=v.move.source_url,
+                evidence_quote=v.move.note,
+                now=now,
+            )
+            set_status(conn, lead_id, "confirmed", evidence_url=v.move.source_url)
+            conn.commit()
     return MovesAgentResult(verdicts)
+
+
+# --- VERIFICATION mode: the move_leads queue ---------------------------------
+
+SUBMIT_VERDICT_TOOL_NAME = "submit_verdict"
+
+VERIFY_SYSTEM_PROMPT = """\
+You verify ONE staged claim that a named AI researcher moved to an organization.
+You are given the claim (person, destination, maybe origin/date) and its staged
+evidence. Rules:
+- Use the web_search tool to check the claim against the public record. NEVER
+  decide from memory.
+- verdict 'confirmed' ONLY with a source_url that states the move happened;
+  'refuted' ONLY with a source_url that contradicts it (e.g. the person is
+  clearly still at the origin, or the claim confuses two people);
+- otherwise 'unsupported' — the claim simply stays in the queue. This is a
+  perfectly good answer; do not stretch weak evidence into a verdict.
+- Mind namesakes: the claim may come from a name collision. If the sources you
+  find are about a DIFFERENT person with the same name, that supports 'refuted'
+  (say so in the note) or 'unsupported' if unclear.
+- When done, call submit_verdict EXACTLY ONCE."""
+
+
+@dataclass
+class LeadOutcome:
+    lead_id: int
+    person: str
+    to_org: str
+    verdict: str  # confirmed | rejected | unsupported | error | budget | no_submit
+    source_url: str | None
+    date: str | None
+    turns: int
+    cost_usd: float
+
+
+def _verdict_tool_spec() -> dict:
+    from frontier_intel.moves.schemas import LeadVerdict
+
+    return {
+        "type": "function",
+        "function": {
+            "name": SUBMIT_VERDICT_TOOL_NAME,
+            "description": "Submit the verdict for this ONE claim. Call EXACTLY once. "
+            "confirmed/refuted require a source_url; otherwise use unsupported.",
+            "parameters": sanitize_schema(LeadVerdict.model_json_schema()),
+        },
+    }
+
+
+def verify_tools() -> list[dict]:
+    return [WEB_SEARCH_TOOL, _verdict_tool_spec()]
+
+
+def _verify_one(caller: LLMCaller, lead: dict, model: str, max_turns: int) -> LeadOutcome:
+    from frontier_intel.llm.budget import BudgetExceededError
+    from frontier_intel.moves.schemas import LeadVerdict
+
+    claim = f"{lead['person']} moved to {lead['to_org']}"
+    if lead.get("from_org"):
+        claim += f" (from {lead['from_org']})"
+    staged = lead.get("evidence_quote") or "(no staged quote)"
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": VERIFY_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": f"Claim: {claim}\nStaged evidence ({lead['source']} lane): {staged}\n"
+            "Search the web, then call submit_verdict.",
+        },
+    ]
+    total = 0.0
+    for turn in range(1, max_turns + 1):
+        try:
+            resp, _run_id, cost = caller.complete_turn(
+                task="moves_verify",
+                subject_id=f"lead:{lead['id']}",
+                model=model,
+                messages=messages,
+                tools=verify_tools(),
+            )
+        except BudgetExceededError:
+            return LeadOutcome(
+                lead["id"], lead["person"], lead["to_org"], "budget", None, None, turn - 1, total
+            )
+        total += cost
+        if resp is None:
+            return LeadOutcome(
+                lead["id"], lead["person"], lead["to_org"], "error", None, None, turn, total
+            )
+        message = resp.choices[0].message
+        tool_calls = message.tool_calls or []
+        if not tool_calls:
+            messages.append({"role": "assistant", "content": message.content or ""})
+            messages.append(
+                {
+                    "role": "user",
+                    "content": "Call submit_verdict (unsupported is fine if unsure).",
+                }
+            )
+            continue
+        messages.append(_assistant_msg(message))
+        for tc in tool_calls:
+            if tc.function.name == SUBMIT_VERDICT_TOOL_NAME:
+                try:
+                    v = LeadVerdict.model_validate(json.loads(tc.function.arguments or "{}"))
+                except Exception as exc:
+                    logger.error("moves_verify lead:%s invalid submission: %s", lead["id"], exc)
+                    return LeadOutcome(
+                        lead["id"],
+                        lead["person"],
+                        lead["to_org"],
+                        "error",
+                        None,
+                        None,
+                        turn,
+                        total,
+                    )
+                url = (v.source_url or "").strip()
+                cited = url.lower().startswith(("http://", "https://"))
+                # cite-or-drop for VERDICTS: an uncited confirm/refute is only
+                # ever 'unsupported' — the lead stays in the queue
+                if v.verdict in ("confirmed", "refuted") and not cited:
+                    return LeadOutcome(
+                        lead["id"],
+                        lead["person"],
+                        lead["to_org"],
+                        "unsupported",
+                        None,
+                        None,
+                        turn,
+                        total,
+                    )
+                mapped = {"confirmed": "confirmed", "refuted": "rejected"}.get(
+                    v.verdict, "unsupported"
+                )
+                return LeadOutcome(
+                    lead["id"],
+                    lead["person"],
+                    lead["to_org"],
+                    mapped,
+                    url if cited else None,
+                    v.date,
+                    turn,
+                    total,
+                )
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tc.id,
+                    "content": json.dumps({"error": f"unknown tool {tc.function.name}"}),
+                }
+            )
+    return LeadOutcome(
+        lead["id"], lead["person"], lead["to_org"], "no_submit", None, None, max_turns, total
+    )
+
+
+def run_lead_verification(
+    conn,
+    caller: LLMCaller,
+    *,
+    model: str,
+    limit: int | None = None,
+    max_turns: int = MAX_TURNS,
+) -> list[LeadOutcome]:
+    """VERIFICATION mode: work the move_leads queue. confirmed -> status
+    'confirmed' (+ deciding URL/date attached); refuted -> 'rejected';
+    unsupported/error -> the lead stays unverified. Status is flipped and
+    committed per lead, so a budget stop preserves every paid verdict."""
+    from frontier_intel.registry.leads import load_leads, set_status
+
+    queue = load_leads(conn, status="unverified")
+    if limit is not None:
+        queue = queue[:limit]
+    outcomes: list[LeadOutcome] = []
+    for lead in queue:
+        outcome = _verify_one(caller, lead, model, max_turns)
+        outcomes.append(outcome)
+        if outcome.verdict in ("confirmed", "rejected"):
+            set_status(
+                conn,
+                outcome.lead_id,
+                outcome.verdict,
+                evidence_url=outcome.source_url,
+                when_hint=outcome.date,
+            )
+            conn.commit()
+        if outcome.verdict == "budget":
+            break
+    return outcomes

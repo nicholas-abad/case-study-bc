@@ -40,3 +40,24 @@ class AgentMove(BaseModel):
         default="low", description="Confidence in the move claim."
     )
     note: str | None = Field(default=None, description="One-line summary of the evidence.")
+
+
+class LeadVerdict(BaseModel):
+    """Verification of ONE staged move lead ("person -> org"), submitted via the
+    terminal tool. `confirmed` and `refuted` both REQUIRE a source_url (enforced
+    at resolution — cite-or-drop); `unsupported` means the search found nothing
+    either way and the lead stays in the queue."""
+
+    verdict: Literal["confirmed", "refuted", "unsupported"] = Field(
+        description="confirmed = a source states the move happened; refuted = a source "
+        "contradicts it; unsupported = nothing found either way (a fine answer)."
+    )
+    source_url: str | None = Field(
+        default=None,
+        description="URL of the deciding evidence. REQUIRED for confirmed/refuted — "
+        "an uncited verdict is treated as unsupported.",
+    )
+    date: str | None = Field(
+        default=None, description="Approx ISO date of the move if confirmed, e.g. '2025-07'."
+    )
+    note: str | None = Field(default=None, description="One line on what the source says.")
