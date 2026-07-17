@@ -31,6 +31,7 @@ from frontier_intel.ingestion.conference.parse import (
     lab_of_institution,
     shape_talks,
 )
+from frontier_intel.registry.leads import record_lead
 from frontier_intel.registry.resolution import normalize_person
 
 logger = logging.getLogger(__name__)
@@ -175,7 +176,23 @@ def ingest(
             except Exception:  # one bad venue-year must not sink the rest
                 logger.exception("conference: failed to ingest %s", key)
                 errors += 1
+        # affiliation transitions -> move_leads (source='conference', status
+        # 'unverified'): the same person stating different lab-mapped institutions
+        # across venue-years. Leads, not facts — verification flips status.
+        leads = 0
+        for t in affiliation_transitions(conn):
+            record_lead(
+                conn,
+                source="conference",
+                person=t["person"],
+                to_org=t["to_lab"],
+                from_org=t["from_lab"],
+                evidence_quote=f"{t['from_stated']} -> {t['to_stated']}",
+                now=now,
+            )
+            leads += 1
         conn.commit()
+        logger.info("conference: %d affiliation-transition leads recorded", leads)
     finally:
         if own_client:
             client.close()

@@ -510,3 +510,26 @@ CREATE TABLE IF NOT EXISTS episode_people (
     match_source TEXT NOT NULL,               -- title | transcript
     PRIMARY KEY (episode_id, name)
 );
+
+-- Move leads: the staging table unifying "X moved to Y" claims from EVERY lane
+-- (conference affiliation-transitions, podcast transcript quotes, future news/
+-- agent) — deliberately SEPARATE from verified facts. A lead is a claim about the
+-- world (untrusted, esp. from injectable transcript text); only status='confirmed'
+-- leads feed merge_moves -> the harness -> the persona report. The cited
+-- verification lane (moves agent / human) flips status; the quote gate alone is
+-- NOT verification (an adversary controlling a transcript satisfies it).
+CREATE TABLE IF NOT EXISTS move_leads (
+    id             INTEGER PRIMARY KEY,
+    source         TEXT NOT NULL,             -- conference | podcast | news | agent
+    person         TEXT NOT NULL,             -- normalized name
+    entity_id      INTEGER REFERENCES entities (id),  -- linked when in the register
+    from_org       TEXT,
+    to_org         TEXT NOT NULL,
+    when_hint      TEXT,
+    evidence_quote TEXT,
+    evidence_url   TEXT,
+    status         TEXT NOT NULL DEFAULT 'unverified',  -- unverified|confirmed|rejected
+    first_seen     TEXT NOT NULL,
+    last_seen      TEXT NOT NULL,
+    UNIQUE (source, person, to_org)           -- one lead per (lane, person, dest)
+);

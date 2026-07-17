@@ -118,6 +118,13 @@ def test_extract_promotes_role_and_keeps_cited_move(tmp_path, monkeypatch):
     assert row["role"] == "guest" and row["match_source"] == "transcript"
     # cite-or-drop: only the verbatim-quoted move survives
     assert len(report.moves) == 1 and report.moves[0]["to_org"] == "Anthropic"
+    # and it was staged as an unverified move_lead (not a fact)
+    from frontier_intel.registry.leads import load_leads
+
+    leads = load_leads(conn)
+    assert len(leads) == 1
+    assert leads[0]["source"] == "podcast" and leads[0]["status"] == "unverified"
+    assert leads[0]["to_org"] == "Anthropic"
     # transcript stored with provenance
     n = conn.execute(
         "SELECT COUNT(*) c FROM raw_items WHERE source='podcast_transcript'"

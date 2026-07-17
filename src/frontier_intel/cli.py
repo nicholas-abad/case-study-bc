@@ -103,6 +103,24 @@ def ingest(
     typer.echo(f"totals: {stats}")
 
 
+@app.command()
+def leads(
+    status: str = typer.Option("unverified", "--status", help="unverified | confirmed | rejected"),
+    limit: int = typer.Option(40, "--limit"),
+) -> None:
+    """List move leads (the verification queue). Only confirmed leads feed the moves eval."""
+    from frontier_intel.registry.leads import load_leads
+
+    conn = connect()
+    rows = load_leads(conn, status=status if status != "all" else None)[:limit]
+    typer.echo(f"{len(rows)} lead(s) [status={status}]:")
+    for r in rows:
+        frm = f"{r['from_org']} -> " if r["from_org"] else ""
+        typer.echo(f"  [{r['id']:>4}] [{r['source']:10}] {r['person']:26} {frm}{r['to_org']}")
+        if r["evidence_quote"]:
+            typer.echo(f'         "{r["evidence_quote"][:100]}"')
+
+
 @app.command(name="seed-registry")
 def seed_registry() -> None:
     """Load config/seed_registry.yaml into the registry (idempotent)."""

@@ -44,6 +44,7 @@ from frontier_intel.ingestion.podcast.parse import CONTENT_ENCODED, _flatten
 from frontier_intel.ingestion.podcast.pipeline import PODCAST_SOURCES
 from frontier_intel.ingestion.podcast.schemas import PodcastExtraction
 from frontier_intel.ingestion.podcast.windows import build_windows
+from frontier_intel.registry.leads import record_lead
 
 logger = logging.getLogger(__name__)
 
@@ -116,8 +117,17 @@ def jobs(conn: sqlite3.Connection, *, shows: tuple[str, ...] | None = None) -> l
 # --- transcript acquisition (per-show) --------------------------------------
 
 
+_DROP_BLOCKS = re.compile(
+    r"<(script|style|head|nav|footer)\b[^>]*>.*?</\1>", re.IGNORECASE | re.DOTALL
+)
+
+
 def _strip_html(html: str) -> str:
-    return re.sub(r"\s+", " ", _TAG_RE.sub(" ", html))
+    """Drop <script>/<style>/<head>/<nav>/<footer> CONTENT (not just their tags)
+    before stripping the rest — otherwise CSS leaks into the windows as prose
+    ("poppins sans serif ..."; smoke-found on the Ghost/WordPress pages), and we'd
+    pay to send the model page chrome."""
+    return re.sub(r"\s+", " ", _TAG_RE.sub(" ", _DROP_BLOCKS.sub(" ", html)))
 
 
 def _fetch_lex(client: BlogClient, job: EpisodeJob) -> str | None:
@@ -267,6 +277,19 @@ def run_extract(
                     if not flat_quote or not any(flat_quote in w for w in windows):
                         logger.info("podcast_extract %s: uncited move dropped", job.natural_key)
                         continue
+                    if m.person.strip().lower() not in matched:
+                        continue  # a move must be about a title-established person
+                    record_lead(
+                        conn,
+                        source="podcast",
+                        person=m.person,
+                        to_org=m.to_org,
+                        from_org=m.from_org,
+                        when_hint=m.when_hint,
+                        evidence_quote=m.quote.strip(),
+                        evidence_url=job.url,
+                        now=_utcnow(),
+                    )
                     all_moves.append(
                         {
                             "person": m.person.strip().lower(),

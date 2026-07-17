@@ -1,0 +1,91 @@
+"""Move-lead staging: the one writer every lane calls, and the reader the
+verification lane + persona report consume.
+
+A lead is an UNVERIFIED claim ("person -> org", from conference transitions,
+podcast quotes, news, the agent). It is NOT a fact: only status='confirmed'
+leads (flipped by the cited verification lane or a human) may feed merge_moves.
+Dedup is by (source, person, to_org) — the same move surfacing across episodes/
+years strengthens one lead rather than spawning duplicates — and a conflicting
+upsert NEVER resets a status a verifier already set. Impure (DB); the SQL is
+parameterized and the only interpolation is the fixed status literal in set_status.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+
+from frontier_intel.registry.resolution import normalize_person
+
+_STATUSES = ("unverified", "confirmed", "rejected")
+
+
+def _entity_id_for(conn: sqlite3.Connection, person: str) -> int | None:
+    row = conn.execute(
+        "SELECT id FROM entities WHERE kind='person' AND canonical_name=?",
+        (normalize_person(person),),
+    ).fetchone()
+    return row["id"] if row else None
+
+
+def record_lead(
+    conn: sqlite3.Connection,
+    *,
+    source: str,
+    person: str,
+    to_org: str,
+    now: str,
+    from_org: str | None = None,
+    when_hint: str | None = None,
+    evidence_quote: str | None = None,
+    evidence_url: str | None = None,
+) -> None:
+    """Upsert one lead. person is normalized and matched (not minted) to the
+    register. On conflict: refresh evidence + last_seen, but PRESERVE status and
+    first_seen — a re-run must never un-confirm a verified lead."""
+    person_n = normalize_person(person)
+    conn.execute(
+        """INSERT INTO move_leads
+             (source, person, entity_id, from_org, to_org, when_hint,
+              evidence_quote, evidence_url, status, first_seen, last_seen)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'unverified', ?, ?)
+           ON CONFLICT(source, person, to_org) DO UPDATE SET
+             entity_id=COALESCE(excluded.entity_id, move_leads.entity_id),
+             from_org=COALESCE(excluded.from_org, move_leads.from_org),
+             when_hint=COALESCE(excluded.when_hint, move_leads.when_hint),
+             evidence_quote=COALESCE(excluded.evidence_quote, move_leads.evidence_quote),
+             evidence_url=COALESCE(excluded.evidence_url, move_leads.evidence_url),
+             last_seen=excluded.last_seen""",
+        (
+            source,
+            person_n,
+            _entity_id_for(conn, person_n),
+            from_org,
+            to_org,
+            when_hint,
+            evidence_quote,
+            evidence_url,
+            now,
+            now,
+        ),
+    )
+
+
+def load_leads(conn: sqlite3.Connection, *, status: str | None = None) -> list[dict]:
+    """Leads, newest-first. Filter by status (the verification queue = unverified)."""
+    where = "WHERE status=?" if status else ""
+    args: tuple = (status,) if status else ()
+    rows = conn.execute(
+        f"""SELECT id, source, person, entity_id, from_org, to_org, when_hint,
+                   evidence_quote, evidence_url, status, first_seen, last_seen
+            FROM move_leads {where} ORDER BY last_seen DESC, id DESC""",
+        args,
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def set_status(conn: sqlite3.Connection, lead_id: int, status: str) -> None:
+    """The verification action: unverified -> confirmed | rejected. Only a
+    confirmed lead may later feed merge_moves."""
+    if status not in _STATUSES:
+        raise ValueError(f"status must be one of {_STATUSES}, got {status!r}")
+    conn.execute("UPDATE move_leads SET status=? WHERE id=?", (status, lead_id))
