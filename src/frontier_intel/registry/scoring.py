@@ -30,6 +30,7 @@ Deferred (documented, not silently dropped):
 from __future__ import annotations
 
 import bisect
+import functools
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -128,6 +129,25 @@ POSITION_MODELS: dict[str, Callable[[int, int], float]] = {
 # Default model, chosen by the sweep (gold role-separation AUC): the asymmetric U
 # won (0.80 vs 0.68 symmetric, 0.66 flat first/last, 0.30 front-only).
 DEFAULT_POSITION_MODEL = "u_last_heavy"
+
+
+@functools.lru_cache(maxsize=4096)
+def expected_position_credit(n_authors: int) -> float:
+    """Position credit for an authorship whose POSITION is uninformative — an
+    ALPHABETICAL list, where first/last carry no seniority. The expected value of
+    position_weight over an unknown position (mean over all positions), so an
+    alphabetical authorship is treated as "an AVERAGE authorship", not "no
+    authorship" (the prior void-to-zero locked alphabetical-lab authors out of the
+    0.40-weight position signal entirely).
+
+    Naturally small for a giant list (a random author of a 281-name paper has low
+    expected seniority) and larger for a focused one — so it composes with the
+    size intuition. It carries NO within-list discrimination: seniority genuinely
+    isn't recoverable from an alphabetical list; that needs other signals. Model-
+    agnostic (averages whatever POSITION model is active), so it survives a sweep."""
+    if n_authors <= 0:
+        return 0.0
+    return sum(position_weight(pos, n_authors) for pos in range(n_authors)) / n_authors
 
 
 def position_weight(pos: int, n_authors: int) -> float:

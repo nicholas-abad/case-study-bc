@@ -271,7 +271,11 @@ def build_contributor_signals(
             r.report_credit += scoring.report_size_weight(n)
             r.sources.add("lab_report")
             if alpha:
-                r.alphabetical_n += 1  # alphabetical list → position carries no signal
+                # alphabetical → position ≠ seniority, so credit the EXPECTED
+                # (mean) position value rather than voiding to zero (which locked
+                # alphabetical-lab authors out of the position signal entirely).
+                r.alphabetical_n += 1
+                r.position_credit += scoring.expected_position_credit(n)
             else:
                 # U-shaped credit: first AND last authors score high, middle low
                 # (a sole author scores highest — they are both ends).

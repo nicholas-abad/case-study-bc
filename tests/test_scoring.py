@@ -147,3 +147,16 @@ def test_reports_signal_reads_report_credit_not_raw_count():
     weighted = score(ContributorSignals("w", report_credit=3.0))
     assert only_count.breakdown["reports"] == 0.0
     assert weighted.breakdown["reports"] > 0.0
+
+
+def test_expected_position_credit_is_uniform_and_size_decaying():
+    from frontier_intel.registry.scoring import expected_position_credit, position_weight
+
+    # expected == mean of the position model over all positions (model-agnostic)
+    n = 8
+    assert expected_position_credit(n) == sum(position_weight(p, n) for p in range(n)) / n
+    # nonzero (an alphabetical authorship is not worthless)…
+    assert expected_position_credit(281) > 0.0
+    # …but a random author of a mega-list has lower expected seniority than of a focused one
+    assert expected_position_credit(10) > expected_position_credit(281)
+    assert expected_position_credit(0) == 0.0
