@@ -148,6 +148,16 @@ def test_affiliation_transitions_across_years(tmp_path):
     assert t["person"] == "cara move"
     assert t["from_lab"] == "anthropic" and t["to_lab"] == "meta_fair"
     assert "2024" in t["from_stated"] and "2025" in t["to_stated"]
+    # ingest also staged the transition as a conference move_lead
+    from frontier_intel.registry.leads import load_leads
+
+    leads = load_leads(conn, status="unverified")
+    assert any(
+        lead["source"] == "conference"
+        and lead["person"] == "cara move"
+        and lead["to_org"] == "meta_fair"
+        for lead in leads
+    )
 
 
 def test_same_lab_across_years_is_not_a_transition(tmp_path):
