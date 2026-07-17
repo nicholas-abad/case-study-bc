@@ -383,7 +383,95 @@ def verify_tools() -> list[dict]:
     return [WEB_SEARCH_TOOL, _verdict_tool_spec()]
 
 
+# Gemini's search grounding (google_search) historically cannot be mixed with
+# function tools in one request, so the Gemini arm is a SINGLE grounded turn
+# constrained to JSON-in-text, validated client-side against the same LeadVerdict
+# schema. The downstream corroboration gate is provider-agnostic — it does not
+# care which model answered.
+GEMINI_SEARCH_TOOL: dict[str, Any] = {"googleSearch": {}}
+_JSON_FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
+
+
+def _parse_verdict_text(content: str | None):
+    """LeadVerdict from a grounded text reply: fenced JSON, bare JSON, or the
+    first {...} block. None if nothing validates."""
+    from frontier_intel.moves.schemas import LeadVerdict
+
+    if not content:
+        return None
+    candidates = [m.group(1) for m in _JSON_FENCE_RE.finditer(content)]
+    stripped = content.strip()
+    if stripped.startswith("{"):
+        candidates.append(stripped)
+    i, j = content.find("{"), content.rfind("}")
+    if 0 <= i < j:
+        candidates.append(content[i : j + 1])
+    for cand in candidates:
+        try:
+            return LeadVerdict.model_validate_json(cand)
+        except Exception:  # noqa: BLE001 — try the next candidate shape
+            continue
+    return None
+
+
+def _verify_one_grounded(caller: LLMCaller, lead: dict, model: str) -> LeadOutcome:
+    """One grounded turn (Gemini): search grounding + JSON-in-text verdict."""
+    from frontier_intel.llm.budget import BudgetExceededError
+
+    claim = f"{lead['person']} moved to {lead['to_org']}"
+    if lead.get("from_org"):
+        claim += f" (from {lead['from_org']})"
+    staged = lead.get("evidence_quote") or "(no staged quote)"
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": VERIFY_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": (
+                f"Claim: {claim}\nStaged evidence ({lead['source']} lane): {staged}\n\n"
+                "Search the web, then reply with ONLY a JSON object (no prose, no "
+                "markdown fence needed):\n"
+                '{"verdict": "confirmed|refuted|unsupported", '
+                '"source_url": "https://... or null", '
+                '"date": "YYYY-MM or null", "note": "one line"}'
+            ),
+        },
+    ]
+    try:
+        resp, _run_id, cost = caller.complete_turn(
+            task="moves_verify",
+            subject_id=f"lead:{lead['id']}",
+            model=model,
+            messages=messages,
+            tools=[GEMINI_SEARCH_TOOL],
+        )
+    except BudgetExceededError:
+        return LeadOutcome(lead["id"], lead["person"], lead["to_org"], "budget", None, None, 0, 0.0)
+    if resp is None:
+        return LeadOutcome(lead["id"], lead["person"], lead["to_org"], "error", None, None, 1, 0.0)
+    v = _parse_verdict_text(resp.choices[0].message.content)
+    if v is None:
+        logger.warning("moves_verify lead:%s (%s): unparseable grounded reply", lead["id"], model)
+        return LeadOutcome(lead["id"], lead["person"], lead["to_org"], "error", None, None, 1, cost)
+    url = (v.source_url or "").strip()
+    cited = url.lower().startswith(("http://", "https://"))
+    if v.verdict in ("confirmed", "refuted") and not cited:
+        return LeadOutcome(
+            lead["id"], lead["person"], lead["to_org"], "unsupported", None, None, 1, cost
+        )
+    mapped = {"confirmed": "confirmed", "refuted": "rejected"}.get(v.verdict, "unsupported")
+    return LeadOutcome(
+        lead["id"], lead["person"], lead["to_org"], mapped, url if cited else None, v.date, 1, cost
+    )
+
+
 def _verify_one(caller: LLMCaller, lead: dict, model: str, max_turns: int) -> LeadOutcome:
+    # provider dispatch: Anthropic runs the tool-loop; Gemini runs one grounded turn
+    if model.startswith("gemini/"):
+        return _verify_one_grounded(caller, lead, model)
+    return _verify_one_anthropic(caller, lead, model, max_turns)
+
+
+def _verify_one_anthropic(caller: LLMCaller, lead: dict, model: str, max_turns: int) -> LeadOutcome:
     from frontier_intel.llm.budget import BudgetExceededError
     from frontier_intel.moves.schemas import LeadVerdict
 
@@ -495,6 +583,7 @@ def run_lead_verification(
     max_turns: int = MAX_TURNS,
     fetch_page=None,
     lead_ids: list[int] | None = None,
+    apply: bool = True,
 ) -> list[LeadOutcome]:
     """VERIFICATION mode: work the move_leads queue. confirmed -> status
     'confirmed' (+ deciding URL/date attached); refuted -> 'rejected';
@@ -503,7 +592,9 @@ def run_lead_verification(
     an invented URL flips nothing); uncorroborated verdicts downgrade to
     unsupported. Flips commit per lead, so a budget stop preserves every paid
     verdict. NB evidence_url on a REJECTED lead is the CONTRADICTING source
-    (evidence-against), by design."""
+    (evidence-against), by design. apply=False collects verdicts WITHOUT
+    flipping status — the comparison-harness mode (A/B arms must see the same
+    queue state and must not double-flip)."""
     fetch_page = fetch_page or _default_fetch
     queue = load_leads(conn, status="unverified")
     if lead_ids is not None:
@@ -526,7 +617,7 @@ def run_lead_verification(
             outcome.verdict = "unsupported"
             outcome.source_url = None
         outcomes.append(outcome)
-        if outcome.verdict in ("confirmed", "rejected"):
+        if apply and outcome.verdict in ("confirmed", "rejected"):
             set_status(
                 conn,
                 outcome.lead_id,

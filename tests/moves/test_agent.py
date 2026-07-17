@@ -352,3 +352,78 @@ def test_corroboration_folds_accents_like_the_live_roziere_case(conn):
     outcomes = run_lead_verification(conn, caller, model=MODEL, fetch_page=accented_page)
     assert outcomes[0].verdict == "confirmed"
     assert load_leads(conn)[0]["status"] == "confirmed"
+
+
+# --- Gemini arm + models config -----------------------------------------------
+
+
+def test_models_config_routes_and_candidates(tmp_path):
+    from frontier_intel.llm.models_config import task_candidates, task_model
+
+    cfg = tmp_path / "models.yaml"
+    cfg.write_text(
+        "moves_verify:\n  default: anthropic/claude-opus-4-8\n"
+        "  candidates:\n    - anthropic/claude-opus-4-8\n    - gemini/gemini-3.1-pro-preview\n"
+    )
+    assert task_model("moves_verify", path=cfg) == "anthropic/claude-opus-4-8"
+    assert task_candidates("moves_verify", path=cfg) == [
+        "anthropic/claude-opus-4-8",
+        "gemini/gemini-3.1-pro-preview",
+    ]
+    # unknown task -> safe defaults, never a crash
+    assert task_model("nope", path=cfg) == "anthropic/claude-opus-4-8"
+
+
+def test_parse_verdict_text_shapes():
+    from frontier_intel.moves.agent import _parse_verdict_text
+
+    fenced = 'Here you go:\n```json\n{"verdict": "confirmed", "source_url": "https://x.y"}\n```'
+    bare = '{"verdict": "unsupported", "source_url": null}'
+    prose_wrapped = (
+        'Based on search: {"verdict": "refuted", "source_url": "https://a.b"} hope that helps'
+    )
+    assert _parse_verdict_text(fenced).verdict == "confirmed"
+    assert _parse_verdict_text(bare).verdict == "unsupported"
+    assert _parse_verdict_text(prose_wrapped).verdict == "refuted"
+    assert _parse_verdict_text("no json here") is None
+    assert _parse_verdict_text(None) is None
+
+
+def test_gemini_arm_confirms_via_grounded_json(conn):
+    record_lead(conn, source="conference", person="Baptiste Roziere", to_org="mistral", now=NOW)
+    gemini_reply = response(
+        content='{"verdict": "confirmed", "source_url": "https://mistral.ai/team",'
+        ' "date": "2024-08"}'
+    )
+    caller = LLMCaller(conn, Scripted([gemini_reply]))
+    outcomes = run_lead_verification(
+        conn,
+        caller,
+        model="gemini/gemini-3.1-pro-preview",
+        fetch_page=_page_with("Baptiste Roziere"),
+    )
+    assert outcomes[0].verdict == "confirmed" and outcomes[0].date == "2024-08"
+    assert load_leads(conn)[0]["status"] == "confirmed"
+    # the gemini arm sent googleSearch grounding, not the anthropic tool
+    sent_tools = caller._completion.calls[0]["tools"]
+    assert sent_tools == [{"googleSearch": {}}]
+
+
+def test_gemini_uncited_confirm_downgrades(conn):
+    record_lead(conn, source="podcast", person="A B", to_org="X", now=NOW)
+    caller = LLMCaller(conn, Scripted([response(content='{"verdict": "confirmed"}')]))
+    outcomes = run_lead_verification(conn, caller, model="gemini/gemini-3.1-pro-preview")
+    assert outcomes[0].verdict == "unsupported"
+    assert load_leads(conn)[0]["status"] == "unverified"
+
+
+def test_apply_false_never_flips_status(conn):
+    record_lead(conn, source="conference", person="Cara Move", to_org="openai", now=NOW)
+    caller = LLMCaller(
+        conn, Scripted([_verdict_response("confirmed", "https://real.example/story")])
+    )
+    outcomes = run_lead_verification(
+        conn, caller, model=MODEL, apply=False, fetch_page=_page_with("Cara Move")
+    )
+    assert outcomes[0].verdict == "confirmed"  # the verdict is collected...
+    assert load_leads(conn)[0]["status"] == "unverified"  # ...but nothing flipped

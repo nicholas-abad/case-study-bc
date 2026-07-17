@@ -1,0 +1,18 @@
+# Model routing per task — THE file to edit to swap or A/B-test models.
+# Strings are LiteLLM model ids (provider prefix + model); keys come from .env
+# (ANTHROPIC_API_KEY, GEMINI_API_KEY). Pricing for each model must exist in
+# llm/pricing.py or the ledger cannot bill it.
+#
+# `default` is what production paths use; `candidates` is what the comparison
+# harness (scripts/verifier_compare.py) runs head-to-head over the SAME leads.
+moves_verify:
+  default: anthropic/claude-opus-4-8
+  candidates:
+    - anthropic/claude-opus-4-8
+    - gemini/gemini-3.1-pro-preview
+
+moves_discover:
+  default: anthropic/claude-opus-4-8
+
+podcast_extract:
+  default: anthropic/claude-opus-4-8
