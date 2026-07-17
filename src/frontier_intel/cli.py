@@ -47,7 +47,7 @@ DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 @app.command()
 def ingest(
     source: str = typer.Argument(
-        help="Source to ingest: hn | hf-papers | github | blog | conference"
+        help="Source to ingest: hn | hf-papers | github | blog | conference | podcast"
     ),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
@@ -60,13 +60,15 @@ def ingest(
 
     Day semantics are UTC throughout (pipelines define days as UTC windows).
     """
-    if source in ("blog", "conference"):
+    if source in ("blog", "conference", "podcast"):
         # current-state snapshots, not day streams — one pull, no day loop;
         # each pipeline closes its own client
         if source == "blog":
             from frontier_intel.ingestion.blog.pipeline import ingest as snap_ingest
-        else:
+        elif source == "conference":
             from frontier_intel.ingestion.conference.pipeline import ingest as snap_ingest
+        else:
+            from frontier_intel.ingestion.podcast.pipeline import ingest as snap_ingest
 
         conn = connect()
         result = snap_ingest(conn)
