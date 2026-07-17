@@ -443,3 +443,35 @@ CREATE TABLE IF NOT EXISTS blog_post_authors (
     byline_source TEXT NOT NULL,
     PRIMARY KEY (blog_post_id, position)
 );
+
+-- Conference talks: per-source table (virtual-site JSON of NeurIPS/ICML/ICLR —
+-- one GET per venue-year, no scraping fragility). session_type IS the prominence
+-- signal (oral/spotlight vs poster; spotlights hide in `decision`, not eventtype).
+CREATE TABLE IF NOT EXISTS conference_talks (
+    id           INTEGER PRIMARY KEY,
+    conference   TEXT NOT NULL,               -- neurips | icml | iclr
+    year         INTEGER NOT NULL,
+    title        TEXT NOT NULL,
+    session_type TEXT NOT NULL,               -- oral | spotlight | poster | keynote
+    decision     TEXT,                        -- raw decision string (provenance)
+    topic        TEXT,
+    url          TEXT NOT NULL,               -- virtual-site URL (natural key)
+    paper_url    TEXT,                        -- OpenReview forum link
+    date         TEXT,
+    retrieved_at TEXT NOT NULL,
+    UNIQUE (url)
+);
+
+-- Ordered speakers with their STATED institution at the conference — a dated
+-- affiliation snapshot (fresher than publication-lagged OpenAlex; feeds the moves
+-- lane: same person + different lab-mapped institutions across years = transition).
+-- entity_id is MATCHED against the register, never created here: conference authors
+-- are academia-heavy, and minting entities for all of them would pollute the register.
+CREATE TABLE IF NOT EXISTS talk_speakers (
+    talk_id     INTEGER NOT NULL REFERENCES conference_talks (id),
+    entity_id   INTEGER REFERENCES entities (id),
+    name        TEXT NOT NULL,                -- as stated in the conference data
+    affiliation TEXT,                         -- institution string as stated
+    position    INTEGER NOT NULL,             -- 0-based author order
+    PRIMARY KEY (talk_id, position)
+);
