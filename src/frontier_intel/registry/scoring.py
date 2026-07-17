@@ -47,15 +47,32 @@ WEIGHTS: dict[str, float] = {
 # beyond that it adds nothing (diminishing returns, dominance control).
 CAP_WORKS = 20
 CAP_POSITION = 3.0  # ~3 strong-position (first/last) reports saturates
-CAP_REPORTS = 3
+CAP_REPORTS = 3  # scale of report_credit (~3 focused reports saturates)
 CAP_REPOS = 10
+
+
+def report_size_weight(n_authors: int) -> float:
+    """Per-report breadth credit, DOWN-WEIGHTED by author-list size. Being one of
+    a few authors on a focused report is a strong signal; being 1-of-hundreds on a
+    flagship mega-report (GPT-4: 281, Llama 3: 561) is weak. Inverse-log decay:
+    n<=2 -> 1.0, n=15 -> ~0.26, n=200 -> ~0.13, n=561 -> ~0.11.
+
+    Why this exists: adding arXiv-recovered flagship teams to discovery (a coverage
+    win) put many people on giant author lists, saturating a flat report COUNT and
+    compressing lead/layer-below separation (role-AUC fell). Size-weighting restores
+    it — the signal is now "focused co-authorship", not "appears on any big paper".
+    Swappable + measurable via scripts/scoring_experiment.py, like the transforms."""
+    if n_authors <= 2:
+        return 1.0
+    return 1.0 / math.log2(n_authors)
 
 
 @dataclass(frozen=True)
 class ContributorSignals:
     name: str
     n_lab_works: int = 0
-    n_reports: int = 0
+    n_reports: int = 0  # raw count (provenance/display); scorer uses report_credit
+    report_credit: float = 0.0  # size-weighted report breadth (feeds the scorer)
     position_credit: float = 0.0  # summed U-shaped author-position credit
     n_repos_owned: int = 0
     n_sources: int = 0  # number of independent channels that found this person
@@ -131,7 +148,7 @@ def position_weight(pos: int, n_authors: int) -> float:
 _SIGNAL_CAPS: dict[str, tuple[str, float]] = {
     "frequency": ("n_lab_works", CAP_WORKS),
     "position": ("position_credit", CAP_POSITION),
-    "reports": ("n_reports", CAP_REPORTS),
+    "reports": ("report_credit", CAP_REPORTS),
     "github": ("n_repos_owned", CAP_REPOS),
 }
 

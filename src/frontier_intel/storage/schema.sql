@@ -214,7 +214,10 @@ CREATE TABLE IF NOT EXISTS contributor_signals (
     entity_id      INTEGER PRIMARY KEY REFERENCES entities (id),
     lab_key        TEXT,                          -- primary lab association
     n_lab_works     INTEGER NOT NULL DEFAULT 0,   -- OpenAlex recent works under the lab
-    n_reports       INTEGER NOT NULL DEFAULT 0,   -- landmark reports authored
+    n_reports       INTEGER NOT NULL DEFAULT 0,   -- landmark reports authored (raw count)
+    report_credit   REAL NOT NULL DEFAULT 0.0,    -- size-weighted report breadth (scorer input;
+                                                  --   sum of scoring.report_size_weight, so a
+                                                  --   focused report >> 1-of-561 on a mega-report)
     position_credit REAL NOT NULL DEFAULT 0.0,    -- U-shaped author-position credit
                                                   --   (sum over non-alphabetical reports of
                                                   --    scoring.position_weight: high at first

@@ -224,7 +224,8 @@ class SignalRecord:
     name: str
     lab_key: str | None = None
     n_lab_works: int = 0
-    n_reports: int = 0
+    n_reports: int = 0  # raw count (provenance)
+    report_credit: float = 0.0  # size-weighted report breadth (feeds the scorer)
     position_credit: float = 0.0  # summed U-shaped author-position credit
     alphabetical_n: int = 0
     sources: set[str] = field(default_factory=set)
@@ -265,6 +266,9 @@ def build_contributor_signals(
             r = rec_for(name)
             r.lab_key = r.lab_key or lab_key
             r.n_reports += 1
+            # breadth credit down-weighted by author-list size (a focused report >>
+            # 1-of-561 on a flagship mega-report) — see scoring.report_size_weight
+            r.report_credit += scoring.report_size_weight(n)
             r.sources.add("lab_report")
             if alpha:
                 r.alphabetical_n += 1  # alphabetical list → position carries no signal
@@ -287,13 +291,14 @@ def persist_contributor_signals(
         )
         conn.execute(
             """INSERT INTO contributor_signals
-                   (entity_id, lab_key, n_lab_works, n_reports, position_credit,
+                   (entity_id, lab_key, n_lab_works, n_reports, report_credit, position_credit,
                     alphabetical_n, sources, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                ON CONFLICT(entity_id) DO UPDATE SET
                    lab_key=excluded.lab_key,
                    n_lab_works=excluded.n_lab_works,
                    n_reports=excluded.n_reports,
+                   report_credit=excluded.report_credit,
                    position_credit=excluded.position_credit,
                    alphabetical_n=excluded.alphabetical_n,
                    -- keep the github marker if a github pass already set it
@@ -308,6 +313,7 @@ def persist_contributor_signals(
                 r.lab_key,
                 r.n_lab_works,
                 r.n_reports,
+                round(r.report_credit, 4),
                 round(r.position_credit, 4),
                 r.alphabetical_n,
                 ",".join(sorted(r.sources)),
@@ -354,8 +360,8 @@ def load_contributor_signals(conn: sqlite3.Connection) -> list[scoring.Contribut
     data), not the stored `sources` label — so cross-channel upsert ordering can
     never corrupt the corroboration signal."""
     rows = conn.execute(
-        """SELECT e.canonical_name AS name, s.n_lab_works, s.n_reports, s.position_credit,
-                  s.n_repos_owned, s.github_login
+        """SELECT e.canonical_name AS name, s.n_lab_works, s.n_reports, s.report_credit,
+                  s.position_credit, s.n_repos_owned, s.github_login
            FROM contributor_signals s JOIN entities e ON e.id = s.entity_id"""
     ).fetchall()
     out: list[scoring.ContributorSignals] = []
@@ -370,6 +376,7 @@ def load_contributor_signals(conn: sqlite3.Connection) -> list[scoring.Contribut
                 name=r["name"],
                 n_lab_works=r["n_lab_works"],
                 n_reports=r["n_reports"],
+                report_credit=r["report_credit"],
                 position_credit=r["position_credit"],
                 n_repos_owned=r["n_repos_owned"],
                 n_sources=n_sources,

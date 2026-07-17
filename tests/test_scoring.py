@@ -47,7 +47,13 @@ def test_breakdown_sums_to_score_and_is_bounded():
 
 def test_a_senior_lead_outranks_a_junior():
     lead = ContributorSignals(
-        "lead", n_lab_works=18, position_credit=2.5, n_reports=3, n_repos_owned=5, n_sources=3
+        "lead",
+        n_lab_works=18,
+        position_credit=2.5,
+        n_reports=3,
+        report_credit=2.5,
+        n_repos_owned=5,
+        n_sources=3,
     )
     junior = ContributorSignals("junior", n_lab_works=2, position_credit=0.5, n_sources=1)
     assert score(lead).score > score(junior).score
@@ -95,7 +101,9 @@ def test_role_separation_nan_when_a_class_is_absent():
 
 
 def test_all_transforms_stay_bounded_and_preserve_lead_over_junior():
-    lead = ContributorSignals("lead", n_lab_works=18, position_credit=2.5, n_reports=3, n_sources=3)
+    lead = ContributorSignals(
+        "lead", n_lab_works=18, position_credit=2.5, n_reports=3, report_credit=2.5, n_sources=3
+    )
     junior = ContributorSignals("junior", n_lab_works=2, position_credit=0.5, n_sources=1)
     for t in ("linear", "log", "percentile"):
         ranked = rank([lead, junior], transform=t)
@@ -119,3 +127,23 @@ def test_percentile_is_cohort_relative():
     s_low = next(z for z in rank(peers_low, transform="percentile") if z.name == "top").score
     s_high = next(z for z in rank(peers_high, transform="percentile") if z.name == "top").score
     assert s_low > s_high  # same person ranks higher among weaker peers
+
+
+def test_report_size_weight_penalizes_mega_author_lists():
+    from frontier_intel.registry.scoring import report_size_weight
+
+    assert report_size_weight(1) == 1.0
+    assert report_size_weight(2) == 1.0
+    # strictly decreasing for growing lists; a focused report >> a mega-report
+    assert report_size_weight(15) > report_size_weight(200) > report_size_weight(561)
+    assert report_size_weight(561) < 0.15  # 1-of-561 is a weak per-person signal
+
+
+def test_reports_signal_reads_report_credit_not_raw_count():
+    from frontier_intel.registry.scoring import ContributorSignals, score
+
+    # a flat count no longer moves the score; size-weighted credit does
+    only_count = score(ContributorSignals("c", n_reports=99))
+    weighted = score(ContributorSignals("w", report_credit=3.0))
+    assert only_count.breakdown["reports"] == 0.0
+    assert weighted.breakdown["reports"] > 0.0

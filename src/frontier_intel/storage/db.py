@@ -32,6 +32,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
     columns on existing tables; each entry here is (table, column, DDL type)."""
     for table, column, ddl in [
         ("llm_runs", "output_json", "TEXT"),
+        # size-weighted report breadth (derived cache; discovery repopulates it)
+        ("contributor_signals", "report_credit", "REAL NOT NULL DEFAULT 0.0"),
     ]:
         cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if column not in cols:
