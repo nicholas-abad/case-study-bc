@@ -20,12 +20,13 @@ client throttle) on public pages — distinct from the LinkedIn/X ToS no-go.
 
 from __future__ import annotations
 
+import html as htmllib
 import logging
 import re
 import sqlite3
 from datetime import UTC, datetime
 
-from frontier_intel.ingestion.base import IngestResult
+from frontier_intel.ingestion.base import IngestResult, check_yield_floor
 from frontier_intel.ingestion.blog.client import BlogClient
 from frontier_intel.ingestion.blog.parse import (
     BlogPost,
@@ -110,11 +111,19 @@ def _utcnow() -> str:
 
 
 def _page_title(html: str) -> str:
-    m = re.search(r'property="og:title" content="([^"]+)"', html)
+    # attribute order is not guaranteed — accept content= before property= too
+    m = re.search(
+        r'<meta[^>]*(?:property="og:title"[^>]*content="([^"]+)"'
+        r'|content="([^"]+)"[^>]*property="og:title")',
+        html,
+    )
     if m:
-        return m.group(1).strip()
+        return htmllib.unescape((m.group(1) or m.group(2)).strip())
     m = re.search(r"<title>([^<]+)</title>", html)
-    return m.group(1).split("|")[0].strip() if m else ""
+    if not m:
+        return ""
+    # strip only a trailing "| Site Name" suffix, not legitimate mid-title pipes
+    return htmllib.unescape(m.group(1).rsplit("|", 1)[0].strip())
 
 
 def _extract_page(html: str) -> tuple[list[str], str | None, str]:
@@ -132,14 +141,15 @@ def _extract_page(html: str) -> tuple[list[str], str | None, str]:
     return [], section, "none"
 
 
-def _scrape_html(client: BlogClient, cfg: dict) -> list[BlogPost]:
-    """Index -> post links -> per-post (title, byline chain, category). Bounded.
-    The byline_source rides in a parallel dict keyed by url (see ingest)."""
+def _scrape_html(client: BlogClient, cfg: dict) -> list[tuple[BlogPost, str]]:
+    """Index -> post links (document order = newest first) -> per-post (title,
+    byline chain, category). Bounded by MAX_POSTS_PER_SOURCE, which therefore
+    keeps the NEWEST posts. Returns (post, byline_source) pairs."""
     headers = BROWSER_HEADERS if cfg.get("browser_headers") else None
     index_html = client.fetch_page(cfg["index"], headers=headers)
     if not index_html:
         return []
-    posts: list[BlogPost] = []
+    out: list[tuple[BlogPost, str]] = []
     for path in extract_post_links(index_html, cfg["prefix"])[:MAX_POSTS_PER_SOURCE]:
         html = client.fetch_page(cfg["base"] + path + "/", headers=headers) or client.fetch_page(
             cfg["base"] + path, headers=headers
@@ -147,21 +157,15 @@ def _scrape_html(client: BlogClient, cfg: dict) -> list[BlogPost]:
         if not html:
             continue
         names, category, how = _extract_page(html)
-        posts.append(
-            BlogPost(
-                title=_page_title(html),
-                url=cfg["base"] + path,
-                published=None,  # page dates are inconsistent; feed/None is honest
-                authors=tuple(names),
-                category=category,
-            )
+        post = BlogPost(
+            title=_page_title(html),
+            url=cfg["base"] + path,
+            published=None,  # page dates are inconsistent; feed/None is honest
+            authors=tuple(names),
+            category=category,
         )
-        _BYLINE_SOURCE[cfg["base"] + path] = how
-    return posts
-
-
-# per-run url -> byline_source marker (reset each ingest; avoids widening BlogPost)
-_BYLINE_SOURCE: dict[str, str] = {}
+        out.append((post, how))
+    return out
 
 
 def _persist_post(
@@ -171,12 +175,15 @@ def _persist_post(
     # existence check up front — ON CONFLICT DO UPDATE also bumps total_changes,
     # so a change-count heuristic would miscount updates as inserts on re-runs
     existed = conn.execute("SELECT 1 FROM blog_posts WHERE url=?", (post.url,)).fetchone()
+    # NULLIF/COALESCE: a re-fetch whose extraction regressed (markup drift → empty
+    # title / NULL category) must never overwrite previously-good values (review).
     conn.execute(
         """INSERT INTO blog_posts (lab_key, publisher, url, title, category,
                                    published_at, retrieved_at)
            VALUES (?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(url) DO UPDATE SET
-             title=excluded.title, category=excluded.category,
+             title=COALESCE(NULLIF(excluded.title, ''), blog_posts.title),
+             category=COALESCE(excluded.category, blog_posts.category),
              published_at=COALESCE(excluded.published_at, blog_posts.published_at),
              retrieved_at=excluded.retrieved_at""",
         (
@@ -191,6 +198,10 @@ def _persist_post(
     )
     new = 0 if existed else 1
     post_id = conn.execute("SELECT id FROM blog_posts WHERE url=?", (post.url,)).fetchone()["id"]
+    if not post.authors:
+        # same guard for bylines: keep previously-captured rows rather than wiping
+        # them because a re-fetch found none
+        return 1, new
     conn.execute("DELETE FROM blog_post_authors WHERE blog_post_id=?", (post_id,))
     for pos, name in enumerate(post.authors):
         eid = accumulator.get_or_create_entity(
@@ -224,40 +235,56 @@ def ingest(
     sources: list[dict] | None = None,
 ) -> IngestResult:
     """Ingest every configured blog source (feed or HTML mode) into blog_posts.
-    `sources` defaults to BLOG_SOURCES; pass a subset in tests."""
+    `sources` defaults to BLOG_SOURCES; pass a subset in tests.
+
+    A ZERO-YIELD source counts as an error (yield floor, per the ingestion
+    contract in base.py): these scrapers are brittle to redesigns by design, and
+    a source that silently returns nothing is indistinguishable from a broken
+    parser — it must alert, never pass quietly."""
+    own_client = client is None
     client = client or BlogClient()
     sources = BLOG_SOURCES if sources is None else sources
     now = _utcnow()
     seen = new = errors = 0
 
-    for cfg in sources:
-        _BYLINE_SOURCE.clear()
-        try:
-            if cfg["mode"] == "feed":
-                xml = client.fetch_feed(cfg["feed"])
-                posts = parse_feed(xml) if xml else []
-                get_src = lambda _u: "feed"  # noqa: E731
-            else:
-                posts = _scrape_html(client, cfg)
-                get_src = lambda u: _BYLINE_SOURCE.get(u, "none")  # noqa: E731
-            n_authors = sum(len(p.authors) for p in posts)
-            logger.info(
-                "blog: %s (%s) — %d posts, %d bylines",
-                cfg["publisher"],
-                cfg["mode"],
-                len(posts),
-                n_authors,
-            )
-            for post in posts:
-                if not post.url:
+    try:
+        for cfg in sources:
+            try:
+                if cfg["mode"] == "feed":
+                    xml = client.fetch_feed(cfg["feed"])
+                    pairs = [(p, "feed") for p in (parse_feed(xml) if xml else [])]
+                else:
+                    pairs = _scrape_html(client, cfg)
+                per_source = IngestResult(
+                    source=f"blog:{cfg['publisher']}",
+                    items_seen=len(pairs),
+                    items_new=0,
+                    errors=0,
+                )
+                if not check_yield_floor(per_source, cfg.get("yield_floor", 1)):
+                    errors += 1
                     continue
-                s, n = _persist_post(conn, cfg, post, get_src(post.url), now)
-                seen += s
-                new += n
-        except Exception:  # one bad source must not sink the rest
-            logger.exception("blog: failed to ingest %s", cfg.get("publisher"))
-            errors += 1
-    conn.commit()
+                n_authors = sum(len(p.authors) for p, _ in pairs)
+                logger.info(
+                    "blog: %s (%s) — %d posts, %d bylines",
+                    cfg["publisher"],
+                    cfg["mode"],
+                    len(pairs),
+                    n_authors,
+                )
+                for post, byline_source in pairs:
+                    if not post.url:
+                        continue
+                    s, n = _persist_post(conn, cfg, post, byline_source, now)
+                    seen += s
+                    new += n
+            except Exception:  # one bad source must not sink the rest
+                logger.exception("blog: failed to ingest %s", cfg.get("publisher"))
+                errors += 1
+        conn.commit()
+    finally:
+        if own_client:
+            client.close()
     logger.info("blog: %d posts seen, %d new, %d source errors", seen, new, errors)
     return IngestResult(source=SOURCE, items_seen=seen, items_new=new, errors=errors)
 

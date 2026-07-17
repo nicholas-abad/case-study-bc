@@ -151,10 +151,13 @@ _PERSON_RE = re.compile(rf"^{_NAME_TOKEN}(?:\s+{_NAME_TOKEN}){{1,3}}$")
 
 def extract_post_links(index_html: str, prefix: str) -> list[str]:
     """Distinct post paths under `prefix` (e.g. '/research/') found in an index
-    page's raw HTML, in stable sorted order. The bare prefix root is dropped."""
+    page's raw HTML, in DOCUMENT order (first occurrence wins). Index pages list
+    newest first, so a downstream cap keeps the newest posts — a sorted order
+    would cap alphabetically and permanently skip late-alphabet slugs (review
+    finding). The bare prefix root is dropped."""
     root = prefix.rstrip("/")
-    found = re.findall(re.escape(prefix) + r"[a-z0-9][a-z0-9\-]+", index_html)
-    return sorted({p for p in found if p != root})
+    found = re.findall(re.escape(prefix) + r"[A-Za-z0-9][A-Za-z0-9_\-]+", index_html)
+    return [p for p in dict.fromkeys(found) if p != root]
 
 
 def _split_names(text: str) -> list[str]:
@@ -164,15 +167,20 @@ def _split_names(text: str) -> list[str]:
 
 def _is_byline(inner: str) -> list[str] | None:
     """A byline <em> is a short, all-names list ('A, B, and C'). Returns the names,
-    or None. Requiring every part to be a ≥2-token name keeps single-word italic
-    emphasis in the body from masquerading as a byline."""
+    or None. Precision-first (review finding): a LONE title-case phrase is far more
+    likely italic emphasis ("Constitutional AI", "Scaling Monosemanticity") than a
+    single-author byline, and a fake byline permanently pollutes the register — so
+    require ≥2 comma/and-separated name parts and reject org-shaped tokens. The
+    accepted cost: genuine single-author <em> bylines are missed (recall), never
+    invented (precision)."""
     inner = _TAG_RE.sub("", inner).strip()
     if not inner or len(inner) > 200:
         return None
     parts = _split_names(inner)
-    if not parts or not all(_PERSON_RE.match(p) and len(p.split()) >= 2 for p in parts):
+    if len(parts) < 2:
         return None
-    return parts
+    ok = all(_PERSON_RE.match(p) and len(p.split()) >= 2 and not _org_shaped(p) for p in parts)
+    return parts if ok else None
 
 
 # Unquoted-attr tolerant on purpose: DeepMind serves `<script type=application/ld+json>`

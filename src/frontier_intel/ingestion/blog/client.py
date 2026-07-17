@@ -22,10 +22,10 @@ FEED_SUFFIXES = ("/rss.xml", "/feed.xml", "/feed", "/rss", "/atom.xml", "/index.
 
 
 def _looks_like_feed(text: str) -> bool:
+    """Feed-shaped = an actual <rss>/<feed> root tag in the first 400 chars — a
+    mere '<?xml' + the word 'feed' (an XML error page) does not qualify."""
     head = text.lstrip()[:400].lower()
-    return (
-        "<rss" in head or "<feed" in head or "<?xml" in head and ("rss" in head or "feed" in head)
-    )
+    return "<rss" in head or "<feed" in head
 
 
 class BlogClient:

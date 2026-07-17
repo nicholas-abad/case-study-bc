@@ -142,6 +142,30 @@ def test_extract_bylines_picks_the_longest_candidate():
     assert extract_bylines(html) == ["Grace Hopper", "Katherine Johnson"]
 
 
+def test_lone_titlecase_phrase_is_not_a_byline():
+    # review finding: a fake byline permanently pollutes the register — a LONE
+    # title-case <em> phrase must never pass (precision over recall: genuine
+    # single-author em bylines are a documented miss)
+    for probe in (
+        "<em>Constitutional AI</em>",
+        "<em>Scaling Monosemanticity</em>",
+        "<em>New York Times</em>",
+        "<em>Ada Byron</em>",
+    ):
+        assert extract_bylines(probe) == [], probe
+
+
+def test_org_shaped_parts_rejected_in_em_bylines():
+    assert extract_bylines("<em>Ada Byron, Research Team</em>") == []
+
+
+def test_extract_post_links_preserves_document_order():
+    # newest-first document order must survive (a sorted order would cap
+    # alphabetically and permanently skip late-alphabet slugs — review finding)
+    idx = '<a href="/blog/zeta-newest">n</a><a href="/blog/alpha-oldest">o</a>'
+    assert extract_post_links(idx, "/blog/") == ["/blog/zeta-newest", "/blog/alpha-oldest"]
+
+
 # --- JSON-LD (DeepMind pattern — NB: unquoted script attributes) -------------
 
 LDJSON_NAMED = (

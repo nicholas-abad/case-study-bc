@@ -413,7 +413,9 @@ CREATE TABLE IF NOT EXISTS dossiers (
     UNIQUE (run_at, cluster_key, prompt_version)
 );
 
--- Blog posts: per-source table (design: docs/artifacts.md data-model). The row itself
+-- Blog posts: per-source table (per-source data-model design; each source's table is
+-- shaped to its own author semantics — papers: ordered list, tweets: single column,
+-- blogs: the optional link below). The row itself
 -- carries the lab-theme signal (category); authorship is a SEPARATE optional link
 -- table because blog bylines are weak — absent, prose, or team-authored — unlike
 -- papers (ordered list) or tweets (single column). publisher covers non-lab feeds
