@@ -111,3 +111,29 @@ problem but was closed by a free, authoritative source once we checked empirical
 than trusting one index's zero. PDL remains justified for what arXiv/OpenAlex genuinely
 cannot supply — *current employment and identity resolution* (the namesake + freshness
 residue above) — but raw lab-membership discovery is now a solved, free problem.
+
+## Entity resolution: the ER-verifier, and why NOT fuzzy matching
+
+ER (linking a person's arXiv name ↔ GitHub ↔ X handle, while keeping same-named
+strangers apart) is precision-first by design: `resolution.py` does exact
+normalized-name equality and clusters on OpenAlex author-ids, so the two "Wei Wang"s
+stay in different clusters. The eval's ER F1 reads low because it is **coverage-gated,
+not accuracy-broken**: 4 of 7 gold pairs use synthetic namesake ids a real register
+can't contain, and the cross-source (handle) pairs need handles the free lanes don't
+yet attach at scale.
+
+**Rejected: blanket fuzzy matching.** A name-similarity threshold would help a typo
+variant ("Deng"↔"Dengr") but would *merge* the two Wei Wangs (string-identical) —
+turning the namesake guard into false-positive merges and destroying ER precision,
+the metric that matters most (an over-merge corrupts both people's signals, and
+un-merging is harder than merging). String distance can't disambiguate identical
+names; *evidence* can. Fuzzy is only safe constrained (within an already-id-
+disambiguated cluster, or gated on shared coauthors/institution).
+
+**The sound lift: an evidence-based ER verifier.** The same bounded, cited pattern as
+the moves verifier — for a candidate identity pair, search + judge same/different with
+evidence ("is arXiv 'Andrej Karpathy' the same as github 'karpathy'?" → his site links
+it). This reasons over evidence, not string overlap, so it handles both handle↔name
+and namesakes correctly. It is the same capability as the PDL identity-resolution tier
+(`resolution.py`: "cross-source ID linkage is the real fix"). Deferred with PDL —
+bounded LLM spend, precision-first, not built pre-deadline.
