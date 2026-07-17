@@ -286,19 +286,29 @@ def _flat(text: str) -> str:
 
 def _default_fetch(url: str) -> str | None:
     """Fetch the cited page (real network — only ever reached on live runs; tests
-    inject a fake). None on any error: an unfetchable citation corroborates
-    nothing (precision-first; the lead stays queued for a human)."""
+    inject a fake). Browser-shaped headers: news sites 403 plain HTTP clients
+    (live finding — a correct citation was downgraded because OUR fetch was
+    blocked, not because the citation was bad). None on any error: an
+    unfetchable citation still corroborates nothing (precision-first; the lead
+    stays queued for a human)."""
     import httpx
 
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+            "(KHTML, like Gecko) Chrome/126.0 Safari/537.36"
+        ),
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.8",
+    }
     try:
-        resp = httpx.get(
-            url,
-            follow_redirects=True,
-            timeout=15.0,
-            headers={"User-Agent": "frontier-intel/0.1 (citation check; polite)"},
-        )
-        return resp.text if resp.status_code < 400 else None
-    except httpx.HTTPError:
+        resp = httpx.get(url, follow_redirects=True, timeout=15.0, headers=headers)
+        if resp.status_code >= 400:
+            logger.warning("corroboration fetch HTTP %d for %s", resp.status_code, url)
+            return None
+        return resp.text
+    except httpx.HTTPError as exc:
+        logger.warning("corroboration fetch failed for %s: %s", url, exc)
         return None
 
 
