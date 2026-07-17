@@ -25,6 +25,11 @@ ingestion → register (discover people) → rank (who matters) → enrich (top-
 Everything is scored against a **pre-registered gold set** by a replay-deterministic eval
 harness (`eval/register_harness.py`).
 
+**Visual docs:** an interactive [pipeline map](docs/artifacts.md) walks all stages
+(gold set + discover → deliver) with per-stage status, cost tier, ideal output, and how
+correctness is checked; see [`docs/artifacts.md`](docs/artifacts.md) for that plus the
+persona-briefing and source-strategy artifacts.
+
 > **On `legacy/`:** the first architecture was *idea/technology-first* (citation-burst
 > detection → LLM technique-extraction). It was archived after we proved citation-burst
 > has a ~2-year latency floor — fatal for a low-latency system. That work lives under

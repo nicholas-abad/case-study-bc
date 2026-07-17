@@ -412,3 +412,124 @@ CREATE TABLE IF NOT EXISTS dossiers (
     observed_at    TEXT NOT NULL,
     UNIQUE (run_at, cluster_key, prompt_version)
 );
+
+-- Blog posts: per-source table (per-source data-model design; each source's table is
+-- shaped to its own author semantics — papers: ordered list, tweets: single column,
+-- blogs: the optional link below). The row itself
+-- carries the lab-theme signal (category); authorship is a SEPARATE optional link
+-- table because blog bylines are weak — absent, prose, or team-authored — unlike
+-- papers (ordered list) or tweets (single column). publisher covers non-lab feeds
+-- (newsletters ride along with lab_key NULL).
+CREATE TABLE IF NOT EXISTS blog_posts (
+    id           INTEGER PRIMARY KEY,
+    lab_key      TEXT,                        -- tracked-lab key, NULL for newsletters
+    publisher    TEXT NOT NULL,               -- lab key or newsletter slug
+    url          TEXT NOT NULL,               -- natural key (idempotent upsert)
+    title        TEXT,
+    category     TEXT,                        -- lab's own taxonomy -> lab-theme rollup
+    published_at TEXT,                        -- raw feed/page date string
+    retrieved_at TEXT NOT NULL,
+    UNIQUE (url)
+);
+
+-- MAY be zero rows for a post (author-less/team posts). entity_id NULL until the
+-- byline resolves to a register entity (never a false merge). byline_source records
+-- HOW the name was extracted (jsonld | em | written_by | feed) — evidence tiering.
+CREATE TABLE IF NOT EXISTS blog_post_authors (
+    blog_post_id  INTEGER NOT NULL REFERENCES blog_posts (id),
+    entity_id     INTEGER REFERENCES entities (id),
+    name          TEXT NOT NULL,              -- byline as written
+    position      INTEGER NOT NULL,
+    byline_source TEXT NOT NULL,
+    PRIMARY KEY (blog_post_id, position)
+);
+
+-- Conference talks: per-source table (virtual-site JSON of NeurIPS/ICML/ICLR —
+-- one GET per venue-year, no scraping fragility). session_type IS the prominence
+-- signal (oral/spotlight vs poster; spotlights hide in `decision`, not eventtype).
+CREATE TABLE IF NOT EXISTS conference_talks (
+    id           INTEGER PRIMARY KEY,
+    conference   TEXT NOT NULL,               -- neurips | icml | iclr
+    year         INTEGER NOT NULL,
+    title        TEXT NOT NULL,
+    session_type TEXT NOT NULL,               -- oral | spotlight | poster | keynote | other
+    decision     TEXT,                        -- raw decision string (provenance)
+    topic        TEXT,
+    url          TEXT NOT NULL,               -- virtual-site URL (natural key)
+    paper_url    TEXT,                        -- OpenReview forum link
+    date         TEXT,
+    retrieved_at TEXT NOT NULL,
+    UNIQUE (url)
+);
+
+-- Ordered speakers with their STATED institution at the conference — a dated
+-- affiliation snapshot (fresher than publication-lagged OpenAlex; feeds the moves
+-- lane: same person + different lab-mapped institutions across years = transition).
+-- entity_id is MATCHED against the register, never created here: conference authors
+-- are academia-heavy, and minting entities for all of them would pollute the register.
+CREATE TABLE IF NOT EXISTS talk_speakers (
+    talk_id     INTEGER NOT NULL REFERENCES conference_talks (id),
+    entity_id   INTEGER REFERENCES entities (id),
+    name        TEXT NOT NULL,                -- as stated in the conference data
+    affiliation TEXT,                         -- institution string as stated
+    position    INTEGER NOT NULL,             -- 0-based author order
+    PRIMARY KEY (talk_id, position)
+);
+
+-- Podcast episodes: per-source table. The signal is who APPEARS (episode_people
+-- with a role), not "the author" — and the register-gated design means people
+-- rows exist only for episodes that touch tracked people (~2% measured), which
+-- is also the shortlist for the windowed LLM transcript pass (next slice).
+CREATE TABLE IF NOT EXISTS podcast_episodes (
+    id                   INTEGER PRIMARY KEY,
+    show                 TEXT NOT NULL,       -- config key (dwarkesh, lex, …)
+    title                TEXT,
+    natural_key          TEXT NOT NULL,       -- guid > link > audio_url. Megaphone feeds
+                                              -- REUSE one <link> across items (CogRev: 273
+                                              -- of 359 episodes shared links) — the guid is
+                                              -- the only per-episode identity
+    url                  TEXT,                -- episode link (display; may be shared)
+    published_at         TEXT,                -- ISO-8601 when parseable, else raw
+    audio_url            TEXT,                -- enclosure MP3 (Whisper fallback input)
+    transcript_available INTEGER NOT NULL DEFAULT 0,  -- inline in content:encoded
+    retrieved_at         TEXT NOT NULL,
+    UNIQUE (natural_key)
+);
+
+-- Register-matched people on an episode. MATCH-DON'T-CREATE (podcast guests are
+-- mostly out-of-world): a row exists only when a register entity's canonical name
+-- appears in the episode title (match_source='title', role='mentioned' — a title
+-- hit is a mention, not proof of guesting). The transcript-windowed LLM pass
+-- PROMOTES rows (role -> guest/host, match_source -> 'transcript') via UPDATE —
+-- the PK (episode_id, name) means it must update, never double-insert.
+CREATE TABLE IF NOT EXISTS episode_people (
+    episode_id   INTEGER NOT NULL REFERENCES podcast_episodes (id),
+    entity_id    INTEGER NOT NULL REFERENCES entities (id),
+    name         TEXT NOT NULL,               -- canonical register name matched
+    role         TEXT NOT NULL,               -- guest | host | mentioned
+    match_source TEXT NOT NULL,               -- title | transcript
+    PRIMARY KEY (episode_id, name)
+);
+
+-- Move leads: the staging table unifying "X moved to Y" claims from EVERY lane
+-- (conference affiliation-transitions, podcast transcript quotes, future news/
+-- agent) — deliberately SEPARATE from verified facts. A lead is a claim about the
+-- world (untrusted, esp. from injectable transcript text); only status='confirmed'
+-- leads feed merge_moves -> the harness -> the persona report. The cited
+-- verification lane (moves agent / human) flips status; the quote gate alone is
+-- NOT verification (an adversary controlling a transcript satisfies it).
+CREATE TABLE IF NOT EXISTS move_leads (
+    id             INTEGER PRIMARY KEY,
+    source         TEXT NOT NULL,             -- conference | podcast | news | agent
+    person         TEXT NOT NULL,             -- normalized name
+    entity_id      INTEGER REFERENCES entities (id),  -- linked when in the register
+    from_org       TEXT,
+    to_org         TEXT NOT NULL,
+    when_hint      TEXT,
+    evidence_quote TEXT,
+    evidence_url   TEXT,
+    status         TEXT NOT NULL DEFAULT 'unverified',  -- unverified|confirmed|rejected
+    first_seen     TEXT NOT NULL,
+    last_seen      TEXT NOT NULL,
+    UNIQUE (source, person, to_org)           -- one lead per (lane, person, dest)
+);
