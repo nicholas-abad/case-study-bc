@@ -58,7 +58,9 @@ def test_build_signals_merges_channels_and_reads_position():
     assert bob.position_credit == pytest.approx(scoring.position_weight(1, 3))
 
 
-def test_build_signals_voids_position_on_alphabetical_reports():
+def test_build_signals_uses_expected_position_credit_on_alphabetical_reports():
+    from frontier_intel.registry.scoring import expected_position_credit
+
     report_tuples = {
         "meta_fair": [
             ("Aaa Author", "2307.09288", 0, 3, True),
@@ -67,10 +69,14 @@ def test_build_signals_voids_position_on_alphabetical_reports():
         ]
     }
     recs = build_contributor_signals({}, report_tuples)
-    first = recs["aaa author"]
-    # alphabetical → counted as a report, but NO position credit
+    first, mid = recs["aaa author"], recs["bbb author"]
+    # alphabetical → position is uninformative, so credit the EXPECTED (mean)
+    # value, NOT zero (which would lock alphabetical-lab authors out of the signal)
+    # and NOT the U-shape (first != last != middle).
     assert first.n_reports == 1 and first.alphabetical_n == 1
-    assert first.position_credit == 0.0
+    assert first.position_credit == expected_position_credit(3)
+    # uniform: every author on the alphabetical list gets the SAME credit
+    assert first.position_credit == mid.position_credit > 0.0
 
 
 def test_report_authorships_persisted_and_idempotent(tmp_path):
