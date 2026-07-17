@@ -22,6 +22,7 @@ PURE_MODULES = [
     "frontier_intel/ingestion/github/parse.py",
     "frontier_intel/ingestion/blog/parse.py",
     "frontier_intel/ingestion/conference/parse.py",
+    "frontier_intel/ingestion/podcast/parse.py",
     "frontier_intel/registry/resolution.py",
     "frontier_intel/registry/scoring.py",
     "frontier_intel/registry/moves.py",

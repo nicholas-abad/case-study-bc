@@ -58,13 +58,17 @@ class BlogClient:
             return None
         return resp.text
 
-    def fetch_feed(self, blog_or_feed_url: str) -> str | None:
-        """Return feed XML for a blog. If the URL is already a feed it's used as-is;
-        otherwise the conventional suffixes are probed. None if nothing feed-shaped
-        responds (a lab with no discoverable feed — a documented coverage gap)."""
+    def fetch_feed(self, blog_or_feed_url: str, *, probe: bool = True) -> str | None:
+        """Return feed XML. If the URL is already a feed it's used as-is; with
+        `probe` (default), conventional suffixes are then tried — pass probe=False
+        for EXACT feed URLs (the podcast lane) so a transient failure costs one
+        request, not seven (review). None if nothing feed-shaped responds."""
         direct = self._get(blog_or_feed_url)
         if direct and _looks_like_feed(direct):
             return direct
+        if not probe:
+            logger.info("feed: %s returned nothing feed-shaped", blog_or_feed_url)
+            return None
         base = blog_or_feed_url.rstrip("/")
         for suffix in FEED_SUFFIXES:
             text = self._get(base + suffix)
