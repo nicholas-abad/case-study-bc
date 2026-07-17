@@ -45,6 +45,7 @@ from frontier_intel.ingestion.podcast.pipeline import PODCAST_SOURCES
 from frontier_intel.ingestion.podcast.schemas import PodcastExtraction
 from frontier_intel.ingestion.podcast.windows import build_windows
 from frontier_intel.registry.leads import record_lead
+from frontier_intel.registry.resolution import normalize_person
 
 logger = logging.getLogger(__name__)
 
@@ -259,7 +260,10 @@ def run_extract(
                     continue
                 matched = {n for n in job.names}
                 for p in parsed.people:
-                    name = p.name.strip().lower()
+                    # normalize_person, not .lower(): job.names are normalized
+                    # (casefold + dot-spacing), so "J.Smith" must fold to "j. smith"
+                    # to match — a bare .lower() would drop a real hit (review)
+                    name = normalize_person(p.name)
                     if name not in matched:
                         continue  # never write names the prefilter didn't establish
                     cur = conn.execute(
@@ -277,7 +281,7 @@ def run_extract(
                     if not flat_quote or not any(flat_quote in w for w in windows):
                         logger.info("podcast_extract %s: uncited move dropped", job.natural_key)
                         continue
-                    if m.person.strip().lower() not in matched:
+                    if normalize_person(m.person) not in matched:
                         continue  # a move must be about a title-established person
                     record_lead(
                         conn,

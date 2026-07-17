@@ -180,17 +180,20 @@ def ingest(
         # 'unverified'): the same person stating different lab-mapped institutions
         # across venue-years. Leads, not facts — verification flips status.
         leads = 0
-        for t in affiliation_transitions(conn):
-            record_lead(
-                conn,
-                source="conference",
-                person=t["person"],
-                to_org=t["to_lab"],
-                from_org=t["from_lab"],
-                evidence_quote=f"{t['from_stated']} -> {t['to_stated']}",
-                now=now,
-            )
-            leads += 1
+        try:
+            for t in affiliation_transitions(conn):
+                record_lead(
+                    conn,
+                    source="conference",
+                    person=t["person"],
+                    to_org=t["to_lab"],
+                    from_org=t["from_lab"],
+                    evidence_quote=f"{t['from_stated']} -> {t['to_stated']}",
+                    now=now,
+                )
+                leads += 1
+        except Exception:  # a lead-recording failure must not lose the talk commit
+            logger.exception("conference: affiliation-lead recording failed")
         conn.commit()
         logger.info("conference: %d affiliation-transition leads recorded", leads)
     finally:

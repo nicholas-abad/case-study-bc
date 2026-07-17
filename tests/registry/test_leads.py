@@ -75,3 +75,28 @@ def test_strip_html_drops_style_and_script_content():
     out = _strip_html(html)
     assert "poppins" not in out and "tracking beacon" not in out
     assert "Dario Amodei on scaling" in out
+
+
+def test_dedup_is_per_source_and_per_destination(tmp_path):
+    # by design: source is in the key, so the SAME move seen by two lanes is two
+    # leads (independent corroboration, consolidated at verification); and a
+    # normalized re-mention within a lane collapses.
+    conn = connect(tmp_path / "t.sqlite")
+    record_lead(conn, source="conference", person="Baptiste Roziere", to_org="mistral", now=NOW)
+    record_lead(conn, source="podcast", person="Baptiste Roziere", to_org="mistral", now=NOW)
+    record_lead(conn, source="podcast", person="baptiste roziere", to_org="mistral", now=NOW)
+    rows = load_leads(conn)
+    # 2 rows: one conference + one podcast (the second podcast normalized-dedups)
+    assert len(rows) == 2
+    assert {r["source"] for r in rows} == {"conference", "podcast"}
+
+
+def test_from_org_collapses_on_conflict_latest_wins(tmp_path):
+    # documented tradeoff: from_org not in the key → a conflicting origin collapses
+    # to one row, from_org refreshing to the LATEST non-null (like the evidence
+    # fields); the disagreement isn't surfaced
+    conn = connect(tmp_path / "t.sqlite")
+    record_lead(conn, source="news", person="X Y", to_org="OpenAI", from_org="Meta", now=NOW)
+    record_lead(conn, source="news", person="X Y", to_org="OpenAI", from_org="Google", now=NOW)
+    rows = load_leads(conn)
+    assert len(rows) == 1 and rows[0]["from_org"] == "Google"

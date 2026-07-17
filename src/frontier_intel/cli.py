@@ -111,6 +111,8 @@ def leads(
     """List move leads (the verification queue). Only confirmed leads feed the moves eval."""
     from frontier_intel.registry.leads import load_leads
 
+    if status not in ("unverified", "confirmed", "rejected", "all"):
+        raise typer.BadParameter("status must be unverified | confirmed | rejected | all")
     conn = connect()
     rows = load_leads(conn, status=status if status != "all" else None)[:limit]
     typer.echo(f"{len(rows)} lead(s) [status={status}]:")

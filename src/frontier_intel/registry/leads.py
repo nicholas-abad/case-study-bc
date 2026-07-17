@@ -41,7 +41,14 @@ def record_lead(
 ) -> None:
     """Upsert one lead. person is normalized and matched (not minted) to the
     register. On conflict: refresh evidence + last_seen, but PRESERVE status and
-    first_seen — a re-run must never un-confirm a verified lead."""
+    first_seen — a re-run must never un-confirm a verified lead.
+
+    Dedup key is (source, person, to_org) — from_org is NOT in it, so two claims
+    that disagree on origin ("X from Meta -> OpenAI" vs "X from Google -> OpenAI")
+    collapse to one row. from_org refreshes with the evidence (COALESCE(new, old):
+    the LATEST non-null wins, like evidence_quote/url), so the disagreement is not
+    surfaced — accepted for a staging table (the verifier reads the evidence
+    quote/url); revisit if origin-conflict becomes a signal we want."""
     person_n = normalize_person(person)
     conn.execute(
         """INSERT INTO move_leads
