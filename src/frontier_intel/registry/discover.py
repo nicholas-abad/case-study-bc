@@ -14,6 +14,7 @@ rosters' author lists (ground truth) — kept independent of discovery
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import yaml
@@ -29,17 +30,24 @@ from frontier_intel.registry.resolution import is_alphabetical, normalize_person
 # (we fetch specific papers, not institution queries). Curated = the labs' major
 # reports (judgment); NONE overlap the gold rosters (kept non-circular).
 LAB_REPORTS: dict[str, list[str]] = {
-    "openai": ["2203.02155", "2212.04356"],  # InstructGPT, Whisper
+    # Papers marked (arXiv-only) return 0 authorships from OpenAlex — org-authored
+    # flagship reports — but arXiv's own metadata carries the full team. The arXiv
+    # fallback in discover_reports recovers them, so the register can finally SEE
+    # the OpenAI/Meta-flagship/DeepSeek-R1 teams OpenAlex is blind to.
+    # InstructGPT, Whisper, GPT-4 (arXiv-only, 281 authors)
+    "openai": ["2203.02155", "2212.04356", "2303.08774"],
     "anthropic": [
         "2212.08073",
         "2401.05566",
         "2209.11895",
     ],  # Constitutional AI, Sleeper Agents, induction heads
     "google_deepmind": ["2203.15556", "2204.14198", "2403.08295"],  # Chinchilla, Flamingo, Gemma
-    "meta_fair": ["2307.09288", "2308.12950", "2302.13971"],  # Llama 2, Code Llama, Llama 1
+    # Llama 2, Code Llama, Llama 1, Llama 3 herd (arXiv-only, 561 authors)
+    "meta_fair": ["2307.09288", "2308.12950", "2302.13971", "2407.21783"],
     "xai": [],
     "mistral": ["2310.06825", "2401.04088"],  # Mistral 7B, Mixtral
-    "deepseek": ["2401.02954", "2405.04434", "2402.03300"],  # DeepSeek LLM, V2, Math
+    # DeepSeek LLM, V2, Math, R1 (arXiv-only, 200 authors)
+    "deepseek": ["2401.02954", "2405.04434", "2402.03300", "2501.12948"],
     "qwen": ["2309.16609", "2407.10671"],  # Qwen, Qwen2
 }
 
@@ -119,12 +127,20 @@ def persist(
 
 
 def discover_reports(
-    client: OpenAlexClient, lab_key: str, *, exclude_arxiv: set[str]
+    client: OpenAlexClient,
+    lab_key: str,
+    *,
+    exclude_arxiv: set[str],
+    arxiv_fallback: Callable[[str], list[str] | None] | None = None,
 ) -> list[tuple[str, str, int, int, bool]]:
     """Author (name, report_arxiv_id, position, n_authors, is_alphabetical) tuples
     from the lab's landmark reports. Recovers labs OpenAlex can't find by institution
     + is immune to institution-id fragmentation. Skips reports in exclude_arxiv (gold
     rosters) for non-circularity.
+
+    arxiv_fallback (ArxivClient.authors_by_arxiv) is consulted ONLY when OpenAlex
+    yields 0 authors for a paper — the org-authored flagship reports (GPT-4, Llama 3,
+    DeepSeek-R1) OpenAlex is blind to but arXiv's own metadata carries in full.
 
     position is 0-based; is_alphabetical flags reports whose author list is ordered by
     surname (position carries no seniority there — the scorer voids it)."""
@@ -133,6 +149,8 @@ def discover_reports(
         if aid in exclude_arxiv:
             continue
         authors = client.work_authors_by_arxiv(aid) or []
+        if not authors and arxiv_fallback is not None:
+            authors = arxiv_fallback(aid) or []
         n = len(authors)
         alpha = is_alphabetical(authors)
         for pos, name in enumerate(authors):

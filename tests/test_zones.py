@@ -17,6 +17,7 @@ SRC = ROOT / "src"
 
 PURE_MODULES = [
     "frontier_intel/ingestion/arxiv_ids.py",
+    "frontier_intel/ingestion/arxiv/parse.py",
     "frontier_intel/ingestion/hn/extract.py",
     "frontier_intel/ingestion/huggingface/parse.py",
     "frontier_intel/ingestion/github/parse.py",

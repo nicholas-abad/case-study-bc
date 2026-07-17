@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from eval.register_harness import DetectedMove, RegisterView, load_gold, run  # noqa: E402
 
+from frontier_intel.ingestion.arxiv.client import ArxivClient  # noqa: E402
 from frontier_intel.ingestion.openalex.client import OpenAlexClient  # noqa: E402
 from frontier_intel.registry import discover, moves, scoring  # noqa: E402
 from frontier_intel.registry.leads import confirmed_moves  # noqa: E402
@@ -36,6 +37,7 @@ def main() -> None:
     exclude = {r["arxiv"] for r in gold.get("rosters", [])}
     conn = connect()
     client = OpenAlexClient()
+    arxiv = ArxivClient()  # fallback for OpenAlex-blind flagship reports
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     discovered: dict[str, list] = {}
@@ -54,8 +56,11 @@ def main() -> None:
         if inst_id:
             discover.persist(conn, key, inst_id, authors, now)
         discovered[key] = authors
-        # lab landmark-report authors (covers Anthropic etc.; fragmentation-immune)
-        tuples = discover.discover_reports(client, key, exclude_arxiv=exclude)
+        # lab landmark-report authors (covers Anthropic etc.; fragmentation-immune).
+        # arXiv fallback recovers OpenAlex-blind flagship teams (GPT-4/Llama3/R1).
+        tuples = discover.discover_reports(
+            client, key, exclude_arxiv=exclude, arxiv_fallback=arxiv.authors_by_arxiv
+        )
         discover.persist_report_people(conn, key, tuples, now)
         report_tuples[key] = tuples
         rnames = [t[0] for t in tuples]
@@ -98,6 +103,7 @@ def main() -> None:
     for aid, auth in rosters.items():
         print(f"  {aid}: {len(auth)} authors")
     client.close()
+    arxiv.close()
 
     report = run(gold, view, rosters=rosters)
     print("\n" + report.summary())
