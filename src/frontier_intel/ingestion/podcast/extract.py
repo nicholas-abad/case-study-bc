@@ -1,0 +1,271 @@
+"""Layer-2 transcript pass: fetch transcripts for register-matched episodes,
+window them, and run ONE bounded LLM call per episode.
+
+What it does with the answers:
+  * roles — episode_people rows are PROMOTED in place (role -> guest/host,
+    match_source -> 'transcript'); never inserted (match-don't-create holds).
+  * moves — returned as CITED leads (person, from, to, quote); the quote must be
+    a verbatim substring of a window we actually sent (cite-or-drop, enforced
+    here, not trusted), and the raw transcript is stored under raw_items first
+    so every quote is verifiable against the source bytes.
+
+Transcript acquisition is per-show (the tiering measured in the collection plan):
+Lex publishes `<slug>-transcript` pages; Cognitive Revolution carries the
+transcript on the episode page; Dwarkesh/Latent Space carry it inline in their
+feed (content:encoded). Shows without transcripts stay metadata-only (the
+caption lane is a separate, user-gated decision).
+
+Spend: every call goes through LLMCaller.call() — budget gate + ledger row per
+episode (task='podcast_extract'). Live is an explicit caller choice (--live in
+the script); this module never constructs a live caller itself.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import logging
+import re
+import sqlite3
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+
+from frontier_intel.ingestion.blog.client import BlogClient
+from frontier_intel.ingestion.podcast.parse import CONTENT_ENCODED
+from frontier_intel.ingestion.podcast.pipeline import PODCAST_SOURCES
+from frontier_intel.ingestion.podcast.schemas import PodcastExtraction
+from frontier_intel.ingestion.podcast.windows import build_windows
+
+logger = logging.getLogger(__name__)
+
+TASK = "podcast_extract"
+PROMPT_VERSION = "v1"
+RAW_DIR = Path("data/raw/podcast")
+_TAG_RE = re.compile(r"<[^>]+>")
+
+SYSTEM_PROMPT = """\
+You extract facts about NAMED AI-lab people from podcast transcript excerpts.
+You are given (a) a list of tracked names and (b) short windows from ONE episode's
+transcript. Rules:
+- Only report people from the given name list, and only what the windows support.
+- role: 'guest' only if the windows show they are interviewed ON this episode;
+  'host' if they host it; otherwise 'mentioned'.
+- moves: ONLY when a window states a person left/joined/founded an organization.
+  quote must be an EXACT substring of one window — moves without one are discarded.
+- Nothing from memory. Empty lists are a perfectly good answer."""
+
+
+@dataclass(frozen=True)
+class EpisodeJob:
+    episode_id: int
+    natural_key: str
+    show: str
+    title: str
+    url: str | None
+    names: tuple[str, ...]  # register-matched canonical names
+
+
+@dataclass
+class ExtractReport:
+    episodes_processed: int
+    roles_promoted: int
+    moves: list[dict]
+    skipped_no_transcript: int
+    cost_note: str
+
+
+def _utcnow() -> str:
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def jobs(conn: sqlite3.Connection, *, shows: tuple[str, ...] | None = None) -> list[EpisodeJob]:
+    """The queue: register-matched episodes, optionally filtered to shows with a
+    known transcript path."""
+    rows = conn.execute(
+        """SELECT pe.id, pe.natural_key, pe.show, pe.title, pe.url,
+                  GROUP_CONCAT(ep.name, '||') AS names
+           FROM podcast_episodes pe JOIN episode_people ep ON ep.episode_id = pe.id
+           GROUP BY pe.id ORDER BY pe.published_at DESC"""
+    ).fetchall()
+    out = []
+    for r in rows:
+        if shows is not None and r["show"] not in shows:
+            continue
+        out.append(
+            EpisodeJob(
+                episode_id=r["id"],
+                natural_key=r["natural_key"],
+                show=r["show"],
+                title=r["title"] or "",
+                url=r["url"],
+                names=tuple((r["names"] or "").split("||")),
+            )
+        )
+    return out
+
+
+# --- transcript acquisition (per-show) --------------------------------------
+
+
+def _strip_html(html: str) -> str:
+    return re.sub(r"\s+", " ", _TAG_RE.sub(" ", html))
+
+
+def _fetch_lex(client: BlogClient, job: EpisodeJob) -> str | None:
+    if not job.url:
+        return None
+    slug = job.url.rstrip("/").rsplit("/", 1)[-1].split("?")[0]
+    page = client.fetch_page(f"https://lexfridman.com/{slug}-transcript/")
+    return _strip_html(page) if page and len(page) > 30_000 else None
+
+
+def _fetch_page_transcript(client: BlogClient, job: EpisodeJob) -> str | None:
+    """Shows whose episode page carries the transcript (Cognitive Revolution)."""
+    if not job.url:
+        return None
+    page = client.fetch_page(job.url)
+    text = _strip_html(page) if page else None
+    return text if text and len(text) > 30_000 else None
+
+
+_FEED_CACHE: dict[str, dict[str, str]] = {}
+
+
+def _fetch_inline(client: BlogClient, job: EpisodeJob) -> str | None:
+    """Substack shows: transcript rides the feed's content:encoded — one feed
+    fetch per show per run, then a guid lookup."""
+    if job.show not in _FEED_CACHE:
+        feed_url = next((c["feed"] for c in PODCAST_SOURCES if c["show"] == job.show), None)
+        xml = client.fetch_feed(feed_url, probe=False) if feed_url else None
+        mapping: dict[str, str] = {}
+        if xml:
+            import xml.etree.ElementTree as ET
+
+            try:
+                root = ET.fromstring(xml)
+                for item in root.iter("item"):
+                    guid = (item.findtext("guid") or item.findtext("link") or "").strip()
+                    enc = item.find(CONTENT_ENCODED)
+                    if guid and enc is not None and enc.text:
+                        mapping[guid] = _strip_html(enc.text)
+            except ET.ParseError:
+                pass
+        _FEED_CACHE[job.show] = mapping
+    text = _FEED_CACHE[job.show].get(job.natural_key)
+    return text if text and len(text) > 20_000 else None
+
+
+TRANSCRIPT_FETCHERS = {
+    "lex_fridman": _fetch_lex,
+    "cognitive_revolution": _fetch_page_transcript,
+    "dwarkesh": _fetch_inline,
+    "latent_space": _fetch_inline,
+}
+
+
+def _store_raw(conn: sqlite3.Connection, job: EpisodeJob, text: str) -> None:
+    """Transcript -> data/raw/podcast/<sha>.txt + a raw_items row, so every
+    extracted quote is verifiable against stored source bytes."""
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    path = RAW_DIR / f"{digest[:24]}.txt"
+    if not path.exists():
+        path.write_text(text, encoding="utf-8")
+    conn.execute(
+        """INSERT OR IGNORE INTO raw_items (source, natural_key, payload_path,
+                                            content_hash, retrieved_at)
+           VALUES ('podcast_transcript', ?, ?, ?, ?)""",
+        (job.natural_key, str(path), digest, _utcnow()),
+    )
+
+
+# --- the pass ----------------------------------------------------------------
+
+
+def run_extract(
+    conn: sqlite3.Connection,
+    caller,
+    *,
+    model: str,
+    limit: int | None = None,
+    client: BlogClient | None = None,
+) -> ExtractReport:
+    """One bounded LLM call per register-matched episode with a fetchable
+    transcript. `caller` duck-types LLMCaller.call (tests pass a stub)."""
+    own_client = client is None
+    client = client or BlogClient()
+    queue = jobs(conn, shows=tuple(TRANSCRIPT_FETCHERS))
+    if limit is not None:
+        queue = queue[:limit]
+
+    processed = promoted = skipped = 0
+    all_moves: list[dict] = []
+    try:
+        for job in queue:
+            fetch = TRANSCRIPT_FETCHERS[job.show]
+            text = fetch(client, job)
+            if not text:
+                skipped += 1
+                continue
+            _store_raw(conn, job, text)
+            windows = build_windows(text, list(job.names))
+            if not windows:
+                skipped += 1
+                continue
+            user = (
+                f"Episode: {job.title!r} (show: {job.show})\n"
+                f"Tracked names: {', '.join(job.names)}\n\n" + "\n\n---\n\n".join(windows)
+            )
+            parsed, _run_id = caller.call(
+                task=TASK,
+                subject_id=job.natural_key,
+                model=model,
+                prompt_version=PROMPT_VERSION,
+                system=SYSTEM_PROMPT,
+                user_text=user,
+                schema=PodcastExtraction,
+                max_tokens=1024,
+                est_output_tokens=300,
+            )
+            processed += 1
+            if parsed is None:  # error already on the ledger row
+                continue
+            matched = {n for n in job.names}
+            for p in parsed.people:
+                name = p.name.strip().lower()
+                if name not in matched:
+                    continue  # never write names the prefilter didn't establish
+                cur = conn.execute(
+                    """UPDATE episode_people SET role=?, match_source='transcript'
+                       WHERE episode_id=? AND name=?""",
+                    (p.role, job.episode_id, name),
+                )
+                promoted += cur.rowcount
+            for m in parsed.moves:
+                # cite-or-drop: the quote must be a verbatim substring of a window
+                if not any(m.quote.strip() in w for w in windows):
+                    logger.info("podcast_extract %s: uncited move dropped", job.natural_key)
+                    continue
+                all_moves.append(
+                    {
+                        "person": m.person.strip().lower(),
+                        "from_org": m.from_org,
+                        "to_org": m.to_org,
+                        "when_hint": m.when_hint,
+                        "quote": m.quote.strip(),
+                        "episode": job.title,
+                        "show": job.show,
+                        "url": job.url,
+                    }
+                )
+        conn.commit()
+    finally:
+        if own_client:
+            client.close()
+    return ExtractReport(
+        episodes_processed=processed,
+        roles_promoted=promoted,
+        moves=all_moves,
+        skipped_no_transcript=skipped,
+        cost_note="itemized on llm_runs (task='podcast_extract')",
+    )
