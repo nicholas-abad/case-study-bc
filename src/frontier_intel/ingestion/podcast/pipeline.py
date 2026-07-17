@@ -73,28 +73,50 @@ def _persist_episode(
     matches: list[tuple[int, str]],
     now: str,
 ) -> tuple[int, int]:
-    existed = conn.execute("SELECT 1 FROM podcast_episodes WHERE url=?", (ep.url,)).fetchone()
+    existed = conn.execute(
+        "SELECT 1 FROM podcast_episodes WHERE natural_key=?", (ep.natural_key,)
+    ).fetchone()
     conn.execute(
         """INSERT INTO podcast_episodes
-           (show, title, url, published_at, audio_url, transcript_available, retrieved_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
-           ON CONFLICT(url) DO UPDATE SET
+           (show, title, natural_key, url, published_at, audio_url, transcript_available,
+            retrieved_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(natural_key) DO UPDATE SET
+             show=excluded.show,
              title=COALESCE(NULLIF(excluded.title, ''), podcast_episodes.title),
+             url=COALESCE(excluded.url, podcast_episodes.url),
              published_at=COALESCE(excluded.published_at, podcast_episodes.published_at),
              audio_url=COALESCE(excluded.audio_url, podcast_episodes.audio_url),
              transcript_available=MAX(excluded.transcript_available,
                                       podcast_episodes.transcript_available),
              retrieved_at=excluded.retrieved_at""",
-        (ep.show, ep.title, ep.url, ep.published, ep.audio_url, int(ep.transcript_available), now),
+        (
+            ep.show,
+            ep.title,
+            ep.natural_key,
+            ep.url,
+            ep.published,
+            ep.audio_url,
+            int(ep.transcript_available),
+            now,
+        ),
     )
-    episode_id = conn.execute("SELECT id FROM podcast_episodes WHERE url=?", (ep.url,)).fetchone()[
-        "id"
-    ]
+    episode_id = conn.execute(
+        "SELECT id FROM podcast_episodes WHERE natural_key=?", (ep.natural_key,)
+    ).fetchone()["id"]
+    # Replace this episode's TITLE-match rows (stale-cleanup parity with the blog/
+    # conference siblings; future transcript-pass rows are untouched). A title hit
+    # is recorded as 'mentioned', not 'guest' — "Reflections on Sam Altman's
+    # Firing" mentions him; the transcript pass promotes to guest (review).
+    conn.execute(
+        "DELETE FROM episode_people WHERE episode_id=? AND match_source='title'",
+        (episode_id,),
+    )
     for entity_id, name in matches:
         conn.execute(
             """INSERT OR IGNORE INTO episode_people
                (episode_id, entity_id, name, role, match_source)
-               VALUES (?, ?, ?, 'guest', 'title')""",
+               VALUES (?, ?, ?, 'mentioned', 'title')""",
             (episode_id, entity_id, name),
         )
     return 1, (0 if existed else 1)
@@ -120,7 +142,7 @@ def ingest(
         for cfg in sources:
             show = cfg["show"]
             try:
-                xml = client.fetch_feed(cfg["feed"])
+                xml = client.fetch_feed(cfg["feed"], probe=False)
                 episodes = parse_podcast_feed(xml, show=show, require_audio=True) if xml else []
                 per_source = IngestResult(
                     source=f"podcast:{show}", items_seen=len(episodes), items_new=0, errors=0

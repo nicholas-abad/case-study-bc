@@ -16,8 +16,10 @@ create: names are matched against the register, never minted. stdlib only.
 from __future__ import annotations
 
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from email.utils import parsedate_to_datetime
 from functools import cache
 
 from frontier_intel.registry.resolution import normalize_person
@@ -32,15 +34,30 @@ TRANSCRIPT_MIN_CHARS = 20_000
 class Episode:
     show: str
     title: str
-    url: str
+    natural_key: str  # guid > link > audio_url — Megaphone feeds REUSE one <link>
+    #                   across items, so the guid is the only per-episode identity
+    url: str | None  # episode link (display; may be shared across episodes)
     published: str | None  # raw feed date string
     audio_url: str | None
     transcript_available: bool
 
 
+def _iso_date(raw: str | None) -> str | None:
+    """RFC-2822 pubDate -> ISO-8601 so recency ORDER BY works (raw strings sort
+    by weekday name — review). Unparseable dates fall back to the raw string."""
+    if not raw:
+        return None
+    try:
+        return parsedate_to_datetime(raw).strftime("%Y-%m-%dT%H:%M:%SZ")
+    except (TypeError, ValueError):
+        return raw
+
+
 def parse_podcast_feed(xml_text: str, *, show: str, require_audio: bool = True) -> list[Episode]:
-    """RSS → episodes. `require_audio` drops enclosure-less items (e.g. Latent
-    Space's text-only [AINews] posts sharing the feed). [] on malformed XML."""
+    """RSS 2.0 → episodes (Atom feeds yield [] here and trip the pipeline's yield
+    floor — all 8 curated shows are RSS; add an <entry> branch if one migrates).
+    `require_audio` drops enclosure-less items (e.g. Latent Space's text-only
+    [AINews] posts sharing the feed). [] on malformed XML."""
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError:
@@ -49,11 +66,13 @@ def parse_podcast_feed(xml_text: str, *, show: str, require_audio: bool = True) 
     for item in root.iter("item"):
         title = (item.findtext("title") or "").strip()
         url = (item.findtext("link") or "").strip()
+        guid = (item.findtext("guid") or "").strip()
         enclosure = item.find("enclosure")
         audio_url = enclosure.attrib.get("url") if enclosure is not None else None
         if require_audio and not audio_url:
             continue
-        if not url and not audio_url:
+        natural_key = guid or url or audio_url
+        if not natural_key:
             continue
         enc = item.find(CONTENT_ENCODED)
         inline_len = len(enc.text or "") if enc is not None else 0
@@ -61,8 +80,9 @@ def parse_podcast_feed(xml_text: str, *, show: str, require_audio: bool = True) 
             Episode(
                 show=show,
                 title=title,
-                url=url or audio_url,
-                published=(item.findtext("pubDate") or "").strip() or None,
+                natural_key=natural_key,
+                url=url or None,
+                published=_iso_date((item.findtext("pubDate") or "").strip() or None),
                 audio_url=audio_url,
                 transcript_available=inline_len >= TRANSCRIPT_MIN_CHARS,
             )
@@ -86,10 +106,14 @@ def _flatten_name(name: str) -> str | None:
 
 
 def _flatten(text: str) -> str:
-    """Lowercase, strip everything non-alphanumeric to single spaces — applied to
-    BOTH sides so 'Jean-Baptiste' (title) and 'jean-baptiste' (name) meet at
-    'jean baptiste'."""
-    return " " + _NON_ALNUM.sub(" ", text.lower()).strip() + " "
+    """Lowercase, fold accents (NFD, drop combining marks), strip everything
+    non-alphanumeric to single spaces — applied to BOTH sides so 'Jean-Baptiste'
+    meets 'jean-baptiste' at 'jean baptiste' and the ASCII-spelled title
+    'Francois Chollet' meets the accented register name 'françois chollet'
+    (normalize_person preserves accents; titles routinely drop them — review)."""
+    text = unicodedata.normalize("NFD", text.lower())
+    text = "".join(c for c in text if unicodedata.category(c) != "Mn")
+    return " " + _NON_ALNUM.sub(" ", text).strip() + " "
 
 
 def match_register_names(title: str, canonical_names: list[str]) -> list[str]:

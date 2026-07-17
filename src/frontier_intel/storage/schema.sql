@@ -484,18 +484,24 @@ CREATE TABLE IF NOT EXISTS podcast_episodes (
     id                   INTEGER PRIMARY KEY,
     show                 TEXT NOT NULL,       -- config key (dwarkesh, lex, …)
     title                TEXT,
-    url                  TEXT NOT NULL,       -- episode link (natural key)
-    published_at         TEXT,                -- raw feed date string
+    natural_key          TEXT NOT NULL,       -- guid > link > audio_url. Megaphone feeds
+                                              -- REUSE one <link> across items (CogRev: 273
+                                              -- of 359 episodes shared links) — the guid is
+                                              -- the only per-episode identity
+    url                  TEXT,                -- episode link (display; may be shared)
+    published_at         TEXT,                -- ISO-8601 when parseable, else raw
     audio_url            TEXT,                -- enclosure MP3 (Whisper fallback input)
     transcript_available INTEGER NOT NULL DEFAULT 0,  -- inline in content:encoded
     retrieved_at         TEXT NOT NULL,
-    UNIQUE (url)
+    UNIQUE (natural_key)
 );
 
 -- Register-matched people on an episode. MATCH-DON'T-CREATE (podcast guests are
 -- mostly out-of-world): a row exists only when a register entity's canonical name
--- appears in the episode title (match_source='title'); the transcript-windowed LLM
--- pass will add rows with match_source='transcript' later.
+-- appears in the episode title (match_source='title', role='mentioned' — a title
+-- hit is a mention, not proof of guesting). The transcript-windowed LLM pass
+-- PROMOTES rows (role -> guest/host, match_source -> 'transcript') via UPDATE —
+-- the PK (episode_id, name) means it must update, never double-insert.
 CREATE TABLE IF NOT EXISTS episode_people (
     episode_id   INTEGER NOT NULL REFERENCES podcast_episodes (id),
     entity_id    INTEGER NOT NULL REFERENCES entities (id),
