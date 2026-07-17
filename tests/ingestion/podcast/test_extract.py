@@ -140,3 +140,96 @@ def test_extract_never_writes_unmatched_names(tmp_path, monkeypatch):
     )
     row = conn.execute("SELECT role FROM episode_people").fetchone()
     assert row["role"] == "mentioned"  # untouched — model can't invent people
+
+
+def test_quote_gate_tolerates_recasing_but_not_fabrication(tmp_path, monkeypatch):
+    import frontier_intel.ingestion.podcast.extract as ex
+
+    monkeypatch.setattr(ex, "RAW_DIR", tmp_path / "raw")
+    conn = _seeded(tmp_path)
+    result = PodcastExtraction(
+        people=[],
+        moves=[
+            # model re-cased the quote — content IS from a window: must survive
+            MoveMention(
+                person="dario amodei",
+                to_org="Anthropic",
+                quote="When Dario Amodei LEFT Google Brain",
+            ),
+            MoveMention(person="dario amodei", to_org="Nowhere Inc", quote="fabricated words"),
+        ],
+    )
+    report = run_extract(
+        conn, StubCaller(result), model="anthropic/claude-opus-4-8", client=FakeClient(FEED)
+    )
+    assert [m["to_org"] for m in report.moves] == ["Anthropic"]
+
+
+def test_one_bad_episode_does_not_sink_the_pass(tmp_path, monkeypatch):
+    import frontier_intel.ingestion.podcast.extract as ex
+
+    monkeypatch.setattr(ex, "RAW_DIR", tmp_path / "raw")
+    conn = _seeded(tmp_path)
+
+    class ExplodingFetch(FakeClient):
+        def fetch_feed(self, url, probe=True):
+            raise RuntimeError("boom")
+
+    report = run_extract(
+        conn,
+        StubCaller(PodcastExtraction()),
+        model="anthropic/claude-opus-4-8",
+        client=ExplodingFetch(FEED),
+    )
+    # the (only) episode failed on fetch but the run completed with a report
+    assert report.episodes_processed == 0 and report.skipped_no_transcript == 1
+
+
+def test_dense_speaker_labelled_transcript_stays_bounded():
+    # review (opus): a transcript where the guest's full name prefixes EVERY turn
+    # (Cognitive Revolution's exact format) previously merge-coalesced into one
+    # ~23k-char window — the full transcript by the back door. All three bounds
+    # must hold no matter how dense the hits are.
+    from frontier_intel.ingestion.podcast.windows import (
+        MAX_SPAN_CHARS,
+        MAX_TOTAL_CHARS,
+        MAX_WINDOWS,
+    )
+
+    turn = " Dario Amodei: and then we left that approach behind, you know, "
+    text = (turn + "padding words here " * 10) * 200  # ~40k chars, hits everywhere
+    wins = build_windows(text, ["dario amodei"])
+    assert wins, "dense transcript must still produce windows"
+    assert len(wins) <= MAX_WINDOWS
+    assert all(len(w) <= MAX_SPAN_CHARS for w in wins)
+    assert sum(len(w) for w in wins) <= MAX_TOTAL_CHARS
+
+
+def test_move_windows_survive_truncation_over_plain_mentions():
+    # many early plain mentions + ONE late move statement: the move window must
+    # not be dropped by the count cap (moves are the higher-value signal)
+    blocks = []
+    for i in range(8):  # 8 well-separated plain-mention windows
+        blocks.append(f" section {i} " + "filler " * 300 + " Dario Amodei spoke about safety ")
+    blocks.append("filler " * 300 + " later on Dario Amodei joined a new lab called Zeta ")
+    text = "".join(blocks)
+    wins = build_windows(text, ["dario amodei"])
+    assert any("joined a new lab" in w for w in wins)
+
+
+def test_transcript_role_cannot_be_demoted_on_rerun(tmp_path, monkeypatch):
+    import frontier_intel.ingestion.podcast.extract as ex
+
+    monkeypatch.setattr(ex, "RAW_DIR", tmp_path / "raw")
+    conn = _seeded(tmp_path)
+    guest = PodcastExtraction(people=[PersonRole(name="dario amodei", role="guest")], moves=[])
+    run_extract(conn, StubCaller(guest), model="anthropic/claude-opus-4-8", client=FakeClient(FEED))
+    # a flaky re-run answering 'mentioned' must NOT demote the confirmed guest
+    mentioned = PodcastExtraction(
+        people=[PersonRole(name="dario amodei", role="mentioned")], moves=[]
+    )
+    run_extract(
+        conn, StubCaller(mentioned), model="anthropic/claude-opus-4-8", client=FakeClient(FEED)
+    )
+    row = conn.execute("SELECT role FROM episode_people").fetchone()
+    assert row["role"] == "guest"
