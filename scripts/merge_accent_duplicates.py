@@ -43,44 +43,46 @@ LINK_TABLES = (
 
 
 def _merge_contributor_signals(conn, target: int, loser: int) -> None:
-    """Additive merge of loser's per-lab signal rows into target."""
-    for r in conn.execute("SELECT * FROM contributor_signals WHERE entity_id=?", (loser,)):
-        row = dict(r)
-        lab = row["lab_key"]
-        existing = conn.execute(
-            "SELECT * FROM contributor_signals WHERE entity_id=? AND lab_key=?", (target, lab)
-        ).fetchone()
-        if existing is None:
-            conn.execute(
-                "UPDATE contributor_signals SET entity_id=? WHERE entity_id=? AND lab_key=?",
-                (target, loser, lab),
-            )
-            continue
-        e = dict(existing)
-        srcs = ",".join(sorted(set((e.get("sources") or "").split(",")) |
-                               set((row.get("sources") or "").split(",")) - {""}))
+    """Combine loser's signal row into target's. entity_id is the PRIMARY KEY —
+    exactly ONE row per entity, lab_key is a plain attribute — so this is a
+    row-into-row merge, not a per-lab merge. If target has no row, re-point;
+    else add counts, keep the lab_key with more works, union sources, coalesce
+    github, take max year/repos, then delete the loser row."""
+    lr = conn.execute("SELECT * FROM contributor_signals WHERE entity_id=?", (loser,)).fetchone()
+    if lr is None:
+        return
+    row = dict(lr)
+    tr = conn.execute("SELECT * FROM contributor_signals WHERE entity_id=?", (target,)).fetchone()
+    if tr is None:
         conn.execute(
-            """UPDATE contributor_signals SET
-                 n_lab_works=?, n_reports=?, position_credit=?, alphabetical_n=?,
-                 latest_year=?, github_login=COALESCE(github_login, ?),
-                 n_repos_owned=MAX(COALESCE(n_repos_owned,0), ?), sources=?
-               WHERE entity_id=? AND lab_key=?""",
-            (
-                e["n_lab_works"] + row["n_lab_works"],
-                e["n_reports"] + row["n_reports"],
-                (e["position_credit"] or 0) + (row["position_credit"] or 0),
-                (e["alphabetical_n"] or 0) + (row["alphabetical_n"] or 0),
-                max(e["latest_year"] or 0, row["latest_year"] or 0) or None,
-                row["github_login"],
-                row["n_repos_owned"] or 0,
-                srcs.strip(","),
-                target,
-                lab,
-            ),
+            "UPDATE contributor_signals SET entity_id=? WHERE entity_id=?", (target, loser)
         )
-        conn.execute(
-            "DELETE FROM contributor_signals WHERE entity_id=? AND lab_key=?", (loser, lab)
-        )
+        return
+    e = dict(tr)
+    srcs = ",".join(sorted((set((e.get("sources") or "").split(",")) |
+                            set((row.get("sources") or "").split(","))) - {""}))
+    # the lab_key with the most works wins as the primary association
+    lab = e["lab_key"] if (e["n_lab_works"] or 0) >= (row["n_lab_works"] or 0) else row["lab_key"]
+    conn.execute(
+        """UPDATE contributor_signals SET
+             lab_key=?, n_lab_works=?, n_reports=?, position_credit=?, alphabetical_n=?,
+             latest_year=?, github_login=COALESCE(github_login, ?),
+             n_repos_owned=MAX(COALESCE(n_repos_owned,0), ?), sources=?
+           WHERE entity_id=?""",
+        (
+            lab,
+            (e["n_lab_works"] or 0) + (row["n_lab_works"] or 0),
+            (e["n_reports"] or 0) + (row["n_reports"] or 0),
+            (e["position_credit"] or 0) + (row["position_credit"] or 0),
+            (e["alphabetical_n"] or 0) + (row["alphabetical_n"] or 0),
+            max(e["latest_year"] or 0, row["latest_year"] or 0) or None,
+            row["github_login"],
+            row["n_repos_owned"] or 0,
+            srcs,
+            target,
+        ),
+    )
+    conn.execute("DELETE FROM contributor_signals WHERE entity_id=?", (loser,))
 
 
 def main() -> None:

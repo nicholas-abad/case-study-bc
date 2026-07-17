@@ -31,6 +31,17 @@ def test_normalize_person_collapses_noise_and_folds_accents():
     assert display_person("Tri  Dao") == "Tri Dao"
 
 
+def test_normalize_person_swaps_surname_first():
+    # report author lists print "Last, First"; must converge with "First Last"
+    assert normalize_person("Trout, Coty Austin") == normalize_person("Coty Austin Trout")
+    assert normalize_person("Bai, Yuntao") == normalize_person("Yuntao Bai")
+    assert display_person("Trout, Coty Austin") == "Coty Austin Trout"
+    # multi-comma / ambiguous strings are left alone (no false swap)
+    assert normalize_person("Smith, Jones, Lee") == "smith, jones, lee"
+    # a normal name is untouched
+    assert normalize_person("Coty Austin Trout") == "coty austin trout"
+
+
 def test_entity_dedup_by_normalized_name(tmp_path):
     conn = make_conn(tmp_path)
     a = get_or_create_entity(conn, kind="person", name="Tri Dao", origin="burst", now=NOW)
