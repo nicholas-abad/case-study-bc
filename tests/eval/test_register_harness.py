@@ -181,3 +181,12 @@ def test_held_out_lab_keys_resolve_to_registry():
     valid = {lab["key"] for lab in reg["labs"]}
     bad = [(p["name"], p["lab"]) for p in gold["held_out_people"] if p.get("lab") not in valid]
     assert not bad, f"held_out_people anchored to non-registry lab keys: {bad}"
+
+
+def test_ident_key_strips_leading_at_for_handles():
+    # gold writes "@ylecun"; the register stores the bare handle "ylecun".
+    # Without stripping '@', an x-handle pair could never match.
+    assert rh.ident_key("x", "@ylecun") == rh.ident_key("x", "ylecun") == ("x", "ylecun")
+    assert rh.ident_key("github", "@Karpathy") == ("github", "karpathy")
+    # arxiv keys are unaffected (names, not handles)
+    assert rh.ident_key("arxiv", "Yann LeCun") == ("arxiv", "yann lecun")

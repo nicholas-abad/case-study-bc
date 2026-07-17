@@ -96,7 +96,7 @@ people:
   - {name: Guillaume Lample, evidence: "https://arxiv.org/abs/2302.13971", why: "LLaMA lineage; Mistral"}
   - {name: Hugo Touvron, evidence: "https://arxiv.org/abs/2302.13971", why: "LLaMA first author"}
   - {name: Armand Joulin, evidence: "https://arxiv.org/abs/2302.13971", why: "FAIR/DeepMind layer-below"}
-  - {name: Yann LeCun, evidence: "https://arxiv.org/abs/2306.02572", why: "FAIR chief scientist"}
+  - {name: Yann LeCun, evidence: "https://arxiv.org/abs/2306.02572", why: "FAIR chief scientist", x: ylecun}
   - {name: Percy Liang, evidence: "https://arxiv.org/abs/2211.09110", why: "evals/HELM; Stanford CRFM"}
   - {name: Christopher Manning, evidence: "https://arxiv.org/abs/2003.07082", why: "NLP lineage; Stanford"}
   - {name: Chelsea Finn, evidence: "https://arxiv.org/abs/1703.03400", why: "robotics/RL; Stanford/PI"}

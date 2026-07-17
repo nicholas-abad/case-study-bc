@@ -37,10 +37,13 @@ def name_key(name: str) -> str:
 
 def ident_key(source: str, ident: str) -> tuple[str, str]:
     """ER match key. arXiv ids are author names (normalized); handles are
-    case-folded verbatim. Both the harness and discovery derive keys this way."""
+    case-folded with a leading '@' stripped — gold writes "@ylecun" but the
+    register stores the bare handle ("ylecun", "ibab_ml"), so without this an
+    x-handle pair could NEVER match even with both endpoints present. Both the
+    harness and discovery derive keys this way."""
     if source == "arxiv":
         return (source, normalize_person(ident))
-    return (source, ident.strip().casefold())
+    return (source, ident.strip().lstrip("@").casefold())
 
 
 # --- the contract the discovery/ER layer will populate (synthetic in tests) -----
