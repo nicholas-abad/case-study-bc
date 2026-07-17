@@ -16,11 +16,18 @@ def make_conn(tmp_path):
     return connect(tmp_path / "test.sqlite")
 
 
-def test_normalize_person_collapses_noise_preserves_accents():
+def test_normalize_person_collapses_noise_and_folds_accents():
     assert normalize_person("Tri  Dao") == normalize_person("tri dao")
     assert normalize_person("J.Smith") == normalize_person("J. Smith")
-    # accents must NOT be stripped: distinct people stay distinct
-    assert normalize_person("François Chollet") != normalize_person("Francois Chollet")
+    # accents ARE folded: the SAME person spelled two ways across sources must
+    # match (the live failure: gold "Baptiste Rozière" vs detected "roziere"
+    # zeroed a real move). Namesake precision is author-ID clustering's job, not
+    # accent spelling.
+    assert normalize_person("Baptiste Rozière") == normalize_person("Baptiste Roziere")
+    assert normalize_person("François Chollet") == normalize_person("Francois Chollet")
+    assert normalize_person("Timothée Lacroix") == normalize_person("Timothee Lacroix")
+    # display form KEEPS accents (folding is a match-only concern)
+    assert display_person("Baptiste Rozière") == "Baptiste Rozière"
     assert display_person("Tri  Dao") == "Tri Dao"
 
 

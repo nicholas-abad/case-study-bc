@@ -6,6 +6,13 @@ only. Same-name authors therefore share an entity — a DOCUMENTED limitation
 coauthor-graph corroboration and is a later branch. No fuzzy merging: a
 wrong merge poisons every downstream signal for both people, and unmerging
 is harder than merging.
+
+Accents ARE folded (see normalize_person): the namesake defense is author-ID
+clustering, NOT accent spelling (the two Wei Wangs share no accent to tell
+them apart), so preserving accents bought no precision and silently split the
+same person spelled two ways across sources — measured live when gold
+"Baptiste Rozière" failed to match detected "baptiste roziere" and zeroed a
+real move. One flattener, so ER / moves / coverage all agree.
 """
 
 from __future__ import annotations
@@ -20,13 +27,17 @@ _DOTS = re.compile(r"\.(?=\S)")  # "J.Smith" -> "J. Smith" spacing aid
 def normalize_person(name: str) -> str:
     """Canonical form for arXiv author strings.
 
-    Unicode-normalized (NFKC), accents preserved (dropping them merges
-    distinct people), whitespace collapsed, title-cased words left as given
-    (case differences in arXiv metadata are noise, so compare casefolded).
+    Unicode-normalized (NFKC), accents FOLDED (NFD + drop combining marks) so
+    "Rozière" and "Roziere" converge — the same person spelled two ways across
+    arXiv/OpenAlex/news must match, and accents don't distinguish real
+    namesakes (that's author-ID clustering's job). Whitespace collapsed, cased
+    differences dropped (arXiv casing is noise, so compare casefolded).
     """
     n = unicodedata.normalize("NFKC", name)
     n = _DOTS.sub(". ", n)
     n = _WS.sub(" ", n).strip()
+    n = unicodedata.normalize("NFD", n)
+    n = "".join(c for c in n if unicodedata.category(c) != "Mn")
     return n.casefold()
 
 

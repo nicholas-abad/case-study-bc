@@ -35,11 +35,13 @@ def test_recall_casefold_and_whitespace_normalized():
     assert rh.rediscovery_rate(view.person_names, ["guillaume  lample"]).recall == 1.0
 
 
-def test_recall_preserves_accents_as_distinct():
-    # normalize_person keeps accents (dropping them would merge distinct people).
-    # Register has the accented spelling; the un-accented query must MISS it.
+def test_recall_folds_accents_so_same_person_matches():
+    # normalize_person folds accents: the SAME person spelled two ways across
+    # sources must match (the live failure — gold "Rozière" vs detected
+    # "roziere" — that zeroed a real move). Namesake precision is author-ID
+    # clustering's job, not accent spelling.
     view = _view(names=["Baptiste Rozière"])
-    assert rh.rediscovery_rate(view.person_names, ["Baptiste Roziere"]).recall == 0.0
+    assert rh.rediscovery_rate(view.person_names, ["Baptiste Roziere"]).recall == 1.0
     assert rh.rediscovery_rate(view.person_names, ["Baptiste Rozière"]).recall == 1.0
 
 

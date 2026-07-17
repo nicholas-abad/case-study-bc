@@ -18,6 +18,7 @@ from eval.register_harness import DetectedMove, RegisterView, load_gold, run  # 
 
 from frontier_intel.ingestion.openalex.client import OpenAlexClient  # noqa: E402
 from frontier_intel.registry import discover, moves, scoring  # noqa: E402
+from frontier_intel.registry.leads import confirmed_moves  # noqa: E402
 from frontier_intel.registry.resolution import normalize_person  # noqa: E402
 from frontier_intel.storage import connect  # noqa: E402
 
@@ -74,10 +75,22 @@ def main() -> None:
     names, identities = discover.build_identity_clusters(discovered, conn)
     names = names + report_names  # institution + report discovery merged
 
-    # MOVES (free): OpenAlex affiliation transitions for the top-N ranked people
+    # MOVES: free OpenAlex affiliation transitions for the top-N ranked people,
+    # MERGED with CONFIRMED leads from the staging table (the agent + human
+    # verification lane) — the bridge confirmed_moves() was built for. Dedup by
+    # (person, to); the free path and the verified path see disjoint move classes
+    # (OpenAlex misses founder-exits + non-indexed labs, which is why the lead
+    # lane exists), so the union is the honest detected set.
     lab_map = discover.build_lab_institution_map(client, labs)
-    found = discover.collect_affiliation_moves(client, discovered, top_names, lab_map)
-    detected = tuple(DetectedMove(m.person, m.to, m.detected_at) for m in found)
+    found = list(discover.collect_affiliation_moves(client, discovered, top_names, lab_map))
+    confirmed = confirmed_moves(conn)
+    seen = {(normalize_person(m.person), m.to) for m in found}
+    merged = found + [m for m in confirmed if (normalize_person(m.person), m.to) not in seen]
+    print(
+        f"\nMOVES: {len(found)} free (OpenAlex) + "
+        f"{len(merged) - len(found)} confirmed-lead (verified) = {len(merged)} detected"
+    )
+    detected = tuple(DetectedMove(m.person, m.to, m.detected_at) for m in merged)
 
     view = RegisterView.build(names=names, identities=identities, moves=detected)
     print("\nfetching gold roster author lists (ground truth)…")

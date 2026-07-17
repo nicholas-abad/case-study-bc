@@ -161,12 +161,14 @@ def test_pubdate_is_normalized_to_iso_so_recency_ordering_works():
 
 
 def test_title_match_folds_accents_symmetrically():
-    # register keeps accents; titles routinely drop them — both must match
+    # titles routinely drop accents; both spellings must match AND resolve to the
+    # one folded canonical key (== the register's stored canonical_name), so the
+    # episode links to a single entity regardless of source spelling.
     assert match_register_names("Francois Chollet on Keras", ["françois chollet"]) == [
-        "françois chollet"
+        "francois chollet"
     ]
     assert match_register_names("François Chollet on Keras", ["françois chollet"]) == [
-        "françois chollet"
+        "francois chollet"
     ]
 
 
