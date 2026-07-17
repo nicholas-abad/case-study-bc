@@ -70,6 +70,23 @@ def test_discover_reports_falls_back_to_arxiv_only_when_openalex_blind(monkeypat
     assert calls == ["BLIND"]
 
 
+def test_org_bylines_dropped_but_real_people_kept(monkeypatch):
+    monkeypatch.setattr(discover, "LAB_REPORTS", {"lab": ["BLIND"]})
+
+    def fake_arxiv(aid: str):
+        # GPT-4/R1-style: org byline first, then real people incl. "Yu" (a real
+        # given name that a substring rule would have wrongly dropped)
+        return ["OpenAI", "DeepSeek-AI", "Josh Achiam", "Yu Wang", "Some Team"]
+
+    tuples = discover.discover_reports(
+        _FakeOA(), "lab", exclude_arxiv=set(), arxiv_fallback=fake_arxiv
+    )
+    names = [t[0] for t in tuples]
+    assert names == ["Josh Achiam", "Yu Wang"]  # orgs + "Some Team" dropped, people kept
+    # positions/n renumbered AFTER the drop (n=2, not 5)
+    assert all(t[3] == 2 for t in tuples)
+
+
 def test_discover_reports_without_fallback_drops_blind_papers():
     tuples = discover.discover_reports(_FakeOA(), "lab", exclude_arxiv=set())  # no fallback
     # (LAB_REPORTS still the real one here; just assert no crash + only real authors)

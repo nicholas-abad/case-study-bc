@@ -126,6 +126,24 @@ def persist(
     return n
 
 
+# Some reports list the ORG itself as an author byline (GPT-4 -> "OpenAI", R1 ->
+# "DeepSeek-AI"). Those are not people and must not enter the register. Matched on
+# the normalized form (exact), NOT substring — a substring rule would wrongly drop
+# real people ("Yu", anyone with "ai" in their name).
+_ORG_AUTHORS: frozenset[str] = frozenset(
+    normalize_person(o)
+    for o in (
+        "OpenAI", "DeepSeek-AI", "DeepSeek", "Google DeepMind", "Meta AI", "Mistral AI",
+        "Gemini Team", "Llama Team", "Qwen Team", "Core Team", "xAI",
+    )
+)
+
+
+def _is_org_author(name: str) -> bool:
+    n = normalize_person(name)
+    return n in _ORG_AUTHORS or n.endswith(" team")
+
+
 def discover_reports(
     client: OpenAlexClient,
     lab_key: str,
@@ -151,6 +169,7 @@ def discover_reports(
         authors = client.work_authors_by_arxiv(aid) or []
         if not authors and arxiv_fallback is not None:
             authors = arxiv_fallback(aid) or []
+        authors = [a for a in authors if not _is_org_author(a)]  # drop org bylines
         n = len(authors)
         alpha = is_alphabetical(authors)
         for pos, name in enumerate(authors):

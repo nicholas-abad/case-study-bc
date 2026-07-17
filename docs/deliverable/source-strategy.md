@@ -88,3 +88,26 @@ what a periodic manual review can absorb. It is deliberately **not** built for t
 deliverable: the disciplined sequence is free-first → measure the ceiling → buy the tier
 that provably clears the residue. This note is the ROI justification; the 12-lead queue is
 the evidence.
+
+## Discovery side: the same coverage gap, closed for free with arXiv
+
+The moves lane isn't the only place OpenAlex is blind. **Discovery** (who is at each lab)
+is OpenAlex-works-based, and OpenAlex returns **0 authorships** for the org-authored
+flagship reports — GPT-4, the Llama 3 herd, DeepSeek-R1 — i.e. the teams at the labs that
+matter most. The instinct is to reach for a paid source; the free fix turned out to be
+sufficient. **arXiv's own metadata carries the full ordered author list** those reports
+publish (verified: 281 / 561 / 200 authors), so a thin arXiv fallback behind OpenAlex in
+report-discovery recovers them. Measured lift, report-people per lab:
+
+| lab | OpenAlex only | + arXiv fallback | recovered |
+|---|--:|--:|--:|
+| OpenAI | 26 | 289 | +263 (GPT-4 team) |
+| Meta (FAIR/flagship) | 95 | 596 | +501 (Llama 3 herd) |
+| DeepSeek | 243 | 369 | +126 (R1 team) |
+
+This is built and live. The lesson generalises the build-vs-buy discipline: **not every
+coverage gap needs a vendor** — the flagship-team discovery gap looked like a PDL/paid-API
+problem but was closed by a free, authoritative source once we checked empirically rather
+than trusting one index's zero. PDL remains justified for what arXiv/OpenAlex genuinely
+cannot supply — *current employment and identity resolution* (the namesake + freshness
+residue above) — but raw lab-membership discovery is now a solved, free problem.
