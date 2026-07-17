@@ -308,6 +308,12 @@ def _default_fetch(url: str) -> str | None:
         ),
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Accept-Language": "en-US,en;q=0.8",
+        # Sec-Fetch: ai.meta.com 400s without these (measured in the A/B run —
+        # the same lesson the blog lane learned); harmless elsewhere
+        "Sec-Fetch-Mode": "navigate",
+        "Sec-Fetch-Dest": "document",
+        "Sec-Fetch-Site": "none",
+        "Upgrade-Insecure-Requests": "1",
     }
     try:
         resp = httpx.get(url, follow_redirects=True, timeout=15.0, headers=headers)
