@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from frontier_intel.registry.moves import Move
 from frontier_intel.registry.resolution import normalize_person
 
 _STATUSES = ("unverified", "confirmed", "rejected")
@@ -105,7 +106,9 @@ def set_status(
 ) -> None:
     """The verification action: unverified -> confirmed | rejected. Only a
     confirmed lead may later feed merge_moves. The verifier may attach the
-    deciding evidence (URL + date) alongside the verdict."""
+    deciding evidence (URL + date) alongside the verdict. NB: on a REJECTED
+    lead the attached URL is the CONTRADICTING source (evidence-against) —
+    the column holds whichever evidence DECIDED the status."""
     if status not in _STATUSES:
         raise ValueError(f"status must be one of {_STATUSES}, got {status!r}")
     conn.execute(
@@ -115,3 +118,17 @@ def set_status(
            WHERE id=?""",
         (status, evidence_url, when_hint, lead_id),
     )
+
+
+def confirmed_moves(conn: sqlite3.Connection) -> list[Move]:
+    """The bridge to the eval: CONFIRMED leads as registry Moves, ready for
+    merge_moves alongside the free OpenAlex detections. Only confirmed leads
+    ever cross this line — the whole point of the staging table."""
+    return [
+        Move(
+            person=r["person"],
+            to=r["to_org"],
+            detected_at=(r["when_hint"] or r["first_seen"] or "")[:10],
+        )
+        for r in load_leads(conn, status="confirmed")
+    ]

@@ -23,12 +23,15 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any
 
 from frontier_intel.llm.client import LLMCaller
 from frontier_intel.llm.sanitize import sanitize_schema
 from frontier_intel.moves.schemas import AgentMove
+from frontier_intel.registry.leads import load_leads, record_lead, set_status
 
 logger = logging.getLogger(__name__)
 
@@ -224,6 +227,7 @@ def run_moves_agent(
     model: str,
     max_turns: int = MAX_TURNS,
     conn=None,
+    fetch_page=None,
 ) -> MovesAgentResult:
     """DISCOVERY mode: the bounded cited loop once per person. Sequential (the
     budget gate is not concurrency-safe) and ordered, so a mid-sweep budget stop
@@ -231,14 +235,15 @@ def run_moves_agent(
     staged in move_leads AND marked confirmed — an agent-discovered move is born
     verified (it exists only because a web search just cited it)."""
     verdicts = []
+    fetch_page = fetch_page or _default_fetch
     for p in people:
         v = _run_one(caller, p, model, max_turns)
         verdicts.append(v)
+        if v.status == "budget":
+            # the gate raised BEFORE any spend for this person — stop instead of
+            # grinding through the rest of the queue raising the same error
+            break
         if conn is not None and v.move is not None:
-            from datetime import UTC, datetime
-
-            from frontier_intel.registry.leads import record_lead, set_status
-
             now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
             lead_id = record_lead(
                 conn,
@@ -251,9 +256,62 @@ def run_moves_agent(
                 evidence_quote=v.move.note,
                 now=now,
             )
-            set_status(conn, lead_id, "confirmed", evidence_url=v.move.source_url)
+            # CITE-AND-CORROBORATE, not cite-or-drop alone: the model can emit a
+            # plausible URL it never read. Confirm only when (a) the cited page
+            # actually FETCHES and MENTIONS the person, and (b) the lead is still
+            # unverified (a re-run must never resurrect a rejected lead — review).
+            row = conn.execute("SELECT status FROM move_leads WHERE id=?", (lead_id,)).fetchone()
+            if row["status"] == "unverified" and _corroborate(
+                fetch_page, v.move.source_url, v.move.person
+            ):
+                set_status(conn, lead_id, "confirmed", evidence_url=v.move.source_url)
+            else:
+                logger.info(
+                    "moves %s: cited move staged UNVERIFIED (corroboration failed "
+                    "or lead already terminal)",
+                    v.move.person,
+                )
             conn.commit()
     return MovesAgentResult(verdicts)
+
+
+# --- corroboration: the out-of-band check behind every status flip -----------
+
+_NON_ALNUM = re.compile(r"[^a-z0-9]+")
+
+
+def _flat(text: str) -> str:
+    return " " + _NON_ALNUM.sub(" ", text.lower()).strip() + " "
+
+
+def _default_fetch(url: str) -> str | None:
+    """Fetch the cited page (real network — only ever reached on live runs; tests
+    inject a fake). None on any error: an unfetchable citation corroborates
+    nothing (precision-first; the lead stays queued for a human)."""
+    import httpx
+
+    try:
+        resp = httpx.get(
+            url,
+            follow_redirects=True,
+            timeout=15.0,
+            headers={"User-Agent": "frontier-intel/0.1 (citation check; polite)"},
+        )
+        return resp.text if resp.status_code < 400 else None
+    except httpx.HTTPError:
+        return None
+
+
+def _corroborate(fetch_page, url: str, person: str) -> bool:
+    """Does the cited page actually mention the person? A deliberately WEAK but
+    OUT-OF-BAND check: the model cannot satisfy it by inventing a URL (the page
+    must exist and be about the person). It does NOT prove the move itself —
+    that residual risk (an SEO'd page about the person) is documented, and the
+    human queue remains the backstop."""
+    page = fetch_page(url)
+    if not page:
+        return False
+    return _flat(person) in _flat(page)
 
 
 # --- VERIFICATION mode: the move_leads queue ---------------------------------
@@ -417,19 +475,33 @@ def run_lead_verification(
     model: str,
     limit: int | None = None,
     max_turns: int = MAX_TURNS,
+    fetch_page=None,
 ) -> list[LeadOutcome]:
     """VERIFICATION mode: work the move_leads queue. confirmed -> status
     'confirmed' (+ deciding URL/date attached); refuted -> 'rejected';
-    unsupported/error -> the lead stays unverified. Status is flipped and
-    committed per lead, so a budget stop preserves every paid verdict."""
-    from frontier_intel.registry.leads import load_leads, set_status
-
+    unsupported/error -> the lead stays unverified. Every status flip is
+    CORROBORATED first (the deciding page must fetch and mention the person —
+    an invented URL flips nothing); uncorroborated verdicts downgrade to
+    unsupported. Flips commit per lead, so a budget stop preserves every paid
+    verdict. NB evidence_url on a REJECTED lead is the CONTRADICTING source
+    (evidence-against), by design."""
+    fetch_page = fetch_page or _default_fetch
     queue = load_leads(conn, status="unverified")
     if limit is not None:
         queue = queue[:limit]
     outcomes: list[LeadOutcome] = []
     for lead in queue:
         outcome = _verify_one(caller, lead, model, max_turns)
+        if outcome.verdict in ("confirmed", "rejected") and not _corroborate(
+            fetch_page, outcome.source_url, outcome.person
+        ):
+            logger.info(
+                "moves_verify lead:%s verdict %s downgraded — cited page failed corroboration",
+                outcome.lead_id,
+                outcome.verdict,
+            )
+            outcome.verdict = "unsupported"
+            outcome.source_url = None
         outcomes.append(outcome)
         if outcome.verdict in ("confirmed", "rejected"):
             set_status(

@@ -132,6 +132,12 @@ from frontier_intel.registry.leads import load_leads, record_lead  # noqa: E402
 NOW = "2026-07-17T00:00:00Z"
 
 
+def _page_with(*names):
+    """Fake corroboration fetcher: the cited page exists and mentions the names."""
+    text = "A news article. " + " ".join(names) + " has joined the organization."
+    return lambda url: text
+
+
 def _verdict_response(verdict, url=None, date=None):
     return response(
         tool_calls=[
@@ -150,7 +156,9 @@ def test_verify_confirmed_flips_status_and_attaches_evidence(conn):
         conn,
         Scripted([_verdict_response("confirmed", "https://mistral.ai/team", "2023-05")]),
     )
-    outcomes = run_lead_verification(conn, caller, model=MODEL)
+    outcomes = run_lead_verification(
+        conn, caller, model=MODEL, fetch_page=_page_with("Baptiste Roziere")
+    )
     assert [o.verdict for o in outcomes] == ["confirmed"]
     lead = load_leads(conn)[0]
     assert lead["status"] == "confirmed"
@@ -163,7 +171,7 @@ def test_verify_refuted_becomes_rejected(conn):
     caller = LLMCaller(
         conn, Scripted([_verdict_response("refuted", "https://example.org/namesake")])
     )
-    run_lead_verification(conn, caller, model=MODEL)
+    run_lead_verification(conn, caller, model=MODEL, fetch_page=_page_with("Hao Zhou"))
     assert load_leads(conn)[0]["status"] == "rejected"
 
 
@@ -210,7 +218,9 @@ def test_verify_budget_stop_preserves_prefix(conn):
             ]
         ),
     )
-    outcomes = run_lead_verification(conn, caller, model=MODEL)
+    outcomes = run_lead_verification(
+        conn, caller, model=MODEL, fetch_page=_page_with("P One", "P Two")
+    )
     # queue is newest-first (id DESC): P Two is processed first and PERSISTS;
     # P One's gate then raises and the run stops — the paid prefix survives
     statuses = {r["person"]: r["status"] for r in load_leads(conn)}
@@ -223,7 +233,13 @@ def test_discover_mode_stages_confirmed_lead(conn):
     caller = LLMCaller(
         conn, Scripted([response(tool_calls=[tool_call("c1", SUBMIT_TOOL_NAME, CITED)])])
     )
-    run_moves_agent(caller, people=["Chris Olah"], model=MODEL, conn=conn)
+    run_moves_agent(
+        caller,
+        people=["Chris Olah"],
+        model=MODEL,
+        conn=conn,
+        fetch_page=_page_with("Chris Olah"),
+    )
     leads = load_leads(conn)
     assert len(leads) == 1
     assert leads[0]["source"] == "agent" and leads[0]["status"] == "confirmed"
@@ -236,3 +252,89 @@ def test_verify_tools_expose_web_search_then_verdict():
     assert [t["function"]["name"] for t in ts if t.get("type") == "function"] == [
         SUBMIT_VERDICT_TOOL_NAME
     ]
+
+
+def test_verify_nudge_then_submit_and_no_submit_cap(conn):
+    record_lead(conn, source="conference", person="N One", to_org="openai", now=NOW)
+    # nudge path: bare text turn, then a proper verdict
+    caller = LLMCaller(
+        conn,
+        Scripted([response(content="searching..."), _verdict_response("unsupported")]),
+    )
+    outcomes = run_lead_verification(conn, caller, model=MODEL)
+    assert outcomes[0].verdict == "unsupported" and outcomes[0].turns == 2
+    # no_submit at the cap: never calls the verdict tool
+    caller2 = LLMCaller(
+        conn, Scripted([response(tool_calls=[tool_call("c", "web_search", {})]) for _ in range(5)])
+    )
+    outcomes2 = run_lead_verification(conn, caller2, model=MODEL, max_turns=3)
+    assert outcomes2[0].verdict == "no_submit"
+    assert load_leads(conn)[0]["status"] == "unverified"  # untouched
+
+
+def test_verify_corroboration_failure_downgrades(conn):
+    # the model cites a URL, but the page doesn't fetch / doesn't mention the
+    # person -> the verdict must NOT flip status (cite-AND-corroborate)
+    record_lead(conn, source="podcast", person="Fake Cite", to_org="X Corp", now=NOW)
+    caller = LLMCaller(
+        conn, Scripted([_verdict_response("confirmed", "https://invented.example/page")])
+    )
+    outcomes = run_lead_verification(
+        conn,
+        caller,
+        model=MODEL,
+        fetch_page=lambda url: None,  # page doesn't fetch
+    )
+    assert outcomes[0].verdict == "unsupported"
+    assert load_leads(conn)[0]["status"] == "unverified"
+
+
+def test_refuted_attaches_contradicting_evidence(conn):
+    record_lead(conn, source="conference", person="Hao Zhou", to_org="qwen", now=NOW)
+    caller = LLMCaller(
+        conn, Scripted([_verdict_response("refuted", "https://example.org/actually-damo")])
+    )
+    run_lead_verification(conn, caller, model=MODEL, fetch_page=_page_with("Hao Zhou"))
+    lead = load_leads(conn)[0]
+    assert lead["status"] == "rejected"
+    assert lead["evidence_url"] == "https://example.org/actually-damo"  # evidence-AGAINST
+
+
+def test_discovery_rerun_is_idempotent_and_never_resurrects(conn):
+    from frontier_intel.registry.leads import set_status
+
+    fetch = _page_with("Chris Olah")
+    mk = lambda: LLMCaller(  # noqa: E731
+        conn, Scripted([response(tool_calls=[tool_call("c1", SUBMIT_TOOL_NAME, CITED)])])
+    )
+    run_moves_agent(mk(), people=["Chris Olah"], model=MODEL, conn=conn, fetch_page=fetch)
+    assert load_leads(conn)[0]["status"] == "confirmed"
+    # re-run: no duplicate row
+    run_moves_agent(mk(), people=["Chris Olah"], model=MODEL, conn=conn, fetch_page=fetch)
+    assert len(load_leads(conn)) == 1
+    # a human rejects it; a further discovery re-run must NOT resurrect it
+    set_status(conn, load_leads(conn)[0]["id"], "rejected")
+    run_moves_agent(mk(), people=["Chris Olah"], model=MODEL, conn=conn, fetch_page=fetch)
+    assert load_leads(conn)[0]["status"] == "rejected"
+
+
+def test_confirmed_moves_adapter_bridges_to_merge_moves(conn):
+    from frontier_intel.registry.leads import confirmed_moves, set_status
+    from frontier_intel.registry.moves import merge_moves
+
+    record_lead(
+        conn,
+        source="agent",
+        person="Chris Olah",
+        to_org="Anthropic",
+        when_hint="2021-03",
+        now=NOW,
+    )
+    set_status(conn, load_leads(conn)[0]["id"], "confirmed")
+    record_lead(conn, source="podcast", person="Someone Else", to_org="Y", now=NOW)  # unverified
+
+    moves = confirmed_moves(conn)
+    assert len(moves) == 1  # ONLY confirmed leads cross the line
+    assert moves[0].person == "chris olah" and moves[0].detected_at == "2021-03"
+    merged = merge_moves(moves, moves)  # composes with the pure merge
+    assert len(merged) == 1
