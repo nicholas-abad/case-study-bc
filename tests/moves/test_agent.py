@@ -338,3 +338,17 @@ def test_confirmed_moves_adapter_bridges_to_merge_moves(conn):
     assert moves[0].person == "chris olah" and moves[0].detected_at == "2021-03"
     merged = merge_moves(moves, moves)  # composes with the pure merge
     assert len(merged) == 1
+
+
+def test_corroboration_folds_accents_like_the_live_roziere_case(conn):
+    # live failure: the article says "Rozière", the lead says "roziere" — the
+    # naive flatten turned 'è' into a space and the true confirmation was
+    # downgraded. Accent folding must make them meet.
+    record_lead(conn, source="conference", person="Baptiste Roziere", to_org="mistral", now=NOW)
+    caller = LLMCaller(
+        conn, Scripted([_verdict_response("confirmed", "https://news.example/mistral", "2023-05")])
+    )
+    accented_page = lambda url: "Mistral AI was co-founded by Baptiste Rozière in 2023."  # noqa: E731
+    outcomes = run_lead_verification(conn, caller, model=MODEL, fetch_page=accented_page)
+    assert outcomes[0].verdict == "confirmed"
+    assert load_leads(conn)[0]["status"] == "confirmed"

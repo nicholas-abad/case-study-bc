@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+import unicodedata
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
@@ -281,7 +282,14 @@ _NON_ALNUM = re.compile(r"[^a-z0-9]+")
 
 
 def _flat(text: str) -> str:
-    return " " + _NON_ALNUM.sub(" ", text.lower()).strip() + " "
+    """Lowercase + FOLD ACCENTS (NFD, drop combining marks) + collapse non-alnum.
+    The accent fold is load-bearing: the live Rozière control failed because the
+    cited article spells 'Rozière' while the lead says 'roziere' — without
+    folding, 'è' became a space and the name check missed. (Same bug class as
+    the podcast matcher fix — keep these two flatteners in agreement.)"""
+    text = unicodedata.normalize("NFD", text.lower())
+    text = "".join(c for c in text if unicodedata.category(c) != "Mn")
+    return " " + _NON_ALNUM.sub(" ", text).strip() + " "
 
 
 def _default_fetch(url: str) -> str | None:
@@ -509,10 +517,11 @@ def run_lead_verification(
         if outcome.verdict in ("confirmed", "rejected") and not _corroborate(
             fetch_page, outcome.source_url, outcome.person
         ):
-            logger.info(
-                "moves_verify lead:%s verdict %s downgraded — cited page failed corroboration",
+            logger.warning(
+                "moves_verify lead:%s verdict %s downgraded — cited page failed corroboration: %s",
                 outcome.lead_id,
                 outcome.verdict,
+                outcome.source_url,
             )
             outcome.verdict = "unsupported"
             outcome.source_url = None
