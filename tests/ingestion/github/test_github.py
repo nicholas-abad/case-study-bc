@@ -37,11 +37,13 @@ def test_build_member_records_dedupes_and_maps_names():
 
 
 class FakeGH:
-    def __init__(self, members, repos, contributors, names, authenticated=True, twitters=None):
+    def __init__(self, members, repos, contributors, names, authenticated=True,
+                 twitters=None, sites=None):
         self.members, self.repos = members, repos
         self.contributors, self.names = contributors, names
         self.authenticated = authenticated
         self.twitters = twitters or {}
+        self.sites = sites or {}
 
     def org_member_logins(self, org):
         return self.members.get(org, [])
@@ -50,7 +52,7 @@ class FakeGH:
         return self.names.get(login)
 
     def user_profile(self, login):
-        return self.names.get(login), self.twitters.get(login)
+        return self.names.get(login), self.twitters.get(login), self.sites.get(login)
 
     def org_repo_names(self, org, limit):
         return self.repos.get(org, [])[:limit]

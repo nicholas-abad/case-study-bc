@@ -106,16 +106,19 @@ class GitHubClient:
         """Display name for a user (for entity resolution), or None."""
         return self.user_profile(login)[0]
 
-    def user_profile(self, login: str) -> tuple[str | None, str | None]:
-        """(display_name, twitter_username) from ONE /users call. The twitter
-        handle is SELF-asserted on the person's own GitHub profile, so it's a
-        free, namesake-safe X handle for the visibility axis — no search-guessing."""
+    def user_profile(self, login: str) -> tuple[str | None, str | None, str | None]:
+        """(display_name, twitter_username, blog_url) from ONE /users call. Both the
+        twitter handle and the personal-site URL are SELF-asserted on the person's
+        own GitHub profile — free, namesake-safe inputs for the visibility axis
+        (the blog URL feeds the personal-site handle resolver)."""
         u = self._get(f"/users/{login}")
         if not isinstance(u, dict):
-            return None, None
+            return None, None, None
         tw = u.get("twitter_username")
         handle = tw.strip().lstrip("@").lower() if isinstance(tw, str) and tw.strip() else None
-        return u.get("name"), handle
+        blog = u.get("blog")
+        site = blog.strip() if isinstance(blog, str) and blog.strip() else None
+        return u.get("name"), handle, site
 
     def org_repo_names(self, org: str, limit: int) -> list[str]:
         """Up to `limit` org repos, most-recently-pushed first."""
