@@ -53,7 +53,10 @@ def test_parse_handles_empty_and_missing_metrics():
     assert p.followers is None  # no public_metrics -> None, no crash
 
 
-def test_client_refuses_without_token():
+def test_client_refuses_without_token(monkeypatch):
+    # force a genuinely tokenless env: the CLI's load_dotenv() can leak a real
+    # X_BEARER_TOKEN into the test process, so delete it explicitly here.
+    monkeypatch.delenv("X_BEARER_TOKEN", raising=False)
     c = XClient(bearer_token=None)
     with pytest.raises(XBudgetError, match="X_BEARER_TOKEN"):
         c.lookup_users(["ibab_ml"])
