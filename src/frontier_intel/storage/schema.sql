@@ -569,6 +569,7 @@ CREATE TABLE IF NOT EXISTS model_cards (
     published_at  TEXT,                       -- card last-modified / publish date
     text          TEXT,                       -- card body (markdown/plain), for extraction
     gated         INTEGER NOT NULL DEFAULT 0, -- 1 = body behind a license wall (Meta)
+    paper_arxiv_id TEXT,                       -- linked arXiv paper (from the card text)
     retrieved_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_model_cards_lab ON model_cards (lab_key);

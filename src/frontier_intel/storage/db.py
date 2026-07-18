@@ -34,6 +34,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("llm_runs", "output_json", "TEXT"),
         # size-weighted report breadth (derived cache; discovery repopulates it)
         ("contributor_signals", "report_credit", "REAL NOT NULL DEFAULT 0.0"),
+        # card -> paper link (arXiv id extracted from the card text)
+        ("model_cards", "paper_arxiv_id", "TEXT"),
     ]:
         cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if column not in cols:
