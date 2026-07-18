@@ -20,6 +20,30 @@ _AUTHOR_NAME = re.compile(r"<author>\s*<name>([^<]+)</name>", re.DOTALL)
 _ENTRY_ID = re.compile(r"<id>([^<]+)</id>")
 
 
+_TITLE = re.compile(r"<title>(.*?)</title>", re.DOTALL)
+_SUMMARY = re.compile(r"<summary>(.*?)</summary>", re.DOTALL)
+_PUBLISHED = re.compile(r"<published>(.*?)</published>")
+_WS = re.compile(r"\s+")
+
+
+def card_meta_from_atom(xml: str) -> dict[str, str] | None:
+    """(title, abstract, published) from a single-entry arXiv Atom feed — used to
+    ingest a system card that's posted to arXiv (OpenAI's GPT-4o/o1/GPT-5 cards).
+    The FEED has a <title> too, so read from the first <entry>. None if no entry."""
+    m = _ENTRY.search(xml)
+    entry = m.group(0) if m else None
+    if not entry:
+        return None
+    t = _TITLE.search(entry)
+    s = _SUMMARY.search(entry)
+    p = _PUBLISHED.search(entry)
+    return {
+        "title": _WS.sub(" ", t.group(1)).strip() if t else "",
+        "abstract": _WS.sub(" ", s.group(1)).strip() if s else "",
+        "published": (p.group(1)[:10] if p else ""),
+    }
+
+
 def authors_from_atom(xml: str, arxiv_id: str | None = None) -> list[str]:
     """Ordered author names from an arXiv Atom feed. When arxiv_id is given and
     the feed carries multiple entries, restrict to the entry whose <id> contains

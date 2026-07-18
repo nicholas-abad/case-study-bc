@@ -45,8 +45,14 @@ class _FakeClient:
             mid, f"https://huggingface.co/{mid}", HF_README, 8855476, "2025-03-27", False
         )
 
+    def arxiv_card(self, aid):  # OpenAI system cards come from arXiv
+        return RawCard(
+            "GPT-4o System Card", f"https://arxiv.org/abs/{aid}",
+            "GPT-4o is an omni model; we evaluate safety.", None, "2024-10-25", False
+        )
+
     def site_card(self, url):
-        return "<p>GPT-4o system card: capabilities and safety evaluations.</p>"
+        return "<p>Claude system card: capabilities and safety evaluations.</p>"
 
     def close(self):
         pass
@@ -73,13 +79,35 @@ def test_pipeline_stores_cards_attributed_to_lab(tmp_path):
     ).fetchone()
     assert g["gated"] == 1 and g["text"] is None and g["downloads"] == 725768
 
-    # lab-site system card stored as system_card
+    # OpenAI system card from arXiv (openai.com is bot-walled)
+    o = conn.execute(
+        "SELECT lab_key, kind, source, text FROM model_cards WHERE natural_key LIKE 'arxiv:%'"
+    ).fetchone()
+    assert o["lab_key"] == "openai" and o["kind"] == "system_card" and o["source"] == "arxiv"
+    assert "GPT-4o" in o["text"]
+
+    # Anthropic lab-site card stored as system_card
     s = conn.execute(
         "SELECT lab_key, kind, source FROM model_cards WHERE natural_key LIKE 'url:%'"
     ).fetchone()
-    assert s["kind"] == "system_card" and s["source"] == "lab_site"
+    assert s["lab_key"] == "anthropic" and s["kind"] == "system_card" and s["source"] == "lab_site"
 
     # idempotent
     n = conn.execute("SELECT COUNT(*) n FROM model_cards").fetchone()["n"]
     ingest(conn, client=_FakeClient())
     assert conn.execute("SELECT COUNT(*) n FROM model_cards").fetchone()["n"] == n
+
+
+def test_card_meta_from_atom_parses_arxiv_system_card():
+    from frontier_intel.ingestion.arxiv.parse import card_meta_from_atom
+
+    feed = """<feed><entry>
+      <id>http://arxiv.org/abs/2410.21276v1</id>
+      <title>GPT-4o System Card</title>
+      <summary>GPT-4o is an autoregressive omni model. We evaluate safety.</summary>
+      <published>2024-10-25T00:00:00Z</published>
+    </entry></feed>"""
+    m = card_meta_from_atom(feed)
+    assert m["title"] == "GPT-4o System Card"
+    assert m["abstract"].startswith("GPT-4o is an autoregressive")
+    assert m["published"] == "2024-10-25"

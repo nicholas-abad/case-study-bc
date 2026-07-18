@@ -31,9 +31,13 @@ LAB_HF_MODELS: dict[str, list[str]] = {
     "google_deepmind": ["google/gemma-2-27b-it"],
     "openai": ["openai/gpt-oss-120b"],  # open-weight release, if published on HF
 }
-# Curated system-card URLs for the closed labs (browser-headered + Wayback fallback).
+# OpenAI's SYSTEM cards live on arXiv (openai.com is Cloudflare-walled and Wayback
+# has no snapshot) — reliable, structured, with a real abstract + date.
+LAB_ARXIV_CARDS: dict[str, list[str]] = {
+    "openai": ["2410.21276", "2412.16720", "2601.03267"],  # GPT-4o, o1, GPT-5 system cards
+}
+# Curated system-card URLs for labs whose pages fetch cleanly (Wayback fallback).
 LAB_SITE_CARDS: dict[str, list[str]] = {
-    "openai": ["https://openai.com/index/gpt-4o-system-card/"],
     "anthropic": ["https://www.anthropic.com/model-card"],
 }
 
@@ -69,6 +73,18 @@ def ingest(conn: sqlite3.Connection, *, client: ModelCardClient | None = None) -
                 _upsert(conn, nk=f"hf:{mid}", lab=lab, kind="model_card", source="huggingface",
                         model=mid, url=card.url, downloads=card.downloads,
                         published=card.published_at, text=body or None, gated=card.gated, now=now)
+                new += 1
+            conn.commit()
+        for lab, ids in LAB_ARXIV_CARDS.items():
+            for aid in ids:
+                card = client.arxiv_card(aid)
+                if card is None:
+                    errors += 1
+                    continue
+                seen += 1
+                _upsert(conn, nk=f"arxiv:{aid}", lab=lab, kind="system_card", source="arxiv",
+                        model=card.model, url=card.url, downloads=None,
+                        published=card.published_at, text=card.text, gated=False, now=now)
                 new += 1
             conn.commit()
         for lab, urls in LAB_SITE_CARDS.items():
