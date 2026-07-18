@@ -36,6 +36,7 @@ PURE_MODULES = [
     "frontier_intel/registry/scoring.py",
     "frontier_intel/registry/moves.py",
     "frontier_intel/moves/schemas.py",
+    "frontier_intel/extraction/schemas.py",
     "frontier_intel/registry/handle_schemas.py",
     "frontier_intel/delivery/value_chain.py",
     "frontier_intel/llm/pricing.py",

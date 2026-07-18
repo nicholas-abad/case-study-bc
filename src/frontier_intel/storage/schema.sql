@@ -572,3 +572,21 @@ CREATE TABLE IF NOT EXISTS model_cards (
     retrieved_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_model_cards_lab ON model_cards (lab_key);
+
+-- Extracted insights — structured, attributed, quote-grounded developments (the
+-- extraction layer). Attribution (lab_key, source_url) comes from the ingested
+-- source's provenance, not the model; `quote` is the verbatim span that grounds
+-- the summary (ungrounded insights are dropped upstream, never stored).
+CREATE TABLE IF NOT EXISTS insights (
+    id            INTEGER PRIMARY KEY,
+    lab_key       TEXT NOT NULL,
+    source_type   TEXT NOT NULL,              -- model_card | system_card | blog | ...
+    source_url    TEXT NOT NULL,              -- the primary source (clean citation)
+    kind          TEXT NOT NULL,              -- capability | release | benchmark | ...
+    summary       TEXT NOT NULL,
+    quote         TEXT NOT NULL,              -- verbatim grounding span
+    confidence    TEXT NOT NULL,
+    extracted_at  TEXT NOT NULL,
+    UNIQUE (source_url, summary)              -- idempotent re-extraction
+);
+CREATE INDEX IF NOT EXISTS idx_insights_lab ON insights (lab_key);
