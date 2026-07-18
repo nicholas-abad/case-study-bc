@@ -552,3 +552,23 @@ CREATE TABLE IF NOT EXISTS x_user_metrics (
     verified      INTEGER NOT NULL DEFAULT 0,
     retrieved_at  TEXT NOT NULL
 );
+
+-- Model & system cards — LAB-published signal (the brief names these explicitly).
+-- A card is attributed to the LAB (first-class entity), not a person. Two source
+-- tiers: HuggingFace model cards (structured, carry downloads/recency) and curated
+-- lab-site system cards (OpenAI/Anthropic safety cards). natural_key = source URL /
+-- HF id, so re-ingest is idempotent and a revised card refreshes in place.
+CREATE TABLE IF NOT EXISTS model_cards (
+    natural_key   TEXT PRIMARY KEY,           -- hf:<model_id> | url:<card_url>
+    lab_key       TEXT NOT NULL,              -- owning lab (first-class entity)
+    kind          TEXT NOT NULL,              -- 'model_card' | 'system_card'
+    source        TEXT NOT NULL,              -- 'huggingface' | 'lab_site'
+    model         TEXT,                       -- model / card name
+    url           TEXT NOT NULL,
+    downloads     INTEGER,                    -- HF adoption signal (NULL for lab-site)
+    published_at  TEXT,                       -- card last-modified / publish date
+    text          TEXT,                       -- card body (markdown/plain), for extraction
+    gated         INTEGER NOT NULL DEFAULT 0, -- 1 = body behind a license wall (Meta)
+    retrieved_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_model_cards_lab ON model_cards (lab_key);
