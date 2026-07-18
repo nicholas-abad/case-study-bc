@@ -1,4 +1,9 @@
-"""[PURE] Contributor scoring — rank "who matters" from the materialized signals.
+"""[PURE] Contribution scoring — rank "who matters" from the materialized signals.
+
+This is the CONTRIBUTION axis: how central a person is to the lab's technical
+output (a proxy from free authorship/code signals), NOT how famous they are.
+Public reputation is a separate VISIBILITY axis; the two together are the talent
+map (high contribution + low visibility = the under-the-radar layer-below).
 
 Deliberately a SMALL, explainable weighted sum over a few complementary signals,
 not a kitchen-sink model (the brief flags an arbitrary many-term weighted sum as
@@ -23,8 +28,9 @@ name that is merely alphabetically first earns no position credit here.
 Deferred (documented, not silently dropped):
   * recency — needs per-author affiliation years (an extra OpenAlex call/author).
   * celebrity-control — down-weighting fame needs a fame signal we only get from
-    paid sources (PDL/X); until then the score measures lab importance, not
-    visibility, which is the correct target for the register.
+    paid sources (PDL/X); until then the score measures CONTRIBUTION to the lab's
+    work, not visibility — the correct target for the register. (Visibility is a
+    separate axis; contribution × visibility is the two-axis talent map.)
 """
 
 from __future__ import annotations

@@ -1,8 +1,8 @@
 """[PURE] X API v2 user-lookup response parsing -> visibility metrics.
 
-The X (Twitter) signal is VISIBILITY, not lab-importance — for AI researchers,
+The X (Twitter) signal is VISIBILITY, not contribution — for AI researchers,
 follower reach + engagement is where reputation lives. It feeds a SEPARATE
-visibility axis, never the importance score (which deliberately measures lab
+visibility axis, never the contribution score (which deliberately measures lab
 work, not fame). This turns a GET /2/users/by response into per-handle metrics;
 the paid HTTP call lives in client.py.
 

@@ -538,7 +538,7 @@ CREATE TABLE IF NOT EXISTS move_leads (
 );
 
 -- X (Twitter) VISIBILITY metrics from the licensed pay-per-use API (NOT scraping).
--- Feeds the separate visibility axis, never the importance score. entity_id links
+-- Feeds the separate visibility axis, never the contribution score. entity_id links
 -- to the register when the handle is known-attached; NULL for an unlinked handle.
 CREATE TABLE IF NOT EXISTS x_user_metrics (
     handle        TEXT PRIMARY KEY,          -- lowercased username, no '@'
