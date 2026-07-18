@@ -91,7 +91,10 @@ def main() -> None:
     missing = not_found(resp)
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     n = _store(conn, profiles, handle_to_eid, now)
-    print(f"\nstored {n} X profiles (spent ~${client.spent_usd:.2f}); not found: {missing or 'none'}")
+    print(
+        f"\nstored {n} X profiles (spent ~${client.spent_usd:.2f}); "
+        f"not found: {missing or 'none'}"
+    )
     for p in sorted(profiles, key=lambda p: p.followers or 0, reverse=True):
         v = " ✓" if p.verified else ""
         print(f"  @{p.handle:18} followers={p.followers:>10,}  listed={p.listed:>6}{v}  {p.name}")

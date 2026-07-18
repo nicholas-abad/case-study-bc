@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import httpx
 import pytest
+
 from frontier_intel.ingestion.x.client import XBudgetError, XClient
 from frontier_intel.ingestion.x.parse import not_found, parse_users
 

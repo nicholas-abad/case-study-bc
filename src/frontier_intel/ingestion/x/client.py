@@ -57,7 +57,8 @@ class XClient:
         cost = self.estimate_cost(len(handles))
         if self.spent_usd + cost > self.ceiling_usd:
             raise XBudgetError(
-                f"X lookup would exceed ceiling: ${self.spent_usd + cost:.2f} > ${self.ceiling_usd:.2f}"
+                f"X lookup would exceed ceiling: "
+                f"${self.spent_usd + cost:.2f} > ${self.ceiling_usd:.2f}"
             )
         r = self._http.get(
             f"{BASE}/users/by",
@@ -69,7 +70,9 @@ class XClient:
         )
         r.raise_for_status()
         self.spent_usd += cost  # only count a call that actually happened
-        logger.info("x: looked up %d handles (~$%.2f; total $%.2f)", len(handles), cost, self.spent_usd)
+        logger.info(
+            "x: looked up %d handles (~$%.2f; total $%.2f)", len(handles), cost, self.spent_usd
+        )
         return r.json()
 
     def close(self) -> None:
