@@ -81,3 +81,30 @@ def test_client_batches_and_counts_spend():
 
 def test_cost_estimate():
     assert XClient.estimate_cost(16) == pytest.approx(0.16)
+
+
+# --- page extraction (reusable X-handle extractor) ---------------------------
+
+def test_extract_x_handles_from_urls_only():
+    from frontier_intel.ingestion.x.extract import extract_x_handles
+
+    html = '''
+      <a href="https://x.com/ylecun">Twitter</a>
+      <a href="https://twitter.com/karpathy?lang=en">follow</a>
+      <a href="https://x.com/intent/tweet?text=hi">Share on X</a>   <!-- reserved -->
+      <a href="https://x.com/home">home</a>                          <!-- reserved -->
+      email me at joe@example.com                                    <!-- not a handle -->
+    '''
+    assert extract_x_handles(html) == ["ylecun", "karpathy"]  # reserved + email excluded
+
+
+def test_extract_dedupes_and_folds_case():
+    from frontier_intel.ingestion.x.extract import extract_x_handles
+
+    assert extract_x_handles("x.com/YLeCun and again twitter.com/ylecun") == ["ylecun"]
+
+
+def test_extract_empty_and_none():
+    from frontier_intel.ingestion.x.extract import extract_x_handles
+
+    assert extract_x_handles("") == [] and extract_x_handles(None) == []

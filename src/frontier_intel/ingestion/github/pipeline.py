@@ -71,6 +71,7 @@ def ingest_day(
         # ownership tally + display names only when authenticated (quota-aware)
         ownership: dict[str, int] = {}
         names: dict[str, str | None] = {}
+        twitters: dict[str, str] = {}  # login -> self-asserted X handle (free, from same call)
         if client.authenticated and logins:
             repos = client.org_repo_names(org, REPO_SAMPLE)
             ownership = tally_repo_ownership(
@@ -86,7 +87,11 @@ def ingest_day(
                     len(logins),
                     NAME_LOOKUP_CAP,
                 )
-            names = {login: client.user_name(login) for login in named}
+            for login in named:  # one /users call yields BOTH name and twitter handle
+                nm, tw = client.user_profile(login)
+                names[login] = nm
+                if tw:
+                    twitters[login] = tw
 
         records = build_member_records(logins, names, ownership, lab_key)
         logger.info("github: %s (%s) — %d public members", lab_key, org, len(records))
@@ -116,6 +121,18 @@ def ingest_day(
                    VALUES (?, 'github_org_member', NULL, NULL, ?, ?)""",
                 (eid, f"public member of {org} ({lab_key})", now),
             )
+            # self-asserted X handle from their GitHub profile — a free, namesake-safe
+            # feed for the visibility axis (never the contribution score)
+            if twitters.get(rec.login):
+                accumulator.add_identity(
+                    conn,
+                    eid,
+                    namespace="x",
+                    value=twitters[rec.login].lstrip("@").casefold(),  # fold at storage
+                    tier="strong",
+                    evidence_url=f"https://github.com/{rec.login}",
+                    now=now,
+                )
             discover.upsert_github_signal(
                 conn,
                 eid,

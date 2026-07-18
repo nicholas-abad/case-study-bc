@@ -37,16 +37,20 @@ def test_build_member_records_dedupes_and_maps_names():
 
 
 class FakeGH:
-    def __init__(self, members, repos, contributors, names, authenticated=True):
+    def __init__(self, members, repos, contributors, names, authenticated=True, twitters=None):
         self.members, self.repos = members, repos
         self.contributors, self.names = contributors, names
         self.authenticated = authenticated
+        self.twitters = twitters or {}
 
     def org_member_logins(self, org):
         return self.members.get(org, [])
 
     def user_name(self, login):
         return self.names.get(login)
+
+    def user_profile(self, login):
+        return self.names.get(login), self.twitters.get(login)
 
     def org_repo_names(self, org, limit):
         return self.repos.get(org, [])[:limit]
@@ -149,3 +153,25 @@ def test_discovery_rerun_after_github_keeps_corroboration(tmp_path):
     ).fetchone()
     assert row["github_login"] == "colah"
     assert "github" in row["sources"].split(",")  # stored label kept honest too
+
+
+def test_github_self_asserted_twitter_becomes_x_identity(tmp_path):
+    from frontier_intel.ingestion.github.pipeline import ingest_day
+    from frontier_intel.storage import connect
+
+    conn = connect(tmp_path / "t.sqlite")
+    gh = FakeGH(
+        members={"google-deepmind": ["lukemarris"]},
+        repos={"google-deepmind": ["repo1"]},
+        contributors={"repo1": ["lukemarris"]},
+        names={"lukemarris": "Luke Marris"},
+        twitters={"lukemarris": "@LukeMarris"},  # self-asserted on their GH profile
+    )
+    ingest_day(conn, date(2026, 7, 18), client=gh)
+    # the handle is stored as an x identity, folded (no '@'), high-confidence tier
+    rows = conn.execute(
+        "SELECT value, tier, evidence_url FROM identities WHERE namespace='x'"
+    ).fetchall()
+    assert len(rows) == 1
+    assert rows[0]["value"] == "lukemarris" and rows[0]["tier"] == "strong"
+    assert "github.com/lukemarris" in rows[0]["evidence_url"]  # provenance = their profile
