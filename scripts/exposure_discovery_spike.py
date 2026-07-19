@@ -35,7 +35,9 @@ from frontier_intel.delivery.build import latest_run  # noqa: E402
 from frontier_intel.delivery.value_chain import load_value_chain  # noqa: E402
 from frontier_intel.exposure.agent import (  # noqa: E402
     FamilyPayload,
+    corroborate_candidate,
     discover_exposures,
+    discover_exposures_grounded,
     refute_candidate,
 )
 from frontier_intel.llm import budget  # noqa: E402
@@ -148,6 +150,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
     ap.add_argument("--family", default="test_time_compute")
+    ap.add_argument("--grounded", action="store_true",
+                    help="Gemini-grounded discovery + CLIENT-SIDE citation corroboration "
+                    "(plan B: Anthropic server-side web_search errors on invocation)")
     args = ap.parse_args()
 
     conn = connect()
@@ -184,18 +189,35 @@ def main() -> None:
     from frontier_intel.llm.client import make_live_caller
 
     caller = make_live_caller(conn)
-    res = discover_exposures(caller, payload, excluded, d_model)
+    if args.grounded:
+        res = discover_exposures_grounded(caller, payload, excluded, v_model)
+    else:
+        res = discover_exposures(caller, payload, excluded, d_model)
     print(f"\ndiscovery: status={res.status} candidates={len(res.candidates)} "
           f"dropped(uncited={res.dropped_uncited}, excluded={res.dropped_excluded}) "
           f"turns={res.turns} cost=${res.cost_usd:.2f}")
 
     verdicts = {}
-    for c in res.candidates:
-        v = refute_candidate(caller, c, v_model)
-        verdicts[c.ticker] = v
-        tag = "REFUTED" if (v and v.refuted) else ("upheld" if v else "unparsed")
-        print(f"  refute {c.ticker}: {tag}"
-              + (f" ({v.upheld_count}/{len(v.criteria)} criteria upheld)" if v else ""))
+    corroborations = {}
+    if args.grounded:
+        # client-side citation corroboration — no LLM, no cost, out-of-band
+        from frontier_intel.moves.agent import _default_fetch
+
+        for c in res.candidates:
+            cor = corroborate_candidate(_default_fetch, c)
+            corroborations[c.ticker] = cor
+            ok = all(v["fetched"] and v["names_company"] for v in cor.values())
+            print(f"  corroborate {c.ticker}: {'citations check out' if ok else 'WEAK — review'}")
+            for url, v in cor.items():
+                print(f"     {url[:70]}: fetched={v['fetched']} names={v['names_company']} "
+                      f"quote={v['quote_found']}")
+    else:
+        for c in res.candidates:
+            v = refute_candidate(caller, c, v_model)
+            verdicts[c.ticker] = v
+            tag = "REFUTED" if (v and v.refuted) else ("upheld" if v else "unparsed")
+            print(f"  refute {c.ticker}: {tag}"
+                  + (f" ({v.upheld_count}/{len(v.criteria)} criteria upheld)" if v else ""))
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -204,8 +226,19 @@ def main() -> None:
           f"status {res.status} · ${res.cost_usd:.2f} discovery spend_", ""]
     for c in res.candidates:
         v = verdicts.get(c.ticker)
-        gate = "**REFUTED — do not promote**" if (v and v.refuted) else (
-            f"survives ({v.upheld_count}/{len(v.criteria)} upheld)" if v else "refutation unparsed"
+        cor = corroborations.get(c.ticker)
+        if cor is not None:
+            solid = all(x["fetched"] and x["names_company"] for x in cor.values())
+            gate = ("citations corroborated client-side" if solid
+                    else "**WEAK citations — review before promotion**")
+        elif v is not None:
+            gate = ("**REFUTED — do not promote**" if v.refuted
+                    else f"survives ({v.upheld_count}/{len(v.criteria)} upheld)")
+        else:
+            gate = "refutation unparsed"
+        cor_lines = (
+            [f"- corroboration {url[:80]}: fetched={x['fetched']} names={x['names_company']} "
+             f"quote={x['quote_found']}" for url, x in cor.items()] if cor else []
         )
         md += [
             f"## {c.company} ({c.ticker}, {c.exchange}) — {gate}",
@@ -218,6 +251,7 @@ def main() -> None:
                  + (f" ({cc.evidence_url})" if cc.evidence_url else "")
                  for cc in v.criteria] if v else []
             ),
+            *cor_lines,
             "",
         ]
     if res.none_found_reason:
@@ -232,6 +266,7 @@ def main() -> None:
                 "run_at": now, "family": args.family, "status": res.status,
                 "candidates": [c.model_dump() for c in res.candidates],
                 "refutations": {t: (v.model_dump() if v else None) for t, v in verdicts.items()},
+                "corroborations": corroborations,
             },
             indent=2,
         ),

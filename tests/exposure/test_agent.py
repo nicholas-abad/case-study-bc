@@ -96,3 +96,52 @@ def test_parse_refutation_object_and_bare_array():
     assert v2 and v2.refuted
 
     assert _parse_refutation("no json here at all", "RMBS") is None
+
+def test_grounded_discovery_parses_json_in_text(tmp_path):
+    """Plan B: one Gemini-grounded turn, CandidateBatch as JSON-in-text."""
+    import json as _json
+
+    from frontier_intel.exposure.agent import discover_exposures_grounded
+
+    conn = connect(tmp_path / "t.sqlite")
+    batch = {"candidates": [_cand("NEWCO")], "none_found_reason": None}
+    caller = LLMCaller(
+        conn, Scripted([response(content=f"Here:\n```json\n{_json.dumps(batch)}\n```")])
+    )
+    res = discover_exposures_grounded(caller, PAYLOAD, EXCLUDED, "gemini/gemini-3.1-pro-preview")
+    assert res.status == "ok" and res.candidates[0].ticker == "NEWCO"
+
+    caller2 = LLMCaller(conn, Scripted([response(content="no json at all")]))
+    res2 = discover_exposures_grounded(
+        caller2, PAYLOAD, EXCLUDED, "gemini/gemini-3.1-pro-preview"
+    )
+    assert res2.status == "error"  # unparseable -> honest error, never a guess
+
+
+def test_corroborate_candidate_client_side():
+    """Machine-verifiable citations: page must exist, name the company, carry a quote."""
+    from frontier_intel.exposure.agent import corroborate_candidate
+    from frontier_intel.exposure.schemas import ExposureCandidate
+
+    cand = ExposureCandidate(
+        ticker="NEWCO", company="Newco Systems", exchange="NASDAQ",
+        market_cap_usd_bn=12.0, cap_as_of="2026-07",
+        cap_source_url="https://ir.newco.com/cap",
+        segment_source_url="https://ir.newco.com/10k",
+        exposed_segment="AI interconnect", thesis="t",
+        quotes=["revenue from AI interconnect grew 40%"],
+        source_urls=["https://ir.newco.com/cap"],
+    )
+    pages = {
+        "https://ir.newco.com/cap": (
+            "Newco Systems market cap ... revenue from AI interconnect grew 40% ..."
+        ),
+        "https://ir.newco.com/10k": "Annual report of some other business entirely.",
+    }
+    cor = corroborate_candidate(lambda u: pages.get(u), cand)
+    assert cor["https://ir.newco.com/cap"] == {
+        "fetched": True, "names_company": True, "quote_found": True}
+    assert cor["https://ir.newco.com/10k"]["names_company"] is False  # cited page is off-topic
+    cor2 = corroborate_candidate(lambda u: None, cand)  # unfetchable = corroborates nothing
+    assert all(v == {"fetched": False, "names_company": False, "quote_found": False}
+               for v in cor2.values())

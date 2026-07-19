@@ -244,6 +244,112 @@ def discover_exposures(
     return DiscoveryResult(payload.key, "no_submit", (), 0, 0, None, max_turns, total)
 
 
+# --- grounded DISCOVERY (Gemini; single turn, JSON-in-text) ---------------------
+# Plan B after Anthropic's server-side web_search errored on invocation across
+# three live runs (org-level; the one success was the anomaly): Gemini's search
+# grounding is 9-for-9 on our ledger, so discovery moves there — one grounded
+# turn, no function tools (grounding can't mix with them), CandidateBatch as
+# JSON-in-text. Verification then becomes CLIENT-SIDE citation corroboration
+# (below): we fetch the cited pages ourselves and check the quotes appear —
+# machine-verifiable beats LLM-says-so, and it costs nothing.
+
+_GROUNDED_FORMAT = """\
+Reply with ONLY a JSON object (no prose before or after) shaped exactly:
+{"candidates": [{"ticker": "...", "company": "...", "exchange": "...",
+  "market_cap_usd_bn": 12.3, "cap_as_of": "YYYY-MM", "cap_source_url": "https://...",
+  "exposed_segment": "...", "segment_source_url": "https://...",
+  "thesis": "one sentence", "quotes": ["short verbatim span from a source"],
+  "source_urls": ["https://...", "https://..."]}],
+ "none_found_reason": null}
+"""
+
+
+def _parse_batch_text(content: str | None) -> CandidateBatch | None:
+    """CandidateBatch from a grounded text reply (fenced or bare JSON object)."""
+    if not content:
+        return None
+    candidates = [m.group(1) for m in _JSON_FENCE_RE.finditer(content)]
+    stripped = content.strip()
+    if stripped.startswith("{"):
+        candidates.append(stripped)
+    i, j = content.find("{"), content.rfind("}")
+    if 0 <= i < j:
+        candidates.append(content[i : j + 1])
+    for cand in candidates:
+        try:
+            return CandidateBatch.model_validate_json(cand)
+        except Exception:  # noqa: BLE001 — try the next candidate shape
+            continue
+    return None
+
+
+def discover_exposures_grounded(
+    caller: LLMCaller,
+    payload: FamilyPayload,
+    excluded: frozenset[str],
+    model: str,
+) -> DiscoveryResult:
+    """ONE Gemini-grounded discovery turn; same rubric, same _resolve gate."""
+    from frontier_intel.llm.budget import BudgetExceededError
+
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": SYSTEM_PROMPT.format(max_candidates=MAX_CANDIDATES)},
+        {
+            "role": "user",
+            "content": _payload_text(payload, excluded).replace(
+                "Research candidates per the rubric, then call submit_candidates.",
+                "Research candidates per the rubric using your search grounding.\n\n"
+                + _GROUNDED_FORMAT,
+            ),
+        },
+    ]
+    try:
+        resp, _run_id, cost = caller.complete_turn(
+            task=TASK,
+            subject_id=f"{payload.key}:grounded",
+            model=model,
+            messages=messages,
+            tools=[GEMINI_SEARCH_TOOL],
+        )
+    except BudgetExceededError:
+        return DiscoveryResult(payload.key, "budget", (), 0, 0, None, 0, 0.0)
+    if resp is None:
+        return DiscoveryResult(payload.key, "error", (), 0, 0, None, 1, 0.0)
+    batch = _parse_batch_text(resp.choices[0].message.content)
+    if batch is None:
+        logger.warning("exposure %s: unparseable grounded discovery reply", payload.key)
+        return DiscoveryResult(payload.key, "error", (), 0, 0, None, 1, cost)
+    kept, uncited, excl = _resolve(batch, excluded)
+    status = "ok" if kept else "none_found"
+    return DiscoveryResult(
+        payload.key, status, tuple(kept), uncited, excl, batch.none_found_reason, 1, cost
+    )
+
+
+def corroborate_candidate(fetch_page, cand: ExposureCandidate) -> dict[str, dict[str, bool]]:
+    """CLIENT-SIDE citation check (no LLM, no cost): fetch each cited URL and
+    verify (a) the page exists, (b) it mentions the company or ticker, and
+    (c) at least one claimed quote appears (accent/whitespace-folded). The model
+    cannot satisfy this by inventing URLs — the pages must really carry the
+    claims. Deliberately weak-but-out-of-band, same doctrine as the moves
+    corroboration gate; the human promotion step remains the backstop."""
+    from frontier_intel.moves.agent import _flat
+
+    out: dict[str, dict[str, bool]] = {}
+    for url in dict.fromkeys([cand.cap_source_url, cand.segment_source_url]):
+        page = fetch_page(url)
+        if not page:
+            out[url] = {"fetched": False, "names_company": False, "quote_found": False}
+            continue
+        flat = _flat(page)
+        out[url] = {
+            "fetched": True,
+            "names_company": _flat(cand.company) in flat or _flat(cand.ticker) in flat,
+            "quote_found": any(_flat(q) in flat for q in cand.quotes if len(q) >= 12),
+        }
+    return out
+
+
 # --- cross-vendor refutation (Gemini grounding; single turn, JSON-in-text) ------
 
 GEMINI_SEARCH_TOOL: dict[str, Any] = {"googleSearch": {}}
