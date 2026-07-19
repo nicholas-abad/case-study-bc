@@ -148,7 +148,11 @@ def test_request_shape_sanitized_schema_and_thinking_policy(conn):
         wire = json.dumps(rf)
         for key in ("minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"):
             assert f'"{key}"' not in wire  # the sanitizer ran
-        assert sent["num_retries"] == 2
+        # POST-MORTEM policy (2026-07-19): NO client auto-retry — a hung streaming
+        # request was retried invisibly for hours, billing every attempt
+        # server-side. A failed turn is a graceful 'error' row instead.
+        assert sent["num_retries"] == 0
+        assert sent["timeout"] == 300  # a hang dies fast and cheap
         assert sent["messages"][0]["role"] == "system"
     # thinking: explicitly disabled where omission means adaptive-on
     assert sonnet["thinking"] == {"type": "disabled"}
