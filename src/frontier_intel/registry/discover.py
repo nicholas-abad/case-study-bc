@@ -365,7 +365,7 @@ def load_contributor_signals(conn: sqlite3.Connection) -> list[scoring.Contribut
     never corrupt the corroboration signal."""
     rows = conn.execute(
         """SELECT e.canonical_name AS name, s.n_lab_works, s.n_reports, s.report_credit,
-                  s.position_credit, s.n_repos_owned, s.github_login
+                  s.position_credit, s.n_repos_owned, s.github_login, s.adoption_credit
            FROM contributor_signals s JOIN entities e ON e.id = s.entity_id"""
     ).fetchall()
     out: list[scoring.ContributorSignals] = []
@@ -384,6 +384,7 @@ def load_contributor_signals(conn: sqlite3.Connection) -> list[scoring.Contribut
                 position_credit=r["position_credit"],
                 n_repos_owned=r["n_repos_owned"],
                 n_sources=n_sources,
+                adoption_credit=r["adoption_credit"],
             )
         )
     return out

@@ -26,6 +26,7 @@ class CanonModel:
     lab_key: str
     hf_ids: tuple[str, ...] = ()
     openrouter_slugs: tuple[str, ...] = ()
+    aliases: tuple[str, ...] = ()  # other names for the same model (e.g. system-card titles)
 
 
 # Curated crosswalk — one entry per flagship we hold an HF card for (see
@@ -76,6 +77,27 @@ CANON: tuple[CanonModel, ...] = (
         ("openai/gpt-oss-120b",),
         ("openai/gpt-oss-120b",),
     ),
+    # Closed-lab flagships: no HF id; the alias is the system-card TITLE as stored in
+    # model_cards.model, so a card resolves to the same key as its usage-series slug —
+    # this is what lets adoption credit reach closed-lab builders.
+    CanonModel(
+        "gpt-4o", "openai",
+        (),
+        ("openai/gpt-4o",),
+        aliases=("GPT-4o System Card",),
+    ),
+    CanonModel(
+        "o1", "openai",
+        (),
+        ("openai/o1",),
+        aliases=("OpenAI o1 System Card",),
+    ),
+    CanonModel(
+        "gpt-5", "openai",
+        (),
+        ("openai/gpt-5",),
+        aliases=("OpenAI GPT-5 System Card",),
+    ),
 )
 
 # Vendor prefix (either naming convention) -> our registry.yaml lab_key.
@@ -113,7 +135,7 @@ _INDEX: dict[str, str] = {}
 _LAB_OF_CANON: dict[str, str] = {}
 for _m in CANON:
     _LAB_OF_CANON[_m.canonical_key] = _m.lab_key
-    for _ident in (*_m.hf_ids, *_m.openrouter_slugs, _m.canonical_key):
+    for _ident in (*_m.hf_ids, *_m.openrouter_slugs, *_m.aliases, _m.canonical_key):
         _INDEX[_norm(_ident)] = _m.canonical_key
 
 

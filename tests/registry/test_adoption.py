@@ -66,6 +66,62 @@ def test_momentum_neutral_without_history(tmp_path):
     assert mom[canonical_key("x/model-a")] == 0.0  # can't measure change -> neutral
 
 
+def test_credit_contributors_flows_card_to_paper_to_person(tmp_path):
+    from frontier_intel.registry.accumulator import get_or_create_entity
+    from frontier_intel.registry.adoption import credit_contributors
+
+    conn = connect(tmp_path / "t.sqlite")
+    # usage: R1 tops the field, another model at the bottom
+    _usage(conn, "deepseek/deepseek-r1", "2026-06-01", 8_000_000_000)
+    _usage(conn, "x/other", "2026-06-01", 10)
+    # a linked card: R1 -> its paper
+    conn.execute(
+        "INSERT INTO model_cards (natural_key, lab_key, kind, source, model, url, "
+        "paper_arxiv_id, retrieved_at) VALUES ('hf:deepseek-ai/DeepSeek-R1','deepseek',"
+        "'model_card','huggingface','deepseek-ai/DeepSeek-R1','https://hf/x',"
+        "'2501.12948','now')"
+    )
+    # two register people with signal rows; one authored the paper, one didn't
+    for name in ("Daya Guo", "Uninvolved Person"):
+        eid = get_or_create_entity(conn, kind="person", name=name, origin="test", now="now")
+        conn.execute(
+            "INSERT INTO contributor_signals (entity_id, sources, updated_at) "
+            "VALUES (?, '', 'now')",
+            (eid,),
+        )
+    conn.commit()
+
+    # author list served by the fallback (paper_authors is empty) — includes an
+    # author the register does NOT know (must be skipped, never minted)
+    fake_authors = {"2501.12948": ["Daya Guo", "Unknown Stranger"]}
+    n = credit_contributors(conn, AS_OF, authors_by_arxiv=fake_authors.get)
+    assert n == 1  # only the known register person is credited
+    rows = {
+        r["name"]: r["adoption_credit"]
+        for r in conn.execute(
+            "SELECT e.canonical_name AS name, s.adoption_credit FROM contributor_signals s "
+            "JOIN entities e ON e.id = s.entity_id"
+        )
+    }
+    guo = next(v for k, v in rows.items() if "guo" in k)
+    other = next(v for k, v in rows.items() if "uninvolved" in k)
+    assert guo == 1.0  # R1 tops the usage field -> its author carries pct 1.0
+    assert other == 0.0
+    # idempotent: re-run doesn't stack credit
+    assert credit_contributors(conn, AS_OF, authors_by_arxiv=fake_authors.get) == 1
+
+
+def test_adoption_credit_lifts_contribution_rank():
+    from frontier_intel.registry.scoring import ContributorSignals, rank
+
+    base = dict(n_lab_works=5, n_reports=1, report_credit=1.0, position_credit=1.0)
+    built = ContributorSignals(name="builder", adoption_credit=1.0, **base)
+    peer = ContributorSignals(name="peer", adoption_credit=0.0, **base)
+    ranked = rank([built, peer])
+    assert ranked[0].name == "builder"  # equal on paper; built the used model -> outranks
+    assert ranked[0].breakdown["adoption"] > 0
+
+
 def test_rank_aggregate_of_openrouter_and_hf(tmp_path):
     conn = connect(tmp_path / "t.sqlite")
     # DeepSeek-R1 appears on BOTH: OpenRouter usage + an HF model_card with downloads.

@@ -226,6 +226,9 @@ CREATE TABLE IF NOT EXISTS contributor_signals (
     github_login   TEXT,                          -- confirmed GitHub org membership (PR-B/2)
     n_repos_owned  INTEGER NOT NULL DEFAULT 0,
     latest_year    INTEGER,                        -- most recent activity year (recency)
+    adoption_credit REAL NOT NULL DEFAULT 0.0,     -- max adoption %ile of models they built
+                                                   --   (card->paper->author join; see
+                                                   --    registry/adoption.py::credit_contributors)
     sources        TEXT NOT NULL DEFAULT '',       -- comma-set: openalex,lab_report,github
     updated_at     TEXT NOT NULL
 );

@@ -36,6 +36,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("contributor_signals", "report_credit", "REAL NOT NULL DEFAULT 0.0"),
         # card -> paper link (arXiv id extracted from the card text)
         ("model_cards", "paper_arxiv_id", "TEXT"),
+        # adoption credit: built-a-widely-used-model signal (adoption.credit_contributors)
+        ("contributor_signals", "adoption_credit", "REAL NOT NULL DEFAULT 0.0"),
     ]:
         cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if column not in cols:

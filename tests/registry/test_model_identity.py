@@ -41,6 +41,12 @@ def test_unknown_gets_stable_nonnull_fallback():
     assert canonical_key(None) is None
 
 
+def test_system_card_title_resolves_to_usage_slug():
+    # closed-lab cards are titled, not slugged; the alias bridges title <-> usage series
+    assert canonical_key("GPT-4o System Card") == canonical_key("openai/gpt-4o") == "gpt-4o"
+    assert canonical_key("OpenAI GPT-5 System Card") == canonical_key("openai/gpt-5") == "gpt-5"
+
+
 def test_lab_of_maps_vendor_and_curated():
     assert lab_of("x-ai/grok-4.5") == "xai"  # OR vendor naming
     assert lab_of("google/gemini-3-flash-preview") == "google_deepmind"

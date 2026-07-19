@@ -19,6 +19,13 @@ Signals (all free, from contributor_signals):
                                     position_weight); accumulated over reports
   reports        n_reports       — presence on the lab's landmark work
   github         n_repos_owned   — ships code (reaches non-publishing engineers)
+  adoption       adoption_credit — built a model the world actually USES: the max
+                                    adoption percentile (OpenRouter+HF usage rank,
+                                    registry/adoption.py) over models whose linked
+                                    card/paper this person authored. Real-world
+                                    impact, not bibliometrics. Sparse by design
+                                    (flagships only) — 0 means unmeasured, so the
+                                    weight stays modest.
   corroboration  n_sources>=2    — found by more than one independent channel
 
 Author position is alphabetical-aware upstream: position_credit excludes
@@ -43,10 +50,11 @@ from dataclasses import dataclass
 from typing import Literal
 
 WEIGHTS: dict[str, float] = {
-    "frequency": 0.30,
-    "position": 0.40,  # U-shaped author position (first+last); was first 0.15 + last 0.25
-    "reports": 0.15,
-    "github": 0.10,
+    "frequency": 0.28,
+    "position": 0.37,  # U-shaped author position (first+last); was first 0.15 + last 0.25
+    "reports": 0.13,
+    "github": 0.09,
+    "adoption": 0.08,  # built a widely-used model (sparse: flagship authors only)
     "corroboration": 0.05,
 }
 
@@ -56,6 +64,7 @@ CAP_WORKS = 20
 CAP_POSITION = 3.0  # ~3 strong-position (first/last) reports saturates
 CAP_REPORTS = 3  # scale of report_credit (~3 focused reports saturates)
 CAP_REPOS = 10
+CAP_ADOPTION = 1.0  # adoption_credit is already a percentile in [0,1]
 
 
 def report_size_weight(n_authors: int) -> float:
@@ -83,6 +92,7 @@ class ContributorSignals:
     position_credit: float = 0.0  # summed U-shaped author-position credit
     n_repos_owned: int = 0
     n_sources: int = 0  # number of independent channels that found this person
+    adoption_credit: float = 0.0  # max adoption %ile of models they built (0 = unmeasured)
 
 
 @dataclass(frozen=True)
@@ -176,6 +186,7 @@ _SIGNAL_CAPS: dict[str, tuple[str, float]] = {
     "position": ("position_credit", CAP_POSITION),
     "reports": ("report_credit", CAP_REPORTS),
     "github": ("n_repos_owned", CAP_REPOS),
+    "adoption": ("adoption_credit", CAP_ADOPTION),
 }
 
 # Transform: how a raw count becomes a [0,1] signal before weighting.

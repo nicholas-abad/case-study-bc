@@ -132,13 +132,19 @@ def ingest(
 def adoption(
     window: int = typer.Option(90, "--window", help="Momentum window in days"),
     top: int = typer.Option(25, "--top", help="How many models to show"),
+    credit: bool = typer.Option(
+        False,
+        "--credit",
+        help="Also propagate adoption to the people who built each model "
+        "(model card -> linked paper -> authors -> contribution scoring).",
+    ),
 ) -> None:
     """Rank models by real-world adoption (OpenRouter + HF usage percentile) + momentum.
 
     Reads model_usage (run `fi ingest openrouter` first). Direction: ▲ rising / ▼
     falling / • flat by trailing-window rank change.
     """
-    from frontier_intel.registry.adoption import score_adoption
+    from frontier_intel.registry.adoption import credit_contributors, score_adoption
 
     conn = connect()
     latest = conn.execute("SELECT MAX(observed_date) FROM model_usage").fetchone()[0]
@@ -154,6 +160,17 @@ def adoption(
             f"{s.adoption_pct:>5.2f} {arrows[s.direction]}{s.momentum:>+5.2f}  "
             f"{s.canonical_key:38.38} {s.lab_key or '-'}"
         )
+    if credit:
+        from frontier_intel.ingestion.arxiv.client import ArxivClient
+
+        arxiv = ArxivClient()
+        try:
+            n = credit_contributors(
+                conn, date.fromisoformat(latest), authors_by_arxiv=arxiv.authors_by_arxiv
+            )
+        finally:
+            arxiv.close()
+        typer.echo(f"\nadoption credit -> {n} people (contributor_signals.adoption_credit)")
 
 
 @app.command()

@@ -23,7 +23,8 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from frontier_intel.registry.model_identity import canonical_key
-from frontier_intel.registry.scoring import percentile_fn
+from frontier_intel.registry.resolution import normalize_person
+from frontier_intel.registry.scoring import percentile_fn, report_size_weight
 
 # When two views report the same (model, date), prefer the more stable window.
 # page/month/day/... are time-disjoint eras in practice, so this rarely arbitrates.
@@ -141,6 +142,71 @@ def momentum(
 
 def _direction(m: float) -> str:
     return "rising" if m > _RISING else "falling" if m < -_RISING else "flat"
+
+
+def credit_contributors(
+    conn: sqlite3.Connection,
+    as_of: date | str,
+    *,
+    authors_by_arxiv=None,
+) -> int:
+    """Propagate model adoption to the PEOPLE who built the model — the join that
+    makes 'who matters' include real-world impact, not just bibliometrics.
+
+    Chain: model_cards.paper_arxiv_id (card->paper link) -> the paper's author list
+    -> register entities -> contributor_signals.adoption_credit = the MAX of
+    (adoption percentile x report_size_weight(n_authors)) over models this person
+    authored (max, not sum: one blockbuster is the signal; variants shouldn't
+    double-credit). The size weight is the house mega-list discipline: being
+    1-of-200 on the R1 report is a much weaker individual signal than being one of
+    a dozen authors of a widely-used model — an unweighted credit measurably
+    compressed the gold lead/layer-below separation (same failure report_size_weight
+    was built for).
+
+    Author lists come from paper_authors where present; `authors_by_arxiv` (the
+    same free arXiv fallback discovery uses) fills papers the day-stream lanes
+    never saw. Unmatched authors are skipped, never minted — credit only flows to
+    people the register already knows. Idempotent: stale credits reset each run.
+    Returns the number of people credited."""
+    pct = adoption_percentile(conn, as_of)
+    credit: dict[int, float] = {}
+    for card in conn.execute(
+        "SELECT model, paper_arxiv_id FROM model_cards WHERE paper_arxiv_id IS NOT NULL"
+    ).fetchall():
+        ck = canonical_key(card["model"])
+        p = pct.get(ck) if ck else None
+        if not p:
+            continue  # model has no measured adoption -> no credit to hand out
+        names = [
+            r["name"]
+            for r in conn.execute(
+                "SELECT name FROM paper_authors WHERE arxiv_id = ? ORDER BY position",
+                (card["paper_arxiv_id"],),
+            )
+        ]
+        if not names and authors_by_arxiv is not None:
+            names = authors_by_arxiv(card["paper_arxiv_id"]) or []
+        if not names:
+            continue
+        weighted = p * report_size_weight(len(names))  # mega-list discipline
+        for name in names:
+            row = conn.execute(
+                """SELECT s.entity_id FROM entities e
+                   JOIN contributor_signals s ON s.entity_id = e.id
+                   WHERE e.kind = 'person' AND e.canonical_name = ?""",
+                (normalize_person(name),),
+            ).fetchone()
+            if row:
+                credit[row[0]] = max(credit.get(row[0], 0.0), weighted)
+
+    conn.execute("UPDATE contributor_signals SET adoption_credit = 0.0")
+    for eid, p in credit.items():
+        conn.execute(
+            "UPDATE contributor_signals SET adoption_credit = ? WHERE entity_id = ?",
+            (round(p, 4), eid),
+        )
+    conn.commit()
+    return len(credit)
 
 
 def score_adoption(
