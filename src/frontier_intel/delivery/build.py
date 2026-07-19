@@ -23,6 +23,8 @@ from pathlib import Path
 
 from frontier_intel.delivery.model import (
     Claim,
+    InsightItem,
+    MoveItem,
     Movement,
     Mover,
     PersonaTake,
@@ -204,6 +206,119 @@ def _movers(conn: sqlite3.Connection, as_of: date, registry_path: str | None) ->
     return tuple(out)
 
 
+RUMOR_LIMIT = 5  # top unverified leads shown (attention-ranked); the rest counted
+NEWSROOM_PUBLISHERS = ("anthropic_news", "meta_newsroom", "google_ai_news")
+
+
+def _tickers_for(labs_by_key: dict, lab_key: str | None) -> tuple[str, ...]:
+    lab = labs_by_key.get(lab_key or "", {})
+    return tuple(p["ticker"] for p in lab.get("public_proxies", []) if p.get("ticker"))
+
+
+def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, ...]:
+    """Verified moves first (all of them), then the top attention-ranked rumors.
+    n_sources counts distinct LANES that saw this (person, to_org) — corroboration."""
+    n_sources = {
+        (r["person"], r["to_org"]): r["n"]
+        for r in conn.execute(
+            "SELECT person, to_org, COUNT(DISTINCT source) AS n FROM move_leads "
+            "GROUP BY person, to_org"
+        )
+    }
+
+    def _item(r, status: str) -> MoveItem:
+        dest = labs_by_key.get(r["to_org"], {})
+        tickers = _tickers_for(labs_by_key, r["to_org"])
+        dest_name = dest.get("name", r["to_org"])
+        note = (
+            f"{r['person']} → {dest_name}"
+            if tickers
+            else f"{r['person']} → {dest_name} (private/unknown destination — watch)"
+        )
+        return MoveItem(
+            person=r["person"],
+            from_org=r["from_org"],
+            to_org=r["to_org"],
+            when=(r["when_hint"] or r["first_seen"] or "")[:10] or None,
+            status=status,
+            n_sources=n_sources.get((r["person"], r["to_org"]), 1),
+            attention=int(r["attention"] or 0),
+            evidence_url=r["evidence_url"],
+            tickers=tickers,
+            note=note,
+        )
+
+    verified = [
+        _item(r, "verified")
+        for r in conn.execute(
+            "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url "
+            "FROM move_leads WHERE status='confirmed' ORDER BY first_seen DESC"
+        )
+    ]
+    # rumor tier: self-announcements are high-precision; otherwise crowd attention ranks
+    rumors = [
+        _item(r, "rumor")
+        for r in conn.execute(
+            "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url "
+            "FROM move_leads WHERE status='unverified' "
+            "ORDER BY (source='x_person') DESC, COALESCE(attention,0) DESC, first_seen DESC "
+            "LIMIT ?",
+            (RUMOR_LIMIT,),
+        )
+    ]
+    return tuple(verified + rumors)
+
+
+def _insight_items(
+    conn: sqlite3.Connection, labs_by_key: dict, as_of: date, top_n: int = 12
+) -> tuple[InsightItem, ...]:
+    """Top-N scored insights + the newsroom headlines folded in LLM-free (titles
+    are verbatim-grounded by construction; scored on recency+authority only)."""
+    from frontier_intel.registry.insight_scoring import load_scored_insights
+    from frontier_intel.registry.release_importance import recency_weight
+
+    def _lab_name(key: str) -> str:
+        return labs_by_key.get(key, {}).get("name", key)
+
+    items = [
+        InsightItem(
+            lab_key=s.lab_key,
+            lab_name=_lab_name(s.lab_key),
+            kind=s.kind,
+            summary=s.summary,
+            quote=s.quote,
+            source_url=s.source_url,
+            source_tier=s.source_tier,
+            event_date=s.event_date,
+            score=s.score,
+            corroboration=s.corroboration,
+        )
+        for s in load_scored_insights(conn, as_of)[:top_n]
+    ]
+    q = ",".join("?" * len(NEWSROOM_PUBLISHERS))
+    for r in conn.execute(
+        f"SELECT lab_key, title, url, published_at, retrieved_at FROM blog_posts "
+        f"WHERE publisher IN ({q}) AND title != '' ORDER BY retrieved_at DESC LIMIT 10",
+        NEWSROOM_PUBLISHERS,
+    ):
+        event = (r["published_at"] or "")[:10] or None
+        items.append(
+            InsightItem(
+                lab_key=r["lab_key"],
+                lab_name=_lab_name(r["lab_key"]),
+                kind="corporate_event",
+                summary=r["title"],
+                quote=r["title"],  # the headline IS the verbatim span
+                source_url=r["url"],
+                source_tier="newsroom",
+                event_date=event,
+                score=round(0.30 * recency_weight(event, as_of) + 0.20 * 0.8, 4),
+                corroboration=1,
+            )
+        )
+    return tuple(sorted(items, key=lambda i: -i.score))
+
+
 def build_bundle(
     conn: sqlite3.Connection,
     *,
@@ -261,6 +376,13 @@ def build_bundle(
         movers_as_of = as_of_d.isoformat()
         movers = _movers(conn, as_of_d, registry_path)
 
+    # People moves + lab signals (both empty-safe: fresh DBs render unchanged)
+    reg = load_registry(registry_path) if registry_path else load_registry()
+    labs_by_key = {lab["key"]: lab for lab in reg.get("labs", [])}
+    signals_as_of = as_of or (date.fromisoformat(latest) if latest else datetime.now(UTC).date())
+    move_items = _move_items(conn, labs_by_key)
+    insights = _insight_items(conn, labs_by_key, signals_as_of)
+
     ctx = ReportContext(
         generated_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         git_rev=_git_rev(),
@@ -272,4 +394,10 @@ def build_bundle(
         total_movements=len(movements),
         movers_as_of=movers_as_of,
     )
-    return ReportBundle(context=ctx, movements=tuple(movements), movers=movers)
+    return ReportBundle(
+        context=ctx,
+        movements=tuple(movements),
+        movers=movers,
+        move_items=move_items,
+        insights=insights,
+    )

@@ -206,6 +206,80 @@ def ingest(
 
 
 @app.command()
+def alerts(
+    since: str = typer.Option(
+        "", "--since", help="ISO date; alert on items first seen after this (default: 24h ago)"
+    ),
+    out: str = typer.Option("", "--out", help="Also write Markdown to this path"),
+) -> None:
+    """Material NEW events since the cutoff — the push channel's content, cited.
+
+    Alert classes: confirmed moves · high-signal rumor leads (self-announcements,
+    or crowd attention >= 50) · adoption swings (|Δ percentile| >= 0.2, current
+    standing) · top-decile fresh insights. Slack/email delivery is a webhook away
+    (out of scope); this command IS the alert feed.
+    """
+    from frontier_intel.registry.adoption import score_adoption
+    from frontier_intel.registry.insight_scoring import load_scored_insights
+
+    conn = connect()
+    cutoff = since or (datetime.now(UTC) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    lines: list[str] = [f"# Alerts since {cutoff[:10]}", ""]
+
+    moves = conn.execute(
+        "SELECT person, to_org, status, attention, source, evidence_url, first_seen "
+        "FROM move_leads WHERE first_seen >= ? AND (status='confirmed' OR source='x_person' "
+        "OR COALESCE(attention,0) >= 50) ORDER BY status='confirmed' DESC, "
+        "COALESCE(attention,0) DESC",
+        (cutoff,),
+    ).fetchall()
+    for m in moves:
+        tag = "MOVE" if m["status"] == "confirmed" else "RUMOR"
+        lines.append(
+            f"- [{tag}] {m['person']} → {m['to_org']} ({m['source']}"
+            f"{', attention ' + str(m['attention']) if m['attention'] else ''}) "
+            f"{m['evidence_url'] or ''}"
+        )
+
+    latest = conn.execute("SELECT MAX(observed_date) FROM model_usage").fetchone()[0]
+    if latest:
+        swings = [
+            s for s in score_adoption(conn, date.fromisoformat(latest))
+            if abs(s.momentum) >= 0.2 and s.lab_key
+        ]
+        for s in swings[:8]:
+            arrow = "▲" if s.momentum > 0 else "▼"
+            lines.append(
+                f"- [ADOPTION {arrow}] {s.canonical_key} ({s.lab_key}) Δ{s.momentum:+.2f} "
+                f"pct {s.adoption_pct:.2f}"
+            )
+
+    fresh_urls = {
+        r[0] for r in conn.execute(
+            "SELECT DISTINCT source_url FROM insights WHERE extracted_at >= ?", (cutoff,)
+        )
+    }
+    if fresh_urls:
+        scored = load_scored_insights(conn, datetime.now(UTC).date())
+        floor = scored[max(0, len(scored) // 10 - 1)].score if scored else 0.0
+        for s in scored:
+            if s.source_url in fresh_urls and s.score >= floor:
+                lines.append(f"- [SIGNAL {s.score:.2f}] {s.lab_key}/{s.kind}: {s.summary[:90]} "
+                             f"{s.source_url}")
+
+    if len(lines) <= 2:
+        lines.append("_no material events since the cutoff_")
+    text = "\n".join(lines)
+    typer.echo(text)
+    if out:
+        from pathlib import Path
+
+        Path(out).parent.mkdir(parents=True, exist_ok=True)
+        Path(out).write_text(text + "\n", encoding="utf-8")
+        typer.echo(f"\nwrote {out}")
+
+
+@app.command()
 def refresh(
     tier: str = typer.Option("daily", "--tier", help="daily | weekly"),
     live_x: bool = typer.Option(

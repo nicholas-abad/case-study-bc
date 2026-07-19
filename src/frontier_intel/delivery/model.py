@@ -68,6 +68,41 @@ class Movement:
 
 
 @dataclass(frozen=True)
+class MoveItem:
+    """A person move — the flagship people signal. status is EPISTEMIC, not
+    cosmetic: 'verified' passed the citation gate; 'rumor' is an unverified lead
+    (rendered only under a clearly-labeled rumor-tier heading, never interleaved —
+    labeled, never laundered)."""
+
+    person: str
+    from_org: str | None
+    to_org: str
+    when: str | None  # best-known date (when_hint or first_seen)
+    status: str  # verified | rumor
+    n_sources: int  # distinct lanes that saw this (person, to_org) — corroboration
+    attention: int  # crowd weight where a lane measured it (HN points+comments)
+    evidence_url: str | None
+    tickers: tuple[str, ...]  # destination lab's public proxies ('' dest -> empty + watch note)
+    note: str  # persona-neutral one-liner (renderers frame it per audience)
+
+
+@dataclass(frozen=True)
+class InsightItem:
+    """One scored, quote-grounded lab development (registry/insight_scoring)."""
+
+    lab_key: str
+    lab_name: str
+    kind: str  # capability|release|benchmark|efficiency|architecture|safety|corporate_event|other
+    summary: str
+    quote: str  # verbatim span (F4) — for corporate_event items, the headline itself
+    source_url: str
+    source_tier: str  # system_card | model_card | x_org | x_person | newsroom
+    event_date: str | None
+    score: float
+    corroboration: int
+
+
+@dataclass(frozen=True)
 class Mover:
     """An adoption mover — a model whose real-world usage RANK is rising or falling
     (registry/adoption.py). A move-like, actionable signal attributed to its lab:
@@ -110,3 +145,5 @@ class ReportBundle:
     context: ReportContext
     movements: tuple[Movement, ...] = field(default_factory=tuple)
     movers: tuple[Mover, ...] = field(default_factory=tuple)
+    move_items: tuple[MoveItem, ...] = field(default_factory=tuple)
+    insights: tuple[InsightItem, ...] = field(default_factory=tuple)
