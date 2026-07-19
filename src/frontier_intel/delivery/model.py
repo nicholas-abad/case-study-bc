@@ -84,6 +84,8 @@ class MoveItem:
     evidence_url: str | None
     tickers: tuple[str, ...]  # destination lab's public proxies ('' dest -> empty + watch note)
     note: str  # persona-neutral one-liner (renderers frame it per audience)
+    from_name: str | None = None  # resolved display names (fall back to the raw keys)
+    to_name: str | None = None
 
 
 @dataclass(frozen=True)

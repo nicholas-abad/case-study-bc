@@ -48,6 +48,18 @@ just ingest-hf                # attention channel: HuggingFace daily papers
 uv run fi --help              # all commands
 ```
 
+The day-to-day surface once seeded:
+
+```bash
+uv run fi refresh --tier daily     # every free lane on its cadence (cron calls this;
+                                   #   weekly: --tier weekly; paid X lanes need --live-x)
+uv run fi ingest openrouter        # model adoption: live + ~3yr Wayback reconstruction
+uv run fi adoption --credit        # usage rank + momentum; credit the builders
+uv run fi report --persona both    # the two persona reports (Markdown, cited)
+uv run fi alerts --since <date>    # material new events: moves, rumors, swings, signals
+uv run fi leads                    # the move-lead verification queue (rumor tier)
+```
+
 ## Layout
 
 ```

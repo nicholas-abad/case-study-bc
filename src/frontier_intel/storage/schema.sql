@@ -603,7 +603,8 @@ CREATE INDEX IF NOT EXISTS idx_insights_lab ON insights (lab_key);
 -- falling) with no lookahead. `observed_at` is the retrieval wall-clock (provenance).
 -- For view='month' a row is the trailing-30-day cumulative total as of observed_date.
 CREATE TABLE IF NOT EXISTS model_usage (
-    model_slug        TEXT NOT NULL,           -- OR permaslug base, e.g. 'anthropic/claude-4.8-opus'
+    model_slug        TEXT NOT NULL,           -- FULL OR permaslug, e.g. 'deepseek/deepseek-r1-0528'
+                                               --   (variants are distinct rows; canonical_key aggregates)
     canonical_key     TEXT,                    -- crosswalk key (model_identity); NULL if unresolved
     lab_key           TEXT,                    -- mapped lab (NULL if outside our 9 tracked labs)
     observed_date     TEXT NOT NULL,           -- the row's own date (the no-lookahead key)

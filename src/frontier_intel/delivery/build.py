@@ -167,11 +167,9 @@ def _channel(conn: sqlite3.Connection, paper_ids: tuple[str, ...]) -> str:
     return "+".join(chans) if chans else "unknown"
 
 
-def _movers(conn: sqlite3.Connection, as_of: date, registry_path: str | None) -> tuple[Mover, ...]:
+def _movers(conn: sqlite3.Connection, as_of: date, labs_by_key: dict) -> tuple[Mover, ...]:
     """Adoption movers for tracked-lab models, with the lab's public-proxy tickers +
     a deterministic (no-LLM) investment thesis and AI-team note per direction."""
-    reg = load_registry(registry_path) if registry_path else load_registry()
-    labs_by_key = {lab["key"]: lab for lab in reg.get("labs", [])}
     out: list[Mover] = []
     for s in score_adoption(conn, as_of):
         if not s.lab_key:  # only report models we can attribute to a tracked lab
@@ -246,6 +244,8 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             evidence_url=r["evidence_url"],
             tickers=tickers,
             note=note,
+            from_name=labs_by_key.get(r["from_org"] or "", {}).get("name"),
+            to_name=dest_name,
         )
 
     verified = [
@@ -295,10 +295,18 @@ def _insight_items(
         )
         for s in load_scored_insights(conn, as_of)[:top_n]
     ]
+    # per-publisher window (not a flat LIMIT): all newsroom rows land in one
+    # retrieval batch, so a flat cut grabs a single publisher's block.
     q = ",".join("?" * len(NEWSROOM_PUBLISHERS))
+    from frontier_intel.registry.insight_scoring import WEIGHTS as _IW
+
+    _NEWSROOM_AUTHORITY = 0.8  # corporate press: official but not a technical card
     for r in conn.execute(
-        f"SELECT lab_key, title, url, published_at, retrieved_at FROM blog_posts "
-        f"WHERE publisher IN ({q}) AND title != '' ORDER BY retrieved_at DESC LIMIT 10",
+        f"""SELECT lab_key, title, url, published_at FROM (
+                SELECT lab_key, title, url, published_at,
+                       ROW_NUMBER() OVER (PARTITION BY publisher
+                                          ORDER BY published_at DESC, retrieved_at DESC) rn
+                FROM blog_posts WHERE publisher IN ({q}) AND title != '') WHERE rn <= 4""",
         NEWSROOM_PUBLISHERS,
     ):
         event = (r["published_at"] or "")[:10] or None
@@ -312,7 +320,16 @@ def _insight_items(
                 source_url=r["url"],
                 source_tier="newsroom",
                 event_date=event,
-                score=round(0.30 * recency_weight(event, as_of) + 0.20 * 0.8, 4),
+                # deliberately a PARTIAL insight_scoring recipe (recency+authority
+                # terms only, same weights): headlines have no engagement/
+                # corroboration/confidence to score, so those terms are absent —
+                # not comparable 1:1 with full ScoredInsight scores, and kind-
+                # priority (not score) is the primary sort at render.
+                score=round(
+                    _IW["recency"] * recency_weight(event, as_of)
+                    + _IW["authority"] * _NEWSROOM_AUTHORITY,
+                    4,
+                ),
                 corroboration=1,
             )
         )
@@ -367,6 +384,10 @@ def build_bundle(
     channels.discard("unknown")
     channel = "+".join(sorted(channels)) if channels else "unknown"
 
+    # one registry parse serves movers, moves, and insights alike
+    reg = load_registry(registry_path) if registry_path else load_registry()
+    labs_by_key = {lab["key"]: lab for lab in reg.get("labs", [])}
+
     # Adoption movers — their own vintage: default to the freshest usage observation.
     movers: tuple[Mover, ...] = ()
     movers_as_of = ""
@@ -374,11 +395,9 @@ def build_bundle(
     if latest:
         as_of_d = as_of or date.fromisoformat(latest)
         movers_as_of = as_of_d.isoformat()
-        movers = _movers(conn, as_of_d, registry_path)
+        movers = _movers(conn, as_of_d, labs_by_key)
 
     # People moves + lab signals (both empty-safe: fresh DBs render unchanged)
-    reg = load_registry(registry_path) if registry_path else load_registry()
-    labs_by_key = {lab["key"]: lab for lab in reg.get("labs", [])}
     signals_as_of = as_of or (date.fromisoformat(latest) if latest else datetime.now(UTC).date())
     move_items = _move_items(conn, labs_by_key)
     insights = _insight_items(conn, labs_by_key, signals_as_of)

@@ -218,6 +218,10 @@ def alerts(
     or crowd attention >= 50) · adoption swings (|Δ percentile| >= 0.2, current
     standing) · top-decile fresh insights. Slack/email delivery is a webhook away
     (out of scope); this command IS the alert feed.
+
+    Timing caveat: 'confirmed' is gated on first_seen (leads carry no separate
+    confirmation timestamp), so a lead staged before the cutoff that gets
+    confirmed later never alerts — add confirmed_at if that ever matters.
     """
     from frontier_intel.registry.adoption import score_adoption
     from frontier_intel.registry.insight_scoring import load_scored_insights
@@ -226,11 +230,13 @@ def alerts(
     cutoff = since or (datetime.now(UTC) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     lines: list[str] = [f"# Alerts since {cutoff[:10]}", ""]
 
+    # status IN (...): a verification-REFUTED (rejected) lead must NEVER re-enter
+    # the push feed as a rumor — same epistemic gate as delivery's rumor tier.
     moves = conn.execute(
         "SELECT person, to_org, status, attention, source, evidence_url, first_seen "
-        "FROM move_leads WHERE first_seen >= ? AND (status='confirmed' OR source='x_person' "
-        "OR COALESCE(attention,0) >= 50) ORDER BY status='confirmed' DESC, "
-        "COALESCE(attention,0) DESC",
+        "FROM move_leads WHERE first_seen >= ? AND status IN ('confirmed', 'unverified') "
+        "AND (status='confirmed' OR source='x_person' OR COALESCE(attention,0) >= 50) "
+        "ORDER BY status='confirmed' DESC, COALESCE(attention,0) DESC",
         (cutoff,),
     ).fetchall()
     for m in moves:
@@ -254,6 +260,8 @@ def alerts(
                 f"pct {s.adoption_pct:.2f}"
             )
 
+    # Edge (accepted): matching on the cluster REPRESENTATIVE's url — a fresh post
+    # that clusters under an older, higher-engagement representative won't alert.
     fresh_urls = {
         r[0] for r in conn.execute(
             "SELECT DISTINCT source_url FROM insights WHERE extracted_at >= ?", (cutoff,)

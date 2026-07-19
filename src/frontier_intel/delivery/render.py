@@ -222,11 +222,13 @@ def _render_movers(bundle: ReportBundle, persona: str) -> list[str]:
 
 
 def _render_move(m: MoveItem, persona: str) -> list[str]:
-    frm = f"{m.from_org} → " if m.from_org else "→ "
+    from_disp = m.from_name or m.from_org
+    to_disp = m.to_name or m.to_org
+    frm = f"{from_disp} → {to_disp}" if from_disp else f"→ {to_disp}"
     when = f" · {m.when}" if m.when else ""
     corrob = f" · {m.n_sources} sources" if m.n_sources > 1 else ""
     attn = f" · attention {m.attention}" if m.attention else ""
-    head = f"- **{m.person}** {frm}{m.to_org}{when}{corrob}{attn}"
+    head = f"- **{m.person}** {frm}{when}{corrob}{attn}"
     lines = [head]
     if persona == "investment":
         if m.tickers:
@@ -269,7 +271,7 @@ def _render_moves(bundle: ReportBundle, persona: str) -> list[str]:
     return lines
 
 
-def _render_insight(i: InsightItem, persona: str) -> list[str]:
+def _render_insight(i: InsightItem) -> list[str]:
     date = f" · {i.event_date}" if i.event_date else ""
     corrob = f" · {i.corroboration} sources" if i.corroboration > 1 else ""
     lines = [
@@ -309,7 +311,7 @@ def _render_insights(bundle: ReportBundle, persona: str) -> list[str]:
         "",
     ]
     for i in shown:
-        lines += _render_insight(i, persona)
+        lines += _render_insight(i)
     lines.append("")
     return lines
 

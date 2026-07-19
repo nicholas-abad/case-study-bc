@@ -340,28 +340,28 @@ _What it is._ This research builds tests that check whether a model's natural-la
 
 _8 verified moves (citation-gated)._
 
-- **baptiste roziere** meta_fair → mistral · 2024-08
+- **baptiste roziere** Meta AI / FAIR → Mistral AI · 2024-08
   - _who to watch: baptiste roziere → Mistral AI_
   - source: https://vercel.hyper.ai/en/stories/4fd7af88858f657bce30ee29ae79fd16
-- **christopher choquette-choo** google_deepmind → openai · 2025-08
+- **christopher choquette-choo** Google DeepMind → OpenAI · 2025-08
   - _who to watch: christopher choquette-choo → OpenAI_
   - source: https://christopherchoquette.com
-- **jaehoon lee** google_deepmind → anthropic · 2025-01
+- **jaehoon lee** Google DeepMind → Anthropic · 2025-01
   - _who to watch: jaehoon lee → Anthropic_
   - source: https://github.com/jaehlee
-- **katherine lee** google_deepmind → openai · 2025
+- **katherine lee** Google DeepMind → OpenAI · 2025
   - _who to watch: katherine lee → OpenAI_
   - source: https://katelee168.github.io/
-- **matthew jagielski** google_deepmind → anthropic · 2025-09
+- **matthew jagielski** Google DeepMind → Anthropic · 2025-09
   - _who to watch: matthew jagielski → Anthropic_
   - source: https://jagielski.github.io/
-- **milad nasr** google_deepmind → openai · 2025-07
+- **milad nasr** Google DeepMind → OpenAI · 2025-07
   - _who to watch: milad nasr → OpenAI_
   - source: https://arxiv.org/abs/2510.09023
-- **milad nasr** openai → anthropic · 2026-02
+- **milad nasr** OpenAI → Anthropic · 2026-02
   - _who to watch: milad nasr → Anthropic_
   - source: https://scholar.google.com/citations?user=k6-nvDAAAAAJ&hl=en
-- **jeff clune** google_deepmind → recursive · 2026-01
+- **jeff clune** Google DeepMind → recursive · 2026-01
   - _who to watch: jeff clune → recursive (private/unknown destination — watch)_
   - source: https://jeffclune.com/why-work-on-self-improving-ai-given-the-risks.html
 
@@ -369,25 +369,25 @@ _8 verified moves (citation-gated)._
 
 _5 unverified leads shown (attention-ranked; self-announcements first). These become moves only after the citation gate confirms a primary source — act as WATCH items, not facts._
 
-- **yuhuai (tony) wu** xai → unknown_destination · 2026-02-10
+- **yuhuai (tony) wu** xAI → unknown_destination · 2026-02-10
   - _who to watch: yuhuai (tony) wu → unknown_destination (private/unknown destination — watch)_
   - source: https://x.com/yuhu_ai_/status/2021113745024614671
 - **ilya sutskever** → new_venture · 2024-06-19 · attention 11
   - _who to watch: ilya sutskever → new_venture (private/unknown destination — watch)_
   - source: https://news.ycombinator.com/item?id=40730198
-- **amanda askell** → anthropic · 2026-02-09 · 3 sources · attention 5
+- **amanda askell** → Anthropic · 2026-02-09 · 3 sources · attention 5
   - _who to watch: amanda askell → Anthropic_
   - source: https://news.ycombinator.com/item?id=46952565
-- **ilya sutskever** → openai · 2024-06-20 · 2 sources · attention 3
+- **ilya sutskever** → OpenAI · 2024-06-20 · 2 sources · attention 3
   - _who to watch: ilya sutskever → OpenAI_
   - source: https://news.ycombinator.com/item?id=40733897
-- **christian szegedy** → xai · 2025-06-06 · attention 2
+- **christian szegedy** → xAI · 2025-06-06 · attention 2
   - _who to watch: christian szegedy → xAI_
   - source: https://news.ycombinator.com/item?id=44198780
 
 ## Lab signals
 
-_8 of 22 scored developments shown (persona-ordered; every claim carries its verbatim source span). The rest are tracked but withheld as noise._
+_8 of 24 scored developments shown (persona-ordered; every claim carries its verbatim source span). The rest are tracked but withheld as noise._
 
 - **[capability] OpenAI** · 2026-06-27 · score 0.77 (x_person)
   OpenAI frontier model achieving 750 tokens/sec inference throughput
@@ -730,7 +730,7 @@ _Real-world usage rank moves (OpenRouter + HuggingFace), as of `2026-07-18` — 
 
 ### Provenance
 
-- Generated: `2026-07-19T12:55:14Z` · code `63b620d`
+- Generated: `2026-07-19T13:13:17Z` · code `145e07b`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

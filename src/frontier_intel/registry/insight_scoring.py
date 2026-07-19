@@ -115,7 +115,10 @@ def _load_raw(conn: sqlite3.Connection) -> list[dict]:
 
 def _cluster(raw: list[dict]) -> list[list[dict]]:
     """Greedy same-lab clustering on summary token-Jaccard — the corroboration
-    grouping (one development, many sources)."""
+    grouping (one development, many sources). Order-dependent by design: each
+    cluster is anchored on its FIRST member's tokens (no centroid update), so a
+    long chain of pairwise-similar summaries won't all merge — acceptable at
+    this corpus size (~200), and anchoring beats chaining for precision."""
     clusters: list[tuple[str, frozenset[str], list[dict]]] = []
     for item in raw:
         toks = _tokens(item["summary"])
