@@ -73,6 +73,18 @@ def _view_of(url: str) -> str:
     return (q.get("view") or ["month"])[0]
 
 
+def _cdx_retry(wayback: WaybackClient, url: str, *, attempts: int = 3, **kw) -> list:
+    """CDX with retry-on-empty: IA outages answer 200-with-empty-body (which the
+    client maps to []) node-by-node, so a couple of retries often land on a
+    healthy backend. Empty after all attempts = a real gap the caller reports."""
+    for i in range(attempts):
+        snaps = wayback.cdx(url, **kw)
+        if snaps:
+            return snaps
+        logger.warning("openrouter: empty CDX for %s (attempt %d/%d)", url, i + 1, attempts)
+    return []
+
+
 def ingest(
     conn: sqlite3.Connection,
     *,
@@ -102,22 +114,31 @@ def ingest(
             seen += _persist(conn, rows, "live", now)
             conn.commit()
 
-        # 2. recent history — archived API JSON snapshots (prefix-match the ?view= variants)
-        api_snaps = wayback.cdx(API_BASE_URL, match_type="prefix", limit=limit)
-        for ts, original in api_snaps:
-            view = _view_of(original)
-            if view not in views:
-                continue
-            text = wayback.snapshot(ts, original)
-            if not text:
+        # 2. recent history — archived API JSON snapshots (prefix-match the ?view= variants).
+        # Both Wayback legs are deep-gated: --no-deep means LIVE ONLY (fast, IA-free).
+        if deep:
+            api_snaps = _cdx_retry(wayback, API_BASE_URL, match_type="prefix", limit=limit)
+            if not api_snaps:
+                # an expected-data GAP, not a quiet day (IA outages return empty gracefully)
                 errors += 1
-                continue
-            seen += _persist(conn, parse_api_json(text, view), "wayback_api", now)
-            conn.commit()
+                logger.error("openrouter: CDX returned no API snapshots — history gap this run")
+            for ts, original in api_snaps:
+                view = _view_of(original)
+                if view not in views:
+                    continue
+                text = wayback.snapshot(ts, original)
+                if not text:
+                    errors += 1
+                    continue
+                seen += _persist(conn, parse_api_json(text, view), "wayback_api", now)
+                conn.commit()
 
         # 3. deep history — archived /rankings page snapshots (embedded RSC series)
         if deep:
-            page_snaps = wayback.cdx(PAGE_URL, limit=limit)
+            page_snaps = _cdx_retry(wayback, PAGE_URL, limit=limit)
+            if not page_snaps:
+                errors += 1
+                logger.error("openrouter: CDX returned no page snapshots — deep gap this run")
             for ts, original in page_snaps:
                 html = wayback.snapshot(ts, original)
                 if not html:

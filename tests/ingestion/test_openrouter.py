@@ -108,12 +108,22 @@ def test_ingest_persists_and_is_idempotent(tmp_path):
 
 
 class _HistoryWayback:
-    """Stub Wayback serving one archived /rankings page with a 2-date embedded series."""
+    """Stub Wayback serving both deep legs: one archived API-JSON snapshot and one
+    archived /rankings page with a 2-date embedded series."""
+
+    API_SNAP_URL = "https://openrouter.ai/api/frontend/v1/rankings/models?view=month"
 
     def cdx(self, url, **kw):
-        return [("20260611000000", PAGE_URL)] if url == PAGE_URL else []
+        if url == PAGE_URL:
+            return [("20260611000000", PAGE_URL)]
+        return [("20260601000000", self.API_SNAP_URL)]
 
     def snapshot(self, ts, url):
+        if url == self.API_SNAP_URL:
+            return _api(
+                {"model_permaslug": "deepseek/deepseek-r1", "total_prompt_tokens": 40_000_000,
+                 "total_completion_tokens": 0, "count": 1, "date": "2026-02-15"}
+            )
         return _rsc(
             {"model": "deepseek/deepseek-r1", "total_prompt_tokens": 50_000_000,
              "total_completion_tokens": 0, "count": 1, "date": "2026-03-01"},
@@ -135,6 +145,6 @@ def test_deep_reconstruction_builds_dated_series(tmp_path):
         "SELECT MIN(observed_date), MAX(observed_date) FROM model_usage "
         "WHERE canonical_key = 'deepseek-r1'"
     ).fetchone()
-    assert span[0] == "2026-03-01" and span[1] == "2026-06-10"  # historic series present
+    assert span[0] == "2026-02-15" and span[1] == "2026-06-10"  # historic series present
     srcs = {r[0] for r in conn.execute("SELECT DISTINCT source FROM model_usage")}
-    assert srcs == {"live", "wayback_page"}
+    assert srcs == {"live", "wayback_api", "wayback_page"}
