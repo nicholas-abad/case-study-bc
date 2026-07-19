@@ -631,6 +631,7 @@ CREATE TABLE IF NOT EXISTS x_posts (
     created_at    TEXT,                       -- post time (ISO8601, from the API)
     likes         INTEGER,
     reposts       INTEGER,
+    entity_id     INTEGER,                    -- NULL = lab org post; set = a person's post
     retrieved_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_x_posts_lab ON x_posts (lab_key, created_at);

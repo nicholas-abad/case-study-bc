@@ -55,7 +55,7 @@ DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 def ingest(
     source: str = typer.Argument(
         help="Source: hn | hf-papers | github | blog | conference | podcast | openrouter "
-        "| x-org | hn-chatter"
+        "| x-org | x-people | hn-chatter"
     ),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
@@ -91,6 +91,31 @@ def ingest(
             f"hn-chatter  hits={result.items_seen} staged={result.items_new} "
             f"errors={result.errors} (leads are RUMORS until verified — `fi leads`)"
         )
+        return
+    if source == "x-people":
+        # Individuals' X posts (paid, licensed API) — dry-run default, --live spends.
+        from frontier_intel.ingestion.x.person_pipeline import (
+            DEFAULT_MAX_POSTS,
+            ingest_person_posts,
+            tracked_people,
+        )
+
+        conn = connect()
+        if not live:
+            people = tracked_people(conn)
+            est = len(people) * DEFAULT_MAX_POSTS * 0.005
+            typer.echo(
+                f"DRY RUN — {len(people)} resolved people x {DEFAULT_MAX_POSTS} posts, "
+                f"worst-case ~${est:.2f}. Self-move announcements stage as rumor-tier "
+                f"leads (source=x_person). Run with --live to spend."
+            )
+            return
+        result = ingest_person_posts(conn, live=True)
+        typer.echo(
+            f"x-people  seen={result.items_seen} new={result.items_new} "
+            f"errors={result.errors}"
+        )
+        typer.echo(f"totals: {counts(conn)}")
         return
     if source == "x-org":
         # Org X accounts (paid, licensed API) — dry-run default, --live spends.

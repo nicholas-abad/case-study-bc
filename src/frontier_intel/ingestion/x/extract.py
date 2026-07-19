@@ -37,3 +37,40 @@ def extract_x_handles(text: str) -> list[str]:
             seen.add(handle)
             out.append(handle)
     return out
+
+
+# --- first-person move announcements (the freshest move evidence there is) -----
+
+# Join cues: first-person, present/near-past — "excited to join Anthropic".
+_JOIN_CUES = (
+    "excited to join", "thrilled to join", "happy to join", "i'm joining",
+    "i am joining", "i've joined", "i have joined", "joining the team at",
+)
+# Founding cues: "starting a new company", "we founded …".
+_FOUND_CUES = (
+    "i'm starting", "i am starting", "we're starting", "we are starting",
+    "i'm building", "we're building", "i founded", "we founded", "i'm founding",
+    "co-founding", "cofounding", "starting a new company", "my new company",
+    "our new company",
+)
+# The org after a cue: an @handle or a short TitleCase phrase.
+_ORG_AFTER = re.compile(r"^\s*(?:the\s+)?(@\w+|(?:[A-Z][\w&.'-]*(?:\s|$)){1,4})")
+
+
+def detect_self_move(text: str) -> tuple[str, str | None] | None:
+    """(kind, org) for a first-person move announcement in a post; kind is
+    'join' | 'found'; org is an @handle / TitleCase phrase right after the cue,
+    or None (unnamed venture). None when the post isn't a move announcement.
+    Precision-first: cue lists are deliberately narrow — this feeds the rumor
+    tier (unverified leads), so a miss is recoverable, a flood is not."""
+    low = text.lower()
+    for cues, kind in ((_JOIN_CUES, "join"), (_FOUND_CUES, "found")):
+        for cue in cues:
+            idx = low.find(cue)
+            if idx < 0:
+                continue
+            after = text[idx + len(cue):]
+            m = _ORG_AFTER.match(after)
+            org = m.group(1).strip().rstrip(".,;:!?") if m else None
+            return kind, org or None
+    return None

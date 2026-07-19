@@ -41,6 +41,8 @@ def _migrate(conn: sqlite3.Connection) -> None:
         # crowd attention on a lead (HN points+comments) — the rumor-tier
         # materiality weight (hn/chatter_pipeline)
         ("move_leads", "attention", "INTEGER"),
+        # x_posts: NULL = lab org post; set = an individual's post (x/person_pipeline)
+        ("x_posts", "entity_id", "INTEGER"),
     ]:
         cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if column not in cols:
