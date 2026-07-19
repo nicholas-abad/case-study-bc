@@ -114,15 +114,22 @@ def _render_claim(movement: Movement, claim: Claim) -> list[str]:
 
 
 def _render_implication(imp: TickerImplication) -> list[str]:
-    """F3: never a bare ticker. Layer + direction gloss + names + thesis."""
+    """F3: never a bare ticker. Layer + direction gloss + names + thesis. Mega-cap
+    proxies and BIT-mandate-band ($2-100bn) names render as separate lines — the
+    fund's stated tilt is OUTSIDE the mega-cap index, so the distinction is the
+    actionable part."""
     gloss = _DIRECTION_GLOSS.get(imp.direction, imp.direction)
     if imp.tickers:
         names = ", ".join(imp.tickers)
-        head = f"- **{imp.value_accrues}** — {gloss} — {names}"
+        head = f"- **{imp.value_accrues}** — {gloss} — mega-cap proxies: {names}"
     else:
         # 'other' family: honest unknown, never silently mapped to tickers.
         head = f"- **{imp.value_accrues}** — {gloss} — *no liquid names mapped (manual review)*"
-    return [head, f"  - _{imp.thesis}_"]
+    lines = [head]
+    if imp.midlarge_tickers:
+        lines.append(f"  - mid/large-growth exposure: {', '.join(imp.midlarge_tickers)}")
+    lines.append(f"  - _{imp.thesis}_")
+    return lines
 
 
 def _header(bundle: ReportBundle, persona: str, n_shown: int) -> list[str]:

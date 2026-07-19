@@ -730,7 +730,7 @@ _Real-world usage rank moves (OpenRouter + HuggingFace), as of `2026-07-18` — 
 
 ### Provenance
 
-- Generated: `2026-07-19T13:13:17Z` · code `145e07b`
+- Generated: `2026-07-19T14:21:42Z` · code `514235f`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

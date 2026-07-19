@@ -25,3 +25,13 @@ extract:
 
 extract_post:
   default: anthropic/claude-haiku-4-5
+
+# Exposure discovery — cross-vendor BY DESIGN: discovery needs server-side
+# web_search + a function submit tool in one loop (Anthropic); Gemini grounding
+# cannot mix with function tools, so it takes the single-turn REFUTATION role —
+# a different model family with a different search index at the gate.
+exposure_discover:
+  default: anthropic/claude-opus-4-8
+
+exposure_verify:
+  default: gemini/gemini-3.1-pro-preview

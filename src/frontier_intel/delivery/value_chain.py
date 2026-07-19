@@ -26,6 +26,7 @@ class Family:
     direction: str
     tickers: tuple[str, ...]
     thesis: str
+    midlarge: tuple[str, ...] = ()  # mid/large-growth names ($2-100bn) — BIT's mandate band
 
 
 def load_value_chain(path: Path = DEFAULT_PATH) -> dict[str, Family]:
@@ -39,5 +40,6 @@ def load_value_chain(path: Path = DEFAULT_PATH) -> dict[str, Family]:
             direction=f["direction"],
             tickers=tuple(f.get("tickers", [])),
             thesis=" ".join(str(f["thesis"]).split()),
+            midlarge=tuple(f.get("midlarge_tickers", [])),
         )
     return families

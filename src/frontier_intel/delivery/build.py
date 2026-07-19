@@ -135,6 +135,7 @@ def _implications(
                 direction=fam.direction,
                 tickers=fam.tickers,
                 thesis=fam.thesis,
+                midlarge_tickers=fam.midlarge,
             )
         )
     return tuple(out)

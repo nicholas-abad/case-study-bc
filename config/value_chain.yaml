@@ -12,6 +12,21 @@
 #                    memory-bandwidth | networking | model-labs | applications)
 #   direction      — demand-side effect on that layer (amplifies | substitutes | shifts)
 #   tickers        — liquid public names most exposed (illustrative, not advice)
+#   midlarge_tickers — mid/large-growth names ($2-100bn) for the SAME mechanism:
+#                    BIT's stated mandate is outside the mega-cap index, so the
+#                    lab->proxy layer's mega-cap skew is corrected HERE, one layer
+#                    down the value chain. Provenance: analyst-baseline 2026-07-19
+#                    (human judgment, pre-registered in-session BEFORE the blind
+#                    exposure-discovery agent ran — it doubles as the comparison
+#                    baseline). Names marked (verify) have NO pipeline evidence
+#                    yet: they await agent/manual verification with sources.
+#
+# Considered-and-EXCLUDED from midlarge (judgment, stated):
+#   SMCI — fits inference-compute on paper, but our own signal cuts against it
+#          (flagship customer xAI is the register's one negative-tilt lab);
+#   CEG  — real exposure (Meta nuclear PPA in the proxy map) but sits at the
+#          mandate boundary; IREN/BE cover the energy thesis in-size;
+#   PLTR-class "AI platform" names — no mechanism in any family below; vibes.
 #   thesis         — one-sentence investment reading
 #
 # Families were chosen to cover the currently-fired corpus (efficiency,
@@ -38,6 +53,10 @@ families:
     value_accrues: inference-compute
     direction: amplifies
     tickers: [NVDA, AVGO, VRT, TSM]
+    # CRWV: in our own proxy map via Meta's $21B capacity deal (pipeline-evidenced);
+    # NBIS (verify): neocloud peer; IREN/BE: BIT-held energy/DC names, now with a
+    # measured mechanism (token demand) instead of a theme.
+    midlarge_tickers: [CRWV, NBIS, IREN, BE]
     thesis: >
       Spending more compute per query (search, long chains of thought) moves
       the compute bill from one-off training to recurring inference — the
@@ -59,6 +78,8 @@ families:
     value_accrues: training-compute
     direction: amplifies
     tickers: [NVDA, TSM, AVGO]
+    # MRVL: BIT-held; hyperscaler custom-ASIC co-design at mid-cap scale.
+    midlarge_tickers: [MRVL]
     thesis: >
       RL post-training at scale is a second training-compute wave on top of
       pretraining; long-horizon rollouts are compute-hungry and favor
@@ -79,6 +100,8 @@ families:
     value_accrues: memory-bandwidth
     direction: substitutes
     tickers: [NVDA, MU, SKHYNIX, ARM]
+    # SNDK: BIT-held; the weight-storage tier of the same memory story.
+    midlarge_tickers: [SNDK]
     thesis: >
       Lower-precision inference shifts the bottleneck from FLOPs to memory
       bandwidth and capacity; HBM economics and edge deployment are the
@@ -89,6 +112,9 @@ families:
     value_accrues: networking
     direction: amplifies
     tickers: [AVGO, ANET, NVDA]
+    # ALAB (verify): AI-cluster connectivity (retimers/CXL); COHR (verify):
+    # optical transceivers — the custom-silicon convergence one size down.
+    midlarge_tickers: [ALAB, COHR]
     thesis: >
       MoE decouples parameters from per-token FLOPs but explodes all-to-all
       communication; expert routing at scale is a networking and interconnect
@@ -99,6 +125,8 @@ families:
     value_accrues: memory-bandwidth
     direction: amplifies
     tickers: [MU, SKHYNIX, NVDA]
+    # RMBS (verify): HBM interface IP — royalty-like pure-play on this bottleneck.
+    midlarge_tickers: [RMBS]
     thesis: >
       KV-cache growth with context length makes serving memory-bound; HBM
       capacity per accelerator and cache-offload tiers capture the spend.

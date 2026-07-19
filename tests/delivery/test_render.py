@@ -84,3 +84,16 @@ def test_empty_when_nothing_clears(bundle):
     md = render(empty, "investment")
     assert "No movements cleared" in md
     assert "0 of 2" in md
+
+
+def test_midlarge_exposure_line_renders_separately(bundle):
+    """BIT's mandate band gets its own line, distinct from mega-cap proxies."""
+    from dataclasses import replace
+
+    m = bundle.movements[0]
+    imp = replace(m.implications[0], midlarge_tickers=("CRWV", "RMBS"))
+    m2 = replace(m, implications=(imp,) + m.implications[1:])
+    b2 = replace(bundle, movements=(m2,) + bundle.movements[1:])
+    md = render(b2, "investment")
+    assert "mega-cap proxies:" in md
+    assert "mid/large-growth exposure: CRWV, RMBS" in md

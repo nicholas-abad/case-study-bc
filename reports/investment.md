@@ -15,11 +15,11 @@ _MOVEMENT · 6 papers_
 _What it is._ This research builds LLM agents that plan, act, and reason through unified action spaces—executable code, tool composition, and 3D embodied interfaces—while automating workflow design and using agents themselves to evaluate other agents. It is surging because these frameworks show agents can dynamically adjust to environment feedback, discover their own optimized workflows, and judge peer systems as well as humans, moving agents from hand-crafted prompts toward self-directed, general-purpose operation.
 
 **Market implications** (direction = effect on that layer's demand):
-- **applications** — demand tailwind — MSFT, CRM, NOW, GOOGL
+- **applications** — demand tailwind — mega-cap proxies: MSFT, CRM, NOW, GOOGL
   - _Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface._
-- **applications** — reallocates value — MDB, ESTC, SNOW, MSFT
+- **applications** — reallocates value — mega-cap proxies: MDB, ESTC, SNOW, MSFT
   - _Retrieval quality determines enterprise LLM usefulness; value accrues to data platforms that own the corpus and the vector/search layer, not to the model itself._
-- **training-compute** — demand tailwind — NVDA, TSM, GOOGL, META
+- **training-compute** — demand tailwind — mega-cap proxies: NVDA, TSM, GOOGL, META
   - _Video/audio tokens dwarf text; multimodal scaling extends the pretraining-compute curve and defends the training-silicon demand thesis._
 
 **Evidence** (verbatim, grounded against source):
@@ -45,9 +45,11 @@ _MOVEMENT · 5 papers_
 _What it is._ This research improves LLM reasoning by spending more compute at inference — iteratively refining answers with self-generated hints, lengthening chain-of-thought steps, sampling many candidates, and training step-level reward models to verify each reasoning step. It is surging because papers now show that adaptively allocating test-time compute can beat scaling model parameters (over 4x more efficient than best-of-N) and lift open models like DeepSeekMath 7B to near GPT-4-level math accuracy.
 
 **Market implications** (direction = effect on that layer's demand):
-- **inference-compute** — demand tailwind — NVDA, AVGO, VRT, TSM
+- **inference-compute** — demand tailwind — mega-cap proxies: NVDA, AVGO, VRT, TSM
+  - mid/large-growth exposure: CRWV, NBIS, IREN, BE
   - _Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out._
-- **training-compute** — demand tailwind — NVDA, TSM, AVGO
+- **training-compute** — demand tailwind — mega-cap proxies: NVDA, TSM, AVGO
+  - mid/large-growth exposure: MRVL
   - _RL post-training at scale is a second training-compute wave on top of pretraining; long-horizon rollouts are compute-hungry and favor integrated accelerator + networking stacks._
 
 **Evidence** (verbatim, grounded against source):
@@ -73,9 +75,10 @@ _MOVEMENT · 3 papers_
 _What it is._ This research cuts the latency, memory, and energy cost of running large language models through techniques like speculative sampling with draft models, ternary 1-bit weight formats, and learned-rotation 4-bit quantization that preserve output quality. It is surging because these methods deliver 2-2.5x decoding speedups and near-full-precision accuracy at drastically lower resource use, easing the memory and inter-chip bottlenecks that limit deployment.
 
 **Market implications** (direction = effect on that layer's demand):
-- **memory-bandwidth** — deflationary (does more with less) — NVDA, MU, SKHYNIX, ARM
+- **memory-bandwidth** — deflationary (does more with less) — mega-cap proxies: NVDA, MU, SKHYNIX, ARM
+  - mid/large-growth exposure: SNDK
   - _Lower-precision inference shifts the bottleneck from FLOPs to memory bandwidth and capacity; HBM economics and edge deployment are the levered plays._
-- **inference-compute** — deflationary (does more with less) — NVDA, AMD
+- **inference-compute** — deflationary (does more with less) — mega-cap proxies: NVDA, AMD
   - _Decoding tricks raise tokens/sec per dollar without new hardware — deflationary for inference pricing, margin-positive for serving platforms, mildly demand-negative for accelerators per token served._
 
 **Evidence** (verbatim, grounded against source):
@@ -101,11 +104,13 @@ _MOVEMENT · 9 papers_
 _What it is._ This line of research designs sequence-model architectures that break the Transformer's quadratic-attention bottleneck — via selective state spaces (Mamba), retention networks, spline-based KANs, compressive-memory attention, and recurrent memory — to handle contexts up to millions of tokens with linear or bounded compute. It is surging because these methods claim to match or exceed Transformer accuracy while cutting inference cost and extending context far beyond prior limits, even as counter-work pins down where state-space models still lag Transformers on copying and retrieval.
 
 **Market implications** (direction = effect on that layer's demand):
-- **inference-compute** — deflationary (does more with less) — NVDA, AMD, ARM
+- **inference-compute** — deflationary (does more with less) — mega-cap proxies: NVDA, AMD, ARM
   - _Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts._
-- **memory-bandwidth** — demand tailwind — MU, SKHYNIX, NVDA
+- **memory-bandwidth** — demand tailwind — mega-cap proxies: MU, SKHYNIX, NVDA
+  - mid/large-growth exposure: RMBS
   - _KV-cache growth with context length makes serving memory-bound; HBM capacity per accelerator and cache-offload tiers capture the spend._
-- **networking** — demand tailwind — AVGO, ANET, NVDA
+- **networking** — demand tailwind — mega-cap proxies: AVGO, ANET, NVDA
+  - mid/large-growth exposure: ALAB, COHR
   - _MoE decouples parameters from per-token FLOPs but explodes all-to-all communication; expert routing at scale is a networking and interconnect story._
 
 **Evidence** (verbatim, grounded against source):
@@ -131,7 +136,7 @@ _MOVEMENT · 5 papers_
 _What it is._ This research improves how language and vision-language models are aligned to human preferences, spanning direct preference optimization that skips separate reward models, denser reward signals via attention-based credit assignment, self-rewarding methods that calibrate on visual constraints, and data-centric curation of preference datasets. It is surging because teams are finding cheaper and more reliable alternatives to full RLHF—simpler classification losses, free reward densification, and higher-quality curated data—alongside broader sociotechnical frameworks for evaluating whether aligned systems are actually safe in use.
 
 **Market implications** (direction = effect on that layer's demand):
-- **model-labs** — reallocates value — MSFT, GOOGL, META
+- **model-labs** — reallocates value — mega-cap proxies: MSFT, GOOGL, META
   - _Cheaper post-training collapses a cost/complexity moat; it favors labs with distribution and data over labs with RL-infrastructure advantages, and accelerates open-weight competitiveness._
 
 **Evidence** (verbatim, grounded against source):
@@ -157,7 +162,7 @@ _SIGNAL · 1 paper_
 _What it is._ This research replaces autoregressive next-token generation with discrete diffusion models that plan by prioritizing subgoals by difficulty, tackling complex reasoning and planning tasks like Sudoku, Countdown, and Boolean satisfiability. It is surging because these models reportedly beat autoregressive language models by wide margins (e.g., 100% vs. 20.7% on Sudoku) without any inference-time search, positioning diffusion as an alternative architecture for problems where token-by-token generation stalls.
 
 **Market implications** (direction = effect on that layer's demand):
-- **inference-compute** — deflationary (does more with less) — NVDA, AMD, ARM
+- **inference-compute** — deflationary (does more with less) — mega-cap proxies: NVDA, AMD, ARM
   - _Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts._
 
 **Evidence** (verbatim, grounded against source):
@@ -183,7 +188,8 @@ _SIGNAL · 1 paper_
 _What it is._ This research trains a lightweight LoRA-adapted encoder to compress long input contexts into a handful of compact memory slots that the frozen LLM conditions on instead of the raw text, reaching 4x compression with only ~1% added parameters and no loss in response accuracy. It is surging because it sidesteps costly architectural rewrites for long context, instead shrinking the input itself—cutting thousands of characters to hundreds of tokens—using a cheap add-on and publicly released code and models.
 
 **Market implications** (direction = effect on that layer's demand):
-- **memory-bandwidth** — demand tailwind — MU, SKHYNIX, NVDA
+- **memory-bandwidth** — demand tailwind — mega-cap proxies: MU, SKHYNIX, NVDA
+  - mid/large-growth exposure: RMBS
   - _KV-cache growth with context length makes serving memory-bound; HBM capacity per accelerator and cache-offload tiers capture the spend._
 
 **Evidence** (verbatim, grounded against source):
@@ -209,7 +215,7 @@ _SIGNAL · 1 paper_
 _What it is._ This research fine-tunes multimodal large language models for sequential recommendation, converting item images into text descriptions and using a recurrent LLM summarizer to track how user preferences shift over time. It is gaining traction as the first attempt to adapt multimodal LLMs directly to recommendation tasks, reportedly outperforming existing methods at capturing evolving user preferences across domains.
 
 **Market implications** (direction = effect on that layer's demand):
-- **training-compute** — demand tailwind — NVDA, TSM, GOOGL, META
+- **training-compute** — demand tailwind — mega-cap proxies: NVDA, TSM, GOOGL, META
   - _Video/audio tokens dwarf text; multimodal scaling extends the pretraining-compute curve and defends the training-silicon demand thesis._
 
 **Evidence** (verbatim, grounded against source):
@@ -235,7 +241,7 @@ _SIGNAL · 1 paper_
 _What it is._ This research grounds LLM chain-of-thought reasoning in external knowledge by restructuring it as a multi-round QA loop where a retriever-reader-verifier system checks and corrects each reasoning step, cutting hallucinations on knowledge-intensive questions. It is surging because verifying reasoning traces against retrieved facts delivers measurable accuracy gains over vanilla chain-of-thought (8.0% and 5.1% on WebQSP and ComplexWebQuestions) and yields a feedback-trained retriever that beats prior retrieval baselines.
 
 **Market implications** (direction = effect on that layer's demand):
-- **applications** — reallocates value — MDB, ESTC, SNOW, MSFT
+- **applications** — reallocates value — mega-cap proxies: MDB, ESTC, SNOW, MSFT
   - _Retrieval quality determines enterprise LLM usefulness; value accrues to data platforms that own the corpus and the vector/search layer, not to the model itself._
 
 **Evidence** (verbatim, grounded against source):
@@ -261,7 +267,7 @@ _SIGNAL · 1 paper_
 _What it is._ This research improves RLHF alignment by automatically clustering training data into groups and optimizing the policy to reduce performance variance across them, using an adaptive KL penalty that scales with each group's difficulty rather than a fixed uniform constraint. It is surging because it removes the need for manual group or domain annotations while delivering better generalization and training stability than standard PPO-based RLHF on assistant and summarization tasks.
 
 **Market implications** (direction = effect on that layer's demand):
-- **model-labs** — reallocates value — MSFT, GOOGL, META
+- **model-labs** — reallocates value — mega-cap proxies: MSFT, GOOGL, META
   - _Cheaper post-training collapses a cost/complexity moat; it favors labs with distribution and data over labs with RL-infrastructure advantages, and accelerates open-weight competitiveness._
 
 **Evidence** (verbatim, grounded against source):
@@ -287,7 +293,7 @@ _SIGNAL · 1 paper_
 _What it is._ This research redesigns GAN architectures to generate images from text in a single forward pass, avoiding the iterative evaluation that diffusion and autoregressive models require. It is surging because the resulting models now match or beat distilled diffusion systems on sample quality and speed at low resolutions, reopening GANs as a fast alternative for large-scale text-to-image synthesis.
 
 **Market implications** (direction = effect on that layer's demand):
-- **inference-compute** — deflationary (does more with less) — NVDA, AMD
+- **inference-compute** — deflationary (does more with less) — mega-cap proxies: NVDA, AMD
   - _Decoding tricks raise tokens/sec per dollar without new hardware — deflationary for inference pricing, margin-positive for serving platforms, mildly demand-negative for accelerators per token served._
 
 **Evidence** (verbatim, grounded against source):
@@ -698,7 +704,7 @@ _Direction = usage trend; tickers are the lab's public proxies._
 
 ### Provenance
 
-- Generated: `2026-07-19T13:13:17Z` · code `145e07b`
+- Generated: `2026-07-19T14:21:42Z` · code `514235f`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.
