@@ -535,6 +535,7 @@ CREATE TABLE IF NOT EXISTS move_leads (
     evidence_quote TEXT,
     evidence_url   TEXT,
     status         TEXT NOT NULL DEFAULT 'unverified',  -- unverified|confirmed|rejected
+    attention      INTEGER,                   -- crowd weight (HN points+comments; rumor tier)
     first_seen     TEXT NOT NULL,
     last_seen      TEXT NOT NULL,
     UNIQUE (source, person, to_org)           -- one lead per (lane, person, dest)

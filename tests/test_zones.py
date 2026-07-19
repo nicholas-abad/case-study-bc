@@ -26,6 +26,7 @@ PURE_MODULES = [
     "frontier_intel/ingestion/modelcard/parse.py",
     "frontier_intel/ingestion/openrouter/parse.py",
     "frontier_intel/ingestion/hn/extract.py",
+    "frontier_intel/ingestion/hn/chatter.py",
     "frontier_intel/ingestion/huggingface/parse.py",
     "frontier_intel/ingestion/github/parse.py",
     "frontier_intel/ingestion/blog/parse.py",

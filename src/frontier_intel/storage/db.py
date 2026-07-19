@@ -38,6 +38,9 @@ def _migrate(conn: sqlite3.Connection) -> None:
         ("model_cards", "paper_arxiv_id", "TEXT"),
         # adoption credit: built-a-widely-used-model signal (adoption.credit_contributors)
         ("contributor_signals", "adoption_credit", "REAL NOT NULL DEFAULT 0.0"),
+        # crowd attention on a lead (HN points+comments) — the rumor-tier
+        # materiality weight (hn/chatter_pipeline)
+        ("move_leads", "attention", "INTEGER"),
     ]:
         cols = {r[1] for r in conn.execute(f"PRAGMA table_info({table})")}
         if column not in cols:

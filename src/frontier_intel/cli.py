@@ -54,7 +54,8 @@ DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 @app.command()
 def ingest(
     source: str = typer.Argument(
-        help="Source: hn | hf-papers | github | blog | conference | podcast | openrouter | x-org"
+        help="Source: hn | hf-papers | github | blog | conference | podcast | openrouter "
+        "| x-org | hn-chatter"
     ),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
@@ -79,6 +80,18 @@ def ingest(
 
     Day semantics are UTC throughout (pipelines define days as UTC windows).
     """
+    if source == "hn-chatter":
+        # Move-chatter probe over the top-N register people (free, Algolia).
+        # Everything staged as UNVERIFIED leads (rumor tier) — see `fi leads`.
+        from frontier_intel.ingestion.hn.chatter_pipeline import ingest_move_chatter
+
+        conn = connect()
+        result = ingest_move_chatter(conn)
+        typer.echo(
+            f"hn-chatter  hits={result.items_seen} staged={result.items_new} "
+            f"errors={result.errors} (leads are RUMORS until verified — `fi leads`)"
+        )
+        return
     if source == "x-org":
         # Org X accounts (paid, licensed API) — dry-run default, --live spends.
         from frontier_intel.ingestion.x.org_pipeline import estimate, ingest_org_posts, org_handles

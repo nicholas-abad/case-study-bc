@@ -99,5 +99,40 @@ class HNClient:
         logger.error("HN day fetch failed after retries — data gap")
         return None
 
+    def search_stories(self, query: str, *, limit: int = 100) -> list[dict] | None:
+        """Stories matching `query` (all tokens must match), newest first — the
+        move-chatter probe (one request per register person). Same retry/backoff
+        discipline as fetch_day; None on exhausted retries or permanent errors."""
+        params = {"query": query, "tags": "story", "hitsPerPage": min(limit, HITS_PER_PAGE)}
+        for _attempt in range(3):
+            if self.throttle.circuit_open:
+                logger.error("HN Algolia circuit open; aborting search")
+                return None
+            self.throttle.wait()
+            try:
+                resp = self._client.get(API, params=params)
+            except httpx.HTTPError as exc:
+                self.throttle.record_failure()
+                logger.warning("HN search network error: %s — retrying", exc)
+                continue
+            if resp.status_code >= 500 or resp.status_code in RETRYABLE_4XX:
+                self.throttle.record_failure()
+                continue
+            if resp.status_code >= 400:
+                logger.error("HN search http=%d — permanent error", resp.status_code)
+                return None
+            try:
+                payload = resp.json()
+            except ValueError:
+                self.throttle.record_failure()
+                continue
+            if not isinstance(payload, dict) or not isinstance(payload.get("hits"), list):
+                self.throttle.record_failure()
+                continue
+            self.throttle.record_success()
+            return payload["hits"]
+        logger.error("HN search failed after retries: %r", query)
+        return None
+
     def close(self) -> None:
         self._client.close()
