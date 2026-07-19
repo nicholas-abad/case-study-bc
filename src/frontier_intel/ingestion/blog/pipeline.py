@@ -33,6 +33,7 @@ from frontier_intel.ingestion.blog.parse import (
     extract_bylines,
     extract_jsonld_meta,
     extract_post_links,
+    extract_post_urls,
     extract_written_by,
     parse_feed,
 )
@@ -103,6 +104,36 @@ BLOG_SOURCES: list[dict] = [
         "prefix": "/news/news",
     },
     # xAI: 403-walled (Wayback/agent lanes). Qwen: JS SPA, stale feed. Documented gaps.
+    #
+    # NEWSROOMS — the corporate press channel, distinct from the research blog. This
+    # is where the ticker-relevant events land first (partnership/funding/deal posts:
+    # the registry.yaml public_proxies evidence is almost all newsroom URLs). OpenAI
+    # needs no entry: its feed above IS the newsroom (news/rss.xml). Meta/Google use
+    # absolute nested-dated links -> link_pattern mode (extract_post_urls).
+    {
+        "publisher": "anthropic_news",
+        "lab_key": "anthropic",
+        "mode": "html",
+        "base": "https://www.anthropic.com",
+        "index": "https://www.anthropic.com/news",
+        "prefix": "/news/",
+    },
+    {
+        "publisher": "meta_newsroom",
+        "lab_key": "meta_fair",  # corporate parent news; attributed like the AI blog
+        "mode": "html",
+        "index": "https://about.fb.com/news/",
+        "link_pattern": r'href="(https://about\.fb\.com/news/20\d{2}/\d{2}/[^"#?]+)"',
+        "browser_headers": True,
+    },
+    {
+        "publisher": "google_ai_news",
+        "lab_key": "google_deepmind",
+        "mode": "html",
+        "index": "https://blog.google/technology/ai/",
+        # articles sit >= 4 path segments deep; 1-3 segments are category pages
+        "link_pattern": r'href="(https://blog\.google/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/?)"',
+    },
 ]
 
 
@@ -149,17 +180,29 @@ def _scrape_html(client: BlogClient, cfg: dict) -> list[tuple[BlogPost, str]]:
     index_html = client.fetch_page(cfg["index"], headers=headers)
     if not index_html:
         return []
+    # two link shapes: relative slugs under a prefix (base+path), or absolute
+    # nested-dated URLs matched by a per-publisher pattern (newsrooms)
+    if "link_pattern" in cfg:
+        urls = extract_post_urls(index_html, cfg["link_pattern"])[:MAX_POSTS_PER_SOURCE]
+        candidates = [(u, (u,)) for u in urls]  # post url = fetch url
+    else:
+        candidates = [
+            (cfg["base"] + path, (cfg["base"] + path + "/", cfg["base"] + path))
+            for path in extract_post_links(index_html, cfg["prefix"])[:MAX_POSTS_PER_SOURCE]
+        ]
     out: list[tuple[BlogPost, str]] = []
-    for path in extract_post_links(index_html, cfg["prefix"])[:MAX_POSTS_PER_SOURCE]:
-        html = client.fetch_page(cfg["base"] + path + "/", headers=headers) or client.fetch_page(
-            cfg["base"] + path, headers=headers
-        )
+    for post_url, fetch_urls in candidates:
+        html = None
+        for fu in fetch_urls:
+            html = client.fetch_page(fu, headers=headers)
+            if html:
+                break
         if not html:
             continue
         names, category, how = _extract_page(html)
         post = BlogPost(
             title=_page_title(html),
-            url=cfg["base"] + path,
+            url=post_url,
             published=None,  # page dates are inconsistent; feed/None is honest
             authors=tuple(names),
             category=category,

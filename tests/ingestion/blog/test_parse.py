@@ -247,3 +247,19 @@ def test_feed_category_rss_cdata_and_absent():
 
 def test_feed_category_atom_term_attribute():
     assert parse_feed(ATOM_CAT)[0].category == "Alignment"
+
+
+def test_extract_post_urls_absolute_nested():
+    from frontier_intel.ingestion.blog.parse import extract_post_urls
+
+    html = (
+        '<a href="https://about.fb.com/news/2026/06/inside-meta-data-center/">x</a>'
+        '<a href="https://about.fb.com/news/2026/06/inside-meta-data-center/">dup</a>'
+        '<a href="https://about.fb.com/news/">index root</a>'
+        '<a href="https://about.fb.com/news/2026/05/other-post">y</a>'
+    )
+    urls = extract_post_urls(html, r'href="(https://about\.fb\.com/news/20\d{2}/\d{2}/[^"#?]+)"')
+    assert urls == [
+        "https://about.fb.com/news/2026/06/inside-meta-data-center",
+        "https://about.fb.com/news/2026/05/other-post",
+    ]  # deduped, root dropped, document order, trailing slash normalized

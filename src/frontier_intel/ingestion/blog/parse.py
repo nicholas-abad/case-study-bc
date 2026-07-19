@@ -160,6 +160,15 @@ def extract_post_links(index_html: str, prefix: str) -> list[str]:
     return [p for p in dict.fromkeys(found) if p != root]
 
 
+def extract_post_urls(index_html: str, pattern: str) -> list[str]:
+    """Distinct ABSOLUTE post URLs matching `pattern` (one capture group), document
+    order. For newsroom indexes whose links are absolute and/or nested-dated
+    (about.fb.com/news/2026/06/slug) — extract_post_links' slug charset stops at
+    '/' by design, so those need an explicit per-publisher pattern."""
+    found = re.findall(pattern, index_html)
+    return list(dict.fromkeys(u.rstrip("/") for u in found))
+
+
 def _split_names(text: str) -> list[str]:
     text = re.sub(r"\s+(?:and|&)\s+", ", ", text.strip())
     return [p.strip() for p in text.split(",") if p.strip()]
