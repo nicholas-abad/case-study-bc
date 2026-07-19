@@ -111,6 +111,35 @@ def test_identity_clusters_keep_namesakes_split_and_link_unambiguous_handles(tmp
     assert "weiwang" not in gh  # ambiguous name (2 ids) → handle left unattached, never an FP
 
 
+def test_undiscovered_verified_identity_mints_entity_cluster(tmp_path):
+    """A confirmed handle whose person is NOT in this run's discovery (departed
+    alumni / OpenAlex-invisible lab) forms its own entity cluster: arxiv-name +
+    handle land together, cross-source ER pairs become scoreable — while names
+    NOT in the register stay absent and ambiguous names stay guarded."""
+    c = connect(tmp_path / "t.sqlite")
+    now = "2026-07-19T00:00:00Z"
+    discovered = {"lab": [DiscoveredAuthor("A_other", "Some Discovered Person", 3, 0)]}
+    eid = accumulator.get_or_create_entity(
+        c, kind="person", name="Andrej Karpathy", origin="seed", now=now
+    )
+    accumulator.add_identity(
+        c, eid, namespace="github", value="karpathy", tier="confirmed",
+        evidence_url="https://karpathy.ai", now=now,
+    )
+    c.commit()
+
+    names, idents = discover.build_identity_clusters(discovered, c)
+    # entities store the NORMALIZED canonical name; ident_key normalizes the gold
+    # side identically, so "Andrej Karpathy" and "andrej karpathy" meet as one key
+    ax = {i[1]: i[2] for i in idents if i[0] == "arxiv"}
+    gh = {i[1]: i[2] for i in idents if i[0] == "github"}
+    assert gh["karpathy"] == ax["andrej karpathy"]  # same minted cluster => pair merges
+    oa = {i[1]: i[2] for i in idents if i[0] == "openalex"}
+    assert gh["karpathy"] not in oa.values()  # a FRESH cluster, not a discovered one
+    # coverage metrics stay honest: minted identities never enter `names`
+    assert "andrej karpathy" not in [n.lower() for n in names]
+
+
 def test_namesakes_emit_synthetic_gold_convention_identities(tmp_path):
     """A >=2-id name emits '(author A/B)' + '(LabLabel)' synthetic arXiv identities,
     in SPLIT clusters — the gold namesake pairs become scoreable (correctly

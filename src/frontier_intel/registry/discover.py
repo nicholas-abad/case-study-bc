@@ -479,10 +479,31 @@ def build_identity_clusters(
            FROM identities i JOIN entities e ON e.id = i.entity_id
            WHERE i.namespace IN ('github', 'x') AND i.tier IN ('confirmed', 'strong')"""
     ).fetchall()
+    next_cluster = max(cluster_of.values(), default=-1) + 1
+    minted: dict[str, int] = {}  # normalized name -> cluster minted for an undiscovered person
     for r in rows:
-        ids = name_ids.get(normalize_person(r["name"]))
+        norm = normalize_person(r["name"])
+        ids = name_ids.get(norm)
         if ids and len(ids) == 1:  # unambiguous → safe to link
             identities.append((r["ns"], r["value"], cluster_of[next(iter(ids))]))
+        elif not ids:
+            # A verified identity for a person OUTSIDE this run's discovery
+            # (departed alumni like Karpathy; OpenAlex-invisible labs like
+            # Anthropic). The stored link is itself the same-person assertion
+            # (human/API-verified, confirmed/strong tier), so the ENTITY forms
+            # its own cluster — the arxiv-name and the handle land together
+            # WITHOUT any name→author inference (the namesake guard is
+            # untouched: names with >=2 discovered ids still skip below).
+            # Identities only — never added to `names`, so coverage/rediscovery
+            # metrics can't be inflated by seeds.
+            c = minted.get(norm)
+            if c is None:
+                c = next_cluster
+                next_cluster += 1
+                minted[norm] = c
+                identities.append(("arxiv", r["name"], c))
+            identities.append((r["ns"], r["value"], c))
+        # ambiguous (>=2 discovered ids): leave unattached — never an FP
 
     # NAMESAKE pairs scoreable: a name carried by >=2 OpenAlex ids also emits
     # per-id SYNTHETIC arXiv identities in the gold's disambiguation conventions —
