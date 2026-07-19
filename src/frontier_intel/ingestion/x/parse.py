@@ -62,3 +62,32 @@ def not_found(resp: dict) -> list[str]:
         for e in (resp.get("errors") or [])
         if isinstance(e, dict) and e.get("value")
     ]
+
+
+@dataclass(frozen=True)
+class XPost:
+    post_id: str
+    text: str
+    created_at: str | None  # ISO8601 from the API
+    likes: int | None
+    reposts: int | None
+
+
+def parse_posts(resp: dict) -> list[XPost]:
+    """XPosts from a users/{id}/tweets response `data[]`. This is CONTENT (org
+    announcements -> the extraction layer), unlike parse_users' metrics."""
+    out: list[XPost] = []
+    for t in resp.get("data") or []:
+        if not isinstance(t, dict) or not t.get("id") or not t.get("text"):
+            continue
+        m = t.get("public_metrics") or {}
+        out.append(
+            XPost(
+                post_id=str(t["id"]),
+                text=t["text"],
+                created_at=t.get("created_at"),
+                likes=m.get("like_count"),
+                reposts=m.get("retweet_count"),
+            )
+        )
+    return out

@@ -615,3 +615,21 @@ CREATE TABLE IF NOT EXISTS model_usage (
     PRIMARY KEY (model_slug, observed_date, view)
 );
 CREATE INDEX IF NOT EXISTS idx_model_usage_key ON model_usage (canonical_key, view, observed_date);
+
+-- Org X posts — LAB-channel announcements from the official (licensed, pay-per-use)
+-- X API; the brief's most-emphasized medium ("especially X" + org accounts as an
+-- official lab channel). Original posts only (no retweets/replies — the paid
+-- resource buys announcements, not chatter). Content for the extraction layer;
+-- also the only official channel DeepSeek has (its blog is null). Append-only by
+-- post id; re-ingest is a no-op, refreshes use since_id.
+CREATE TABLE IF NOT EXISTS x_posts (
+    post_id       TEXT PRIMARY KEY,           -- X's own id (also the since_id cursor)
+    handle        TEXT NOT NULL,              -- lowercased org username, no '@'
+    lab_key       TEXT NOT NULL,              -- owning lab (first-class entity)
+    text          TEXT NOT NULL,
+    created_at    TEXT,                       -- post time (ISO8601, from the API)
+    likes         INTEGER,
+    reposts       INTEGER,
+    retrieved_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_x_posts_lab ON x_posts (lab_key, created_at);

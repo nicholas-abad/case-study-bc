@@ -23,6 +23,7 @@ logger = logging.getLogger(__name__)
 
 BASE = "https://api.x.com/2"
 COST_PER_USER_LOOKUP = 0.010  # USD/resource, pay-per-use (verify vs current pricing)
+COST_PER_POST = 0.005  # USD/post RETURNED (docs.x.com pricing, verified 2026-07-19)
 MAX_PER_REQUEST = 100
 DEFAULT_CEILING_USD = 2.0  # hard stop; a full xAI-handle run is ~$0.16
 
@@ -74,6 +75,45 @@ class XClient:
             "x: looked up %d handles (~$%.2f; total $%.2f)", len(handles), cost, self.spent_usd
         )
         return r.json()
+
+    def user_tweets(
+        self, user_id: str, *, max_results: int = 20, since_id: str | None = None
+    ) -> dict:
+        """Recent ORIGINAL posts for one user id (retweets/replies excluded — the
+        paid resource should be announcements, not chatter). Billed per post
+        RETURNED: charges the max_results worst case against the ceiling before
+        the call (fail-closed), then reconciles down to what actually came back."""
+        if not self.bearer:
+            raise XBudgetError("no X_BEARER_TOKEN — set it in .env for a live X read")
+        if not 5 <= max_results <= 100:
+            raise ValueError(f"max_results {max_results} outside the API's 5..100 range")
+        worst = max_results * COST_PER_POST
+        if self.spent_usd + worst > self.ceiling_usd:
+            raise XBudgetError(
+                f"X timeline read could exceed ceiling: "
+                f"${self.spent_usd + worst:.2f} > ${self.ceiling_usd:.2f}"
+            )
+        params: dict[str, str] = {
+            "max_results": str(max_results),
+            "exclude": "retweets,replies",
+            "tweet.fields": "created_at,public_metrics",
+        }
+        if since_id:
+            params["since_id"] = since_id
+        r = self._http.get(
+            f"{BASE}/users/{user_id}/tweets",
+            params=params,
+            headers={"Authorization": f"Bearer {self.bearer}"},
+        )
+        r.raise_for_status()
+        data = r.json()
+        got = len(data.get("data") or [])
+        self.spent_usd += got * COST_PER_POST  # reconcile: pay for what came back
+        logger.info(
+            "x: %d posts for user %s (~$%.3f; total $%.2f)",
+            got, user_id, got * COST_PER_POST, self.spent_usd,
+        )
+        return data
 
     def close(self) -> None:
         self._http.close()

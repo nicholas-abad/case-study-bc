@@ -54,7 +54,7 @@ DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 @app.command()
 def ingest(
     source: str = typer.Argument(
-        help="Source: hn | hf-papers | github | blog | conference | podcast | openrouter"
+        help="Source: hn | hf-papers | github | blog | conference | podcast | openrouter | x-org"
     ),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
@@ -68,11 +68,38 @@ def ingest(
         help="openrouter only: reconstruct the 2.5-year Wayback history (default) "
         "vs a fast live-only refresh.",
     ),
+    live: bool = typer.Option(
+        False,
+        "--live",
+        help="x-org only: actually call the paid X API (default is a dry-run plan "
+        "with a cost estimate).",
+    ),
 ) -> None:
     """Pull data from a source for a day range. Idempotent; safe to re-run.
 
     Day semantics are UTC throughout (pipelines define days as UTC windows).
     """
+    if source == "x-org":
+        # Org X accounts (paid, licensed API) — dry-run default, --live spends.
+        from frontier_intel.ingestion.x.org_pipeline import estimate, ingest_org_posts, org_handles
+
+        conn = connect()
+        if not live:
+            orgs = org_handles()
+            typer.echo(
+                f"DRY RUN — {len(orgs)} org X accounts, worst-case "
+                f"~${estimate(conn, orgs, 20):.2f} (posts $0.005/ea, ids $0.010/ea):"
+            )
+            for o in orgs:
+                typer.echo(f"  @{o.handle:<18} {o.lab_key}")
+            typer.echo("run with --live to spend")
+            return
+        result = ingest_org_posts(conn, live=True)
+        typer.echo(
+            f"x-org  seen={result.items_seen} new={result.items_new} errors={result.errors}"
+        )
+        typer.echo(f"totals: {counts(conn)}")
+        return
     if source == "openrouter":
         # OpenRouter usage rankings (live + Wayback history). Free (no LLM, no auth);
         # a --deep run walks 2.5yr of archives at the polite Wayback throttle (minutes).
