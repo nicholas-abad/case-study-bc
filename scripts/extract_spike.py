@@ -40,6 +40,35 @@ def _card_items(conn, limit=None) -> list[ContentItem]:
     return items[:limit] if limit else items
 
 
+def _post_items(conn, limit=None) -> list[ContentItem]:
+    """Engagement-gated X posts: only posts at >= 2x their handle's median likes
+    (the validated crowd-materiality filter — the free signal decides where the
+    paid model spends) and with enough text to ground a quote against."""
+    rows = conn.execute(
+        """SELECT x.handle, x.lab_key, x.post_id, x.text, x.likes
+           FROM x_posts x
+           JOIN (SELECT handle, AVG(likes) AS med FROM (
+                     SELECT handle, likes, ROW_NUMBER() OVER
+                         (PARTITION BY handle ORDER BY likes) AS rn,
+                         COUNT(*) OVER (PARTITION BY handle) AS n
+                     FROM x_posts WHERE likes IS NOT NULL)
+                 WHERE rn IN ((n+1)/2, (n+2)/2) GROUP BY handle) m
+             ON m.handle = x.handle
+           WHERE x.likes >= 2 * MAX(m.med, 1) AND LENGTH(x.text) >= 60
+           ORDER BY x.likes DESC"""
+    ).fetchall()
+    items = [
+        ContentItem(
+            r["lab_key"] or "unknown",
+            "x_post",
+            f"https://x.com/{r['handle']}/status/{r['post_id']}",
+            r["text"],
+        )
+        for r in rows
+    ]
+    return items[:limit] if limit else items
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
@@ -47,28 +76,37 @@ def main() -> None:
     args = ap.parse_args()
 
     conn = connect()
-    items = _card_items(conn, args.limit)
+    # model-per-task routing (the tokenomics story): dense cards -> frontier model;
+    # short engagement-gated posts -> fast cheap model. Grounding gate covers both.
+    batches = [
+        ("cards", _card_items(conn, args.limit), task_model("extract")),
+        ("x-posts", _post_items(conn, args.limit), task_model("extract_post")),
+    ]
     if not args.live:
-        print(f"DRY RUN — {len(items)} cards with text to extract from:")
-        for it in items:
-            print(f"  {it.lab_key:16} {it.source_type:12} {len(it.text):>6} chars  {it.source_url}")
+        for label, items, model in batches:
+            print(f"DRY RUN — {len(items)} {label} -> {model}:")
+            for it in items[:12]:
+                head = " ".join(it.text.split())[:48]
+                print(f"  {it.lab_key:16} {it.source_type:12} {len(it.text):>6} chars  {head}")
+            if len(items) > 12:
+                print(f"  ... +{len(items) - 12} more")
         print("\npass --live to extract (needs ANTHROPIC_API_KEY + budget).")
         return
 
     from frontier_intel.llm.client import make_live_caller
 
-    model = task_model("extract")  # unknown task -> the default model (Opus 4.8)
     caller = make_live_caller(conn)
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    print(f"model {model} | budget before ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f}")
-    outcomes = run_extraction(conn, caller, items, model=model, now=now)
-    kept = sum(len(o.kept) for o in outcomes)
-    dropped = sum(o.dropped_unfaithful for o in outcomes)
-    print(f"\nextracted {kept} grounded insights; dropped {dropped} ungrounded "
-          f"(hallucination gate); budget after ${budget.spent_usd(conn):.2f}\n")
-    for o in outcomes:
-        for ins in o.kept:
-            print(f"  [{ins.lab_key}/{ins.kind}] {ins.summary}")
+    print(f"budget before ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f}")
+    for label, items, model in batches:
+        outcomes = run_extraction(conn, caller, items, model=model, now=now)
+        kept = sum(len(o.kept) for o in outcomes)
+        dropped = sum(o.dropped_unfaithful for o in outcomes)
+        print(f"\n[{label} -> {model}] {kept} grounded insights; "
+              f"{dropped} dropped ungrounded; budget ${budget.spent_usd(conn):.2f}")
+        for o in outcomes:
+            for ins in o.kept[:3]:
+                print(f"  [{ins.lab_key}/{ins.kind}] {ins.summary[:90]}")
 
 
 if __name__ == "__main__":
