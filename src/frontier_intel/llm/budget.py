@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import sqlite3
 
-CEILING_USD = 15.00  # LLM-layer allocation (~E14 of the E100 case budget; raised
+CEILING_USD = 16.00  # LLM-layer allocation; raised 15->16 after the user topped up $20
 # 12->13 (extraction), 13->14 (exposure run 1), 14->15 (exposure retry after
 # the server search-limit failure — the refusal-to-fabricate run), all
 # user-approved 2026-07-19. Console check at the 13->14 raise: org credits
