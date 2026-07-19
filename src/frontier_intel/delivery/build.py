@@ -18,12 +18,13 @@ from __future__ import annotations
 import sqlite3
 import subprocess
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from frontier_intel.delivery.model import (
     Claim,
     Movement,
+    Mover,
     PersonaTake,
     ReportBundle,
     ReportContext,
@@ -32,6 +33,8 @@ from frontier_intel.delivery.model import (
 from frontier_intel.delivery.render import PERSONAS
 from frontier_intel.delivery.value_chain import DEFAULT_PATH as VALUE_CHAIN_PATH
 from frontier_intel.delivery.value_chain import Family, load_value_chain
+from frontier_intel.registry.adoption import score_adoption
+from frontier_intel.registry.discover import load_registry
 
 MATERIALITY_VERSION = "v2"
 CLAIMS_VERSION = "v2"
@@ -162,13 +165,59 @@ def _channel(conn: sqlite3.Connection, paper_ids: tuple[str, ...]) -> str:
     return "+".join(chans) if chans else "unknown"
 
 
+def _movers(conn: sqlite3.Connection, as_of: date, registry_path: str | None) -> tuple[Mover, ...]:
+    """Adoption movers for tracked-lab models, with the lab's public-proxy tickers +
+    a deterministic (no-LLM) investment thesis and AI-team note per direction."""
+    reg = load_registry(registry_path) if registry_path else load_registry()
+    labs_by_key = {lab["key"]: lab for lab in reg.get("labs", [])}
+    out: list[Mover] = []
+    for s in score_adoption(conn, as_of):
+        if not s.lab_key:  # only report models we can attribute to a tracked lab
+            continue
+        lab = labs_by_key.get(s.lab_key, {})
+        name = lab.get("name", s.lab_key)
+        tickers = tuple(p["ticker"] for p in lab.get("public_proxies", []) if p.get("ticker"))
+        if s.direction == "rising":
+            thesis = (
+                f"{name} inference usage rising — demand tailwind for its compute/proxy exposure"
+            )
+            note = f"{s.canonical_key} adoption rising — evaluate for adoption"
+        elif s.direction == "falling":
+            thesis = f"{name} inference usage falling — watch for demand softening"
+            note = f"{s.canonical_key} adoption falling — deprioritize / monitor"
+        else:
+            thesis = f"{name} inference usage stable"
+            note = f"{s.canonical_key} adoption steady"
+        out.append(
+            Mover(
+                canonical_key=s.canonical_key,
+                lab_key=s.lab_key,
+                lab_name=name,
+                adoption_pct=s.adoption_pct,
+                momentum=s.momentum,
+                direction=s.direction,
+                tickers=tickers,
+                thesis=thesis,
+                ai_team_note=note,
+            )
+        )
+    return tuple(out)
+
+
 def build_bundle(
     conn: sqlite3.Connection,
     *,
     run_at: str | None = None,
     value_chain_path: Path = VALUE_CHAIN_PATH,
+    as_of: date | None = None,
+    registry_path: str | None = None,
 ) -> ReportBundle:
-    """DB -> ReportBundle for the pinned run (defaults to the latest scored run)."""
+    """DB -> ReportBundle for the pinned run (defaults to the latest scored run).
+
+    Adoption movers carry their OWN vintage (`as_of`, default = the freshest usage
+    observation), kept separate from the clustering `run_at` so the two aren't
+    silently mixed (F5). Movers are empty when no OpenRouter usage has been ingested,
+    so existing reports render unchanged."""
     run_at = run_at or latest_run(conn)
     if run_at is None:
         raise ValueError(
@@ -202,6 +251,16 @@ def build_bundle(
 
     channels.discard("unknown")
     channel = "+".join(sorted(channels)) if channels else "unknown"
+
+    # Adoption movers — their own vintage: default to the freshest usage observation.
+    movers: tuple[Mover, ...] = ()
+    movers_as_of = ""
+    latest = conn.execute("SELECT MAX(observed_date) FROM model_usage").fetchone()[0]
+    if latest:
+        as_of_d = as_of or date.fromisoformat(latest)
+        movers_as_of = as_of_d.isoformat()
+        movers = _movers(conn, as_of_d, registry_path)
+
     ctx = ReportContext(
         generated_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         git_rev=_git_rev(),
@@ -211,5 +270,6 @@ def build_bundle(
         claims_version=CLAIMS_VERSION,
         techniques_version=TECHNIQUES_VERSION,
         total_movements=len(movements),
+        movers_as_of=movers_as_of,
     )
-    return ReportBundle(context=ctx, movements=tuple(movements))
+    return ReportBundle(context=ctx, movements=tuple(movements), movers=movers)

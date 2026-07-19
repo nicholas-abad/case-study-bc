@@ -68,6 +68,23 @@ class Movement:
 
 
 @dataclass(frozen=True)
+class Mover:
+    """An adoption mover — a model whose real-world usage RANK is rising or falling
+    (registry/adoption.py). A move-like, actionable signal attributed to its lab:
+    investment reads it through tickers+thesis, the AI team as adopt/investigate."""
+
+    canonical_key: str
+    lab_key: str
+    lab_name: str
+    adoption_pct: float  # 0..1 usage percentile (rank-aggregate OpenRouter + HF)
+    momentum: float  # -1..1 Δ percentile over the trailing window
+    direction: str  # rising | falling | flat
+    tickers: tuple[str, ...]  # lab's public_proxies (config/registry.yaml)
+    thesis: str  # investment reading
+    ai_team_note: str  # adopt/investigate framing
+
+
+@dataclass(frozen=True)
 class ReportContext:
     """Everything needed to stamp provenance/vintage on a report (F5)."""
 
@@ -79,6 +96,7 @@ class ReportContext:
     claims_version: str
     techniques_version: str
     total_movements: int  # before the materiality filter (denominator for "N of M")
+    movers_as_of: str = ""  # adoption vintage — movers are as-of THIS date, not run_at
 
     @property
     def is_backtest(self) -> bool:
@@ -91,3 +109,4 @@ class ReportBundle:
 
     context: ReportContext
     movements: tuple[Movement, ...] = field(default_factory=tuple)
+    movers: tuple[Mover, ...] = field(default_factory=tuple)

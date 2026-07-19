@@ -23,9 +23,14 @@ from frontier_intel.delivery.model import (
     MATERIALITY_FLOOR,
     Claim,
     Movement,
+    Mover,
     ReportBundle,
     TickerImplication,
 )
+
+# Only movers whose |momentum| clears this read as a move, not noise (mirrors F2).
+_MOVER_FLOOR = 0.05
+_ARROW = {"rising": "▲ rising", "falling": "▼ falling", "flat": "• flat"}
 
 PERSONAS = ("investment", "ai_team")
 
@@ -158,6 +163,46 @@ def _render_movement(movement: Movement, persona: str, rank: int) -> list[str]:
     return lines
 
 
+def _cleared_movers(bundle: ReportBundle) -> list[Mover]:
+    """Movers whose momentum clears the noise floor, biggest move first."""
+    kept = [m for m in bundle.movers if abs(m.momentum) >= _MOVER_FLOOR]
+    return sorted(kept, key=lambda m: (-abs(m.momentum), -m.adoption_pct, m.canonical_key))
+
+
+def _render_mover(mover: Mover, persona: str) -> list[str]:
+    arrow = _ARROW.get(mover.direction, mover.direction)
+    head = (
+        f"- **{mover.canonical_key}** ({mover.lab_name}) — {arrow} "
+        f"· usage pct {mover.adoption_pct:.2f} · Δ {mover.momentum:+.2f}"
+    )
+    if persona == "investment":
+        names = ", ".join(mover.tickers) if mover.tickers else "*no liquid names mapped*"
+        return [head, f"  - {names} — _{mover.thesis}_"]
+    return [head, f"  - _{mover.ai_team_note}_"]
+
+
+def _render_movers(bundle: ReportBundle, persona: str) -> list[str]:
+    shown = _cleared_movers(bundle)
+    if not shown:
+        return []
+    as_of = bundle.context.movers_as_of or "current"
+    lines = [
+        "## Adoption movers",
+        "",
+        f"_Real-world usage rank moves (OpenRouter + HuggingFace), as of `{as_of}` — a "
+        f"separate vintage from the movements above. {len(shown)} of {len(bundle.movers)} "
+        f"tracked models moved past the noise floor._",
+        "",
+    ]
+    if persona == "investment":
+        lines.append("_Direction = usage trend; tickers are the lab's public proxies._")
+        lines.append("")
+    for mover in shown:
+        lines += _render_mover(mover, persona)
+    lines.append("")
+    return lines
+
+
 def _footer(bundle: ReportBundle) -> list[str]:
     ctx = bundle.context
     return [
@@ -186,5 +231,6 @@ def render(bundle: ReportBundle, persona: str) -> str:
         lines.append("")
     for i, movement in enumerate(shown, start=1):
         lines += _render_movement(movement, persona, i)
+    lines += _render_movers(bundle, persona)
     lines += _footer(bundle)
     return "\n".join(lines).rstrip() + "\n"

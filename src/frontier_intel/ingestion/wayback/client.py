@@ -25,16 +25,28 @@ class WaybackClient:
         )
 
     def cdx(
-        self, url: str, *, from_ts: str | None = None, to_ts: str | None = None, limit: int = 20
+        self,
+        url: str,
+        *,
+        from_ts: str | None = None,
+        to_ts: str | None = None,
+        limit: int = 20,
+        match_type: str | None = None,
     ) -> list[tuple[str, str]]:
         """(timestamp, original_url) for 200-status snapshots of `url`, oldest first,
-        deduped by content digest. Empty on failure."""
+        deduped by content digest. Empty on failure.
+
+        `match_type` ('prefix'|'host'|'domain') widens the match — e.g. prefix-matching
+        a base URL captures its query-string variants (?view=day/week/month). When set,
+        pass `url` WITHOUT a query string and filter the returned originals yourself."""
         if self._throttle.circuit_open:
             return []
         params: dict[str, str] = {
             "url": url, "output": "json", "filter": "statuscode:200",
             "collapse": "digest", "limit": str(limit),
         }
+        if match_type:
+            params["matchType"] = match_type
         if from_ts:
             params["from"] = from_ts
         if to_ts:

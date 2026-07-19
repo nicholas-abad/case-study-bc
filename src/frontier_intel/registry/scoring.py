@@ -199,7 +199,9 @@ def _log(x: float, cap: float) -> float:
     return math.log1p(min(x, cap)) / math.log1p(cap) if cap else 0.0
 
 
-def _percentile_fn(values: list[float]) -> Callable[[float], float]:
+def percentile_fn(values: list[float]) -> Callable[[float], float]:
+    """A cohort-relative percentile: pctl(x) = fraction of `values` <= x. Distribution-
+    free and rank-native — reused by the adoption scorer for cross-source ranking."""
     ordered = sorted(values)
     n = len(ordered)
 
@@ -207,6 +209,9 @@ def _percentile_fn(values: list[float]) -> Callable[[float], float]:
         return bisect.bisect_right(ordered, x) / n if n else 0.0
 
     return pctl
+
+
+_percentile_fn = percentile_fn  # internal alias (pre-existing callers)
 
 
 def _normalizers(

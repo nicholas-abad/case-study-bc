@@ -54,7 +54,7 @@ DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 @app.command()
 def ingest(
     source: str = typer.Argument(
-        help="Source to ingest: hn | hf-papers | github | blog | conference | podcast"
+        help="Source: hn | hf-papers | github | blog | conference | podcast | openrouter"
     ),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
@@ -62,11 +62,29 @@ def ingest(
     until: str = typer.Option(
         None, help="Latest day inclusive; default: same as --since, else today (UTC)"
     ),
+    deep: bool = typer.Option(
+        True,
+        "--deep/--no-deep",
+        help="openrouter only: reconstruct the 2.5-year Wayback history (default) "
+        "vs a fast live-only refresh.",
+    ),
 ) -> None:
     """Pull data from a source for a day range. Idempotent; safe to re-run.
 
     Day semantics are UTC throughout (pipelines define days as UTC windows).
     """
+    if source == "openrouter":
+        # OpenRouter usage rankings (live + Wayback history). Free (no LLM, no auth);
+        # a --deep run walks 2.5yr of archives at the polite Wayback throttle (minutes).
+        from frontier_intel.ingestion.openrouter.pipeline import ingest as or_ingest
+
+        conn = connect()
+        result = or_ingest(conn, deep=deep)
+        typer.echo(
+            f"openrouter  seen={result.items_seen} errors={result.errors} (deep={deep})"
+        )
+        typer.echo(f"totals: {counts(conn)}")
+        return
     if source in ("blog", "conference", "podcast"):
         # current-state snapshots, not day streams — one pull, no day loop;
         # each pipeline closes its own client
@@ -108,6 +126,34 @@ def ingest(
             close()
     stats = counts(conn)
     typer.echo(f"totals: {stats}")
+
+
+@app.command()
+def adoption(
+    window: int = typer.Option(90, "--window", help="Momentum window in days"),
+    top: int = typer.Option(25, "--top", help="How many models to show"),
+) -> None:
+    """Rank models by real-world adoption (OpenRouter + HF usage percentile) + momentum.
+
+    Reads model_usage (run `fi ingest openrouter` first). Direction: ▲ rising / ▼
+    falling / • flat by trailing-window rank change.
+    """
+    from frontier_intel.registry.adoption import score_adoption
+
+    conn = connect()
+    latest = conn.execute("SELECT MAX(observed_date) FROM model_usage").fetchone()[0]
+    if not latest:
+        typer.echo("no model_usage yet — run `fi ingest openrouter` first")
+        raise typer.Exit(1)
+    scores = score_adoption(conn, date.fromisoformat(latest), window_days=window)
+    arrows = {"rising": "▲", "falling": "▼", "flat": "•"}
+    typer.echo(f"Adoption leaderboard as of {latest} (momentum window {window}d):")
+    typer.echo(f"{'pct':>5} {'mom':>7}  {'model':38} lab")
+    for s in scores[:top]:
+        typer.echo(
+            f"{s.adoption_pct:>5.2f} {arrows[s.direction]}{s.momentum:>+5.2f}  "
+            f"{s.canonical_key:38.38} {s.lab_key or '-'}"
+        )
 
 
 @app.command()

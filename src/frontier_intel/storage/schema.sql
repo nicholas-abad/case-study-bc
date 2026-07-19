@@ -591,3 +591,24 @@ CREATE TABLE IF NOT EXISTS insights (
     UNIQUE (source_url, summary)              -- idempotent re-extraction
 );
 CREATE INDEX IF NOT EXISTS idx_insights_lab ON insights (lab_key);
+
+-- Model usage observations — real-world ADOPTION for open AND closed models, from
+-- OpenRouter's rankings (per-model inference traffic). Unlike model_cards.downloads
+-- (overwritten in place), this is APPEND-ONLY: each observation carries the data's
+-- own `observed_date`, so it forms a genuine time-series for momentum (rank rising/
+-- falling) with no lookahead. `observed_at` is the retrieval wall-clock (provenance).
+-- For view='month' a row is the trailing-30-day cumulative total as of observed_date.
+CREATE TABLE IF NOT EXISTS model_usage (
+    model_slug        TEXT NOT NULL,           -- OR permaslug base, e.g. 'anthropic/claude-4.8-opus'
+    canonical_key     TEXT,                    -- crosswalk key (model_identity); NULL if unresolved
+    lab_key           TEXT,                    -- mapped lab (NULL if outside our 9 tracked labs)
+    observed_date     TEXT NOT NULL,           -- the row's own date (the no-lookahead key)
+    view              TEXT NOT NULL,           -- day | week | month | trending
+    prompt_tokens     INTEGER NOT NULL DEFAULT 0,
+    completion_tokens INTEGER NOT NULL DEFAULT 0,
+    requests          INTEGER NOT NULL DEFAULT 0,
+    source            TEXT NOT NULL,           -- 'live' | 'wayback_api' | 'wayback_page'
+    observed_at       TEXT NOT NULL,           -- retrieval timestamp (provenance)
+    PRIMARY KEY (model_slug, observed_date, view)
+);
+CREATE INDEX IF NOT EXISTS idx_model_usage_key ON model_usage (canonical_key, view, observed_date);
