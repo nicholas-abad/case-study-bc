@@ -56,7 +56,13 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T", bound=BaseModel)
 
 CHARS_PER_TOKEN = 3.6  # conservative prompt-size estimate for the pending row
-NUM_RETRIES = 2
+NUM_RETRIES = 0  # was 2 — POST-MORTEM 2026-07-19: a hung streaming web_search
+# request was retried invisibly (tenacity) for 2+ hours; every attempt BILLED
+# server-side (searches + generation) while the ledger held one $0.04 pending
+# row. Measured damage: ledger $13.81 vs ~$20+ real spend (~1.45x off-ledger).
+# Our call sites already treat a failed turn as a graceful 'error' row, so
+# client-side auto-retry buys nothing and can multiply spend without bound.
+REQUEST_TIMEOUT_S = 300  # hard per-attempt timeout: a hang dies fast and cheap
 
 # OpenAI-style finish_reason -> our ledger error_kind. Anything not listed
 # (and not "stop"/"tool_calls") is recorded verbatim for triage.
@@ -187,6 +193,7 @@ class LLMCaller:
             "messages": [system_msg, {"role": "user", "content": user_text}],
             "response_format": response_format_for(schema),
             "num_retries": NUM_RETRIES,
+            "timeout": REQUEST_TIMEOUT_S,
         }
         if model in DISABLE_THINKING_MODELS:
             kwargs["thinking"] = {"type": "disabled"}
@@ -301,6 +308,7 @@ class LLMCaller:
             "messages": messages,
             "tools": tools,
             "num_retries": NUM_RETRIES,
+            "timeout": REQUEST_TIMEOUT_S,
             # litellm 1.92.0 eagerly imports its proxy/MCP handler (requires
             # fastapi) whenever `tools` is set; our tools are plain function
             # tools, never MCP, so skip that path — it would only pull in an
