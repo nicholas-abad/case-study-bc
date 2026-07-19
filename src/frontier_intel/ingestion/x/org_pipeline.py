@@ -38,9 +38,16 @@ class OrgHandle:
     lab_key: str
 
 
+# Supplementary org handles: accounts that carry a lab's announcements when its
+# configured org account doesn't. Measured: @xai's timeline is retweets/replies
+# only (0 originals in a live pull) — its product news flows through @grok.
+SUPPLEMENTARY_HANDLES: dict[str, tuple[str, ...]] = {"xai": ("grok",)}
+
+
 def org_handles(registry_path: str = REGISTRY_PATH) -> list[OrgHandle]:
-    """Unique org handles from the labs' configured X channels. Labs sharing one
-    account (meta_fair/meta -> AIatMeta) dedupe to the first lab listed."""
+    """Unique org handles from the labs' configured X channels (+ supplementary
+    accounts). Labs sharing one account (meta_fair/meta -> AIatMeta) dedupe to
+    the first lab listed."""
     with open(registry_path) as f:
         reg = yaml.safe_load(f)
     seen: set[str] = set()
@@ -54,6 +61,10 @@ def org_handles(registry_path: str = REGISTRY_PATH) -> list[OrgHandle]:
             continue
         seen.add(handle)
         out.append(OrgHandle(handle=handle, lab_key=lab["key"]))
+        for extra in SUPPLEMENTARY_HANDLES.get(lab["key"], ()):
+            if extra not in seen:
+                seen.add(extra)
+                out.append(OrgHandle(handle=extra, lab_key=lab["key"]))
     return out
 
 

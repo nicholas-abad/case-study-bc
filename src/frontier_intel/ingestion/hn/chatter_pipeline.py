@@ -49,12 +49,26 @@ def _as_items(hits: list[dict]) -> list[tuple[NewsItem, int]]:
     return out
 
 
-def _top_names(conn: sqlite3.Connection, top_n: int) -> list[str]:
+def probe_names(conn: sqlite3.Connection, top_n: int) -> list[str]:
+    """Who to probe for move chatter: the top-N by CONTRIBUTION, unioned with
+    everyone whose X identity is resolved (the visibility-selected set). The
+    union fixes a measured coverage skew: paper-heavy top-60 people don't
+    generate HN move chatter, while the marquee movers (Mira: 823pts day-of)
+    live in the resolved-X set. System-derived only — never gold names, which
+    would contaminate the rediscovery/moves eval."""
     from frontier_intel.registry.discover import load_contributor_signals
     from frontier_intel.registry.scoring import rank
 
-    signals = load_contributor_signals(conn)
-    return [s.name for s in rank(signals)[:top_n]]
+    names = [s.name for s in rank(load_contributor_signals(conn))[:top_n]]
+    seen = set(names)
+    for r in conn.execute(
+        """SELECT DISTINCT e.canonical_name FROM x_user_metrics m
+           JOIN entities e ON e.id = m.entity_id WHERE m.user_id IS NOT NULL"""
+    ):
+        if r[0] not in seen:
+            seen.add(r[0])
+            names.append(r[0])
+    return names
 
 
 def ingest_move_chatter(
@@ -69,7 +83,7 @@ def ingest_move_chatter(
     own = client is None
     client = client or HNClient()
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
-    names = names if names is not None else _top_names(conn, top_n)
+    names = names if names is not None else probe_names(conn, top_n)
     seen = new = errors = 0
 
     try:

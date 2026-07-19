@@ -55,7 +55,7 @@ DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 def ingest(
     source: str = typer.Argument(
         help="Source: hn | hf-papers | github | blog | conference | podcast | openrouter "
-        "| x-org | x-people | hn-chatter"
+        "| x-org | x-people | hn-chatter | google-news"
     ),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
@@ -80,6 +80,18 @@ def ingest(
 
     Day semantics are UTC throughout (pipelines define days as UTC windows).
     """
+    if source == "google-news":
+        # Moves watch over the probe set (free RSS; polite throttle).
+        from frontier_intel.ingestion.google_news.pipeline import ingest as gn_ingest
+        from frontier_intel.ingestion.hn.chatter_pipeline import probe_names
+
+        conn = connect()
+        result = gn_ingest(conn, names=probe_names(conn, 60))
+        typer.echo(
+            f"google-news  seen={result.items_seen} leads={result.items_new} "
+            f"errors={result.errors}"
+        )
+        return
     if source == "hn-chatter":
         # Move-chatter probe over the top-N register people (free, Algolia).
         # Everything staged as UNVERIFIED leads (rumor tier) — see `fi leads`.
@@ -191,6 +203,43 @@ def ingest(
             close()
     stats = counts(conn)
     typer.echo(f"totals: {stats}")
+
+
+@app.command()
+def refresh(
+    tier: str = typer.Option("daily", "--tier", help="daily | weekly"),
+    live_x: bool = typer.Option(
+        False, "--live-x", help="include the paid X lanes (since_id refreshes: pennies)"
+    ),
+) -> None:
+    """Run every ingestion lane on its cadence — the scheduled entrypoint.
+
+    Crontab IS the scheduler (lanes are idempotent, overlap-safe):
+      15 6 * * *  cd <repo> && uv run fi refresh --tier daily
+      30 6 * * 1  cd <repo> && uv run fi refresh --tier weekly
+    Add --live-x to a line to opt that schedule into paid X refreshes.
+    """
+    from frontier_intel.ingestion.base import IngestResult
+    from frontier_intel.ingestion.refresh import run_refresh
+
+    conn = connect()
+    outcomes = run_refresh(conn, tier=tier, live_x=live_x)
+    failed = 0
+    typer.echo(f"refresh --tier {tier}{' --live-x' if live_x else ''}:")
+    for lane, res in outcomes:
+        if isinstance(res, IngestResult):
+            flag = " !" if res.errors else ""
+            failed += 1 if res.errors else 0
+            typer.echo(
+                f"  {lane.name:16} seen={res.items_seen:<6} new={res.items_new:<5} "
+                f"errors={res.errors}{flag}"
+            )
+        else:
+            failed += 1 if str(res).startswith("FAILED") else 0
+            typer.echo(f"  {lane.name:16} {res}")
+    typer.echo(f"totals: {counts(conn)}")
+    if failed:
+        raise typer.Exit(1)  # cron-visible: a data gap is never a quiet day
 
 
 @app.command()
