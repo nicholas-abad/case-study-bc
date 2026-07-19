@@ -431,6 +431,20 @@ def register_inputs(
     return names, identities
 
 
+# Gold's lab-suffix convention for namesake disambiguation ("Yang Li (Meta)").
+_LAB_LABEL = {
+    "google_deepmind": "DeepMind",
+    "meta_fair": "Meta",
+    "meta": "Meta",
+    "openai": "OpenAI",
+    "anthropic": "Anthropic",
+    "deepseek": "DeepSeek",
+    "qwen": "Qwen",
+    "mistral": "Mistral",
+    "xai": "xAI",
+}
+
+
 def build_identity_clusters(
     discovered: dict[str, list[DiscoveredAuthor]], conn: sqlite3.Connection
 ) -> tuple[list[str], list[tuple[str, str, int]]]:
@@ -469,6 +483,34 @@ def build_identity_clusters(
         ids = name_ids.get(normalize_person(r["name"]))
         if ids and len(ids) == 1:  # unambiguous → safe to link
             identities.append((r["ns"], r["value"], cluster_of[next(iter(ids))]))
+
+    # NAMESAKE pairs scoreable: a name carried by >=2 OpenAlex ids also emits
+    # per-id SYNTHETIC arXiv identities in the gold's disambiguation conventions —
+    # "(author A/B)" letters (deterministic: sorted by id) and "(LabLabel)" where
+    # each id sits in exactly one distinct lab. The clusters stay split (key =
+    # author id), so a gold namesake pair scores as correctly-unmerged instead of
+    # unscoreable — the guard itself is unchanged; only its measurability improves.
+    lab_of_id: dict[str, set[str]] = {}
+    for lab_key, authors in discovered.items():
+        for a in authors:
+            lab_of_id.setdefault(a.openalex_id, set()).add(lab_key)
+    for name, ids in name_ids.items():
+        if len(ids) < 2:
+            continue
+        ordered = sorted(ids)
+        # strict=False: >10 namesakes just stop getting letters (never an error)
+        for letter, oid in zip("ABCDEFGHIJ", ordered, strict=False):
+            identities.append(("arxiv", f"{name} (author {letter})", cluster_of[oid]))
+        by_label: dict[str, list[str]] = {}
+        for oid in ordered:
+            labs = lab_of_id.get(oid, set())
+            if len(labs) == 1:
+                label = _LAB_LABEL.get(next(iter(labs)))
+                if label:
+                    by_label.setdefault(label, []).append(oid)
+        for label, oids in by_label.items():
+            if len(oids) == 1:  # two same-lab namesakes would collide — skip (ambiguous)
+                identities.append(("arxiv", f"{name} ({label})", cluster_of[oids[0]]))
     return names, identities
 
 

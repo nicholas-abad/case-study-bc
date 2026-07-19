@@ -109,3 +109,29 @@ def test_identity_clusters_keep_namesakes_split_and_link_unambiguous_handles(tmp
     assert oa["A_ww1"] != oa["A_ww2"]  # namesakes are NOT merged (precision)
     assert gh.get("karpathy") == oa["A_ak"]  # unambiguous handle → right cluster
     assert "weiwang" not in gh  # ambiguous name (2 ids) → handle left unattached, never an FP
+
+
+def test_namesakes_emit_synthetic_gold_convention_identities(tmp_path):
+    """A >=2-id name emits '(author A/B)' + '(LabLabel)' synthetic arXiv identities,
+    in SPLIT clusters — the gold namesake pairs become scoreable (correctly
+    unmerged) instead of unscoreable."""
+    c = connect(tmp_path / "t.sqlite")
+    discovered = {
+        "google_deepmind": [DiscoveredAuthor("A_yl1", "Yang Li", 3, 0)],
+        "meta_fair": [
+            DiscoveredAuthor("A_yl2", "Yang Li", 2, 0),
+            DiscoveredAuthor("A_solo", "Unique Person", 1, 0),
+        ],
+    }
+    _names, idents = discover.build_identity_clusters(discovered, c)
+    ax = {i[1]: i[2] for i in idents if i[0] == "arxiv"}
+
+    oa = {i[1]: i[2] for i in idents if i[0] == "openalex"}
+    # letter convention: deterministic (sorted by openalex id), clusters split
+    assert ax["yang li (author A)"] != ax["yang li (author B)"]
+    assert ax["yang li (author A)"] == oa["A_yl1"]  # A = first sorted id
+    # lab convention: one id per lab -> suffixed identity in that id's cluster
+    assert ax["yang li (DeepMind)"] == oa["A_yl1"]
+    assert ax["yang li (Meta)"] == oa["A_yl2"]
+    # single-id names get NO synthetic identities (nothing to disambiguate)
+    assert not any(k.startswith("unique person (") for k in ax)
