@@ -1,7 +1,7 @@
 """[PURE] Parse OpenRouter rankings into per-model usage rows.
 
 Two input shapes, one output (`UsageRow`), because the source drifted over the
-2.5 years Wayback covers:
+~3 years Wayback covers (2023-05 onward):
   * API JSON (live + Wayback API snapshots, ~2026+): {"data": [ {row}, ... ]}.
   * RSC page (Wayback page snapshots, 2023-25): the data is embedded in Next.js
     server-component chunks `self.__next_f.push([n, "<js-string>"])`. We rebuild
@@ -34,7 +34,7 @@ _RSC_CHUNK = re.compile(r'self\.__next_f\.push\(\[\d+,\s*("(?:[^"\\]|\\.)*")\]\)
 
 @dataclass(frozen=True)
 class UsageRow:
-    model_slug: str  # base permaslug, e.g. 'anthropic/claude-4.8-opus'
+    model_slug: str  # FULL permaslug as published, e.g. 'deepseek/deepseek-r1-0528'
     canonical_key: str | None
     lab_key: str | None
     observed_date: str  # 'YYYY-MM-DD' (the row's own date)
@@ -53,14 +53,20 @@ def _row(obj: dict, view: str) -> UsageRow | None:
     slug_raw = obj.get("model_permaslug") or obj.get("model")  # API vs older page
     if not slug_raw or "total_prompt_tokens" not in obj:
         return None
-    slug = _base_slug(str(slug_raw))
+    # model_slug keeps the FULL permaslug: dated checkpoints (r1 vs r1-0528) are
+    # distinct usage streams that co-occur on one date — collapsing them here made
+    # same-PK rows overwrite/drop (31 collisions measured in one live snapshot).
+    # AGGREGATION is canonical_key's job: it derives from the base slug, and
+    # load_usage_series sums per key, so variants combine downstream instead.
+    raw = str(slug_raw).strip()
+    base = _base_slug(raw)
     date = str(obj.get("date") or "")[:10]
     if not date:
         return None
     return UsageRow(
-        model_slug=slug,
-        canonical_key=canonical_key(slug),
-        lab_key=lab_of(slug),
+        model_slug=raw,
+        canonical_key=canonical_key(base),
+        lab_key=lab_of(base) or lab_of(raw),
         observed_date=date,
         view=view,
         prompt_tokens=int(obj.get("total_prompt_tokens") or 0),

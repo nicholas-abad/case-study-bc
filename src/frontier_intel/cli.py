@@ -66,13 +66,13 @@ def ingest(
     deep: bool = typer.Option(
         True,
         "--deep/--no-deep",
-        help="openrouter only: reconstruct the 2.5-year Wayback history (default) "
+        help="openrouter only: reconstruct the ~3-year Wayback history (default) "
         "vs a fast live-only refresh.",
     ),
     live: bool = typer.Option(
         False,
         "--live",
-        help="x-org only: actually call the paid X API (default is a dry-run plan "
+        help="x-org / x-people: actually call the paid X API (default is a dry-run plan "
         "with a cost estimate).",
     ),
 ) -> None:
@@ -100,7 +100,7 @@ def ingest(
         conn = connect()
         result = ingest_move_chatter(conn)
         typer.echo(
-            f"hn-chatter  hits={result.items_seen} staged={result.items_new} "
+            f"hn-chatter  leads={result.items_seen} staged={result.items_new} "
             f"errors={result.errors} (leads are RUMORS until verified — `fi leads`)"
         )
         return
@@ -152,7 +152,7 @@ def ingest(
         return
     if source == "openrouter":
         # OpenRouter usage rankings (live + Wayback history). Free (no LLM, no auth);
-        # a --deep run walks 2.5yr of archives at the polite Wayback throttle (minutes).
+        # a --deep run walks ~3yr of archives at the polite Wayback throttle (minutes).
         from frontier_intel.ingestion.openrouter.pipeline import ingest as or_ingest
 
         conn = connect()
@@ -216,7 +216,7 @@ def refresh(
 
     Crontab IS the scheduler (lanes are idempotent, overlap-safe):
       15 6 * * *  cd <repo> && uv run fi refresh --tier daily
-      30 6 * * 1  cd <repo> && uv run fi refresh --tier weekly
+      45 6 * * 1  cd <repo> && uv run fi refresh --tier weekly
     Add --live-x to a line to opt that schedule into paid X refreshes.
     """
     from frontier_intel.ingestion.base import IngestResult

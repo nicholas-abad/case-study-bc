@@ -95,16 +95,29 @@ def _hf_downloads(conn: sqlite3.Connection) -> dict[str, int]:
     return hf
 
 
+def _or_percentile(series: dict, as_of_iso: str) -> dict[str, float]:
+    """canonical_key -> OpenRouter usage percentile at `as_of` — the properly
+    DATED component (every observation carries its own date)."""
+    or_tokens = _latest_tokens(series, as_of_iso)
+    or_fn = percentile_fn(list(or_tokens.values()))
+    return {k: or_fn(v) for k, v in or_tokens.items()}
+
+
 def adoption_percentile(
     conn: sqlite3.Connection, as_of: date | str, *, series: dict | None = None
 ) -> dict[str, float]:
     """canonical_key -> adoption percentile at `as_of`, rank-aggregated (mean of the
-    OpenRouter and HF percentiles the model resolves on)."""
+    OpenRouter and HF percentiles the model resolves on).
+
+    DATING CAVEAT: the OpenRouter component is dated per observation; the HF
+    component is a CURRENT snapshot (model_cards.downloads has no history), so
+    this blend is only fully honest for as_of ~ now. That's why momentum() below
+    diffs the OR component alone — diffing a blend that embeds the same current
+    HF value at both endpoints would halve real moves (and could even flip the
+    sign for a model new to OR but long on HF)."""
     as_of_iso = _as_iso(as_of)
     series = series if series is not None else load_usage_series(conn)
-    or_tokens = _latest_tokens(series, as_of_iso)
-    or_fn = percentile_fn(list(or_tokens.values()))
-    or_pct = {k: or_fn(v) for k, v in or_tokens.items()}
+    or_pct = _or_percentile(series, as_of_iso)
 
     hf = _hf_downloads(conn)
     hf_fn = percentile_fn(list(hf.values()))
@@ -120,12 +133,14 @@ def adoption_percentile(
 def momentum(
     conn: sqlite3.Connection, as_of: date | str, *, window_days: int = 90
 ) -> dict[str, float]:
-    """canonical_key -> Δ(adoption percentile) vs the nearest snapshot on/before
-    `as_of - window_days`. In [-1, 1]; 0.0 when either endpoint is missing (can't
-    measure change → neutral, not invented)."""
+    """canonical_key -> Δ(OpenRouter usage percentile) vs the nearest snapshot
+    on/before `as_of - window_days`. OR-ONLY by design: it's the dated series, so
+    both endpoints are measured at their own times (no lookahead; see the dating
+    caveat on adoption_percentile). In [-1, 1]; 0.0 when either endpoint is
+    missing (can't measure change → neutral, not invented)."""
     as_of_d = as_of if isinstance(as_of, date) else date.fromisoformat(_as_iso(as_of))
     series = load_usage_series(conn)
-    now_pct = adoption_percentile(conn, as_of_d, series=series)
+    now_pct = _or_percentile(series, _as_iso(as_of_d))
 
     target = (as_of_d - timedelta(days=window_days)).isoformat()
     row = conn.execute(
@@ -134,7 +149,7 @@ def momentum(
     t_lag = row[0] if row else None
     if not t_lag:
         return {k: 0.0 for k in now_pct}
-    then_pct = adoption_percentile(conn, t_lag, series=series)
+    then_pct = _or_percentile(series, t_lag)
     return {
         k: round(now_pct[k] - then_pct[k], 4) if k in then_pct else 0.0 for k in now_pct
     }

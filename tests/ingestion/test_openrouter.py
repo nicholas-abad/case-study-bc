@@ -40,9 +40,39 @@ def test_parse_api_json_reads_permaslug():
     )
     assert len(rows) == 1
     r = rows[0]
-    assert r.model_slug == "anthropic/claude-4.8-opus"  # date suffix stripped
+    # model_slug keeps the FULL permaslug (variants are distinct usage streams);
+    # canonical_key derives from the date-stripped BASE so variants aggregate.
+    assert r.model_slug == "anthropic/claude-4.8-opus-20260101"
+    assert r.canonical_key == "claude48opus"
     assert r.lab_key == "anthropic" and r.prompt_tokens == 100 and r.requests == 5
     assert r.observed_date == "2026-06-01"
+
+
+def test_dated_variants_never_collide_and_aggregate_per_key(tmp_path):
+    """Review C1: r1 + r1-0528 co-occur on one date (31 collisions measured live).
+    Full-permaslug PKs keep both rows; load_usage_series sums them per key."""
+    from frontier_intel.registry.adoption import load_usage_series
+
+    conn = connect(tmp_path / "t.sqlite")
+    text = _api(
+        {"model_permaslug": "deepseek/deepseek-r1", "total_prompt_tokens": 100,
+         "total_completion_tokens": 0, "count": 1, "date": "2026-06-01"},
+        {"model_permaslug": "deepseek/deepseek-r1-0528", "total_prompt_tokens": 40,
+         "total_completion_tokens": 0, "count": 1, "date": "2026-06-01"},
+    )
+
+    class _C:
+        def fetch_rankings(self, view="month"):
+            return text
+
+        def close(self):
+            pass
+
+    ingest(conn, client=_C(), wayback=_FakeWayback(), deep=False)
+    n = conn.execute("SELECT COUNT(*) FROM model_usage").fetchone()[0]
+    assert n == 2  # both variants persisted — no overwrite, no drop
+    series = load_usage_series(conn)
+    assert series["deepseek-r1"] == [("2026-06-01", 140)]  # summed per canonical key
 
 
 def test_parse_rsc_page_reads_model_key_and_handles_unicode():

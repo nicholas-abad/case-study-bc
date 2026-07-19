@@ -58,6 +58,29 @@ def test_momentum_sign(tmp_path):
     assert scores[canonical_key("x/model-b")].direction == "falling"
 
 
+def test_momentum_is_or_only_not_halved_by_static_hf(tmp_path):
+    """Review C2: the HF leg is a CURRENT snapshot (undated), so momentum must diff
+    the OpenRouter series alone — blending would embed the same HF percentile at
+    both endpoints and halve (or even sign-flip) a real move."""
+    conn = connect(tmp_path / "t.sqlite")
+    _seed_rising_falling(conn)  # A rises across the 90d window, B falls
+    # give model A an HF card too (both-source model — the distortion case)
+    conn.execute(
+        "INSERT INTO model_cards (natural_key, lab_key, kind, source, model, url, downloads, "
+        "retrieved_at) VALUES ('hf:x/model-a','deepseek','model_card','huggingface',"
+        "'x/model-a','https://hf/a',9000000,'now')"
+    )
+    conn.commit()
+    from frontier_intel.registry.model_identity import canonical_key as ck
+
+    mom_with_hf = momentum(conn, AS_OF, window_days=90)[ck("x/model-a")]
+    conn.execute("DELETE FROM model_cards")
+    conn.commit()
+    mom_without_hf = momentum(conn, AS_OF, window_days=90)[ck("x/model-a")]
+    assert mom_with_hf == mom_without_hf  # HF presence cannot halve the OR delta
+    assert mom_with_hf > 0
+
+
 def test_momentum_neutral_without_history(tmp_path):
     conn = connect(tmp_path / "t.sqlite")
     _usage(conn, "x/model-a", "2026-06-01", 5000)  # only a recent point, no lag

@@ -1,6 +1,6 @@
 """OpenRouter usage ingestion -> model_usage (append-only time-series).
 
-Reconstructs ~2.5 years of per-model adoption from three sources into one dated
+Reconstructs ~3 years of per-model adoption from three sources into one dated
 series:
   1. live  — the frontend rankings API (view=month), current standing;
   2. wayback_api  — archived API JSON snapshots (~2026+), each a short dated series;
@@ -95,7 +95,7 @@ def ingest(
     limit: int = 500,
 ) -> IngestResult:
     """Live + Wayback reconstruction into model_usage. `deep=False` skips the
-    2.5-year page history (fast live-only refresh). Free (no LLM, no auth)."""
+    multi-year page history (fast live-only refresh). Free (no LLM, no auth)."""
     own_client = client is None
     own_wb = wayback is None
     client = client or OpenRouterClient()
