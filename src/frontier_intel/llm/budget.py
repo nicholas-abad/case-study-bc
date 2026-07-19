@@ -17,8 +17,9 @@ from __future__ import annotations
 
 import sqlite3
 
-CEILING_USD = 14.00  # LLM-layer allocation (~E13 of the E100 case budget; raised
-# 12->13 (extraction run) then 13->14 (exposure-discovery live run), both
+CEILING_USD = 15.00  # LLM-layer allocation (~E14 of the E100 case budget; raised
+# 12->13 (extraction), 13->14 (exposure run 1), 14->15 (exposure retry after
+# the server search-limit failure — the refusal-to-fabricate run), all
 # user-approved 2026-07-19. Console check at the 13->14 raise: org credits
 # $7.51 remaining; console spend $12.50 vs ledger $12.25 — the $0.25 delta is
 # the OFF-LEDGER server-side search fees (review C2), now empirically measured.

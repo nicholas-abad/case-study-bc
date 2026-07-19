@@ -42,7 +42,9 @@ SUBMIT_TOOL_NAME = "submit_candidates"
 WEB_SEARCH_TOOL: dict[str, Any] = {
     "type": "web_search_20260209",
     "name": "web_search",
-    "max_uses": 5,  # trimmed from 6 (review C1)
+    "max_uses": 2,  # was 5: a 5-search burst tripped Anthropic's server-side
+    # tool limit ("server tool use limit exceeded") and killed the first live
+    # run; single searches passed fine minutes before. Spread thin across turns.
 }
 
 # The RUBRIC is the system prompt: written requirements a candidate must meet,
