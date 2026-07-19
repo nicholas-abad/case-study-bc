@@ -35,14 +35,14 @@ logger = logging.getLogger(__name__)
 PROMPT_VERSION = "v1"
 TASK = "exposure_discover"
 VERIFY_TASK = "exposure_verify"
-MAX_TURNS = 10
+MAX_TURNS = 8  # trimmed from 10 (review C1: economics; moves' proven loop is 4)
 MAX_CANDIDATES = 4  # budget cap — quality over coverage
 SUBMIT_TOOL_NAME = "submit_candidates"
 
 WEB_SEARCH_TOOL: dict[str, Any] = {
     "type": "web_search_20260209",
     "name": "web_search",
-    "max_uses": 6,
+    "max_uses": 5,  # trimmed from 6 (review C1)
 }
 
 # The RUBRIC is the system prompt: written requirements a candidate must meet,

@@ -58,13 +58,15 @@ BASELINE: dict[str, tuple[str, ...]] = {
 
 
 def _exclusions(families: dict) -> frozenset[str]:
-    """Everything the map already tracks — mega proxies AND the analyst midlarge
-    slate (the agent must find NEW names; the baseline never leaks as a hint,
-    only as 'taken')."""
+    """Only the MEGA-CAP proxies are excluded (review fix S1): if the analyst
+    midlarge baseline were excluded too, the 'converged' comparison outcome
+    would be structurally impossible — the whole point is to see whether blind
+    discovery independently re-finds the pre-registered names (convergence) or
+    surfaces new ones. The baseline never appears in the agent's context either
+    way; it is absent-but-findable, which is what makes convergence a result."""
     out: set[str] = set()
     for fam in families.values():
         out.update(t.upper() for t in fam.tickers)
-        out.update(t.upper() for t in fam.midlarge)
     return frozenset(out)
 
 
@@ -166,12 +168,19 @@ def main() -> None:
     print(f"excluded ({len(excluded)}): {', '.join(sorted(excluded))}")
     print(f"models: discover={d_model}  verify={v_model}")
     print(f"budget: ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f} "
-          f"(headroom ${headroom:.2f}; est. this family $0.45-0.95)")
+          f"(headroom ${headroom:.2f}; est. this family $0.40-0.70)")
+    print("NOTE: the ledger prices TOKENS only — Anthropic server-side web_search "
+          "(~$0.01/search, <=40 this run) and Gemini grounding fees are NOT in it; "
+          "the true invoice can exceed the ledger figure by up to ~$0.45 (review C2).")
     if not args.live:
         print("\nDRY RUN — pass --live to spend.")
         return
 
-    caller = None
+    if not os.environ.get("GEMINI_API_KEY"):
+        raise SystemExit(
+            "GEMINI_API_KEY missing — refusing --live: you would pay for Opus "
+            "discovery and get zero refutations (review fix S2)."
+        )
     from frontier_intel.llm.client import make_live_caller
 
     caller = make_live_caller(conn)
