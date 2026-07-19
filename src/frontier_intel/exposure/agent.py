@@ -310,6 +310,9 @@ def discover_exposures_grounded(
             model=model,
             messages=messages,
             tools=[GEMINI_SEARCH_TOOL],
+            # Grounded replies carry search context + up to 4 full scorecards;
+            # the 2048 default truncates mid-JSON (observed finish_reason=length).
+            max_tokens=8192,
         )
     except BudgetExceededError:
         return DiscoveryResult(payload.key, "budget", (), 0, 0, None, 0, 0.0)
