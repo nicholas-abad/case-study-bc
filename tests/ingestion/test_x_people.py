@@ -15,6 +15,10 @@ from frontier_intel.storage import connect
         ("Excited to join @AnthropicAI to work on interpretability!", ("join", "@AnthropicAI")),
         ("I founded Parallel Compute with two colleagues", ("found", "Parallel Compute")),
         ("After 4 years at Meta, I'm starting a new company.", ("found", None)),  # unnamed
+        # the real miss that motivated the leave cues (xAI co-founder resignation);
+        # lowercase-first org names (xAI) must still be org-shaped
+        ("I resigned from xAI today. This company will stay with me.", ("leave", "xAI")),
+        ("Some personal news: I'm leaving OpenAI after five years.", ("leave", "OpenAI")),
         ("Great paper from the DeepMind team!", None),  # not a move
         ("We're hiring! Join us", None),  # 'join us' is not a JOIN cue — precision-first
     ],
@@ -67,6 +71,9 @@ class _FakeX:
                 {"id": "556", "text": "New paper out today!",
                  "created_at": "2026-07-11T00:00:00.000Z",
                  "public_metrics": {"like_count": 10, "retweet_count": 1}},
+                {"id": "557", "text": "I resigned from xAI today. Grateful for everything.",
+                 "created_at": "2026-07-12T00:00:00.000Z",
+                 "public_metrics": {"like_count": 9000, "retweet_count": 800}},
             ]
         }
 
@@ -74,11 +81,13 @@ class _FakeX:
         pass
 
 
-def test_ingest_person_posts_attributes_and_stages_lead(tmp_path):
+def test_ingest_person_posts_attributes_and_stages_leads(tmp_path):
+    from frontier_intel.ingestion.x.person_pipeline import UNKNOWN_DESTINATION
+
     conn = connect(tmp_path / "t.sqlite")
     _seed_person(conn)
     res = ingest_person_posts(conn, client=_FakeX(), live=True)
-    assert res.items_seen == 2 and res.errors == 0
+    assert res.items_seen == 3 and res.errors == 0
 
     # posts carry the PERSON (entity_id) and the lab
     row = conn.execute(
@@ -86,13 +95,36 @@ def test_ingest_person_posts_attributes_and_stages_lead(tmp_path):
     ).fetchone()
     assert row["entity_id"] is not None and row["lab_key"] == "anthropic"
 
-    # the join announcement staged a rumor-tier lead mapped to the xai lab
-    lead = conn.execute(
-        "SELECT to_org, status, evidence_url FROM move_leads WHERE source='x_person'"
-    ).fetchone()
-    assert lead["to_org"] == "xai"  # @xai -> org handle -> lab_key
-    assert lead["status"] == "unverified"
-    assert lead["evidence_url"].endswith("/status/555")
+    leads = {
+        r["to_org"]: r
+        for r in conn.execute(
+            "SELECT to_org, from_org, status, evidence_url FROM move_leads "
+            "WHERE source='x_person'"
+        )
+    }
+    # the join announcement, mapped to the xai lab via its org handle
+    assert leads["xai"]["status"] == "unverified"
+    assert leads["xai"]["evidence_url"].endswith("/status/555")
+    # the resignation: destination unknown, origin captured — still a first-class lead
+    assert UNKNOWN_DESTINATION in leads
+    assert leads[UNKNOWN_DESTINATION]["from_org"] == "xai"  # 'from xAI' -> org handle -> lab
+
+
+def test_stage_self_moves_backfills_stored_posts(tmp_path):
+    # improved cues re-scan history for FREE — no client, no spend
+    from frontier_intel.ingestion.x.person_pipeline import stage_self_moves
+
+    conn = connect(tmp_path / "t.sqlite")
+    eid = _seed_person(conn)
+    conn.execute(
+        "INSERT INTO x_posts (post_id, handle, lab_key, text, created_at, entity_id, "
+        "retrieved_at) VALUES ('900','janechen','anthropic',"
+        "'I resigned from xAI today.','2026-07-01T00:00:00Z',?,'now')",
+        (eid,),
+    )
+    conn.commit()
+    assert stage_self_moves(conn, "now") == 1
+    assert stage_self_moves(conn, "now") == 1  # idempotent (record_lead dedupes)
 
 
 def test_dry_run_spends_nothing(tmp_path):

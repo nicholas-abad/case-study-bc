@@ -78,6 +78,52 @@ def _org_to_lab(org: str | None) -> str | None:
     return org.lstrip("@")
 
 
+UNKNOWN_DESTINATION = "unknown_destination"  # a departure is a first-class event even
+# when the destination isn't announced yet — the verifier chases where they went.
+
+
+def stage_self_moves(conn: sqlite3.Connection, now: str) -> int:
+    """Scan ALL stored person posts for first-person move announcements and stage
+    them as rumor-tier leads. A separate pass (not inline with ingest) so improved
+    cue lists re-scan history for FREE — the pass that caught an xAI co-founder's
+    resignation already sitting in paid-for data. Idempotent via record_lead."""
+    staged = 0
+    for r in conn.execute(
+        """SELECT x.post_id, x.handle, x.text, x.created_at,
+                  e.canonical_name AS name, COALESCE(s.lab_key, '') AS lab_key
+           FROM x_posts x
+           JOIN entities e ON e.id = x.entity_id
+           LEFT JOIN contributor_signals s ON s.entity_id = x.entity_id"""
+    ).fetchall():
+        move = detect_self_move(r["text"])
+        if not move:
+            continue
+        kind, org = move
+        mapped = _org_to_lab(org)
+        if kind == "leave":
+            to_org = UNKNOWN_DESTINATION
+            from_org = mapped or (r["lab_key"] or None)
+        else:
+            to_org = mapped or (NEW_VENTURE if kind == "found" else None)
+            from_org = r["lab_key"] or None
+        if not to_org:  # a join with no destination is unstageable — skip
+            continue
+        record_lead(
+            conn,
+            source=SOURCE,
+            person=r["name"],
+            to_org=to_org,
+            now=now,
+            from_org=from_org,
+            when_hint=(r["created_at"] or "")[:10] or None,
+            evidence_quote=r["text"][:280],
+            evidence_url=f"https://x.com/{r['handle']}/status/{r['post_id']}",
+        )
+        staged += 1
+    conn.commit()
+    return staged
+
+
 def ingest_person_posts(
     conn: sqlite3.Connection,
     *,
@@ -100,7 +146,7 @@ def ingest_person_posts(
 
     own = client is None
     client = client or XClient(ceiling_usd=CEILING_USD)
-    seen = new = errors = leads = 0
+    seen = new = errors = 0
     try:
         for p in people:
             resp = client.user_tweets(
@@ -118,27 +164,12 @@ def ingest_person_posts(
                      post.likes, post.reposts, p.entity_id, now),
                 )
                 new += cur.rowcount
-                move = detect_self_move(post.text)
-                if move:
-                    kind, org = move
-                    to_org = _org_to_lab(org) or (NEW_VENTURE if kind == "found" else None)
-                    if to_org:  # a join with no destination is unstageable — skip
-                        record_lead(
-                            conn,
-                            source=SOURCE,
-                            person=p.name,
-                            to_org=to_org,
-                            now=now,
-                            when_hint=(post.created_at or "")[:10] or None,
-                            evidence_quote=post.text[:280],
-                            evidence_url=f"https://x.com/{p.handle}/status/{post.post_id}",
-                        )
-                        leads += 1
             conn.commit()
     finally:
         if own:
             client.close()
 
+    leads = stage_self_moves(conn, now)  # scans ALL stored posts (backfill-capable)
     logger.info(
         "x_person: seen=%d new=%d self-move leads=%d errors=%d spent=$%.2f",
         seen, new, leads, errors, client.spent_usd,

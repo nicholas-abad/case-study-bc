@@ -46,6 +46,14 @@ _JOIN_CUES = (
     "excited to join", "thrilled to join", "happy to join", "i'm joining",
     "i am joining", "i've joined", "i have joined", "joining the team at",
 )
+# Departure cues — a destination-less departure is still a first-class event (the
+# miss that motivated these: an xAI co-founder's "I resigned from xAI today" post
+# sat in pulled data undetected). For 'leave', the org after the cue is the ORIGIN.
+_LEAVE_CUES = (
+    "i resigned", "i've resigned", "i'm leaving", "i am leaving", "i left",
+    "my last day at", "i'm stepping down", "stepping down from", "i'm departing",
+    "wrapping up my time at", "after an incredible journey at",
+)
 # Founding cues: "starting a new company", "we founded …".
 _FOUND_CUES = (
     "i'm starting", "i am starting", "we're starting", "we are starting",
@@ -53,18 +61,24 @@ _FOUND_CUES = (
     "co-founding", "cofounding", "starting a new company", "my new company",
     "our new company",
 )
-# The org after a cue: an @handle or a short TitleCase phrase.
-_ORG_AFTER = re.compile(r"^\s*(?:the\s+)?(@\w+|(?:[A-Z][\w&.'-]*(?:\s|$)){1,4})")
+# The org after a cue: an @handle or a short org-shaped phrase. Allows a leading
+# 'from/at' (leave cues) and lowercase-first org names (xAI): a token counts as
+# org-shaped if it carries ANY capital letter.
+_ORG_AFTER = re.compile(
+    r"^\s*(?:from\s+|at\s+)?(?:the\s+)?"
+    r"(@\w+|(?:[\w&.'-]*[A-Z][\w&.'-]*(?:\s|$)){1,4})"
+)
 
 
 def detect_self_move(text: str) -> tuple[str, str | None] | None:
     """(kind, org) for a first-person move announcement in a post; kind is
-    'join' | 'found'; org is an @handle / TitleCase phrase right after the cue,
-    or None (unnamed venture). None when the post isn't a move announcement.
-    Precision-first: cue lists are deliberately narrow — this feeds the rumor
-    tier (unverified leads), so a miss is recoverable, a flood is not."""
+    'join' | 'found' | 'leave'. org is the @handle / org-shaped phrase right
+    after the cue — the DESTINATION for join/found, the ORIGIN for leave — or
+    None. None when the post isn't a move announcement. Precision-first: cue
+    lists are deliberately narrow — this feeds the rumor tier (unverified
+    leads), so a miss is recoverable, a flood is not."""
     low = text.lower()
-    for cues, kind in ((_JOIN_CUES, "join"), (_FOUND_CUES, "found")):
+    for cues, kind in ((_JOIN_CUES, "join"), (_FOUND_CUES, "found"), (_LEAVE_CUES, "leave")):
         for cue in cues:
             idx = low.find(cue)
             if idx < 0:
