@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { Activity, TrendingDown, TrendingUp } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
 import { FeedsReport } from "./feeds-report";
 import { cn } from "@/lib/cn";
@@ -120,10 +120,9 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
           Lab signals &amp; model adoption
         </h1>
         <p className="mt-1.5 max-w-2xl text-sm text-muted">
-          Two feeds: scored <b className="text-inksoft">lab signals</b> (releases, capabilities —
-          engagement · recency · authority · corroboration, every claim carrying its verbatim
-          source) and real-world <b className="text-inksoft">model adoption</b> (OpenRouter usage
-          rank &amp; momentum, covering closed models too).
+          These are <b className="text-inksoft">input feeds, not a final report</b> — two of the
+          sources the persona reports (part 7) are built from. Both get scored, filtered, and turned
+          into a ticker read for the investment team and an adopt/investigate note for the AI team.
         </p>
       </header>
 
@@ -140,6 +139,36 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
             {t === "insights" ? `Lab signals (${insights.length})` : `Adoption (${movers.moved})`}
           </button>
         ))}
+      </div>
+
+      <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-hair bg-panel2 px-3.5 py-3">
+        {tab === "insights" ? (
+          <>
+            <Activity className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <p className="max-w-3xl text-[12.5px] leading-relaxed text-muted">
+              <b className="text-inksoft">What each lab shipped or announced</b>, taken from its own
+              channels (blog, org X, model/system cards). The brief&rsquo;s point: much of the
+              highest-value signal is published by the <em>lab</em>, not a person — so this is how
+              the system catches releases and official announcements. In the report it becomes a
+              read on that lab&rsquo;s trajectory → <b className="text-inksoft">tickers</b>{" "}
+              (investment) and an <b className="text-inksoft">adopt/investigate</b> note (AI team).
+              Ranked by engagement · recency · source authority · corroboration; every claim carries
+              its verbatim source.
+            </p>
+          </>
+        ) : (
+          <>
+            <TrendingUp className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <p className="max-w-3xl text-[12.5px] leading-relaxed text-muted">
+              <b className="text-inksoft">Which models are actually being used, and which way demand
+              is moving</b> — real OpenRouter usage rank + momentum, including the closed models
+              (GPT / Claude / Gemini / Grok) that have no download count. It separates real traction
+              from hype. In the investment report, a lab&rsquo;s model{" "}
+              <b className="text-inksoft">rising</b> is a demand tailwind for its tickers;{" "}
+              <b className="text-inksoft">falling</b> is a “watch for softening.”
+            </p>
+          </>
+        )}
       </div>
 
       {tab === "insights" ? (
