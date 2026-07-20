@@ -1,0 +1,182 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { TrendingDown, TrendingUp } from "lucide-react";
+import { Badge, Card, SourceLink } from "./ui";
+import { cn } from "@/lib/cn";
+import type { InsightItem, Mover, SignalsData } from "@/lib/types";
+
+const TIER_TONE: Record<string, "ok" | "accent" | "mut"> = {
+  system_card: "ok",
+  model_card: "ok",
+  x_org: "accent",
+  x_person: "mut",
+  newsroom: "mut",
+};
+
+function InsightCard({ i }: { i: InsightItem }) {
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge tone="accent">{i.lab_name}</Badge>
+        <span className="font-mono text-[10.5px] text-faint uppercase">{i.kind}</span>
+        {i.event_date && <span className="font-mono text-[11px] text-faint">{i.event_date}</span>}
+        <span className="ml-auto tnum font-mono text-[12px] text-muted">
+          score {i.score.toFixed(2)}
+        </span>
+      </div>
+      <p className="mt-2 text-[13.5px] text-inksoft">{i.summary}</p>
+      {i.quote && (
+        <blockquote className="mt-2 border-l-2 border-hair pl-3 text-[12.5px] text-muted italic">
+          {i.quote}
+        </blockquote>
+      )}
+      <div className="mt-2.5 flex items-center gap-2">
+        <Badge tone={TIER_TONE[i.source_tier] ?? "mut"}>{i.source_tier}</Badge>
+        {i.corroboration > 1 && (
+          <span className="font-mono text-[11px] text-faint">{i.corroboration} sources</span>
+        )}
+        {i.source_url && (
+          <span className="ml-auto text-[12px]">
+            <SourceLink href={i.source_url}>source</SourceLink>
+          </span>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function MoverRow({ m }: { m: Mover }) {
+  const up = m.direction === "rising";
+  const flat = m.direction === "flat";
+  return (
+    <Card className="p-3">
+      <div className="flex items-center gap-3">
+        <div
+          className={cn(
+            "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+            up ? "bg-okbg text-ok" : flat ? "bg-hair/60 text-muted" : "bg-critbg text-crit",
+          )}
+        >
+          {up ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <span className="truncate font-mono text-[13px] text-ink">{m.canonical_key}</span>
+            <Badge tone="mut">{m.lab_name}</Badge>
+          </div>
+          <div className="mt-0.5 text-[12px] text-muted">{m.thesis}</div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="tnum font-mono text-[13px] font-semibold text-ink">
+            {(m.adoption_pct * 100).toFixed(0)}%
+          </div>
+          <div
+            className={cn(
+              "tnum font-mono text-[11px]",
+              up ? "text-ok" : flat ? "text-faint" : "text-crit",
+            )}
+          >
+            {m.momentum >= 0 ? "+" : ""}
+            {m.momentum.toFixed(2)}
+          </div>
+        </div>
+      </div>
+      {m.tickers.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {m.tickers.map((t) => (
+            <Badge key={t} tone="accent">{t}</Badge>
+          ))}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+export function Signals({ data }: { data: SignalsData }) {
+  const [tab, setTab] = useState<"insights" | "adoption">("insights");
+  const insights = useMemo(
+    () => [...data.insights].sort((a, b) => b.score - a.score),
+    [data.insights],
+  );
+  // 367 models move; surface the ones that actually moved (|Δ| >= 0.15), top by magnitude.
+  const movers = useMemo(() => {
+    const moved = data.movers.filter((m) => Math.abs(m.momentum) >= 0.15);
+    const rising = moved.filter((m) => m.momentum > 0).sort((a, b) => b.momentum - a.momentum);
+    const falling = moved.filter((m) => m.momentum < 0).sort((a, b) => a.momentum - b.momentum);
+    return { rising: rising.slice(0, 12), falling: falling.slice(0, 12), moved: moved.length };
+  }, [data.movers]);
+
+  return (
+    <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
+      <header className="mb-6">
+        <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
+          Signals · what&rsquo;s happening
+        </div>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink md:text-3xl">
+          Lab signals &amp; model adoption
+        </h1>
+        <p className="mt-1.5 max-w-2xl text-sm text-muted">
+          Two feeds: scored <b className="text-inksoft">lab signals</b> (releases, capabilities —
+          engagement · recency · authority · corroboration, every claim carrying its verbatim
+          source) and real-world <b className="text-inksoft">model adoption</b> (OpenRouter usage
+          rank &amp; momentum, covering closed models too).
+        </p>
+      </header>
+
+      <div className="mb-5 inline-flex rounded-lg border border-hair p-0.5">
+        {(["insights", "adoption"] as const).map((t) => (
+          <button
+            key={t}
+            onClick={() => setTab(t)}
+            className={cn(
+              "rounded-md px-3.5 py-1.5 text-sm font-medium capitalize",
+              tab === t ? "bg-accentsoft text-accent" : "text-muted hover:text-ink",
+            )}
+          >
+            {t === "insights" ? `Lab signals (${insights.length})` : `Adoption (${movers.moved})`}
+          </button>
+        ))}
+      </div>
+
+      {tab === "insights" ? (
+        <div className="grid gap-3 lg:grid-cols-2">
+          {insights.map((i, idx) => (
+            <InsightCard key={`${i.lab_key}-${idx}`} i={i} />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-ok" />
+              <h2 className="text-[14px] font-semibold text-ink">Rising</h2>
+            </div>
+            <div className="space-y-2">
+              {movers.rising.map((m) => (
+                <MoverRow key={m.canonical_key} m={m} />
+              ))}
+            </div>
+          </div>
+          <div>
+            <div className="mb-2 flex items-center gap-2">
+              <TrendingDown className="h-4 w-4 text-crit" />
+              <h2 className="text-[14px] font-semibold text-ink">Falling</h2>
+            </div>
+            <div className="space-y-2">
+              {movers.falling.map((m) => (
+                <MoverRow key={m.canonical_key} m={m} />
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-10 border-t border-hair pt-4 font-mono text-[11px] text-faint">
+        Snapshot {data.generated_at} · channel {data.channel}
+        {tab === "adoption" && data.movers_as_of ? ` · adoption as-of ${data.movers_as_of}` : ""} ·
+        adoption shows models past the |Δ| ≥ 0.15 noise floor (top by magnitude)
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,255 @@
+{
+  "generated_at": "2026-07-20T14:56:55Z",
+  "channel": "s2",
+  "moves": [
+    {
+      "person": "baptiste roziere",
+      "from_org": "meta_fair",
+      "to_org": "mistral",
+      "when": "2024-08",
+      "status": "verified",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://vercel.hyper.ai/en/stories/4fd7af88858f657bce30ee29ae79fd16",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "note": "baptiste roziere → Mistral AI",
+      "from_name": "Meta AI / FAIR",
+      "to_name": "Mistral AI"
+    },
+    {
+      "person": "christopher choquette-choo",
+      "from_org": "google_deepmind",
+      "to_org": "openai",
+      "when": "2025-08",
+      "status": "verified",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://christopherchoquette.com",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "note": "christopher choquette-choo → OpenAI",
+      "from_name": "Google DeepMind",
+      "to_name": "OpenAI"
+    },
+    {
+      "person": "jaehoon lee",
+      "from_org": "google_deepmind",
+      "to_org": "anthropic",
+      "when": "2025-01",
+      "status": "verified",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://github.com/jaehlee",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "note": "jaehoon lee → Anthropic",
+      "from_name": "Google DeepMind",
+      "to_name": "Anthropic"
+    },
+    {
+      "person": "katherine lee",
+      "from_org": "google_deepmind",
+      "to_org": "openai",
+      "when": "2025",
+      "status": "verified",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://katelee168.github.io/",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "note": "katherine lee → OpenAI",
+      "from_name": "Google DeepMind",
+      "to_name": "OpenAI"
+    },
+    {
+      "person": "matthew jagielski",
+      "from_org": "google_deepmind",
+      "to_org": "anthropic",
+      "when": "2025-09",
+      "status": "verified",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://jagielski.github.io/",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "note": "matthew jagielski → Anthropic",
+      "from_name": "Google DeepMind",
+      "to_name": "Anthropic"
+    },
+    {
+      "person": "milad nasr",
+      "from_org": "google_deepmind",
+      "to_org": "openai",
+      "when": "2025-07",
+      "status": "verified",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://arxiv.org/abs/2510.09023",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "note": "milad nasr → OpenAI",
+      "from_name": "Google DeepMind",
+      "to_name": "OpenAI"
+    },
+    {
+      "person": "milad nasr",
+      "from_org": "openai",
+      "to_org": "anthropic",
+      "when": "2026-02",
+      "status": "verified",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://scholar.google.com/citations?user=k6-nvDAAAAAJ&hl=en",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "note": "milad nasr → Anthropic",
+      "from_name": "OpenAI",
+      "to_name": "Anthropic"
+    },
+    {
+      "person": "jeff clune",
+      "from_org": "google_deepmind",
+      "to_org": "recursive",
+      "when": "2026-01",
+      "status": "verified",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://jeffclune.com/why-work-on-self-improving-ai-given-the-risks.html",
+      "tickers": [],
+      "note": "jeff clune → recursive (private/unknown destination — watch)",
+      "from_name": "Google DeepMind",
+      "to_name": "recursive"
+    },
+    {
+      "person": "yuhuai (tony) wu",
+      "from_org": "xai",
+      "to_org": "unknown_destination",
+      "when": "2026-02-10",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://x.com/yuhu_ai_/status/2021113745024614671",
+      "tickers": [],
+      "note": "yuhuai (tony) wu → unknown_destination (private/unknown destination — watch)",
+      "from_name": "xAI",
+      "to_name": "unknown_destination"
+    },
+    {
+      "person": "ilya sutskever",
+      "from_org": null,
+      "to_org": "new_venture",
+      "when": "2024-06-19",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 11,
+      "evidence_url": "https://news.ycombinator.com/item?id=40730198",
+      "tickers": [],
+      "note": "ilya sutskever → new_venture (private/unknown destination — watch)",
+      "from_name": null,
+      "to_name": "new_venture"
+    },
+    {
+      "person": "amanda askell",
+      "from_org": null,
+      "to_org": "anthropic",
+      "when": "2026-02-09",
+      "status": "rumor",
+      "n_sources": 3,
+      "attention": 5,
+      "evidence_url": "https://news.ycombinator.com/item?id=46952565",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "note": "amanda askell → Anthropic",
+      "from_name": null,
+      "to_name": "Anthropic"
+    },
+    {
+      "person": "ilya sutskever",
+      "from_org": null,
+      "to_org": "openai",
+      "when": "2024-06-20",
+      "status": "rumor",
+      "n_sources": 2,
+      "attention": 3,
+      "evidence_url": "https://news.ycombinator.com/item?id=40733897",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "note": "ilya sutskever → OpenAI",
+      "from_name": null,
+      "to_name": "OpenAI"
+    },
+    {
+      "person": "christian szegedy",
+      "from_org": null,
+      "to_org": "xai",
+      "when": "2025-06-06",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 2,
+      "evidence_url": "https://news.ycombinator.com/item?id=44198780",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "christian szegedy → xAI",
+      "from_name": null,
+      "to_name": "xAI"
+    }
+  ]
+}

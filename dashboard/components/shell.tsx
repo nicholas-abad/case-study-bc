@@ -1,16 +1,35 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Database, FolderKanban, Moon, Newspaper, ShieldCheck, Sun } from "lucide-react";
+import {
+  Activity,
+  Database,
+  FileText,
+  Moon,
+  Newspaper,
+  ShieldCheck,
+  Sun,
+  Target,
+  Users,
+} from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export type ViewKey = "gold" | "register";
+export type ViewKey =
+  | "gold"
+  | "register"
+  | "moves"
+  | "signals"
+  | "exposure"
+  | "reports";
 
 const NAV = [
-  { key: "gold", label: "Gold set", icon: ShieldCheck, live: true },
+  { key: "reports", label: "Persona reports", icon: FileText, live: true },
+  { key: "exposure", label: "Exposure", icon: Target, live: true },
+  { key: "moves", label: "People moves", icon: Users, live: true },
+  { key: "signals", label: "Signals", icon: Activity, live: true },
   { key: "register", label: "Register", icon: Database, live: true },
-  { key: "insights", label: "Insights", icon: Newspaper, live: false },
-  { key: "dossiers", label: "Dossiers", icon: FolderKanban, live: false },
+  { key: "gold", label: "Gold set", icon: ShieldCheck, live: true },
+  { key: "dossiers", label: "Dossiers", icon: Newspaper, live: false },
 ] as const;
 
 // Read the theme from the <html> class (set pre-paint by the layout script).
