@@ -38,8 +38,11 @@ def _present_first_is_a(pair_id: str) -> bool:
     return hashlib.sha256(f"{pair_id}|human".encode()).digest()[0] % 2 == 0
 
 
-@st.cache_resource
 def _conn():
+    # A fresh connection per rerun: Streamlit runs each rerun on its own thread,
+    # and sqlite3 forbids reusing a connection across threads — so caching it
+    # (st.cache_resource) raises "objects created in a thread...". connect() is
+    # cheap here (schema is IF NOT EXISTS) and each rerun is single-threaded.
     return connect()
 
 
