@@ -145,3 +145,69 @@ def test_corroborate_candidate_client_side():
     cor2 = corroborate_candidate(lambda u: None, cand)  # unfetchable = corroborates nothing
     assert all(v == {"fetched": False, "names_company": False, "quote_found": False}
                for v in cor2.values())
+
+
+def _exposure_cand(ticker="NEWCO"):
+    from frontier_intel.exposure.schemas import ExposureCandidate
+
+    return ExposureCandidate(
+        ticker=ticker, company=f"{ticker} Inc", exchange="NASDAQ", market_cap_usd_bn=20.0,
+        cap_as_of="2026-07", cap_source_url="https://ir.example.com/cap",
+        segment_source_url="https://ir.example.com/10k", exposed_segment="AI interconnect",
+        thesis="more tokens, more links", quotes=["segment revenue grew"],
+        source_urls=["https://ir.example.com/cap"],
+    )
+
+
+def test_compare_grounded_parses_and_cite_or_drops(tmp_path):
+    """Compare stage: rivals + edge from a grounded reply; uncited rival dropped,
+    uncited edge blanked, cited ones kept."""
+    import json as _json
+
+    from frontier_intel.exposure.agent import compare_candidate_grounded
+
+    conn = connect(tmp_path / "t.sqlite")
+    payload = {
+        "ticker": "NEWCO", "segment": "AI interconnect",
+        "competitors": [
+            {"name": "RivalCo", "ticker": "RVL", "competes_on": "PCIe retimers",
+             "source_url": "https://analyst.example.com/rivals"},
+            {"name": "GhostCo", "ticker": None, "competes_on": "hearsay",
+             "source_url": "not-a-url"},  # uncited -> dropped
+        ],
+        "edge": "NEWCO leads on design wins.",
+        "edge_source_url": "https://ir.example.com/wins",
+        "edge_quotes": ["design-win share of 60%"], "none_found_reason": None,
+    }
+    caller = LLMCaller(
+        conn, Scripted([response(content=f"```json\n{_json.dumps(payload)}\n```")])
+    )
+    cmp = compare_candidate_grounded(caller, _exposure_cand(), "gemini/gemini-3.1-pro-preview")
+    assert cmp is not None
+    assert [c.ticker for c in cmp.competitors] == ["RVL"]  # uncited rival dropped
+    assert cmp.edge and cmp.edge_source_url  # cited edge survives
+
+
+def test_compare_grounded_blanks_uncited_edge(tmp_path):
+    """An edge without an http(s) source is blanked — never asserted from memory."""
+    import json as _json
+
+    from frontier_intel.exposure.agent import compare_candidate_grounded
+
+    conn = connect(tmp_path / "t.sqlite")
+    payload = {
+        "ticker": "NEWCO", "segment": "AI interconnect", "competitors": [],
+        "edge": "clearly the best (no source)", "edge_source_url": None,
+        "edge_quotes": ["trust me"], "none_found_reason": "no listed rival found",
+    }
+    caller = LLMCaller(
+        conn, Scripted([response(content=_json.dumps(payload))])  # bare object, no fence
+    )
+    cmp = compare_candidate_grounded(caller, _exposure_cand(), "gemini/gemini-3.1-pro-preview")
+    assert cmp is not None
+    assert cmp.edge == "" and cmp.edge_source_url is None and cmp.edge_quotes == []
+
+    caller2 = LLMCaller(conn, Scripted([response(content="no json here")]))
+    assert compare_candidate_grounded(
+        caller2, _exposure_cand(), "gemini/gemini-3.1-pro-preview"
+    ) is None  # unparseable -> honest None, never a fabricated landscape

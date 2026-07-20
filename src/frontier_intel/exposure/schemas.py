@@ -51,6 +51,45 @@ class CandidateBatch(BaseModel):
     )
 
 
+class Competitor(BaseModel):
+    """One listed rival in the candidate's exposed segment."""
+
+    name: str = Field(description="Competitor company name.")
+    ticker: str | None = Field(
+        default=None, description="Ticker if publicly listed; null if private/subsidiary."
+    )
+    competes_on: str = Field(
+        description="How it competes in THIS segment — specific (e.g. 'PCIe retimers "
+        "for AI racks'), not 'also does AI'."
+    )
+    source_url: str = Field(description="A source naming this company as a rival in the segment.")
+
+
+class CompetitiveComparison(BaseModel):
+    """The compare stage's output for ONE discovered candidate: its listed rivals
+    and a cited reason it leads (or does not). Staged for human review, exactly
+    like a discovery candidate — never auto-promoted."""
+
+    ticker: str = Field(description="The candidate this comparison is about.")
+    segment: str = Field(description="The exposed segment being compared within.")
+    competitors: list[Competitor] = Field(default_factory=list)
+    edge: str = Field(
+        default="",
+        description="One or two sentences: what puts the candidate ahead of these rivals "
+        "in this segment — or an honest statement that it does not clearly lead.",
+    )
+    edge_source_url: str | None = Field(
+        default=None, description="A source supporting the edge claim (filing, IR, analyst note)."
+    )
+    edge_quotes: list[str] = Field(
+        default_factory=list,
+        description="Short verbatim spans supporting the edge (e.g. a growth rate, a share stat).",
+    )
+    none_found_reason: str | None = Field(
+        default=None, description="If no listed rival or no citable edge was found, say why."
+    )
+
+
 class CriterionCheck(BaseModel):
     """One rubric criterion's cross-vendor verdict."""
 

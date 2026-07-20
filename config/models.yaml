@@ -40,3 +40,10 @@ exposure_discover:
 
 exposure_verify:
   default: gemini/gemini-3.1-pro-preview
+
+# Compare stage (discover -> compare): given a confirmed candidate, one grounded
+# Gemini turn maps its listed rivals + the cited edge. Grounded (no function
+# tools), same reliable search path as Plan-B discovery; cite-or-drop on rivals
+# and the edge. Staged for human review — never auto-promoted.
+exposure_compare:
+  default: gemini/gemini-3.1-pro-preview
