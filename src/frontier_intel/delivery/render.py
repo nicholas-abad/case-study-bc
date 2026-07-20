@@ -22,10 +22,33 @@ from __future__ import annotations
 from frontier_intel.delivery.model import (
     MATERIALITY_FLOOR,
     Claim,
+    InsightItem,
+    MoveItem,
     Movement,
+    Mover,
     ReportBundle,
     TickerImplication,
 )
+
+# Only movers whose |momentum| clears this read as a move, not noise (mirrors F2).
+_MOVER_FLOOR = 0.05
+_ARROW = {"rising": "▲ rising", "falling": "▼ falling", "flat": "• flat"}
+
+# Lab-signal ordering per persona (the _CLAIM_PRIORITY idiom, applied to insight
+# kinds): investment leads with corporate events + releases (ticker-relevant);
+# the AI team leads with capabilities and what they'd have to rebuild.
+_INSIGHT_PRIORITY = {
+    "investment": (
+        "corporate_event", "release", "efficiency", "benchmark",
+        "capability", "safety", "architecture", "other",
+    ),
+    "ai_team": (
+        "capability", "release", "benchmark", "architecture",
+        "efficiency", "safety", "corporate_event", "other",
+    ),
+}
+_INSIGHTS_SHOWN = 8  # per report; the rest counted, not printed (F2)
+_PER_KIND_CAP = 3  # diversity guard: one chatty kind can't fill every slot
 
 PERSONAS = ("investment", "ai_team")
 
@@ -158,6 +181,141 @@ def _render_movement(movement: Movement, persona: str, rank: int) -> list[str]:
     return lines
 
 
+def _cleared_movers(bundle: ReportBundle) -> list[Mover]:
+    """Movers whose momentum clears the noise floor, biggest move first."""
+    kept = [m for m in bundle.movers if abs(m.momentum) >= _MOVER_FLOOR]
+    return sorted(kept, key=lambda m: (-abs(m.momentum), -m.adoption_pct, m.canonical_key))
+
+
+def _render_mover(mover: Mover, persona: str) -> list[str]:
+    arrow = _ARROW.get(mover.direction, mover.direction)
+    head = (
+        f"- **{mover.canonical_key}** ({mover.lab_name}) — {arrow} "
+        f"· usage pct {mover.adoption_pct:.2f} · Δ {mover.momentum:+.2f}"
+    )
+    if persona == "investment":
+        names = ", ".join(mover.tickers) if mover.tickers else "*no liquid names mapped*"
+        return [head, f"  - {names} — _{mover.thesis}_"]
+    return [head, f"  - _{mover.ai_team_note}_"]
+
+
+def _render_movers(bundle: ReportBundle, persona: str) -> list[str]:
+    shown = _cleared_movers(bundle)
+    if not shown:
+        return []
+    as_of = bundle.context.movers_as_of or "current"
+    lines = [
+        "## Adoption movers",
+        "",
+        f"_Real-world usage rank moves (OpenRouter + HuggingFace), as of `{as_of}` — a "
+        f"separate vintage from the movements above. {len(shown)} of {len(bundle.movers)} "
+        f"tracked models moved past the noise floor._",
+        "",
+    ]
+    if persona == "investment":
+        lines.append("_Direction = usage trend; tickers are the lab's public proxies._")
+        lines.append("")
+    for mover in shown:
+        lines += _render_mover(mover, persona)
+    lines.append("")
+    return lines
+
+
+def _render_move(m: MoveItem, persona: str) -> list[str]:
+    from_disp = m.from_name or m.from_org
+    to_disp = m.to_name or m.to_org
+    frm = f"{from_disp} → {to_disp}" if from_disp else f"→ {to_disp}"
+    when = f" · {m.when}" if m.when else ""
+    corrob = f" · {m.n_sources} sources" if m.n_sources > 1 else ""
+    attn = f" · attention {m.attention}" if m.attention else ""
+    head = f"- **{m.person}** {frm}{when}{corrob}{attn}"
+    lines = [head]
+    if persona == "investment":
+        if m.tickers:
+            lines.append(f"  - {', '.join(m.tickers)} — _{m.note}_")
+        else:
+            lines.append(f"  - _{m.note}_")  # private/unknown dest: watch, never a bare guess
+    else:
+        lines.append(f"  - _who to watch: {m.note}_")
+    if m.evidence_url:
+        lines.append(f"  - source: {m.evidence_url}")
+    return lines
+
+
+def _render_moves(bundle: ReportBundle, persona: str) -> list[str]:
+    verified = [m for m in bundle.move_items if m.status == "verified"]
+    rumors = [m for m in bundle.move_items if m.status == "rumor"]
+    if not verified and not rumors:
+        return []
+    lines = ["## People moves", ""]
+    if verified:
+        lines.append(f"_{len(verified)} verified moves (citation-gated)._")
+        lines.append("")
+        for m in verified:
+            lines += _render_move(m, persona)
+        lines.append("")
+    if rumors:
+        # labeled, never laundered: rumors live under their own banner, apart from
+        # verified items, with the promotion criteria stated.
+        lines += [
+            "### ⚠️ Unconfirmed signals (rumor tier)",
+            "",
+            f"_{len(rumors)} unverified leads shown (attention-ranked; self-announcements "
+            "first). These become moves only after the citation gate confirms a primary "
+            "source — act as WATCH items, not facts._",
+            "",
+        ]
+        for m in rumors:
+            lines += _render_move(m, persona)
+        lines.append("")
+    return lines
+
+
+def _render_insight(i: InsightItem) -> list[str]:
+    date = f" · {i.event_date}" if i.event_date else ""
+    corrob = f" · {i.corroboration} sources" if i.corroboration > 1 else ""
+    lines = [
+        f"- **[{i.kind}] {i.lab_name}**{date}{corrob} · score {i.score:.2f} "
+        f"({i.source_tier})",
+        f"  {i.summary}",
+    ]
+    if i.quote and i.quote != i.summary:
+        lines.append(f"  > {i.quote}")
+    lines.append(f"  — {i.source_url}")
+    return lines
+
+
+def _render_insights(bundle: ReportBundle, persona: str) -> list[str]:
+    if not bundle.insights:
+        return []
+    priority = _INSIGHT_PRIORITY[persona]
+    rank = {k: i for i, k in enumerate(priority)}
+    ordered = sorted(
+        bundle.insights, key=lambda i: (rank.get(i.kind, len(priority)), -i.score)
+    )
+    shown: list[InsightItem] = []
+    per_kind: dict[str, int] = {}
+    for item in ordered:  # per-kind cap: preferred kinds lead, but never monopolize
+        if per_kind.get(item.kind, 0) >= _PER_KIND_CAP:
+            continue
+        per_kind[item.kind] = per_kind.get(item.kind, 0) + 1
+        shown.append(item)
+        if len(shown) >= _INSIGHTS_SHOWN:
+            break
+    lines = [
+        "## Lab signals",
+        "",
+        f"_{len(shown)} of {len(bundle.insights)} scored developments shown "
+        "(persona-ordered; every claim carries its verbatim source span). The rest are "
+        "tracked but withheld as noise._",
+        "",
+    ]
+    for i in shown:
+        lines += _render_insight(i)
+    lines.append("")
+    return lines
+
+
 def _footer(bundle: ReportBundle) -> list[str]:
     ctx = bundle.context
     return [
@@ -186,5 +344,8 @@ def render(bundle: ReportBundle, persona: str) -> str:
         lines.append("")
     for i, movement in enumerate(shown, start=1):
         lines += _render_movement(movement, persona, i)
+    lines += _render_moves(bundle, persona)
+    lines += _render_insights(bundle, persona)
+    lines += _render_movers(bundle, persona)
     lines += _footer(bundle)
     return "\n".join(lines).rstrip() + "\n"

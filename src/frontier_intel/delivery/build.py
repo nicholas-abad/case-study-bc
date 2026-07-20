@@ -18,20 +18,25 @@ from __future__ import annotations
 import sqlite3
 import subprocess
 from collections import Counter
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from frontier_intel.delivery.model import (
     Claim,
+    InsightItem,
+    MoveItem,
     Movement,
+    Mover,
     PersonaTake,
     ReportBundle,
     ReportContext,
     TickerImplication,
 )
 from frontier_intel.delivery.render import PERSONAS
-from frontier_intel.extraction.value_chain import DEFAULT_PATH as VALUE_CHAIN_PATH
-from frontier_intel.extraction.value_chain import Family, load_value_chain
+from frontier_intel.delivery.value_chain import DEFAULT_PATH as VALUE_CHAIN_PATH
+from frontier_intel.delivery.value_chain import Family, load_value_chain
+from frontier_intel.registry.adoption import score_adoption
+from frontier_intel.registry.discover import load_registry
 
 MATERIALITY_VERSION = "v2"
 CLAIMS_VERSION = "v2"
@@ -162,13 +167,189 @@ def _channel(conn: sqlite3.Connection, paper_ids: tuple[str, ...]) -> str:
     return "+".join(chans) if chans else "unknown"
 
 
+def _movers(conn: sqlite3.Connection, as_of: date, labs_by_key: dict) -> tuple[Mover, ...]:
+    """Adoption movers for tracked-lab models, with the lab's public-proxy tickers +
+    a deterministic (no-LLM) investment thesis and AI-team note per direction."""
+    out: list[Mover] = []
+    for s in score_adoption(conn, as_of):
+        if not s.lab_key:  # only report models we can attribute to a tracked lab
+            continue
+        lab = labs_by_key.get(s.lab_key, {})
+        name = lab.get("name", s.lab_key)
+        tickers = tuple(p["ticker"] for p in lab.get("public_proxies", []) if p.get("ticker"))
+        if s.direction == "rising":
+            thesis = (
+                f"{name} inference usage rising — demand tailwind for its compute/proxy exposure"
+            )
+            note = f"{s.canonical_key} adoption rising — evaluate for adoption"
+        elif s.direction == "falling":
+            thesis = f"{name} inference usage falling — watch for demand softening"
+            note = f"{s.canonical_key} adoption falling — deprioritize / monitor"
+        else:
+            thesis = f"{name} inference usage stable"
+            note = f"{s.canonical_key} adoption steady"
+        out.append(
+            Mover(
+                canonical_key=s.canonical_key,
+                lab_key=s.lab_key,
+                lab_name=name,
+                adoption_pct=s.adoption_pct,
+                momentum=s.momentum,
+                direction=s.direction,
+                tickers=tickers,
+                thesis=thesis,
+                ai_team_note=note,
+            )
+        )
+    return tuple(out)
+
+
+RUMOR_LIMIT = 5  # top unverified leads shown (attention-ranked); the rest counted
+NEWSROOM_PUBLISHERS = ("anthropic_news", "meta_newsroom", "google_ai_news")
+
+
+def _tickers_for(labs_by_key: dict, lab_key: str | None) -> tuple[str, ...]:
+    lab = labs_by_key.get(lab_key or "", {})
+    return tuple(p["ticker"] for p in lab.get("public_proxies", []) if p.get("ticker"))
+
+
+def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, ...]:
+    """Verified moves first (all of them), then the top attention-ranked rumors.
+    n_sources counts distinct LANES that saw this (person, to_org) — corroboration."""
+    n_sources = {
+        (r["person"], r["to_org"]): r["n"]
+        for r in conn.execute(
+            "SELECT person, to_org, COUNT(DISTINCT source) AS n FROM move_leads "
+            "GROUP BY person, to_org"
+        )
+    }
+
+    def _item(r, status: str) -> MoveItem:
+        dest = labs_by_key.get(r["to_org"], {})
+        tickers = _tickers_for(labs_by_key, r["to_org"])
+        dest_name = dest.get("name", r["to_org"])
+        note = (
+            f"{r['person']} → {dest_name}"
+            if tickers
+            else f"{r['person']} → {dest_name} (private/unknown destination — watch)"
+        )
+        return MoveItem(
+            person=r["person"],
+            from_org=r["from_org"],
+            to_org=r["to_org"],
+            when=(r["when_hint"] or r["first_seen"] or "")[:10] or None,
+            status=status,
+            n_sources=n_sources.get((r["person"], r["to_org"]), 1),
+            attention=int(r["attention"] or 0),
+            evidence_url=r["evidence_url"],
+            tickers=tickers,
+            note=note,
+            from_name=labs_by_key.get(r["from_org"] or "", {}).get("name"),
+            to_name=dest_name,
+        )
+
+    verified = [
+        _item(r, "verified")
+        for r in conn.execute(
+            "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url "
+            "FROM move_leads WHERE status='confirmed' ORDER BY first_seen DESC"
+        )
+    ]
+    # rumor tier: self-announcements are high-precision; otherwise crowd attention ranks
+    rumors = [
+        _item(r, "rumor")
+        for r in conn.execute(
+            "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url "
+            "FROM move_leads WHERE status='unverified' "
+            "ORDER BY (source='x_person') DESC, COALESCE(attention,0) DESC, first_seen DESC "
+            "LIMIT ?",
+            (RUMOR_LIMIT,),
+        )
+    ]
+    return tuple(verified + rumors)
+
+
+def _insight_items(
+    conn: sqlite3.Connection, labs_by_key: dict, as_of: date, top_n: int = 12
+) -> tuple[InsightItem, ...]:
+    """Top-N scored insights + the newsroom headlines folded in LLM-free (titles
+    are verbatim-grounded by construction; scored on recency+authority only)."""
+    from frontier_intel.registry.insight_scoring import load_scored_insights
+    from frontier_intel.registry.release_importance import recency_weight
+
+    def _lab_name(key: str) -> str:
+        return labs_by_key.get(key, {}).get("name", key)
+
+    items = [
+        InsightItem(
+            lab_key=s.lab_key,
+            lab_name=_lab_name(s.lab_key),
+            kind=s.kind,
+            summary=s.summary,
+            quote=s.quote,
+            source_url=s.source_url,
+            source_tier=s.source_tier,
+            event_date=s.event_date,
+            score=s.score,
+            corroboration=s.corroboration,
+        )
+        for s in load_scored_insights(conn, as_of)[:top_n]
+    ]
+    # per-publisher window (not a flat LIMIT): all newsroom rows land in one
+    # retrieval batch, so a flat cut grabs a single publisher's block.
+    q = ",".join("?" * len(NEWSROOM_PUBLISHERS))
+    from frontier_intel.registry.insight_scoring import WEIGHTS as _IW
+
+    _NEWSROOM_AUTHORITY = 0.8  # corporate press: official but not a technical card
+    for r in conn.execute(
+        f"""SELECT lab_key, title, url, published_at FROM (
+                SELECT lab_key, title, url, published_at,
+                       ROW_NUMBER() OVER (PARTITION BY publisher
+                                          ORDER BY published_at DESC, retrieved_at DESC) rn
+                FROM blog_posts WHERE publisher IN ({q}) AND title != '') WHERE rn <= 4""",
+        NEWSROOM_PUBLISHERS,
+    ):
+        event = (r["published_at"] or "")[:10] or None
+        items.append(
+            InsightItem(
+                lab_key=r["lab_key"],
+                lab_name=_lab_name(r["lab_key"]),
+                kind="corporate_event",
+                summary=r["title"],
+                quote=r["title"],  # the headline IS the verbatim span
+                source_url=r["url"],
+                source_tier="newsroom",
+                event_date=event,
+                # deliberately a PARTIAL insight_scoring recipe (recency+authority
+                # terms only, same weights): headlines have no engagement/
+                # corroboration/confidence to score, so those terms are absent —
+                # not comparable 1:1 with full ScoredInsight scores, and kind-
+                # priority (not score) is the primary sort at render.
+                score=round(
+                    _IW["recency"] * recency_weight(event, as_of)
+                    + _IW["authority"] * _NEWSROOM_AUTHORITY,
+                    4,
+                ),
+                corroboration=1,
+            )
+        )
+    return tuple(sorted(items, key=lambda i: -i.score))
+
+
 def build_bundle(
     conn: sqlite3.Connection,
     *,
     run_at: str | None = None,
     value_chain_path: Path = VALUE_CHAIN_PATH,
+    as_of: date | None = None,
+    registry_path: str | None = None,
 ) -> ReportBundle:
-    """DB -> ReportBundle for the pinned run (defaults to the latest scored run)."""
+    """DB -> ReportBundle for the pinned run (defaults to the latest scored run).
+
+    Adoption movers carry their OWN vintage (`as_of`, default = the freshest usage
+    observation), kept separate from the clustering `run_at` so the two aren't
+    silently mixed (F5). Movers are empty when no OpenRouter usage has been ingested,
+    so existing reports render unchanged."""
     run_at = run_at or latest_run(conn)
     if run_at is None:
         raise ValueError(
@@ -202,6 +383,25 @@ def build_bundle(
 
     channels.discard("unknown")
     channel = "+".join(sorted(channels)) if channels else "unknown"
+
+    # one registry parse serves movers, moves, and insights alike
+    reg = load_registry(registry_path) if registry_path else load_registry()
+    labs_by_key = {lab["key"]: lab for lab in reg.get("labs", [])}
+
+    # Adoption movers — their own vintage: default to the freshest usage observation.
+    movers: tuple[Mover, ...] = ()
+    movers_as_of = ""
+    latest = conn.execute("SELECT MAX(observed_date) FROM model_usage").fetchone()[0]
+    if latest:
+        as_of_d = as_of or date.fromisoformat(latest)
+        movers_as_of = as_of_d.isoformat()
+        movers = _movers(conn, as_of_d, labs_by_key)
+
+    # People moves + lab signals (both empty-safe: fresh DBs render unchanged)
+    signals_as_of = as_of or (date.fromisoformat(latest) if latest else datetime.now(UTC).date())
+    move_items = _move_items(conn, labs_by_key)
+    insights = _insight_items(conn, labs_by_key, signals_as_of)
+
     ctx = ReportContext(
         generated_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         git_rev=_git_rev(),
@@ -211,5 +411,12 @@ def build_bundle(
         claims_version=CLAIMS_VERSION,
         techniques_version=TECHNIQUES_VERSION,
         total_movements=len(movements),
+        movers_as_of=movers_as_of,
     )
-    return ReportBundle(context=ctx, movements=tuple(movements))
+    return ReportBundle(
+        context=ctx,
+        movements=tuple(movements),
+        movers=movers,
+        move_items=move_items,
+        insights=insights,
+    )

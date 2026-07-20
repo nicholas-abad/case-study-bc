@@ -336,11 +336,401 @@ _What it is._ This research builds tests that check whether a model's natural-la
   > We apply our tests to four NLE models over three datasets.
   — Faithfulness Tests for Natural Language Explanations (arXiv:2305.18029)
 
+## People moves
+
+_8 verified moves (citation-gated)._
+
+- **baptiste roziere** Meta AI / FAIR → Mistral AI · 2024-08
+  - _who to watch: baptiste roziere → Mistral AI_
+  - source: https://vercel.hyper.ai/en/stories/4fd7af88858f657bce30ee29ae79fd16
+- **christopher choquette-choo** Google DeepMind → OpenAI · 2025-08
+  - _who to watch: christopher choquette-choo → OpenAI_
+  - source: https://christopherchoquette.com
+- **jaehoon lee** Google DeepMind → Anthropic · 2025-01
+  - _who to watch: jaehoon lee → Anthropic_
+  - source: https://github.com/jaehlee
+- **katherine lee** Google DeepMind → OpenAI · 2025
+  - _who to watch: katherine lee → OpenAI_
+  - source: https://katelee168.github.io/
+- **matthew jagielski** Google DeepMind → Anthropic · 2025-09
+  - _who to watch: matthew jagielski → Anthropic_
+  - source: https://jagielski.github.io/
+- **milad nasr** Google DeepMind → OpenAI · 2025-07
+  - _who to watch: milad nasr → OpenAI_
+  - source: https://arxiv.org/abs/2510.09023
+- **milad nasr** OpenAI → Anthropic · 2026-02
+  - _who to watch: milad nasr → Anthropic_
+  - source: https://scholar.google.com/citations?user=k6-nvDAAAAAJ&hl=en
+- **jeff clune** Google DeepMind → recursive · 2026-01
+  - _who to watch: jeff clune → recursive (private/unknown destination — watch)_
+  - source: https://jeffclune.com/why-work-on-self-improving-ai-given-the-risks.html
+
+### ⚠️ Unconfirmed signals (rumor tier)
+
+_5 unverified leads shown (attention-ranked; self-announcements first). These become moves only after the citation gate confirms a primary source — act as WATCH items, not facts._
+
+- **yuhuai (tony) wu** xAI → unknown_destination · 2026-02-10
+  - _who to watch: yuhuai (tony) wu → unknown_destination (private/unknown destination — watch)_
+  - source: https://x.com/yuhu_ai_/status/2021113745024614671
+- **ilya sutskever** → new_venture · 2024-06-19 · attention 11
+  - _who to watch: ilya sutskever → new_venture (private/unknown destination — watch)_
+  - source: https://news.ycombinator.com/item?id=40730198
+- **amanda askell** → Anthropic · 2026-02-09 · 3 sources · attention 5
+  - _who to watch: amanda askell → Anthropic_
+  - source: https://news.ycombinator.com/item?id=46952565
+- **ilya sutskever** → OpenAI · 2024-06-20 · 2 sources · attention 3
+  - _who to watch: ilya sutskever → OpenAI_
+  - source: https://news.ycombinator.com/item?id=40733897
+- **christian szegedy** → xAI · 2025-06-06 · attention 2
+  - _who to watch: christian szegedy → xAI_
+  - source: https://news.ycombinator.com/item?id=44198780
+
+## Lab signals
+
+_8 of 24 scored developments shown (persona-ordered; every claim carries its verbatim source span). The rest are tracked but withheld as noise._
+
+- **[capability] OpenAI** · 2026-06-27 · score 0.77 (x_person)
+  OpenAI frontier model achieving 750 tokens/sec inference throughput
+  > experiencing a frontier model running at 750 tokens/sec
+  — https://x.com/stevenheidel/status/2070970771351171378
+- **[capability] Mistral AI** · 2026-06-23 · score 0.75 (x_org)
+  Mistral OCR 4 includes technical capabilities for bounding boxes, block classification, and confidence scoring in extracted text.
+  > creates structure with bounding boxes, block classification, and inline confidence scores
+  — https://x.com/mistralai/status/2069420263825895917
+- **[capability] OpenAI** · 2026-07-10 · score 0.72 (x_person)
+  OpenAI demonstrated a 3D rendering capability where complex visual scenes were generated from simple text instructions without manual code editing or asset uploads
+  > no one read or edited the code, and no assets were uploaded. this was built entirely by giving 5.6-sol high simple text instructions
+  — https://x.com/keyanzhang/status/2075374891558425037
+- **[release] Meta AI / FAIR** · 2026-07-09 · score 0.80 (x_org)
+  Meta launched a public preview of a new Meta Model API for developers to access Muse Spark 1.1.
+  > Along with this release, we are launching a public preview of the new Meta Model API where developers can access Muse Spark 1.1.
+  — https://x.com/aiatmeta/status/2075221088821518394
+- **[release] Qwen (Alibaba)** · 2026-06-24 · score 0.79 (x_org)
+  Qwen released Qwen-AgentWorld, a language model that simulates 7 agent environments (MCP, Search, Terminal, SWE, Web, OS, Android) as a native capability.
+  > Qwen-AgentWorld — a native language world model that simulates 7 agent environments (MCP, Search, Terminal, SWE, Web, OS, Android) within a single model
+  — https://x.com/alibaba_qwen/status/2069720365442719867
+- **[release] Qwen (Alibaba)** · 2026-06-01 · score 0.75 (x_org)
+  Qwen releases Qwen3.7-Plus, a multimodal agent model integrating vision and language capabilities.
+  > Introducing Qwen3.7-Plus — a multimodal agent model that unifies vision and language into one versatile agent foundation.
+  — https://x.com/alibaba_qwen/status/2061506641120641494
+- **[architecture] Qwen (Alibaba)** · 2026-06-24 · score 0.79 (x_org)
+  Qwen-AgentWorld was trained with environment modeling as the primary objective from the start rather than as an add-on after training.
+  > Environment modeling is the training objective from day one, not a post-hoc adaptation
+  — https://x.com/alibaba_qwen/status/2069720365442719867
+- **[corporate_event] Anthropic** · score 0.25 (newsroom)
+  Inviting hard questions
+  — https://www.anthropic.com/news/hard-questions
+
+## Adoption movers
+
+_Real-world usage rank moves (OpenRouter + HuggingFace), as of `2026-07-18` — a separate vintage from the movements above. 150 of 367 tracked models moved past the noise floor._
+
+- **llama323binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.52 · Δ -0.36
+  - _llama323binstruct adoption falling — deprioritize / monitor_
+- **devstralsmall** (Mistral AI) — ▼ falling · usage pct 0.35 · Δ -0.35
+  - _devstralsmall adoption falling — deprioritize / monitor_
+- **mistralsmall** (Mistral AI) — ▲ rising · usage pct 0.88 · Δ +0.32
+  - _mistralsmall adoption rising — evaluate for adoption_
+- **gpt52pro** (OpenAI) — ▼ falling · usage pct 0.51 · Δ -0.28
+  - _gpt52pro adoption falling — deprioritize / monitor_
+- **qwen3next80ba3binstruct** (Qwen (Alibaba)) — ▲ rising · usage pct 0.62 · Δ +0.27
+  - _qwen3next80ba3binstruct adoption rising — evaluate for adoption_
+- **gemma34bit** (Google DeepMind) — ▲ rising · usage pct 0.79 · Δ +0.26
+  - _gemma34bit adoption rising — evaluate for adoption_
+- **llama-3.3-70b-instruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.49 · Δ -0.22
+  - _llama-3.3-70b-instruct adoption falling — deprioritize / monitor_
+- **devstral** (Mistral AI) — ▼ falling · usage pct 0.77 · Δ -0.21
+  - _devstral adoption falling — deprioritize / monitor_
+- **qwen3vl32binstruct** (Qwen (Alibaba)) — ▲ rising · usage pct 0.84 · Δ +0.20
+  - _qwen3vl32binstruct adoption rising — evaluate for adoption_
+- **qwen25coder32binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.53 · Δ -0.19
+  - _qwen25coder32binstruct adoption falling — deprioritize / monitor_
+- **gpt51codexmax** (OpenAI) — ▼ falling · usage pct 0.67 · Δ -0.18
+  - _gpt51codexmax adoption falling — deprioritize / monitor_
+- **gpt5chat** (OpenAI) — ▼ falling · usage pct 0.72 · Δ -0.18
+  - _gpt5chat adoption falling — deprioritize / monitor_
+- **qwen3vl235ba22bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.67 · Δ -0.18
+  - _qwen3vl235ba22bthinking adoption falling — deprioritize / monitor_
+- **deepseekr1distillllama70b** (DeepSeek) — ▼ falling · usage pct 0.58 · Δ -0.18
+  - _deepseekr1distillllama70b adoption falling — deprioritize / monitor_
+- **codestral** (Mistral AI) — ▼ falling · usage pct 0.67 · Δ -0.18
+  - _codestral adoption falling — deprioritize / monitor_
+- **qwen3next80ba3bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.65 · Δ -0.17
+  - _qwen3next80ba3bthinking adoption falling — deprioritize / monitor_
+- **mistralembed** (Mistral AI) — ▲ rising · usage pct 0.85 · Δ +0.17
+  - _mistralembed adoption rising — evaluate for adoption_
+- **grok4** (xAI) — ▼ falling · usage pct 0.70 · Δ -0.17
+  - _grok4 adoption falling — deprioritize / monitor_
+- **claude35sonnet** (Anthropic) — ▼ falling · usage pct 0.70 · Δ -0.17
+  - _claude35sonnet adoption falling — deprioritize / monitor_
+- **mixtral-8x7b-instruct** (Mistral AI) — ▼ falling · usage pct 0.59 · Δ -0.16
+  - _mixtral-8x7b-instruct adoption falling — deprioritize / monitor_
+- **gpt51codex** (OpenAI) — ▼ falling · usage pct 0.71 · Δ -0.16
+  - _gpt51codex adoption falling — deprioritize / monitor_
+- **gpt52codex** (OpenAI) — ▼ falling · usage pct 0.71 · Δ -0.16
+  - _gpt52codex adoption falling — deprioritize / monitor_
+- **mistralsmallcreative** (Mistral AI) — ▼ falling · usage pct 0.68 · Δ -0.16
+  - _mistralsmallcreative adoption falling — deprioritize / monitor_
+- **gemini20flashthinkingexp** (Google DeepMind) — ▼ falling · usage pct 0.67 · Δ -0.15
+  - _gemini20flashthinkingexp adoption falling — deprioritize / monitor_
+- **claude37sonnet** (Anthropic) — ▼ falling · usage pct 0.66 · Δ -0.15
+  - _claude37sonnet adoption falling — deprioritize / monitor_
+- **llama38binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.63 · Δ -0.15
+  - _llama38binstruct adoption falling — deprioritize / monitor_
+- **gemini20flashlitepreview** (Google DeepMind) — ▼ falling · usage pct 0.66 · Δ -0.15
+  - _gemini20flashlitepreview adoption falling — deprioritize / monitor_
+- **llama3211bvisioninstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.66 · Δ -0.15
+  - _llama3211bvisioninstruct adoption falling — deprioritize / monitor_
+- **grok3mini** (xAI) — ▼ falling · usage pct 0.75 · Δ -0.15
+  - _grok3mini adoption falling — deprioritize / monitor_
+- **gemini25proexp** (Google DeepMind) — ▼ falling · usage pct 0.76 · Δ -0.15
+  - _gemini25proexp adoption falling — deprioritize / monitor_
+- **gemini25flashlitepreview** (Google DeepMind) — ▼ falling · usage pct 0.66 · Δ -0.14
+  - _gemini25flashlitepreview adoption falling — deprioritize / monitor_
+- **llama370binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.53 · Δ -0.14
+  - _llama370binstruct adoption falling — deprioritize / monitor_
+- **gpt4turbo** (OpenAI) — ▼ falling · usage pct 0.54 · Δ -0.14
+  - _gpt4turbo adoption falling — deprioritize / monitor_
+- **o4mini** (OpenAI) — ▲ rising · usage pct 0.87 · Δ +0.14
+  - _o4mini adoption rising — evaluate for adoption_
+- **ministral3b** (Mistral AI) — ▼ falling · usage pct 0.73 · Δ -0.14
+  - _ministral3b adoption falling — deprioritize / monitor_
+- **deepseekr1distillqwen32b** (DeepSeek) — ▼ falling · usage pct 0.51 · Δ -0.14
+  - _deepseekr1distillqwen32b adoption falling — deprioritize / monitor_
+- **deepseekv32speciale** (DeepSeek) — ▼ falling · usage pct 0.65 · Δ -0.14
+  - _deepseekv32speciale adoption falling — deprioritize / monitor_
+- **o3pro** (OpenAI) — ▲ rising · usage pct 0.43 · Δ +0.14
+  - _o3pro adoption rising — evaluate for adoption_
+- **gemma29bit** (Google DeepMind) — ▼ falling · usage pct 0.63 · Δ -0.14
+  - _gemma29bit adoption falling — deprioritize / monitor_
+- **gemini25flashpreview** (Google DeepMind) — ▼ falling · usage pct 0.64 · Δ -0.14
+  - _gemini25flashpreview adoption falling — deprioritize / monitor_
+- **mistraltiny** (Mistral AI) — ▼ falling · usage pct 0.64 · Δ -0.14
+  - _mistraltiny adoption falling — deprioritize / monitor_
+- **tongyideepresearch30ba3b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.64 · Δ -0.13
+  - _tongyideepresearch30ba3b adoption falling — deprioritize / monitor_
+- **chatgpt4olatest** (OpenAI) — ▼ falling · usage pct 0.62 · Δ -0.13
+  - _chatgpt4olatest adoption falling — deprioritize / monitor_
+- **qwen25vl32binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.62 · Δ -0.13
+  - _qwen25vl32binstruct adoption falling — deprioritize / monitor_
+- **gemini20flashexp** (Google DeepMind) — ▼ falling · usage pct 0.62 · Δ -0.13
+  - _gemini20flashexp adoption falling — deprioritize / monitor_
+- **grok3** (xAI) — ▼ falling · usage pct 0.61 · Δ -0.13
+  - _grok3 adoption falling — deprioritize / monitor_
+- **gemini25flashpreview09** (Google DeepMind) — ▼ falling · usage pct 0.81 · Δ -0.13
+  - _gemini25flashpreview09 adoption falling — deprioritize / monitor_
+- **gpt52chat** (OpenAI) — ▼ falling · usage pct 0.76 · Δ -0.12
+  - _gpt52chat adoption falling — deprioritize / monitor_
+- **geminiflash15** (Google DeepMind) — ▼ falling · usage pct 0.61 · Δ -0.12
+  - _geminiflash15 adoption falling — deprioritize / monitor_
+- **gemini20flashlite001** (Google DeepMind) — ▼ falling · usage pct 0.82 · Δ -0.12
+  - _gemini20flashlite001 adoption falling — deprioritize / monitor_
+- **qwen2vl72binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.60 · Δ -0.12
+  - _qwen2vl72binstruct adoption falling — deprioritize / monitor_
+- **qwq32b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.60 · Δ -0.12
+  - _qwq32b adoption falling — deprioritize / monitor_
+- **mistral-7b-instruct** (Mistral AI) — ▼ falling · usage pct 0.73 · Δ -0.12
+  - _mistral-7b-instruct adoption falling — deprioritize / monitor_
+- **mistralsaba** (Mistral AI) — ▲ rising · usage pct 0.49 · Δ +0.12
+  - _mistralsaba adoption rising — evaluate for adoption_
+- **qwen330ba3bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.72 · Δ -0.12
+  - _qwen330ba3bthinking adoption falling — deprioritize / monitor_
+- **gpt41106preview** (OpenAI) — ▼ falling · usage pct 0.50 · Δ -0.12
+  - _gpt41106preview adoption falling — deprioritize / monitor_
+- **claude3opus** (Anthropic) — ▼ falling · usage pct 0.49 · Δ -0.12
+  - _claude3opus adoption falling — deprioritize / monitor_
+- **llama31405binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.59 · Δ -0.11
+  - _llama31405binstruct adoption falling — deprioritize / monitor_
+- **qwen34b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.50 · Δ -0.11
+  - _qwen34b adoption falling — deprioritize / monitor_
+- **gemini3proimagepreview** (Google DeepMind) — ▼ falling · usage pct 0.72 · Δ -0.11
+  - _gemini3proimagepreview adoption falling — deprioritize / monitor_
+- **qwenturbo** (Qwen (Alibaba)) — ▼ falling · usage pct 0.59 · Δ -0.11
+  - _qwenturbo adoption falling — deprioritize / monitor_
+- **qwen314b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.74 · Δ -0.11
+  - _qwen314b adoption falling — deprioritize / monitor_
+- **pixtral12b** (Mistral AI) — ▼ falling · usage pct 0.49 · Δ -0.11
+  - _pixtral12b adoption falling — deprioritize / monitor_
+- **o4minihigh** (OpenAI) — ▼ falling · usage pct 0.58 · Δ -0.11
+  - _o4minihigh adoption falling — deprioritize / monitor_
+- **llamaguard38b** (Meta AI / FAIR) — ▼ falling · usage pct 0.52 · Δ -0.11
+  - _llamaguard38b adoption falling — deprioritize / monitor_
+- **grok3beta** (xAI) — ▼ falling · usage pct 0.51 · Δ -0.11
+  - _grok3beta adoption falling — deprioritize / monitor_
+- **deepseekr1zero** (DeepSeek) — ▼ falling · usage pct 0.49 · Δ -0.11
+  - _deepseekr1zero adoption falling — deprioritize / monitor_
+- **o1pro** (OpenAI) — ▲ rising · usage pct 0.33 · Δ +0.11
+  - _o1pro adoption rising — evaluate for adoption_
+- **qwenvlmax** (Qwen (Alibaba)) — ▼ falling · usage pct 0.49 · Δ -0.11
+  - _qwenvlmax adoption falling — deprioritize / monitor_
+- **claude45opus** (Anthropic) — ▼ falling · usage pct 0.89 · Δ -0.11
+  - _claude45opus adoption falling — deprioritize / monitor_
+- **gemini25flashimagepreview** (Google DeepMind) — ▼ falling · usage pct 0.58 · Δ -0.11
+  - _gemini25flashimagepreview adoption falling — deprioritize / monitor_
+- **qwen2vl7binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.52 · Δ -0.11
+  - _qwen2vl7binstruct adoption falling — deprioritize / monitor_
+- **gemini25propreview** (Google DeepMind) — ▼ falling · usage pct 0.48 · Δ -0.11
+  - _gemini25propreview adoption falling — deprioritize / monitor_
+- **deepseekproverv2** (DeepSeek) — ▼ falling · usage pct 0.57 · Δ -0.11
+  - _deepseekproverv2 adoption falling — deprioritize / monitor_
+- **grok3minibeta** (xAI) — ▼ falling · usage pct 0.57 · Δ -0.11
+  - _grok3minibeta adoption falling — deprioritize / monitor_
+- **geminiexp** (Google DeepMind) — ▼ falling · usage pct 0.48 · Δ -0.11
+  - _geminiexp adoption falling — deprioritize / monitor_
+- **llama3290bvisioninstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.56 · Δ -0.11
+  - _llama3290bvisioninstruct adoption falling — deprioritize / monitor_
+- **deepseekr10528qwen38b** (DeepSeek) — ▼ falling · usage pct 0.57 · Δ -0.11
+  - _deepseekr10528qwen38b adoption falling — deprioritize / monitor_
+- **qwen330ba3b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.77 · Δ -0.11
+  - _qwen330ba3b adoption falling — deprioritize / monitor_
+- **qwenmax** (Qwen (Alibaba)) — ▼ falling · usage pct 0.48 · Δ -0.11
+  - _qwenmax adoption falling — deprioritize / monitor_
+- **o3minihigh** (OpenAI) — ▼ falling · usage pct 0.48 · Δ -0.11
+  - _o3minihigh adoption falling — deprioritize / monitor_
+- **qwen25coder7binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.47 · Δ -0.11
+  - _qwen25coder7binstruct adoption falling — deprioritize / monitor_
+- **claude41opus** (Anthropic) — ▼ falling · usage pct 0.65 · Δ -0.10
+  - _claude41opus adoption falling — deprioritize / monitor_
+- **claude35haiku** (Anthropic) — ▼ falling · usage pct 0.79 · Δ -0.10
+  - _claude35haiku adoption falling — deprioritize / monitor_
+- **mistralmedium31** (Mistral AI) — ▼ falling · usage pct 0.74 · Δ -0.10
+  - _mistralmedium31 adoption falling — deprioritize / monitor_
+- **mistralmedium3** (Mistral AI) — ▼ falling · usage pct 0.67 · Δ -0.10
+  - _mistralmedium3 adoption falling — deprioritize / monitor_
+- **qwen3vl8bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.57 · Δ -0.10
+  - _qwen3vl8bthinking adoption falling — deprioritize / monitor_
+- **geminipro15** (Google DeepMind) — ▼ falling · usage pct 0.47 · Δ -0.10
+  - _geminipro15 adoption falling — deprioritize / monitor_
+- **qwenplus** (Qwen (Alibaba)) — ▲ rising · usage pct 0.73 · Δ +0.10
+  - _qwenplus adoption rising — evaluate for adoption_
+- **geminiflash158b** (Google DeepMind) — ▼ falling · usage pct 0.46 · Δ -0.10
+  - _geminiflash158b adoption falling — deprioritize / monitor_
+- **gpt35turboinstruct** (OpenAI) — ▲ rising · usage pct 0.43 · Δ +0.10
+  - _gpt35turboinstruct adoption rising — evaluate for adoption_
+- **geminipro** (Google DeepMind) — ▼ falling · usage pct 0.45 · Δ -0.09
+  - _geminipro adoption falling — deprioritize / monitor_
+- **gpt5pro** (OpenAI) — ▼ falling · usage pct 0.45 · Δ -0.09
+  - _gpt5pro adoption falling — deprioritize / monitor_
+- **gemini20proexp** (Google DeepMind) — ▼ falling · usage pct 0.45 · Δ -0.09
+  - _gemini20proexp adoption falling — deprioritize / monitor_
+- **gemini25flashlitepreview09** (Google DeepMind) — ▼ falling · usage pct 0.86 · Δ -0.09
+  - _gemini25flashlitepreview09 adoption falling — deprioritize / monitor_
+- **deepseekr1distillqwen14b** (DeepSeek) — ▼ falling · usage pct 0.44 · Δ -0.09
+  - _deepseekr1distillqwen14b adoption falling — deprioritize / monitor_
+- **codexmini** (OpenAI) — ▼ falling · usage pct 0.44 · Δ -0.09
+  - _codexmini adoption falling — deprioritize / monitor_
+- **grok4fast** (xAI) — ▼ falling · usage pct 0.89 · Δ -0.09
+  - _grok4fast adoption falling — deprioritize / monitor_
+- **geminiflash8b15exp** (Google DeepMind) — ▼ falling · usage pct 0.44 · Δ -0.08
+  - _geminiflash8b15exp adoption falling — deprioritize / monitor_
+- **o3mini** (OpenAI) — ▲ rising · usage pct 0.79 · Δ +0.08
+  - _o3mini adoption rising — evaluate for adoption_
+- **qwen3vl235ba22binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.86 · Δ -0.08
+  - _qwen3vl235ba22binstruct adoption falling — deprioritize / monitor_
+- **gemini20flash001** (Google DeepMind) — ▼ falling · usage pct 0.90 · Δ -0.08
+  - _gemini20flash001 adoption falling — deprioritize / monitor_
+- **gemma3ne2bit** (Google DeepMind) — ▼ falling · usage pct 0.42 · Δ -0.08
+  - _gemma3ne2bit adoption falling — deprioritize / monitor_
+- **mistralsmall3124binstruct** (Mistral AI) — ▼ falling · usage pct 0.65 · Δ -0.08
+  - _mistralsmall3124binstruct adoption falling — deprioritize / monitor_
+- **qvq72bpreview** (Qwen (Alibaba)) — ▼ falling · usage pct 0.42 · Δ -0.08
+  - _qvq72bpreview adoption falling — deprioritize / monitor_
+- **mistral7binstructv02** (Mistral AI) — ▼ falling · usage pct 0.43 · Δ -0.08
+  - _mistral7binstructv02 adoption falling — deprioritize / monitor_
+- **claude3sonnet** (Anthropic) — ▼ falling · usage pct 0.41 · Δ -0.08
+  - _claude3sonnet adoption falling — deprioritize / monitor_
+- **gptoss20b** (OpenAI) — ▼ falling · usage pct 0.88 · Δ -0.08
+  - _gptoss20b adoption falling — deprioritize / monitor_
+- **qwen2532binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.44 · Δ -0.07
+  - _qwen2532binstruct adoption falling — deprioritize / monitor_
+- **qwenvlplus** (Qwen (Alibaba)) — ▼ falling · usage pct 0.41 · Δ -0.07
+  - _qwenvlplus adoption falling — deprioritize / monitor_
+- **grok2** (xAI) — ▼ falling · usage pct 0.42 · Δ -0.07
+  - _grok2 adoption falling — deprioritize / monitor_
+- **gpt35turbo16k** (OpenAI) — ▼ falling · usage pct 0.41 · Δ -0.07
+  - _gpt35turbo16k adoption falling — deprioritize / monitor_
+- **gemini3propreview** (Google DeepMind) — ▼ falling · usage pct 0.91 · Δ -0.07
+  - _gemini3propreview adoption falling — deprioritize / monitor_
+- **gptosssafeguard20b** (OpenAI) — ▼ falling · usage pct 0.81 · Δ -0.07
+  - _gptosssafeguard20b adoption falling — deprioritize / monitor_
+- **magistralmedium** (Mistral AI) — ▼ falling · usage pct 0.39 · Δ -0.07
+  - _magistralmedium adoption falling — deprioritize / monitor_
+- **claudeinstant1** (Anthropic) — ▼ falling · usage pct 0.40 · Δ -0.07
+  - _claudeinstant1 adoption falling — deprioritize / monitor_
+- **gpt4turbopreview** (OpenAI) — ▼ falling · usage pct 0.39 · Δ -0.07
+  - _gpt4turbopreview adoption falling — deprioritize / monitor_
+- **devstralmedium** (Mistral AI) — ▼ falling · usage pct 0.40 · Δ -0.07
+  - _devstralmedium adoption falling — deprioritize / monitor_
+- **pixtrallarge** (Mistral AI) — ▼ falling · usage pct 0.39 · Δ -0.07
+  - _pixtrallarge adoption falling — deprioritize / monitor_
+- **grok2vision** (xAI) — ▼ falling · usage pct 0.39 · Δ -0.07
+  - _grok2vision adoption falling — deprioritize / monitor_
+- **magistralsmall** (Mistral AI) — ▼ falling · usage pct 0.38 · Δ -0.07
+  - _magistralsmall adoption falling — deprioritize / monitor_
+- **mistralsmall24binstruct** (Mistral AI) — ▼ falling · usage pct 0.83 · Δ -0.07
+  - _mistralsmall24binstruct adoption falling — deprioritize / monitor_
+- **deepseek-r1** (DeepSeek) — ▼ falling · usage pct 0.92 · Δ -0.07
+  - _deepseek-r1 adoption falling — deprioritize / monitor_
+- **qwen3coderflash** (Qwen (Alibaba)) — ▲ rising · usage pct 0.74 · Δ +0.07
+  - _qwen3coderflash adoption rising — evaluate for adoption_
+- **claude4sonnet** (Anthropic) — ▼ falling · usage pct 0.89 · Δ -0.06
+  - _claude4sonnet adoption falling — deprioritize / monitor_
+- **o4minideepresearch** (OpenAI) — ▼ falling · usage pct 0.51 · Δ -0.06
+  - _o4minideepresearch adoption falling — deprioritize / monitor_
+- **geminiprovision** (Google DeepMind) — ▼ falling · usage pct 0.37 · Δ -0.06
+  - _geminiprovision adoption falling — deprioritize / monitor_
+- **mistral7binstructv01** (Mistral AI) — ▼ falling · usage pct 0.36 · Δ -0.06
+  - _mistral7binstructv01 adoption falling — deprioritize / monitor_
+- **grok41fast** (xAI) — ▼ falling · usage pct 0.93 · Δ -0.06
+  - _grok41fast adoption falling — deprioritize / monitor_
+- **textembeddingada002** (OpenAI) — ▼ falling · usage pct 0.70 · Δ -0.06
+  - _textembeddingada002 adoption falling — deprioritize / monitor_
+- **gpt5codex** (OpenAI) — ▼ falling · usage pct 0.72 · Δ -0.06
+  - _gpt5codex adoption falling — deprioritize / monitor_
+- **llama338binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.36 · Δ -0.06
+  - _llama338binstruct adoption falling — deprioritize / monitor_
+- **claude45sonnet** (Anthropic) — ▼ falling · usage pct 0.94 · Δ -0.06
+  - _claude45sonnet adoption falling — deprioritize / monitor_
+- **voxtralsmall24b** (Mistral AI) — ▲ rising · usage pct 0.58 · Δ +0.06
+  - _voxtralsmall24b adoption rising — evaluate for adoption_
+- **qwen3coderplus** (Qwen (Alibaba)) — ▲ rising · usage pct 0.76 · Δ +0.06
+  - _qwen3coderplus adoption rising — evaluate for adoption_
+- **o1mini** (OpenAI) — ▼ falling · usage pct 0.35 · Δ -0.06
+  - _o1mini adoption falling — deprioritize / monitor_
+- **grok2mini** (xAI) — ▼ falling · usage pct 0.34 · Δ -0.06
+  - _grok2mini adoption falling — deprioritize / monitor_
+- **gpt45preview** (OpenAI) — ▼ falling · usage pct 0.35 · Δ -0.06
+  - _gpt45preview adoption falling — deprioritize / monitor_
+- **codestralembed** (Mistral AI) — ▲ rising · usage pct 0.72 · Δ +0.06
+  - _codestralembed adoption rising — evaluate for adoption_
+- **claudeinstantv1** (Anthropic) — ▼ falling · usage pct 0.33 · Δ -0.06
+  - _claudeinstantv1 adoption falling — deprioritize / monitor_
+- **llama3170binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.79 · Δ -0.06
+  - _llama3170binstruct adoption falling — deprioritize / monitor_
+- **qwen3embedding06b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.32 · Δ -0.06
+  - _qwen3embedding06b adoption falling — deprioritize / monitor_
+- **grokcodefast1** (xAI) — ▼ falling · usage pct 0.94 · Δ -0.06
+  - _grokcodefast1 adoption falling — deprioritize / monitor_
+- **gpt51codexmini** (OpenAI) — ▼ falling · usage pct 0.79 · Δ -0.06
+  - _gpt51codexmini adoption falling — deprioritize / monitor_
+- **gemma-2-27b-it** (Google DeepMind) — ▲ rising · usage pct 0.34 · Δ +0.06
+  - _gemma-2-27b-it adoption rising — evaluate for adoption_
+- **deepseekv32exp** (DeepSeek) — ▼ falling · usage pct 0.87 · Δ -0.05
+  - _deepseekv32exp adoption falling — deprioritize / monitor_
+- **geminiembedding001** (Google DeepMind) — ▲ rising · usage pct 0.85 · Δ +0.05
+  - _geminiembedding001 adoption rising — evaluate for adoption_
+- **llama4scout17b16einstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.84 · Δ -0.05
+  - _llama4scout17b16einstruct adoption falling — deprioritize / monitor_
+- **textembedding3large** (OpenAI) — ▲ rising · usage pct 0.87 · Δ +0.05
+  - _textembedding3large adoption rising — evaluate for adoption_
+- **gpt51chat** (OpenAI) — ▼ falling · usage pct 0.75 · Δ -0.05
+  - _gpt51chat adoption falling — deprioritize / monitor_
+
 ---
 
 ### Provenance
 
-- Generated: `2026-07-14T16:10:48Z` · code `82ea0ce`
+- Generated: `2026-07-19T13:13:17Z` · code `145e07b`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

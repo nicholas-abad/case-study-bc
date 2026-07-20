@@ -16,21 +16,32 @@ ROOT = Path(__file__).parent.parent
 SRC = ROOT / "src"
 
 PURE_MODULES = [
-    "frontier_intel/ingestion/arxiv/references.py",
-    "frontier_intel/ingestion/arxiv/resolve.py",
-    "frontier_intel/ingestion/arxiv/affiliations.py",
+    "frontier_intel/ingestion/arxiv_ids.py",
+    "frontier_intel/ingestion/arxiv/parse.py",
+    "frontier_intel/ingestion/google_news/parse.py",
+    "frontier_intel/ingestion/wikidata/parse.py",
+    "frontier_intel/ingestion/wayback/parse.py",
+    "frontier_intel/ingestion/x/parse.py",
+    "frontier_intel/ingestion/x/extract.py",
+    "frontier_intel/ingestion/modelcard/parse.py",
+    "frontier_intel/ingestion/openrouter/parse.py",
     "frontier_intel/ingestion/hn/extract.py",
+    "frontier_intel/ingestion/hn/chatter.py",
     "frontier_intel/ingestion/huggingface/parse.py",
-    "frontier_intel/detection/cohorts.py",
-    "frontier_intel/detection/detectors.py",
-    "frontier_intel/detection/gates.py",
-    "frontier_intel/detection/clustering.py",
+    "frontier_intel/ingestion/github/parse.py",
+    "frontier_intel/ingestion/blog/parse.py",
+    "frontier_intel/ingestion/conference/parse.py",
+    "frontier_intel/ingestion/podcast/parse.py",
+    "frontier_intel/ingestion/podcast/windows.py",
+    "frontier_intel/ingestion/podcast/schemas.py",
     "frontier_intel/registry/resolution.py",
-    "frontier_intel/extraction/normalize.py",
-    "frontier_intel/extraction/sections.py",
-    "frontier_intel/extraction/grounding.py",
+    "frontier_intel/registry/scoring.py",
+    "frontier_intel/registry/model_identity.py",
+    "frontier_intel/registry/moves.py",
+    "frontier_intel/moves/schemas.py",
     "frontier_intel/extraction/schemas.py",
-    "frontier_intel/extraction/value_chain.py",
+    "frontier_intel/registry/handle_schemas.py",
+    "frontier_intel/delivery/value_chain.py",
     "frontier_intel/llm/pricing.py",
     "frontier_intel/llm/sanitize.py",
     "frontier_intel/llm/router.py",
@@ -41,10 +52,9 @@ PURE_MODULES = [
 ]
 
 # Repo-root modules under the same import contract (eval/ is not under src/).
-# The harness must stay replay-deterministic; report.py is deliberately NOT
-# listed — it stamps git rev + wall-clock time and says so in its docstring.
+# The register harness must stay replay-deterministic.
 PURE_ROOT_MODULES = [
-    "eval/harness.py",
+    "eval/register_harness.py",
 ]
 
 FORBIDDEN_PREFIXES = (

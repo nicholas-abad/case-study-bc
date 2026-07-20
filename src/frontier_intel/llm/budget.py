@@ -17,7 +17,9 @@ from __future__ import annotations
 
 import sqlite3
 
-CEILING_USD = 12.00  # LLM-layer allocation (~E11 of the E100 case budget)
+CEILING_USD = 13.00  # LLM-layer allocation (~E12 of the E100 case budget; raised
+# 12->13 on 2026-07-19, user-approved, to fund the extraction run — total case
+# spend incl. X remains ~$17 of ~$108)
 
 
 class BudgetExceededError(RuntimeError):

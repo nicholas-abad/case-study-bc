@@ -154,6 +154,16 @@ def seed_from_config(conn: sqlite3.Connection, seed: dict, now: str) -> dict[str
                 evidence_url=person.get("evidence"),
                 now=now,
             )
+        if person.get("x"):  # X handle, stored bare (no '@'); ident_key strips '@'
+            add_identity(
+                conn,
+                entity_id,
+                namespace="x",
+                value=person["x"].lstrip("@").casefold(),
+                tier=person.get("x_tier", "strong"),
+                evidence_url=person.get("evidence"),
+                now=now,
+            )
         conn.execute(
             """INSERT OR IGNORE INTO entity_promotions
                (entity_id, reason, paper_id, detail, observed_at)

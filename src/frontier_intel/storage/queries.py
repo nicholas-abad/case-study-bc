@@ -268,6 +268,8 @@ def counts(conn: sqlite3.Connection) -> dict[str, int]:
         "citation_edges",
         "acknowledgements",
         "signals",
+        "model_usage",
+        "x_posts",
     ):
         out[table] = conn.execute(f"SELECT COUNT(*) AS c FROM {table}").fetchone()["c"]
     out["resolved_edges"] = conn.execute(

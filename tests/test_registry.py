@@ -16,12 +16,30 @@ def make_conn(tmp_path):
     return connect(tmp_path / "test.sqlite")
 
 
-def test_normalize_person_collapses_noise_preserves_accents():
+def test_normalize_person_collapses_noise_and_folds_accents():
     assert normalize_person("Tri  Dao") == normalize_person("tri dao")
     assert normalize_person("J.Smith") == normalize_person("J. Smith")
-    # accents must NOT be stripped: distinct people stay distinct
-    assert normalize_person("François Chollet") != normalize_person("Francois Chollet")
+    # accents ARE folded: the SAME person spelled two ways across sources must
+    # match (the live failure: gold "Baptiste Rozière" vs detected "roziere"
+    # zeroed a real move). Namesake precision is author-ID clustering's job, not
+    # accent spelling.
+    assert normalize_person("Baptiste Rozière") == normalize_person("Baptiste Roziere")
+    assert normalize_person("François Chollet") == normalize_person("Francois Chollet")
+    assert normalize_person("Timothée Lacroix") == normalize_person("Timothee Lacroix")
+    # display form KEEPS accents (folding is a match-only concern)
+    assert display_person("Baptiste Rozière") == "Baptiste Rozière"
     assert display_person("Tri  Dao") == "Tri Dao"
+
+
+def test_normalize_person_swaps_surname_first():
+    # report author lists print "Last, First"; must converge with "First Last"
+    assert normalize_person("Trout, Coty Austin") == normalize_person("Coty Austin Trout")
+    assert normalize_person("Bai, Yuntao") == normalize_person("Yuntao Bai")
+    assert display_person("Trout, Coty Austin") == "Coty Austin Trout"
+    # multi-comma / ambiguous strings are left alone (no false swap)
+    assert normalize_person("Smith, Jones, Lee") == "smith, jones, lee"
+    # a normal name is untouched
+    assert normalize_person("Coty Austin Trout") == "coty austin trout"
 
 
 def test_entity_dedup_by_normalized_name(tmp_path):

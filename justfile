@@ -2,43 +2,29 @@
 
 set dotenv-load
 
-# Pull recent arXiv data (metadata + e-prints + parse)
-ingest since="":
-    uv run fi ingest arxiv {{ if since != "" { "--since " + since } else { "" } }}
-
-# Pull HN stories mentioning arXiv papers (corroboration + backtest channel)
+# Pull HN stories mentioning arXiv papers (corroboration / attention channel)
 ingest-hn since="":
     uv run fi ingest hn {{ if since != "" { "--since " + since } else { "" } }}
 
-# Pull HuggingFace daily-papers features (corroboration-only channel)
+# Pull HuggingFace daily-papers features (corroboration channel)
 ingest-hf since="":
     uv run fi ingest hf-papers {{ if since != "" { "--since " + since } else { "" } }}
 
-# One-time: Kaggle metadata backfill + 14 days of e-prints
-backfill:
-    uv run python scripts/backfill.py
+# Seed the register from config/seed_registry.yaml (idempotent)
+seed-registry:
+    uv run fi seed-registry
 
-# Run the exploratory spike (throwaway; measures parse rates)
-spike:
-    uv run python scripts/spike_arxiv.py
+# Export the register (with provenance) to docs/examples/registry_export.md
+export-registry:
+    uv run fi export-registry
 
-test:
-    uv run pytest -q
+# Live register discovery + score against the pre-registered gold set
+register-eval:
+    uv run python scripts/register_eval_live.py
 
-lint:
-    uv run ruff check src tests scripts eval
-
-# Full backtest pipeline (prerequisites in scripts/run_backtest.py docstring)
-backtest:
-    uv run python scripts/run_backtest.py
-
-# LLM extraction pipeline (dry-run plan; add --live via extract-live)
-extract:
-    uv run fi extract
-
-# Live extraction — spends money; reads ANTHROPIC_API_KEY from .env (dotenv-load)
-extract-live:
-    uv run fi extract --live
+# Render persona report(s) from computed data
+report persona="both":
+    uv run fi report --persona {{persona}}
 
 # Dossier deep-dives (dry-run plan; add --live via dossier-live)
 dossier top="3":
@@ -47,3 +33,9 @@ dossier top="3":
 # Live dossier agent — spends money; reads ANTHROPIC_API_KEY from .env (dotenv-load)
 dossier-live top="3":
     uv run fi dossier --top {{top}} --live
+
+test:
+    uv run pytest -q
+
+lint:
+    uv run ruff check .

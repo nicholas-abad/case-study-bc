@@ -1,0 +1,366 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Search, Trophy, X } from "lucide-react";
+import { Badge, Card } from "./ui";
+import { cn } from "@/lib/cn";
+import type { RankedData, RankedPerson, SweepRow } from "@/lib/types";
+
+// Signal palette (categorical; ordered by weight). Fixed hexes read well on both themes.
+const SIGNAL_ORDER = ["position", "frequency", "reports", "github", "corroboration"] as const;
+const SIGNAL_META: Record<string, { label: string; color: string; blurb: string }> = {
+  position: {
+    label: "Author position",
+    color: "#1b5ce0",
+    blurb: "U-shaped: first (did-the-work) + last (senior/PI), graded, alphabetical-aware",
+  },
+  frequency: { label: "Frequency", color: "#12875a", blurb: "recent works under the lab" },
+  reports: { label: "Landmark reports", color: "#b5730e", blurb: "on the lab's flagship papers" },
+  github: { label: "GitHub ownership", color: "#8b5cf6", blurb: "ships code (non-publishing engineers)" },
+  corroboration: { label: "Multi-source", color: "#64748b", blurb: "found by ≥2 independent channels" },
+};
+
+function labTone(lab: string | null): string {
+  return lab ?? "unknown";
+}
+
+function BreakdownBar({ breakdown, max }: { breakdown: Record<string, number>; max: number }) {
+  return (
+    <div className="flex h-2 w-full overflow-hidden rounded-full bg-hair">
+      {SIGNAL_ORDER.map((k) => {
+        const v = breakdown[k] ?? 0;
+        if (v <= 0) return null;
+        return (
+          <div
+            key={k}
+            title={`${SIGNAL_META[k].label}: ${v.toFixed(3)}`}
+            style={{ width: `${(v / max) * 100}%`, background: SIGNAL_META[k].color }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+function Legend() {
+  return (
+    <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+      {SIGNAL_ORDER.map((k) => (
+        <span key={k} className="inline-flex items-center gap-1.5 text-[11.5px] text-muted">
+          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: SIGNAL_META[k].color }} />
+          {SIGNAL_META[k].label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <Card className="px-4 py-3.5">
+      <div className="font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">{label}</div>
+      <div className="tnum mt-1.5 font-mono text-2xl font-semibold tracking-tight text-ink">{value}</div>
+      {hint && <div className="mt-0.5 text-[11px] text-faint">{hint}</div>}
+    </Card>
+  );
+}
+
+function SweepPanel({
+  title,
+  subtitle,
+  rows,
+  chosen,
+}: {
+  title: string;
+  subtitle: string;
+  rows: SweepRow[];
+  chosen: string;
+}) {
+  return (
+    <Card className="p-4">
+      <div className="font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">{title}</div>
+      <div className="mt-0.5 mb-3 text-[12px] text-muted">{subtitle}</div>
+      <div className="space-y-2">
+        {rows.map((r) => {
+          const win = r.name === chosen; // emphasize the ADOPTED row (ties don't read as co-winners)
+          return (
+            <div key={r.name} className="flex items-center gap-2.5">
+              <div className="w-28 shrink-0 truncate font-mono text-[12px] text-inksoft">
+                {r.name}
+                {r.name === chosen && <span className="ml-1 text-accent">★</span>}
+              </div>
+              <div className="relative h-4 flex-1 overflow-hidden rounded bg-hair">
+                {/* chance baseline at 0.5 */}
+                <div className="absolute inset-y-0 left-1/2 w-px bg-faint/50" />
+                <div
+                  className={cn("h-full rounded", win ? "bg-accent" : "bg-inksoft/35")}
+                  style={{ width: `${r.auc * 100}%` }}
+                />
+              </div>
+              <div className={cn("tnum w-10 text-right font-mono text-[12px]", win ? "font-semibold text-accent" : "text-muted")}>
+                {r.auc.toFixed(2)}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-2.5 font-mono text-[10px] text-faint">vertical line = 0.50 (chance) · ★ = adopted</div>
+    </Card>
+  );
+}
+
+export function RegisterScoring({ data }: { data: RankedData }) {
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState<RankedPerson | null>(null);
+  const maxScore = data.people[0]?.score || 1; // people are pre-sorted; guard all-zero/empty
+
+  useEffect(() => {
+    if (!sel) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSel(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sel]);
+
+  const filtered = useMemo(() => {
+    const needle = q.toLowerCase();
+    return q
+      ? data.people.filter((p) => `${p.name} ${labTone(p.lab)}`.toLowerCase().includes(needle))
+      : data.people;
+  }, [q, data.people]);
+
+  return (
+    <>
+      <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
+        <header className="mb-6">
+          <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
+            Register · contributor scoring
+          </div>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink md:text-3xl">Who matters at the frontier labs</h1>
+          <p className="mt-1.5 max-w-2xl text-sm text-muted">
+            A cheap, deterministic, <em>explainable</em> rank over free signals — no paid data, no LLM calls.
+            Each score carries its per-signal breakdown, and the model choices below were settled by measuring
+            gold role-separation, not by assertion.
+          </p>
+        </header>
+
+        {/* KPIs */}
+        <div className="mb-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Kpi label="Role-sep AUC" value={data.headline_auc.toFixed(2)} hint={`leads ${data.n_lead} vs layer-below ${data.n_low} (gold)`} />
+          <Kpi label="People scored" value={data.n_people.toLocaleString()} hint="8 labs, free signals" />
+          <Kpi label="Transform" value={data.default_transform} hint="adopted (ties linear here)" />
+          <Kpi label="Position model" value="U (senior)" hint={data.default_position_model} />
+        </div>
+
+        {/* how it's scored: weights + sweeps */}
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-[15px] font-semibold text-ink">How it&rsquo;s scored — measured, not asserted</h2>
+        </div>
+        <div className="mb-4 grid gap-3 lg:grid-cols-2">
+          <SweepPanel
+            title="Value transform"
+            subtitle="signals are heavy-tailed — which shaping separates leads best?"
+            rows={data.transform_sweep}
+            chosen={data.default_transform}
+          />
+          <SweepPanel
+            title="Author-position model"
+            subtitle="binary first/last, or a graded U? (front-only proves the senior end matters)"
+            rows={data.position_sweep}
+            chosen={data.default_position_model}
+          />
+        </div>
+        <Card className="mb-8 px-4 py-3">
+          <div className="mb-2 font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">
+            Signal weights
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            {SIGNAL_ORDER.map((k) => (
+              <span key={k} className="inline-flex items-center gap-1.5 text-[12.5px]">
+                <span className="h-2.5 w-2.5 rounded-sm" style={{ background: SIGNAL_META[k].color }} />
+                <span className="text-inksoft">{SIGNAL_META[k].label}</span>
+                <span className="tnum font-mono text-muted">{(data.weights[k] ?? 0).toFixed(2)}</span>
+              </span>
+            ))}
+          </div>
+        </Card>
+
+        {/* ranked people */}
+        <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-[15px] font-semibold text-ink">
+            Ranked register <span className="font-mono text-[12px] text-faint">top {data.people.length}</span>
+          </h2>
+          <Legend />
+        </div>
+        <div className="mb-4 relative">
+          <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-faint" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search people or labs…"
+            className="w-full rounded-lg border border-hair bg-panel2 py-2 pr-3 pl-9 text-sm text-ink placeholder:text-faint"
+          />
+        </div>
+
+        <div className="space-y-2">
+          {filtered.map((p, idx) => (
+            <motion.button
+              key={`${p.name}-${p.rank}`}
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, delay: Math.min(idx * 0.012, 0.25) }}
+              onClick={() => setSel(p)}
+              className="w-full text-left"
+            >
+              <Card className="p-3 transition-colors hover:border-accent/50">
+                <div className="flex items-center gap-3">
+                  <div className="tnum w-7 shrink-0 text-center font-mono text-[13px] text-faint">{p.rank}</div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate font-semibold text-ink capitalize">{p.name}</span>
+                      {p.lab && <Badge tone="mut">{p.lab}</Badge>}
+                      {p.rank === 1 && (
+                        <Trophy className="h-3.5 w-3.5 text-warn" aria-label="top-ranked" />
+                      )}
+                    </div>
+                    <div className="mt-1.5">
+                      <BreakdownBar breakdown={p.breakdown} max={maxScore} />
+                    </div>
+                  </div>
+                  <div className="tnum w-12 shrink-0 text-right font-mono text-[15px] font-semibold text-ink">
+                    {p.score.toFixed(2)}
+                  </div>
+                </div>
+              </Card>
+            </motion.button>
+          ))}
+          {!filtered.length && (
+            <div className="rounded-lg border border-dashed border-hair py-10 text-center text-sm text-faint">
+              No matches for &ldquo;{q}&rdquo;.
+            </div>
+          )}
+        </div>
+
+        <Card className="mt-10 p-4">
+          <div className="font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">
+            Scope &amp; source coverage
+          </div>
+          <p className="mt-2 text-[13px] text-muted">
+            <b className="text-inksoft">Closed-world by design</b> — a curated set of frontier labs; the register
+            surfaces new <em>people</em> within them, not new <em>organizations</em>. Open-world surfacing
+            (attention / co-author graph / trending GitHub orgs → candidate nominations) is a documented extension,
+            deliberately deferred.
+          </p>
+          <div className="mt-3 grid gap-1.5 text-[12.5px] text-inksoft sm:grid-cols-2">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> Papers — OpenAlex + landmark reports
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> GitHub — org members + repo ownership
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> HN / HuggingFace — attention
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--warn)" }} /> Lab blogs — channels configured, not yet ingested
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--crit)" }} /> X — brief-emphasized; not built
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--crit)" }} /> Conference talks — not addressed
+            </span>
+          </div>
+          <p className="mt-2.5 text-[11.5px] text-faint">
+            X is the intended source for the fresh lab-to-lab / founder-exit moves that publication data
+            (papers, affiliations) structurally can&rsquo;t see in time.
+          </p>
+        </Card>
+
+        <div className="mt-6 border-t border-hair pt-4 font-mono text-[11px] text-faint">
+          Snapshot {data.generated_at} · {data.n_people.toLocaleString()} people scored · AUC on{" "}
+          {data.n_lead}×{data.n_low} = {data.n_lead * data.n_low} gold pairs (carries noise; trust the model
+          ordering) · free signals only, no PDL/LLM
+        </div>
+      </main>
+
+      {/* drilldown drawer */}
+      <AnimatePresence>
+        {sel && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setSel(null)}
+              className="fixed inset-0 z-40 bg-black/30"
+            />
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+              className="fixed top-0 right-0 z-50 flex h-full w-full max-w-md flex-col overflow-y-auto border-l border-hair bg-panel2 p-6 shadow-2xl"
+            >
+              <div className="mb-4 flex items-start justify-between gap-3">
+                <div>
+                  <div className="text-lg font-semibold text-ink capitalize">{sel.name}</div>
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                    <Badge tone="accent">#{sel.rank}</Badge>
+                    {sel.lab && <Badge tone="mut">{sel.lab}</Badge>}
+                    <span className="tnum font-mono text-sm text-muted">score {sel.score.toFixed(3)}</span>
+                  </div>
+                </div>
+                <button onClick={() => setSel(null)} className="rounded-md p-1 text-faint hover:bg-hair/50">
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="mb-4">
+                <BreakdownBar breakdown={sel.breakdown} max={maxScore} />
+              </div>
+
+              <div className="mb-1 font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">
+                Signal breakdown
+              </div>
+              <div className="space-y-2.5">
+                {SIGNAL_ORDER.map((k) => {
+                  const v = sel.breakdown[k] ?? 0;
+                  return (
+                    <div key={k} className="text-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-1.5 text-inksoft">
+                          <span className="h-2.5 w-2.5 rounded-sm" style={{ background: SIGNAL_META[k].color }} />
+                          {SIGNAL_META[k].label}
+                        </span>
+                        <span className="tnum font-mono text-muted">
+                          {v.toFixed(3)} <span className="text-faint">/ {(data.weights[k] ?? 0).toFixed(2)}</span>
+                        </span>
+                      </div>
+                      <div className="mt-0.5 pl-4 text-[11.5px] text-faint">{SIGNAL_META[k].blurb}</div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="mt-5">
+                <div className="mb-1 font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">
+                  Discovered via
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {sel.sources.length ? (
+                    sel.sources.map((s) => <Badge key={s} tone="mut">{s}</Badge>)
+                  ) : (
+                    <span className="text-sm text-faint">—</span>
+                  )}
+                </div>
+              </div>
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

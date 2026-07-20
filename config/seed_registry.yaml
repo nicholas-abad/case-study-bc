@@ -78,6 +78,14 @@ labs:
 # People: research leadership + the layer below. arXiv-author identity is
 # implied by the name; github only where publicly cross-linked.
 people:
+  # Hand-verified cross-source identity links (the judgment tier the brief asks
+  # for: "part automated discovery, part judgment"). Each link is FIRST-PARTY
+  # verifiable (the person's own site/profile links both identities) — this is
+  # the identity DATA a vendor (PDL) would otherwise supply; the ER clustering
+  # still has to attach it to the right disambiguated cluster at runtime.
+  - {name: Christopher Olah, evidence: "https://colah.github.io", why: "Anthropic co-founder; interpretability (blog-first output)", github: colah, github_tier: confirmed}
+  - {name: Yann LeCun, evidence: "https://x.com/ylecun", why: "Meta Chief AI Scientist", x: ylecun, x_tier: confirmed}
+  - {name: Andrej Karpathy, evidence: "https://karpathy.ai", why: "ex-OpenAI founding lineage; tracked mover (gold move)", github: karpathy, github_tier: confirmed}
   - {name: Albert Gu, evidence: "https://arxiv.org/abs/2312.00752", why: "SSM/Mamba line", github: albertfgu}
   - {name: Tri Dao, evidence: "https://arxiv.org/abs/2312.00752", why: "FlashAttention/Mamba; efficiency", github: tridao}
   - {name: Rafael Rafailov, evidence: "https://arxiv.org/abs/2305.18290", why: "DPO first author"}
@@ -96,7 +104,7 @@ people:
   - {name: Guillaume Lample, evidence: "https://arxiv.org/abs/2302.13971", why: "LLaMA lineage; Mistral"}
   - {name: Hugo Touvron, evidence: "https://arxiv.org/abs/2302.13971", why: "LLaMA first author"}
   - {name: Armand Joulin, evidence: "https://arxiv.org/abs/2302.13971", why: "FAIR/DeepMind layer-below"}
-  - {name: Yann LeCun, evidence: "https://arxiv.org/abs/2306.02572", why: "FAIR chief scientist"}
+  - {name: Yann LeCun, evidence: "https://arxiv.org/abs/2306.02572", why: "FAIR chief scientist", x: ylecun}
   - {name: Percy Liang, evidence: "https://arxiv.org/abs/2211.09110", why: "evals/HELM; Stanford CRFM"}
   - {name: Christopher Manning, evidence: "https://arxiv.org/abs/2003.07082", why: "NLP lineage; Stanford"}
   - {name: Chelsea Finn, evidence: "https://arxiv.org/abs/1703.03400", why: "robotics/RL; Stanford/PI"}

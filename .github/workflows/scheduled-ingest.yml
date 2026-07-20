@@ -1,0 +1,90 @@
+# Scheduled ingestion — GitHub Actions IS the scheduler.
+#
+# `fi refresh` was built cron-shaped (idempotent lanes, per-lane error surfacing,
+# non-zero exit on any gap); this workflow is just the cron. State model: runners
+# are ephemeral and data/frontier.sqlite is deliberately gitignored (112MB; X
+# content stays out of git), so the DB persists BETWEEN runs via the Actions
+# cache — each run restores the newest previous snapshot (restore-keys prefix
+# match), refreshes it, and saves it under a fresh key. If the cache is ever
+# evicted, lanes rebuild incrementally from empty (idempotent by construction) —
+# degraded, never broken. The local machine remains the primary/deep copy.
+#
+# Money discipline carries over: the paid X lanes run ONLY when a human passes
+# live_x=true via manual dispatch — the scheduled crons can never spend.
+# NOTE: schedule triggers only fire from the workflow on the DEFAULT branch —
+# this activates once merged to main. GHA cron is best-effort (minutes of
+# drift), which is fine for daily/weekly cadences.
+
+name: scheduled-ingest
+
+on:
+  schedule:
+    - cron: "15 6 * * *"   # daily tier (06:15 UTC)
+    - cron: "45 6 * * 1"   # weekly tier (Mondays 06:45 UTC)
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: "Which cadence tier to run"
+        type: choice
+        options: [daily, weekly]
+        default: daily
+      live_x:
+        description: "Include the paid X lanes (spends; since_id => pennies)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scheduled-ingest   # lanes are overlap-safe, but serializing protects the DB cache
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - run: uv sync --dev
+
+      # Restore the newest previous DB snapshot (exact key never matches — the
+      # run_id is fresh — so the restore-keys prefix picks the latest save).
+      - name: Restore DB from previous run
+        uses: actions/cache/restore@v4
+        with:
+          path: data/
+          key: frontier-db-${{ github.run_id }}
+          restore-keys: |
+            frontier-db-
+
+      - name: Pick tier
+        id: tier
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tier=${{ inputs.tier }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.event.schedule }}" = "45 6 * * 1" ]; then
+            echo "tier=weekly" >> "$GITHUB_OUTPUT"
+          else
+            echo "tier=daily" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Refresh (${{ steps.tier.outputs.tier }})
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # github org lane (read-only)
+          # X bearer is injected only for explicit live_x dispatches; the --live-x
+          # flag is the spend gate either way (paid lanes skip without it).
+          X_BEARER_TOKEN: ${{ inputs.live_x == true && secrets.X_BEARER_TOKEN || '' }}
+        run: |
+          uv run fi refresh --tier "${{ steps.tier.outputs.tier }}" \
+            ${{ inputs.live_x == true && '--live-x' || '' }}
+
+      # Save even when a lane failed: partial progress is real progress
+      # (idempotent lanes), and the failure already failed the job above.
+      - name: Save DB snapshot
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/
+          key: frontier-db-${{ github.run_id }}

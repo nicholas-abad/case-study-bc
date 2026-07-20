@@ -26,7 +26,7 @@ from frontier_intel.delivery.build import (
     TECHNIQUES_VERSION,
 )
 from frontier_intel.delivery.render import PERSONAS
-from frontier_intel.extraction.value_chain import Family
+from frontier_intel.delivery.value_chain import Family
 from frontier_intel.llm.sanitize import sanitize_schema
 
 

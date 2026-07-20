@@ -204,6 +204,49 @@ CREATE TABLE IF NOT EXISTS entity_promotions (
     UNIQUE (entity_id, reason, paper_id)
 );
 
+-- Per-person scoring signals, MATERIALIZED from discovery so the (pure) scorer
+-- ranks "who matters" from numbers, not by re-parsing promotion prose. One row
+-- per entity, upserted (ON CONFLICT) so the discovery and GitHub channels each
+-- own their columns; discovery recomputes its aggregate fully each run
+-- (idempotent). Alphabetical author lists earn no first/last-author credit;
+-- latest_year is reserved (recency deferred).
+CREATE TABLE IF NOT EXISTS contributor_signals (
+    entity_id      INTEGER PRIMARY KEY REFERENCES entities (id),
+    lab_key        TEXT,                          -- primary lab association
+    n_lab_works     INTEGER NOT NULL DEFAULT 0,   -- OpenAlex recent works under the lab
+    n_reports       INTEGER NOT NULL DEFAULT 0,   -- landmark reports authored (raw count)
+    report_credit   REAL NOT NULL DEFAULT 0.0,    -- size-weighted report breadth (scorer input;
+                                                  --   sum of scoring.report_size_weight, so a
+                                                  --   focused report >> 1-of-561 on a mega-report)
+    position_credit REAL NOT NULL DEFAULT 0.0,    -- U-shaped author-position credit
+                                                  --   (sum over non-alphabetical reports of
+                                                  --    scoring.position_weight: high at first
+                                                  --    AND last author, hollow in the middle)
+    alphabetical_n  INTEGER NOT NULL DEFAULT 0,   -- reports whose list is alphabetical (position void)
+    github_login   TEXT,                          -- confirmed GitHub org membership (PR-B/2)
+    n_repos_owned  INTEGER NOT NULL DEFAULT 0,
+    latest_year    INTEGER,                        -- most recent activity year (recency)
+    adoption_credit REAL NOT NULL DEFAULT 0.0,     -- max adoption %ile of models they built
+                                                   --   (card->paper->author join; see
+                                                   --    registry/adoption.py::credit_contributors)
+    sources        TEXT NOT NULL DEFAULT '',       -- comma-set: openalex,lab_report,github
+    updated_at     TEXT NOT NULL
+);
+
+-- Retained RAW author-position evidence: one row per (person, landmark report).
+-- position_credit in contributor_signals is DERIVED from these rows, so the
+-- position model (which U shape? what weight?) can be re-swept and measured
+-- without re-running discovery (see scripts/position_sweep.py). Also a derived
+-- cache; INSERT OR IGNORE keeps re-runs idempotent.
+CREATE TABLE IF NOT EXISTS report_authorships (
+    entity_id    INTEGER NOT NULL REFERENCES entities (id),
+    arxiv_id     TEXT NOT NULL,              -- the landmark report
+    position     INTEGER NOT NULL,           -- 0-based author order on that report
+    n_authors    INTEGER NOT NULL,           -- author-list length
+    alphabetical INTEGER NOT NULL,           -- 1 = list is alphabetical (position void)
+    PRIMARY KEY (entity_id, arxiv_id)
+);
+
 -- ---------------------------------------------------------------------------
 -- Detection outputs: fired bursts + report-time co-citation clusters.
 -- ---------------------------------------------------------------------------
@@ -375,3 +418,221 @@ CREATE TABLE IF NOT EXISTS dossiers (
     observed_at    TEXT NOT NULL,
     UNIQUE (run_at, cluster_key, prompt_version)
 );
+
+-- Blog posts: per-source table (per-source data-model design; each source's table is
+-- shaped to its own author semantics — papers: ordered list, tweets: single column,
+-- blogs: the optional link below). The row itself
+-- carries the lab-theme signal (category); authorship is a SEPARATE optional link
+-- table because blog bylines are weak — absent, prose, or team-authored — unlike
+-- papers (ordered list) or tweets (single column). publisher covers non-lab feeds
+-- (newsletters ride along with lab_key NULL).
+CREATE TABLE IF NOT EXISTS blog_posts (
+    id           INTEGER PRIMARY KEY,
+    lab_key      TEXT,                        -- tracked-lab key, NULL for newsletters
+    publisher    TEXT NOT NULL,               -- lab key or newsletter slug
+    url          TEXT NOT NULL,               -- natural key (idempotent upsert)
+    title        TEXT,
+    category     TEXT,                        -- lab's own taxonomy -> lab-theme rollup
+    published_at TEXT,                        -- raw feed/page date string
+    retrieved_at TEXT NOT NULL,
+    UNIQUE (url)
+);
+
+-- MAY be zero rows for a post (author-less/team posts). entity_id NULL until the
+-- byline resolves to a register entity (never a false merge). byline_source records
+-- HOW the name was extracted (jsonld | em | written_by | feed) — evidence tiering.
+CREATE TABLE IF NOT EXISTS blog_post_authors (
+    blog_post_id  INTEGER NOT NULL REFERENCES blog_posts (id),
+    entity_id     INTEGER REFERENCES entities (id),
+    name          TEXT NOT NULL,              -- byline as written
+    position      INTEGER NOT NULL,
+    byline_source TEXT NOT NULL,
+    PRIMARY KEY (blog_post_id, position)
+);
+
+-- Conference talks: per-source table (virtual-site JSON of NeurIPS/ICML/ICLR —
+-- one GET per venue-year, no scraping fragility). session_type IS the prominence
+-- signal (oral/spotlight vs poster; spotlights hide in `decision`, not eventtype).
+CREATE TABLE IF NOT EXISTS conference_talks (
+    id           INTEGER PRIMARY KEY,
+    conference   TEXT NOT NULL,               -- neurips | icml | iclr
+    year         INTEGER NOT NULL,
+    title        TEXT NOT NULL,
+    session_type TEXT NOT NULL,               -- oral | spotlight | poster | keynote | other
+    decision     TEXT,                        -- raw decision string (provenance)
+    topic        TEXT,
+    url          TEXT NOT NULL,               -- virtual-site URL (natural key)
+    paper_url    TEXT,                        -- OpenReview forum link
+    date         TEXT,
+    retrieved_at TEXT NOT NULL,
+    UNIQUE (url)
+);
+
+-- Ordered speakers with their STATED institution at the conference — a dated
+-- affiliation snapshot (fresher than publication-lagged OpenAlex; feeds the moves
+-- lane: same person + different lab-mapped institutions across years = transition).
+-- entity_id is MATCHED against the register, never created here: conference authors
+-- are academia-heavy, and minting entities for all of them would pollute the register.
+CREATE TABLE IF NOT EXISTS talk_speakers (
+    talk_id     INTEGER NOT NULL REFERENCES conference_talks (id),
+    entity_id   INTEGER REFERENCES entities (id),
+    name        TEXT NOT NULL,                -- as stated in the conference data
+    affiliation TEXT,                         -- institution string as stated
+    position    INTEGER NOT NULL,             -- 0-based author order
+    PRIMARY KEY (talk_id, position)
+);
+
+-- Podcast episodes: per-source table. The signal is who APPEARS (episode_people
+-- with a role), not "the author" — and the register-gated design means people
+-- rows exist only for episodes that touch tracked people (~2% measured), which
+-- is also the shortlist for the windowed LLM transcript pass (next slice).
+CREATE TABLE IF NOT EXISTS podcast_episodes (
+    id                   INTEGER PRIMARY KEY,
+    show                 TEXT NOT NULL,       -- config key (dwarkesh, lex, …)
+    title                TEXT,
+    natural_key          TEXT NOT NULL,       -- guid > link > audio_url. Megaphone feeds
+                                              -- REUSE one <link> across items (CogRev: 273
+                                              -- of 359 episodes shared links) — the guid is
+                                              -- the only per-episode identity
+    url                  TEXT,                -- episode link (display; may be shared)
+    published_at         TEXT,                -- ISO-8601 when parseable, else raw
+    audio_url            TEXT,                -- enclosure MP3 (Whisper fallback input)
+    transcript_available INTEGER NOT NULL DEFAULT 0,  -- inline in content:encoded
+    retrieved_at         TEXT NOT NULL,
+    UNIQUE (natural_key)
+);
+
+-- Register-matched people on an episode. MATCH-DON'T-CREATE (podcast guests are
+-- mostly out-of-world): a row exists only when a register entity's canonical name
+-- appears in the episode title (match_source='title', role='mentioned' — a title
+-- hit is a mention, not proof of guesting). The transcript-windowed LLM pass
+-- PROMOTES rows (role -> guest/host, match_source -> 'transcript') via UPDATE —
+-- the PK (episode_id, name) means it must update, never double-insert.
+CREATE TABLE IF NOT EXISTS episode_people (
+    episode_id   INTEGER NOT NULL REFERENCES podcast_episodes (id),
+    entity_id    INTEGER NOT NULL REFERENCES entities (id),
+    name         TEXT NOT NULL,               -- canonical register name matched
+    role         TEXT NOT NULL,               -- guest | host | mentioned
+    match_source TEXT NOT NULL,               -- title | transcript
+    PRIMARY KEY (episode_id, name)
+);
+
+-- Move leads: the staging table unifying "X moved to Y" claims from EVERY lane
+-- (conference affiliation-transitions, podcast transcript quotes, future news/
+-- agent) — deliberately SEPARATE from verified facts. A lead is a claim about the
+-- world (untrusted, esp. from injectable transcript text); only status='confirmed'
+-- leads feed merge_moves -> the harness -> the persona report. The cited
+-- verification lane (moves agent / human) flips status; the quote gate alone is
+-- NOT verification (an adversary controlling a transcript satisfies it).
+CREATE TABLE IF NOT EXISTS move_leads (
+    id             INTEGER PRIMARY KEY,
+    source         TEXT NOT NULL,             -- conference | podcast | news | agent
+    person         TEXT NOT NULL,             -- normalized name
+    entity_id      INTEGER REFERENCES entities (id),  -- linked when in the register
+    from_org       TEXT,
+    to_org         TEXT NOT NULL,
+    when_hint      TEXT,
+    evidence_quote TEXT,
+    evidence_url   TEXT,
+    status         TEXT NOT NULL DEFAULT 'unverified',  -- unverified|confirmed|rejected
+    attention      INTEGER,                   -- crowd weight (HN points+comments; rumor tier)
+    first_seen     TEXT NOT NULL,
+    last_seen      TEXT NOT NULL,
+    UNIQUE (source, person, to_org)           -- one lead per (lane, person, dest)
+);
+
+-- X (Twitter) VISIBILITY metrics from the licensed pay-per-use API (NOT scraping).
+-- Feeds the separate visibility axis, never the contribution score. entity_id links
+-- to the register when the handle is known-attached; NULL for an unlinked handle.
+CREATE TABLE IF NOT EXISTS x_user_metrics (
+    handle        TEXT PRIMARY KEY,          -- lowercased username, no '@'
+    entity_id     INTEGER REFERENCES entities (id),
+    user_id       TEXT,
+    name          TEXT,
+    followers     INTEGER,
+    following     INTEGER,
+    tweets        INTEGER,
+    listed        INTEGER,                    -- # public lists (curation/authority proxy)
+    verified      INTEGER NOT NULL DEFAULT 0,
+    retrieved_at  TEXT NOT NULL
+);
+
+-- Model & system cards — LAB-published signal (the brief names these explicitly).
+-- A card is attributed to the LAB (first-class entity), not a person. Two source
+-- tiers: HuggingFace model cards (structured, carry downloads/recency) and curated
+-- lab-site system cards (OpenAI/Anthropic safety cards). natural_key = source URL /
+-- HF id, so re-ingest is idempotent and a revised card refreshes in place.
+CREATE TABLE IF NOT EXISTS model_cards (
+    natural_key   TEXT PRIMARY KEY,           -- hf:<model_id> | url:<card_url>
+    lab_key       TEXT NOT NULL,              -- owning lab (first-class entity)
+    kind          TEXT NOT NULL,              -- 'model_card' | 'system_card'
+    source        TEXT NOT NULL,              -- 'huggingface' | 'lab_site'
+    model         TEXT,                       -- model / card name
+    url           TEXT NOT NULL,
+    downloads     INTEGER,                    -- HF adoption signal (NULL for lab-site)
+    published_at  TEXT,                       -- card last-modified / publish date
+    text          TEXT,                       -- card body (markdown/plain), for extraction
+    gated         INTEGER NOT NULL DEFAULT 0, -- 1 = body behind a license wall (Meta)
+    paper_arxiv_id TEXT,                       -- linked arXiv paper (from the card text)
+    retrieved_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_model_cards_lab ON model_cards (lab_key);
+
+-- Extracted insights — structured, attributed, quote-grounded developments (the
+-- extraction layer). Attribution (lab_key, source_url) comes from the ingested
+-- source's provenance, not the model; `quote` is the verbatim span that grounds
+-- the summary (ungrounded insights are dropped upstream, never stored).
+CREATE TABLE IF NOT EXISTS insights (
+    id            INTEGER PRIMARY KEY,
+    lab_key       TEXT NOT NULL,
+    source_type   TEXT NOT NULL,              -- model_card | system_card | blog | ...
+    source_url    TEXT NOT NULL,              -- the primary source (clean citation)
+    kind          TEXT NOT NULL,              -- capability | release | benchmark | ...
+    summary       TEXT NOT NULL,
+    quote         TEXT NOT NULL,              -- verbatim grounding span
+    confidence    TEXT NOT NULL,
+    extracted_at  TEXT NOT NULL,
+    UNIQUE (source_url, summary)              -- idempotent re-extraction
+);
+CREATE INDEX IF NOT EXISTS idx_insights_lab ON insights (lab_key);
+
+-- Model usage observations — real-world ADOPTION for open AND closed models, from
+-- OpenRouter's rankings (per-model inference traffic). Unlike model_cards.downloads
+-- (overwritten in place), this is APPEND-ONLY: each observation carries the data's
+-- own `observed_date`, so it forms a genuine time-series for momentum (rank rising/
+-- falling) with no lookahead. `observed_at` is the retrieval wall-clock (provenance).
+-- For view='month' a row is the trailing-30-day cumulative total as of observed_date.
+CREATE TABLE IF NOT EXISTS model_usage (
+    model_slug        TEXT NOT NULL,           -- FULL OR permaslug, e.g. 'deepseek/deepseek-r1-0528'
+                                               --   (variants are distinct rows; canonical_key aggregates)
+    canonical_key     TEXT,                    -- crosswalk key (model_identity); NULL if unresolved
+    lab_key           TEXT,                    -- mapped lab (NULL if outside our 9 tracked labs)
+    observed_date     TEXT NOT NULL,           -- the row's own date (the no-lookahead key)
+    view              TEXT NOT NULL,           -- day | week | month | trending
+    prompt_tokens     INTEGER NOT NULL DEFAULT 0,
+    completion_tokens INTEGER NOT NULL DEFAULT 0,
+    requests          INTEGER NOT NULL DEFAULT 0,
+    source            TEXT NOT NULL,           -- 'live' | 'wayback_api' | 'wayback_page'
+    observed_at       TEXT NOT NULL,           -- retrieval timestamp (provenance)
+    PRIMARY KEY (model_slug, observed_date, view)
+);
+CREATE INDEX IF NOT EXISTS idx_model_usage_key ON model_usage (canonical_key, view, observed_date);
+
+-- Org X posts — LAB-channel announcements from the official (licensed, pay-per-use)
+-- X API; the brief's most-emphasized medium ("especially X" + org accounts as an
+-- official lab channel). Original posts only (no retweets/replies — the paid
+-- resource buys announcements, not chatter). Content for the extraction layer;
+-- also the only official channel DeepSeek has (its blog is null). Append-only by
+-- post id; re-ingest is a no-op, refreshes use since_id.
+CREATE TABLE IF NOT EXISTS x_posts (
+    post_id       TEXT PRIMARY KEY,           -- X's own id (also the since_id cursor)
+    handle        TEXT NOT NULL,              -- lowercased org username, no '@'
+    lab_key       TEXT NOT NULL,              -- owning lab (first-class entity)
+    text          TEXT NOT NULL,
+    created_at    TEXT,                       -- post time (ISO8601, from the API)
+    likes         INTEGER,
+    reposts       INTEGER,
+    entity_id     INTEGER,                    -- NULL = lab org post; set = a person's post
+    retrieved_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_x_posts_lab ON x_posts (lab_key, created_at);
