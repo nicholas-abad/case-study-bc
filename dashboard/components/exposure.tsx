@@ -2,6 +2,8 @@
 
 import { Swords } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
+import { FeedsReport } from "./feeds-report";
+import type { ViewKey } from "./shell";
 import type {
   Comparison,
   CorroborationCheck,
@@ -122,11 +124,12 @@ function FamilyPanel({ fam }: { fam: ExposureFamily }) {
   );
 }
 
-export function Exposure({ data }: { data: ExposureData }) {
+export function Exposure({ data, nav }: { data: ExposureData; nav: (v: ViewKey) => void }) {
   const totalCands = data.families.reduce((n, f) => n + f.candidates.length, 0);
   return (
     <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
       <header className="mb-6">
+        <FeedsReport nav={nav} />
         <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
           Exposure · evidence-driven discovery
         </div>

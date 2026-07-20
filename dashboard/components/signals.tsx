@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
+import { FeedsReport } from "./feeds-report";
 import { cn } from "@/lib/cn";
+import type { ViewKey } from "./shell";
 import type { InsightItem, Mover, SignalsData } from "@/lib/types";
 
 const TIER_TONE: Record<string, "ok" | "accent" | "mut"> = {
@@ -93,7 +95,7 @@ function MoverRow({ m }: { m: Mover }) {
   );
 }
 
-export function Signals({ data }: { data: SignalsData }) {
+export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) => void }) {
   const [tab, setTab] = useState<"insights" | "adoption">("insights");
   const insights = useMemo(
     () => [...data.insights].sort((a, b) => b.score - a.score),
@@ -110,6 +112,7 @@ export function Signals({ data }: { data: SignalsData }) {
   return (
     <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
       <header className="mb-6">
+        <FeedsReport nav={nav} />
         <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
           Signals · what&rsquo;s happening
         </div>

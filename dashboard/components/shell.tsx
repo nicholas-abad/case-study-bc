@@ -22,14 +22,26 @@ export type ViewKey =
   | "exposure"
   | "reports";
 
+// The nav mirrors the pipeline's layering: a synthesis on top, the derived
+// signals that feed it, and the foundation they're built + graded on.
 const NAV = [
-  { key: "reports", label: "Persona reports", icon: FileText, live: true },
-  { key: "exposure", label: "Exposure", icon: Target, live: true },
-  { key: "moves", label: "People moves", icon: Users, live: true },
-  { key: "signals", label: "Signals", icon: Activity, live: true },
-  { key: "register", label: "Register", icon: Database, live: true },
-  { key: "gold", label: "Gold set", icon: ShieldCheck, live: true },
-  { key: "dossiers", label: "Dossiers", icon: Newspaper, live: false },
+  { group: "Synthesis", items: [{ key: "reports", label: "Persona reports", icon: FileText, live: true }] },
+  {
+    group: "Signals",
+    items: [
+      { key: "exposure", label: "Exposure", icon: Target, live: true },
+      { key: "moves", label: "People moves", icon: Users, live: true },
+      { key: "signals", label: "Lab signals & adoption", icon: Activity, live: true },
+    ],
+  },
+  {
+    group: "Foundation",
+    items: [
+      { key: "register", label: "Register", icon: Database, live: true },
+      { key: "gold", label: "Gold set", icon: ShieldCheck, live: true },
+      { key: "dossiers", label: "Dossiers", icon: Newspaper, live: false },
+    ],
+  },
 ] as const;
 
 // Read the theme from the <html> class (set pre-paint by the layout script).
@@ -79,30 +91,37 @@ export function Sidebar({
           Intelligence
         </div>
       </div>
-      <nav className="flex flex-col gap-1">
-        {NAV.map((n) => {
-          const active = n.live && n.key === view;
-          const cls = cn(
-            "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm",
-            active
-              ? "bg-accentsoft font-medium text-accent"
-              : n.live
-                ? "text-muted hover:bg-hair/50"
-                : "text-faint",
-          );
-          return n.live ? (
-            <button key={n.key} onClick={() => onView(n.key as ViewKey)} className={cls}>
-              <n.icon className="h-4 w-4" />
-              {n.label}
-            </button>
-          ) : (
-            <div key={n.key} className={cls}>
-              <n.icon className="h-4 w-4" />
-              {n.label}
-              <span className="ml-auto font-mono text-[9px] tracking-wider uppercase">soon</span>
+      <nav className="flex flex-col gap-4">
+        {NAV.map((section) => (
+          <div key={section.group} className="flex flex-col gap-1">
+            <div className="mb-0.5 px-3 font-mono text-[9px] font-semibold tracking-[0.14em] text-faint uppercase">
+              {section.group}
             </div>
-          );
-        })}
+            {section.items.map((n) => {
+              const active = n.live && n.key === view;
+              const cls = cn(
+                "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm",
+                active
+                  ? "bg-accentsoft font-medium text-accent"
+                  : n.live
+                    ? "text-muted hover:bg-hair/50"
+                    : "text-faint",
+              );
+              return n.live ? (
+                <button key={n.key} onClick={() => onView(n.key as ViewKey)} className={cls}>
+                  <n.icon className="h-4 w-4" />
+                  {n.label}
+                </button>
+              ) : (
+                <div key={n.key} className={cls}>
+                  <n.icon className="h-4 w-4" />
+                  {n.label}
+                  <span className="ml-auto font-mono text-[9px] tracking-wider uppercase">soon</span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </nav>
       <button
         onClick={onToggle}

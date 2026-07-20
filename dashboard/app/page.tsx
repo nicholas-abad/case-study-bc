@@ -30,13 +30,19 @@ export default function Home() {
     <div className="flex min-h-full">
       <Sidebar view={view} onView={setView} dark={dark} onToggle={toggle} />
       {view === "reports" ? (
-        <Reports data={movements as unknown as MovementsData} />
+        <Reports
+          data={movements as unknown as MovementsData}
+          moves={moves as unknown as MovesData}
+          signals={signals as unknown as SignalsData}
+          exposure={exposure as unknown as ExposureData}
+          nav={setView}
+        />
       ) : view === "exposure" ? (
-        <Exposure data={exposure as unknown as ExposureData} />
+        <Exposure data={exposure as unknown as ExposureData} nav={setView} />
       ) : view === "moves" ? (
-        <Moves data={moves as unknown as MovesData} />
+        <Moves data={moves as unknown as MovesData} nav={setView} />
       ) : view === "signals" ? (
-        <Signals data={signals as unknown as SignalsData} />
+        <Signals data={signals as unknown as SignalsData} nav={setView} />
       ) : view === "register" ? (
         <RegisterScoring data={ranked as RankedData} />
       ) : (

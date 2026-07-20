@@ -2,12 +2,24 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { X } from "lucide-react";
+import { ArrowRight, TrendingDown, TrendingUp, X } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
 import { cn } from "@/lib/cn";
-import type { Movement, MovementsData, PersonaTake } from "@/lib/types";
+import type { ViewKey } from "./shell";
+import type {
+  ExposureData,
+  Movement,
+  MovementsData,
+  MovesData,
+  PersonaTake,
+  SignalsData,
+} from "@/lib/types";
 
 type Persona = "investment" | "ai_team";
+
+function cap(s: string) {
+  return s.replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 // Verdict → tone. Investment: watch < thesis-relevant < actionable.
 // AI team: ignore < investigate < adopt.
@@ -202,7 +214,121 @@ function Drawer({
   );
 }
 
-export function Reports({ data }: { data: MovementsData }) {
+function SignalCard({
+  title,
+  onOpen,
+  children,
+}: {
+  title: string;
+  onOpen: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <Card className="flex flex-col p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="text-[14px] font-semibold text-ink">{title}</h3>
+        <button
+          onClick={onOpen}
+          className="inline-flex items-center gap-1 font-mono text-[11px] text-accent hover:underline"
+        >
+          open <ArrowRight className="h-3 w-3" />
+        </button>
+      </div>
+      <div className="flex-1">{children}</div>
+    </Card>
+  );
+}
+
+function SupportingSignals({
+  moves,
+  signals,
+  exposure,
+  nav,
+}: {
+  moves: MovesData;
+  signals: SignalsData;
+  exposure: ExposureData;
+  nav: (v: ViewKey) => void;
+}) {
+  const verified = moves.moves.filter((m) => m.status === "verified");
+  const rumor = moves.moves.length - verified.length;
+  const moved = signals.movers.filter((m) => Math.abs(m.momentum) >= 0.15);
+  const rising = [...moved].filter((m) => m.momentum > 0).sort((a, b) => b.momentum - a.momentum);
+  const falling = [...moved].filter((m) => m.momentum < 0).sort((a, b) => a.momentum - b.momentum);
+  const expoTickers = exposure.families.flatMap((f) => f.candidates.map((c) => c.ticker));
+  const uniqExpo = Array.from(new Set(expoTickers));
+
+  return (
+    <section className="mt-9">
+      <div className="mb-1 font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">
+        Supporting signals
+      </div>
+      <p className="mb-3 max-w-2xl text-[12.5px] text-muted">
+        The evidence layers this report is built on — each has its own view for the full detail.
+      </p>
+      <div className="grid gap-3 md:grid-cols-3">
+        <SignalCard title="People moves" onOpen={() => nav("moves")}>
+          <div className="mb-2 flex gap-2">
+            <Badge tone="ok">{verified.length} verified</Badge>
+            {rumor > 0 && <Badge tone="warn">{rumor} rumor</Badge>}
+          </div>
+          <ul className="space-y-1 text-[12.5px] text-muted">
+            {verified.slice(0, 3).map((m, i) => (
+              <li key={i} className="truncate">
+                <span className="text-inksoft capitalize">{cap(m.person)}</span> →{" "}
+                {cap(m.to_name || m.to_org)}
+              </li>
+            ))}
+          </ul>
+        </SignalCard>
+
+        <SignalCard title="Model adoption" onOpen={() => nav("signals")}>
+          <ul className="space-y-1.5 text-[12.5px]">
+            {rising.slice(0, 2).map((m) => (
+              <li key={m.canonical_key} className="flex items-center gap-1.5 text-muted">
+                <TrendingUp className="h-3.5 w-3.5 shrink-0 text-ok" />
+                <span className="truncate text-inksoft">{m.canonical_key}</span>
+                <span className="tnum ml-auto font-mono text-ok">+{m.momentum.toFixed(2)}</span>
+              </li>
+            ))}
+            {falling.slice(0, 2).map((m) => (
+              <li key={m.canonical_key} className="flex items-center gap-1.5 text-muted">
+                <TrendingDown className="h-3.5 w-3.5 shrink-0 text-crit" />
+                <span className="truncate text-inksoft">{m.canonical_key}</span>
+                <span className="tnum ml-auto font-mono text-crit">{m.momentum.toFixed(2)}</span>
+              </li>
+            ))}
+          </ul>
+        </SignalCard>
+
+        <SignalCard title="Exposure candidates" onOpen={() => nav("exposure")}>
+          <div className="mb-2 text-[12.5px] text-muted">
+            {uniqExpo.length} companies across {exposure.families.length} families
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {uniqExpo.slice(0, 8).map((t) => (
+              <Badge key={t} tone="accent">{t}</Badge>
+            ))}
+          </div>
+        </SignalCard>
+      </div>
+    </section>
+  );
+}
+
+export function Reports({
+  data,
+  moves,
+  signals,
+  exposure,
+  nav,
+}: {
+  data: MovementsData;
+  moves: MovesData;
+  signals: SignalsData;
+  exposure: ExposureData;
+  nav: (v: ViewKey) => void;
+}) {
   const [persona, setPersona] = useState<Persona>("investment");
   const [sel, setSel] = useState<Movement | null>(null);
 
@@ -265,6 +391,8 @@ export function Reports({ data }: { data: MovementsData }) {
             <MovementRow key={m.cluster_key} m={m} persona={persona} onClick={() => setSel(m)} />
           ))}
         </div>
+
+        <SupportingSignals moves={moves} signals={signals} exposure={exposure} nav={nav} />
 
         <div className="mt-10 border-t border-hair pt-4 font-mono text-[11px] text-faint">
           Snapshot {data.generated_at} · run {data.run_at?.slice(0, 10)} · channel {data.channel} ·

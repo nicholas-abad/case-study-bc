@@ -2,6 +2,8 @@
 
 import { ArrowRight } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
+import { FeedsReport } from "./feeds-report";
+import type { ViewKey } from "./shell";
 import type { MoveItem, MovesData } from "@/lib/types";
 
 function title(s: string) {
@@ -47,12 +49,13 @@ function MoveCard({ m }: { m: MoveItem }) {
   );
 }
 
-export function Moves({ data }: { data: MovesData }) {
+export function Moves({ data, nav }: { data: MovesData; nav: (v: ViewKey) => void }) {
   const verified = data.moves.filter((m) => m.status === "verified");
   const rumor = data.moves.filter((m) => m.status === "rumor");
   return (
     <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
       <header className="mb-6">
+        <FeedsReport nav={nav} />
         <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
           People moves · citation-gated
         </div>
