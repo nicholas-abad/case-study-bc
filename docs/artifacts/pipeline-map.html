@@ -324,10 +324,8 @@ flowchart LR
       <div class="future">
         <div class="fh">Could add / if time</div>
         <ul>
-          <li><b>Technical-blog ingestion</b> — channels are configured but not yet ingested (the brief lists blogs).</li>
-          <li><b>HuggingFace model releases → authors</b> — a parser already exists (huggingface/parse.py); a cheap extra source.</li>
-          <li><b>Conference talks / speaker lists</b>, and <b>podcast + YouTube transcripts</b> <span class="defer">(caveat: trusting the agent to pull signal from transcripts).</span></li>
-          <li><b>X as a discovery source</b> — the source the brief emphasizes most.</li>
+          <li><b>Landed since:</b> every named medium now ingests — blogs (1,206), conferences (5,409), podcasts (2,417), X posts (649), plus HuggingFace papers. They feed the moves &amp; signals lanes today.</li>
+          <li><b>Wire the extra mediums into discovery</b> — they ingest for moves/signals now; using them to surface <i>new</i> lab members (not just known ones) is the next lift.</li>
           <li><span class="defer">Open-world surfacing lane (find new orgs/people beyond the 9 labs) — deliberately deferred; scope stays closed-world.</span></li>
         </ul>
       </div>
@@ -419,8 +417,7 @@ flowchart LR
       <div class="future">
         <div class="fh">Could add / if time</div>
         <ul>
-          <li><b>Build the PDL lane</b> — structured, dated current-employer; the deterministic middle tier (you have free credits).</li>
-          <li><b>X-announced moves</b> — people announce moves on X first; feed that into the agent lane for freshness.</li>
+          <li><b>Build the PDL lane</b> — structured, dated current-employer; the deterministic middle tier (documented, spend-deferred — the free path's measured residue).</li>
           <li><b>Domain-allowlist option</b> for the web search — a higher-precision mode (trusted outlets only) vs the open-web default.</li>
           <li><b>Cluster detection</b> — several exits into one new company = a talent cluster forming (a higher-order signal than any single move).</li>
           <li><b>Per-lab net talent-flow trend</b> — is a lab bleeding senior people, or gaining them?</li>
@@ -599,7 +596,7 @@ flowchart LR
     <h3>Two spines through every stage</h3>
     <p><b>Budget ledger</b> — every LLM call (stages 5, the agent in 4, and the exposure lane) passes a hard gate before any spend, one itemized ledger row per turn, hard ceiling $16 (raised in user-approved steps). Free/vendor lanes don't touch it. <b>Stage M is entirely free</b> (OpenRouter + Wayback, no LLM). One hard-won lesson lives here: an invisible retry loop on a hung server-side search billed ~1.45× off-ledger before we caught it — now pinned to zero retries + a hard timeout.</p>
     <p><b>Cost gradient</b> — the ordering is deliberate: do it <b>free</b> (OpenAlex, GitHub, scoring, derivation, OpenRouter usage) → <b>cheap grounded LLM</b> (summaries over our own data) → <b>vendor</b> (PDL for structure/freshness) → <b>agentic loop</b> only where nothing else can see it (fresh/private moves, X). The agent shrinks as more is pushed left.</p>
-    <p><b>Two subjects: people + models.</b> Stages 1–7 build and act on a register of <b>people</b>; stage&nbsp;M is a parallel lane about <b>models</b> — how much each is used and which way the trend runs. They meet at Deliver, where a model surging in adoption becomes a ticker read (investment) and an adopt/investigate note (AI team) — the same actionable shape a personnel move takes.</p>
+    <p><b>Two subjects, three lanes.</b> Stages 1–7 build and act on a register of <b>people</b>; stage&nbsp;M is a parallel lane about <b>models</b> (usage &amp; trend); stage&nbsp;E turns a surging technique into <b>cited, in-mandate tickers</b>. All three meet at Deliver, where a personnel move, a rising model, and a discovered company each take the same actionable shape — a ticker read for investment, an adopt/investigate note for the AI team.</p>
     <p><b>Closed-world</b> — the universe is 9 curated labs. Discovery finds new <i>people</i> within them; it does not surface new <i>orgs</i>. A deliberate, stated scope.</p>
     <p><b>Three kinds of "correct."</b> Where a frozen answer key exists, we measure <b>recall exactly</b> against it (gold). Where there's no complete truth — the full population of a lab, an open-ended enrichment — recall is unknowable, so we measure <b>precision by sampling</b> outputs and report coverage honestly. And where a step is deterministic or grounded, correctness is <b>by construction</b> — it holds unless the logic or the cited source is wrong, which is what the human/judge spot-checks catch.</p>
   </div>
