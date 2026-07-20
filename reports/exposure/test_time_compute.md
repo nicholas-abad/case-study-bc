@@ -1,6 +1,6 @@
 # Exposure discovery — Test-time compute / reasoning-at-inference
 
-_Blind run 2026-07-19T16:49:54Z · discover anthropic/claude-opus-4-8 · refute gemini/gemini-3.1-pro-preview · status ok · $0.08 discovery spend_
+_Blind run 2026-07-19T16:49:54Z · discover gemini/gemini-3.1-pro-preview (grounded) · verify client-side corroboration · status ok · $0.08 discovery spend_
 
 ## Astera Labs, Inc. (ALAB, NASDAQ) — **WEAK citations — review before promotion**
 - cap: $52.04bn as of 2026-07 — https://companiesmarketcap.com/astera-labs/marketcap/
