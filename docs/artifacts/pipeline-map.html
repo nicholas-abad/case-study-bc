@@ -79,7 +79,7 @@
 
   /* flow graph */
   .graph { margin:0 0 30px; padding:16px 14px; background:var(--panel); border:1px solid var(--hair); border-radius:12px; overflow-x:auto; }
-  .graph .mermaid { text-align:center; min-width:640px; }
+  .graph .mermaid { text-align:center; min-width:0; }
   .graph svg { max-width:100%; height:auto; }
   .glegend { display:flex; flex-wrap:wrap; gap:8px 16px; margin:12px 2px 0; font-size:11.5px; color:var(--muted); }
   .glegend .k { display:inline-flex; align-items:center; gap:5px; }
@@ -209,81 +209,52 @@
   </div>
 
   <h2 class="sec">Flow graph</h2>
+  <p class="sub" style="margin:-4px 0 12px">The lanes at a glance — each box is a lane detailed below. Three lanes feed the same delivery: <b>people</b>, <b>models</b>, and <b>exposure</b> (which alone touches the ticker map).</p>
   <div class="graph">
     <pre class="mermaid">
-%%{init: {'theme':'base','themeVariables':{'lineColor':'#8a90a0','fontFamily':'ui-sans-serif, system-ui, sans-serif','fontSize':'13px','clusterBkg':'transparent'}}}%%
-flowchart TB
-  subgraph ING["Ingestion (free unless noted)"]
-    direction LR
-    SRC1["Papers &amp; code<br/>OpenAlex · GitHub · arXiv"]
-    SRC2["Attention channels<br/>HN · HF · blogs · confs · podcasts"]
-    SRC3["X posts<br/>paid API"]
-    SRC4["OpenRouter + Wayback<br/>usage history"]
-  end
-
-  GOLD["Gold set<br/>pre-registered yardstick"]
-  RS["Research signals<br/>technique bursts + claims"]
-
-  subgraph PPL["People pipeline"]
-    direction LR
-    P1["① Discover"] --> P2["② Resolve · ER"] --> P3["③ Rank top-N"] --> P4["④ Detect moves"] --> P5["⑤ Enrich"]
-  end
-
-  subgraph MDL["Model-adoption lane · M"]
-    direction LR
-    M1["Usage series"] --> M2["Adoption %ile<br/>+ momentum"]
-  end
-
-  subgraph EXP["Exposure lane · E"]
-    direction LR
-    E1["Technique<br/>evidence"] --> E2["Blind<br/>discover"] --> E3["Corroborate<br/>client-side"] --> E4["Compare<br/>rivals + edge"] --> E5["Human<br/>promote"]
-  end
-
-  VC["value_chain.yaml<br/>only ticker source"]
-  MAP["⑥ Map → tickers"]
-  DEL["⑦ Deliver"]
+%%{init: {'theme':'base','themeVariables':{'lineColor':'#9aa0ac','fontFamily':'ui-sans-serif, system-ui, sans-serif','fontSize':'14px'}}}%%
+flowchart LR
+  ING["Ingestion"]
+  GOLD["Gold set"]
+  PPL["People pipeline · ①–⑤"]
+  RS["Research signals"]
+  MDL["Model adoption · M"]
+  EXP["Exposure lane · E"]
+  VC["value_chain.yaml"]
+  DEL["Deliver ⑦"]
   INV["Investment report"]
   AIT["AI-team report"]
 
-  SRC1 --> P1
-  SRC1 --> RS
-  SRC2 --> RS
-  SRC2 --> P4
-  SRC3 --> P4
-  SRC4 --> M1
-  RS --> E1
-  RS --> DEL
-  M2 --> E1
-  M2 --> DEL
-  P4 --> MAP
-  P5 --> DEL
-  E5 --> VC
-  VC --> MAP
-  MAP --> DEL
+  ING --> PPL
+  ING --> MDL
+  ING --> RS
+  RS --> EXP
+  EXP --> VC
+  VC --> DEL
+  PPL --> DEL
+  MDL --> DEL
   DEL --> INV
   DEL --> AIT
-  GOLD -. scores .-> P1
-  GOLD -.-> P2
-  GOLD -.-> P4
+  GOLD -. scores .-> PPL
 
-  classDef src fill:#f4f4f1,stroke:#c9ccc4,color:#2b2b2b;
   classDef people fill:#e7f1ef,stroke:#0f6e64,color:#0b544c;
   classDef model fill:#e8eefc,stroke:#2563eb,color:#1d4ed8;
   classDef expo fill:#f0eafb,stroke:#7c3aed,color:#5b21b6;
   classDef gold fill:#fbf0df,stroke:#b45309,color:#7c3a00;
   classDef lock fill:#fff7e6,stroke:#b45309,color:#7c3a00;
   classDef out fill:#0f6e64,stroke:#0b544c,color:#ffffff;
+  classDef src fill:#f4f4f1,stroke:#c9ccc4,color:#2b2b2b;
 
-  class SRC1,SRC2,SRC3,SRC4 src;
-  class P1,P2,P3,P4,P5,MAP,RS people;
-  class M1,M2 model;
-  class E1,E2,E3,E4,E5 expo;
+  class ING,RS src;
+  class PPL people;
+  class MDL model;
+  class EXP expo;
   class GOLD gold;
   class VC lock;
   class DEL,INV,AIT out;
     </pre>
     <div class="glegend">
-      <span class="k"><span class="sw" style="background:#e7f1ef;border-color:#0f6e64"></span> <b>People</b> (①–⑦)</span>
+      <span class="k"><span class="sw" style="background:#e7f1ef;border-color:#0f6e64"></span> <b>People</b> (①–⑤)</span>
       <span class="k"><span class="sw" style="background:#e8eefc;border-color:#2563eb"></span> <b>Models</b> (lane M)</span>
       <span class="k"><span class="sw" style="background:#f0eafb;border-color:#7c3aed"></span> <b>Exposure</b> (lane E)</span>
       <span class="k"><span class="sw" style="background:#fbf0df;border-color:#b45309"></span> <b>Yardstick / ticker lock</b></span>
