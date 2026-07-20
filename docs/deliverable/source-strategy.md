@@ -117,10 +117,11 @@ residue above) — but raw lab-membership discovery is now a solved, free proble
 ER (linking a person's arXiv name ↔ GitHub ↔ X handle, while keeping same-named
 strangers apart) is precision-first by design: `resolution.py` does exact
 normalized-name equality and clusters on OpenAlex author-ids, so the two "Wei Wang"s
-stay in different clusters. The eval's ER F1 reads low because it is **coverage-gated,
-not accuracy-broken**: 4 of 7 gold pairs use synthetic namesake ids a real register
-can't contain, and the cross-source (handle) pairs need handles the free lanes don't
-yet attach at scale.
+stay in different clusters. The eval measures **P=R=F1=100% on the scoreable set** (3 of
+7 gold pairs); the other 4 are **unscoreable — coverage-gated, not accuracy-broken**: they
+use synthetic namesake ids a real register can't contain, or cross-source (handle) pairs
+that need handles the free lanes don't yet attach at scale. The score reflects what the
+register can actually see, and is honest about what it can't (the PDL residue above).
 
 **Rejected: blanket fuzzy matching.** A name-similarity threshold would help a typo
 variant ("Deng"↔"Dengr") but would *merge* the two Wei Wangs (string-identical) —
