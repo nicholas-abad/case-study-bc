@@ -1,0 +1,547 @@
+<style>
+  :root {
+    --ground:#f6f6f3; --panel:#ffffff; --panel2:#fbfbf9; --ink:#15171c; --muted:#575d69;
+    --faint:#898f9b; --hair:#e5e5e0; --hair2:#eeeeea;
+    --accent:#0f6e64; --accent-ink:#0b544c; --accent-wash:#e7f1ef;
+    --free:#15803d; --free-wash:#e8f3ea;
+    --cheap:#2563eb; --cheap-wash:#e8eefc;
+    --vendor:#b45309; --vendor-wash:#fbf0df;
+    --agent:#7c3aed; --agent-wash:#f0eafb;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:#0d0e12; --panel:#15171c; --panel2:#1a1d24; --ink:#e9eaee; --muted:#969ba7;
+      --faint:#6b707c; --hair:#262a33; --hair2:#20232b;
+      --accent:#39b3a6; --accent-ink:#5fc8bc; --accent-wash:#12211f;
+      --free:#4ade80; --free-wash:#122117;
+      --cheap:#7aa2f7; --cheap-wash:#151b2b;
+      --vendor:#f59e0b; --vendor-wash:#241c10;
+      --agent:#b794f6; --agent-wash:#1c1630;
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#f6f6f3; --panel:#fff; --panel2:#fbfbf9; --ink:#15171c; --muted:#575d69; --faint:#898f9b;
+    --hair:#e5e5e0; --hair2:#eeeeea; --accent:#0f6e64; --accent-ink:#0b544c; --accent-wash:#e7f1ef;
+    --free:#15803d; --free-wash:#e8f3ea; --cheap:#2563eb; --cheap-wash:#e8eefc;
+    --vendor:#b45309; --vendor-wash:#fbf0df; --agent:#7c3aed; --agent-wash:#f0eafb;
+  }
+  :root[data-theme="dark"]{
+    --ground:#0d0e12; --panel:#15171c; --panel2:#1a1d24; --ink:#e9eaee; --muted:#969ba7; --faint:#6b707c;
+    --hair:#262a33; --hair2:#20232b; --accent:#39b3a6; --accent-ink:#5fc8bc; --accent-wash:#12211f;
+    --free:#4ade80; --free-wash:#122117; --cheap:#7aa2f7; --cheap-wash:#151b2b;
+    --vendor:#f59e0b; --vendor-wash:#241c10; --agent:#b794f6; --agent-wash:#1c1630;
+  }
+
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:960px; margin:0 auto; padding:32px 20px 80px; }
+
+  .mast { border-bottom:2px solid var(--ink); padding-bottom:16px; margin-bottom:22px; }
+  .eyebrow { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 8px; }
+  h1 { margin:0; font-size:28px; font-weight:750; letter-spacing:-.02em; line-height:1.12; text-wrap:balance; }
+  .sub { margin:8px 0 0; color:var(--muted); font-size:14px; max-width:64ch; }
+
+  /* legend */
+  .legend { display:flex; flex-wrap:wrap; gap:14px 20px; margin:18px 0 26px; padding:14px 16px; background:var(--panel2); border:1px solid var(--hair); border-radius:10px; }
+  .legend .grp { display:flex; flex-direction:column; gap:6px; }
+  .legend .glabel { font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
+  .legend .items { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font-family:var(--mono); font-size:10.5px; padding:3px 8px; border-radius:6px; display:inline-flex; gap:5px; align-items:center; border:1px solid var(--hair); }
+  .chip::before { content:""; width:7px; height:7px; border-radius:2px; }
+  .chip.free::before{ background:var(--free);} .chip.free{ color:var(--free); background:var(--free-wash);}
+  .chip.cheap::before{ background:var(--cheap);} .chip.cheap{ color:var(--cheap); background:var(--cheap-wash);}
+  .chip.vendor::before{ background:var(--vendor);} .chip.vendor{ color:var(--vendor); background:var(--vendor-wash);}
+  .chip.agent::before{ background:var(--agent);} .chip.agent{ color:var(--agent); background:var(--agent-wash);}
+  .chip.built{ color:var(--free); background:var(--free-wash);} .chip.built::before{ border-radius:50%; background:var(--free);}
+  .chip.pr{ color:var(--cheap); background:var(--cheap-wash);} .chip.pr::before{ border-radius:50%; background:var(--cheap);}
+  .chip.plan{ color:var(--faint); background:var(--panel);} .chip.plan::before{ border-radius:50%; background:var(--faint);}
+
+  /* overview strip */
+  h2.sec { font-size:13px; font-family:var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:0 0 12px; font-weight:600; }
+  .flow { display:flex; align-items:stretch; gap:0; overflow-x:auto; padding-bottom:8px; margin-bottom:14px; }
+  .step { flex:1 0 auto; min-width:112px; background:var(--panel); border:1px solid var(--hair); border-radius:10px; padding:11px 12px; position:relative; }
+  .step + .step { margin-left:20px; }
+  .step + .step::before { content:"→"; position:absolute; left:-16px; top:50%; transform:translateY(-50%); color:var(--faint); font-size:14px; }
+  .step .num { font-family:var(--mono); font-size:10px; color:var(--accent); font-weight:600; }
+  .step .t { font-size:13.5px; font-weight:650; letter-spacing:-.01em; margin-top:2px; }
+  .step .d { font-size:11px; color:var(--faint); margin-top:3px; line-height:1.35; }
+
+  /* parallel model-track caption under the overview */
+  .parallel { display:flex; gap:10px; align-items:flex-start; margin:0 0 30px; padding:11px 14px;
+    background:var(--accent-wash); border:1px solid color-mix(in srgb,var(--accent) 25%,var(--hair));
+    border-radius:10px; font-size:13px; color:var(--muted); }
+  .parallel .tag { font-family:var(--mono); font-size:10px; font-weight:700; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--accent-ink); background:var(--panel); border:1px solid color-mix(in srgb,var(--accent) 30%,var(--hair));
+    border-radius:6px; padding:3px 7px; white-space:nowrap; }
+  .parallel b { color:var(--ink); }
+
+  /* detail stage cards */
+  .stage { background:var(--panel); border:1px solid var(--hair); border-radius:12px; padding:0; margin-bottom:14px; overflow:hidden; display:flex; }
+  .rail { flex:0 0 44px; background:var(--panel2); border-right:1px solid var(--hair); display:flex; align-items:flex-start; justify-content:center; padding-top:16px; }
+  .rail .n { font-family:var(--mono); font-size:17px; font-weight:700; color:var(--accent); }
+  .body { padding:15px 17px; flex:1; min-width:0; }
+  .body .top { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+  .body h3 { margin:0; font-size:16.5px; font-weight:700; letter-spacing:-.01em; }
+  .body .purpose { color:var(--muted); font-size:13.5px; margin:2px 0 12px; }
+  .io { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-family:var(--mono); font-size:11.5px; margin-bottom:11px; }
+  .io .box { background:var(--panel2); border:1px solid var(--hair); border-radius:6px; padding:3px 8px; color:var(--muted); }
+  .io .to { color:var(--faint); }
+  .io .out { color:var(--accent-ink); border-color:color-mix(in srgb,var(--accent) 30%,var(--hair)); background:var(--accent-wash); }
+  .lanes { display:flex; flex-direction:column; gap:7px; margin:2px 0 11px; }
+  .lane { display:flex; gap:9px; align-items:flex-start; padding:8px 10px; border:1px solid var(--hair); border-radius:8px; background:var(--panel2); font-size:12.5px; }
+  .lane .lh { font-weight:650; white-space:nowrap; }
+  .lane .lt { color:var(--muted); }
+  .meta { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .mono-note { font-family:var(--mono); font-size:11px; color:var(--faint); }
+  .measured { font-size:12px; color:var(--muted); margin-top:10px; padding-top:9px; border-top:1px dashed var(--hair); }
+  .measured b { color:var(--ink); font-weight:600; font-family:var(--mono); font-size:11px; }
+
+  .future { margin-top:11px; padding:10px 12px; border:1px dashed color-mix(in srgb,var(--faint) 45%,var(--hair)); border-radius:8px; }
+  .future .fh { font-family:var(--mono); font-size:9.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin-bottom:7px; display:flex; align-items:center; gap:6px; }
+  .future .fh::before { content:"◇"; }
+  .future ul { margin:0; padding-left:15px; }
+  .future li { font-size:12.5px; color:var(--muted); margin-bottom:5px; }
+  .future li:last-child { margin-bottom:0; }
+  .future li b { color:var(--ink); font-weight:600; }
+  .future li .defer { color:var(--faint); font-style:italic; }
+
+  .verify { margin-top:12px; padding-top:11px; border-top:1px dashed var(--hair); display:flex; flex-direction:column; gap:9px; }
+  .vrow { display:flex; gap:10px; align-items:baseline; }
+  .vk { flex:0 0 70px; font-family:var(--mono); font-size:9.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--faint); }
+  .vv { font-size:12.5px; color:var(--muted); flex:1; min-width:0; line-height:1.6; }
+  .vv b { color:var(--ink); font-weight:600; }
+  .vtag { font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.03em; padding:1px 6px; border-radius:5px; margin-right:5px; white-space:nowrap; }
+  .vtag.gold{ color:var(--accent-ink); background:var(--accent-wash);}
+  .vtag.samp{ color:var(--vendor); background:var(--vendor-wash);}
+  .vtag.const{ color:var(--free); background:var(--free-wash);}
+  .vtag.grnd{ color:var(--cheap); background:var(--cheap-wash);}
+  .vtag.judge{ color:var(--agent); background:var(--agent-wash);}
+  @media (prefers-color-scheme:dark){ .vtag.gold{ color:var(--accent-ink);} }
+
+  .stage.found { border-color:color-mix(in srgb,var(--accent) 35%,var(--hair)); }
+  .stage.found .rail { background:var(--accent-wash); border-right-color:color-mix(in srgb,var(--accent) 30%,var(--hair)); }
+  .stage.found .rail .n { color:var(--accent-ink); }
+  @media (prefers-color-scheme:dark){ .stage.found .rail .n{ color:var(--accent-ink);} }
+  .sublabel { font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); margin:4px 0 8px; }
+  .howmade { margin:0 0 12px; padding-left:0; list-style:none; counter-reset:hm; }
+  .howmade li { position:relative; padding-left:26px; margin-bottom:7px; font-size:12.5px; color:var(--muted); counter-increment:hm; line-height:1.5; }
+  .howmade li::before { content:counter(hm); position:absolute; left:0; top:1px; font-family:var(--mono); font-size:10px; font-weight:700; color:var(--accent-ink); background:var(--accent-wash); width:17px; height:17px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .howmade li b { color:var(--ink); font-weight:600; }
+
+  .note-band { margin-top:26px; background:var(--accent-wash); border:1px solid color-mix(in srgb,var(--accent) 25%,var(--hair)); border-radius:12px; padding:16px 18px; }
+  .note-band h3 { margin:0 0 8px; font-size:14px; color:var(--accent-ink); }
+  .note-band p { margin:0 0 8px; font-size:13px; color:var(--muted); }
+  .note-band p:last-child { margin-bottom:0; }
+  .note-band b { color:var(--ink); }
+  @media (prefers-color-scheme:dark){ .note-band h3{ color:var(--accent-ink);} }
+
+  .foot { margin-top:24px; padding-top:13px; border-top:1px solid var(--hair); font-size:11.5px; color:var(--faint); }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow">Frontier Lab Intelligence · Architecture</p>
+    <h1>Register → ranking → moves → enrichment → delivery</h1>
+    <p class="sub">The full pipeline, one stage at a time: what goes in, what comes out, which module runs it, how much it costs, and how the gold harness measures it. Two spines run through every stage — a hard budget ledger and a free-first cost gradient. The system tracks <b>two subjects</b>: <b>people</b> (stages 1–7) and <b>models</b> (the parallel adoption lane, stage&nbsp;M) — plus an <b>exposure lane</b> (stage&nbsp;E) that turns a heating-up technique into cited, in-mandate tickers.</p>
+  </header>
+
+  <div class="legend">
+    <div class="grp">
+      <span class="glabel">Status</span>
+      <div class="items">
+        <span class="chip built">built · merged</span>
+        <span class="chip pr">in PR</span>
+        <span class="chip plan">planned</span>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="glabel">Cost tier</span>
+      <div class="items">
+        <span class="chip free">free</span>
+        <span class="chip cheap">cheap LLM (call)</span>
+        <span class="chip vendor">vendor (PDL)</span>
+        <span class="chip agent">agentic loop</span>
+      </div>
+    </div>
+    <div class="grp">
+      <span class="glabel">How correctness is checked</span>
+      <div class="items">
+        <span class="vtag gold">gold metric</span>
+        <span class="vtag samp">sampling</span>
+        <span class="vtag const">by-construction</span>
+        <span class="vtag grnd">grounded</span>
+        <span class="vtag judge">judge / human</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">Overview</h2>
+  <div class="flow">
+    <div class="step"><div class="num">00</div><div class="t">Gold set</div><div class="d">pre-registered answer key (the yardstick)</div></div>
+    <div class="step"><div class="num">01</div><div class="t">Discover</div><div class="d">OpenAlex + rosters + GitHub → register</div></div>
+    <div class="step"><div class="num">02</div><div class="t">Resolve</div><div class="d">namesake-safe ER + handles</div></div>
+    <div class="step"><div class="num">03</div><div class="t">Rank</div><div class="d">contributor scorer → top-N</div></div>
+    <div class="step"><div class="num">04</div><div class="t">Detect moves</div><div class="d">free + PDL + agent, merged</div></div>
+    <div class="step"><div class="num">05</div><div class="t">Enrich</div><div class="d">works-on · notable · X · title</div></div>
+    <div class="step"><div class="num">06</div><div class="t">Map</div><div class="d">→ tickers → BIT book</div></div>
+    <div class="step"><div class="num">07</div><div class="t">Deliver</div><div class="d">two persona reports</div></div>
+  </div>
+
+  <div class="parallel">
+    <span class="tag">＋ parallel · stage M</span>
+    <div><b>Model-adoption lane</b> (detailed below). OpenRouter&nbsp;+&nbsp;Wayback usage → a model's usage <b>rank</b> &amp; <b>momentum</b>. It runs alongside the people pipeline and feeds two places: <b>release-importance scoring</b> (how much a model launch mattered) and <b>Deliver ⑦</b>'s new <b>Adoption-movers</b> section. Stages 1–7 track <b>people</b>; this tracks <b>models</b> — including the closed ones (GPT-5 / Claude / Gemini / Grok) that have no download count.</div>
+  </div>
+
+  <div class="parallel">
+    <span class="tag">＋ parallel · stage E</span>
+    <div><b>Exposure-discovery lane</b> (detailed below). Hangs off <b>Map ⑥</b>: from the pipeline's own evidence for a heating-up technique, a <b>blind agent</b> researches the open web for BIT-mandate companies ($2–100bn) exposed to it, then a <b>compare</b> step maps each one's listed rivals and a cited edge. Every candidate/rival/edge is cite-or-drop; a <b>human promotes</b> survivors into the ticker map. Keeps the value-chain map fresh without an analyst's priors — and never lets the model write a ticker into a delivered report.</div>
+  </div>
+
+  <h2 class="sec">Detail</h2>
+
+  <!-- 0 : the gold set -->
+  <div class="stage found">
+    <div class="rail"><span class="n">0</span></div>
+    <div class="body">
+      <div class="top"><h3>Gold set — the pre-registered answer key</h3><span class="chip built">built + human-verified</span><span class="chip free">free</span></div>
+      <div class="purpose">Not a data-flow step — the <b>substrate</b>. A small, frozen, deliberately-hard yardstick, created <i>first</i>, that every stage below is scored against.</div>
+      <div class="io"><span class="box">scope + human judgement</span><span class="to">→</span><span class="box out">eval/labels/register_gold.yaml (frozen)</span></div>
+
+      <div class="sublabel">How it was created</div>
+      <ol class="howmade">
+        <li><b>Scope fixed</b> — 9 frontier AI labs, people-only, closed-world.</li>
+        <li><b>Pre-registered</b> — committed BEFORE any discovery/ER code. You cannot tune to answers you fixed first (the day-one discipline that made the v1 citation-burst backtest credible).</li>
+        <li><b>Drafted best-effort</b> by an assistant (Jan-2026 cutoff) with per-entry <b>confidence</b> tiers and <b>verify:true</b> flags — deliberately seeding the HARD cases (namesakes, transliteration variants, layer-below ICs, low-coverage labs).</li>
+        <li><b>Human-verified pass</b> (2026-07-16) — roles, move dates, handle ownership and departures confirmed; each entry <b>dated + sourced</b>; moves tiered VERIFIED vs DRAFT.</li>
+        <li><b>Frozen answer-keys split</b> from the living reference config (labs / proxies / BIT overlay → registry.yaml), so data that changes freely can never contaminate the yardstick.</li>
+      </ol>
+
+      <div class="lanes">
+        <div class="lane"><span class="lh">rosters</span><span class="lt">landmark-paper author lists → recall ground truth (well-covered <i>and</i> low-coverage labs, on purpose)</span></div>
+        <div class="lane"><span class="lh">held_out_people · 19</span><span class="lt">hidden from the seed → the rediscovery test; leads + layer-below (roles drive the AUC)</span></div>
+        <div class="lane"><span class="lh">er_pairs · 7</span><span class="lt">same/different labels incl. the traps (Wei Wang, transliteration, cross-source) → ER P/R/F1 target</span></div>
+        <div class="lane"><span class="lh">known_moves · 19</span><span class="lt">person → to, date, type → the moves recall + latency truth</span></div>
+      </div>
+
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">A <b>small, hard, honest</b> yardstick — <i>not</i> a knowledge base. Incomplete is fine and expected; its value is the hard cases, not its size.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          You don't score the yardstick with a metric — you <b>trust it via process</b>:<br>
+          <span class="vtag const">by-construction</span><b>pre-registration</b> (fixed before the code → no tuning) + the frozen/living split (no contamination).<br>
+          <span class="vtag judge">human</span>every answer key <b>verified, dated, sourced</b>; confidence + caveats stated where the cutoff is weak.<br>
+          <span class="vtag gold">validators</span>harness tests assert it parses, roles are valid, and held-out lab keys resolve to real labs.
+        </span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1 -->
+  <div class="stage">
+    <div class="rail"><span class="n">1</span></div>
+    <div class="body">
+      <div class="top"><h3>Discover</h3><span class="chip built">built</span><span class="chip free">free</span></div>
+      <div class="purpose">Build the register — the population of people at the 9 frontier labs.</div>
+      <div class="io"><span class="box">9 labs (config)</span><span class="to">→</span><span class="box out">register: ~1,394 people</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="lh">OpenAlex works</span><span class="lt">recent papers per lab institution → author lists</span></div>
+        <div class="lane"><span class="lh">Landmark rosters</span><span class="lt">full author lists of flagship papers (fragmentation-immune; covers Anthropic etc.)</span></div>
+        <div class="lane"><span class="lh">GitHub org members</span><span class="lt">public org membership → handles + a second corroborating source</span></div>
+      </div>
+      <div class="mono-note">registry/discover.py · ingestion/openalex · ingestion/github</div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">Every relevant person at each lab — <b>especially the layer-below ICs</b>, not just the famous leads — with minimal non-lab noise.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          <span class="vtag gold">gold</span><b>roster_recall</b> — fraction of a landmark paper's true authors captured.<br>
+          <span class="vtag gold">gold</span><b>rediscovery_rate</b> — people hidden from the seed, re-found?<br>
+          <span class="vtag samp">sampling</span><b>precision</b> — spot-check discovered people truly belong to the lab (no full-population truth exists, so sample).
+        </span></div>
+      </div>
+      <div class="future">
+        <div class="fh">Could add / if time</div>
+        <ul>
+          <li><b>Technical-blog ingestion</b> — channels are configured but not yet ingested (the brief lists blogs).</li>
+          <li><b>HuggingFace model releases → authors</b> — a parser already exists (huggingface/parse.py); a cheap extra source.</li>
+          <li><b>Conference talks / speaker lists</b>, and <b>podcast + YouTube transcripts</b> <span class="defer">(caveat: trusting the agent to pull signal from transcripts).</span></li>
+          <li><b>X as a discovery source</b> — the source the brief emphasizes most.</li>
+          <li><span class="defer">Open-world surfacing lane (find new orgs/people beyond the 9 labs) — deliberately deferred; scope stays closed-world.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="stage">
+    <div class="rail"><span class="n">2</span></div>
+    <div class="body">
+      <div class="top"><h3>Resolve (Entity Resolution)</h3><span class="chip built">built</span><span class="chip free">free</span></div>
+      <div class="purpose">Decide which records are the same person — without merging namesakes (the "Wei Wang" problem).</div>
+      <div class="io"><span class="box">raw records</span><span class="to">→</span><span class="box out">identity clusters (+ handles)</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="lh">Cluster key</span><span class="lt">OpenAlex author-id — same id → same person; same name / different id → kept apart</span></div>
+        <div class="lane"><span class="lh">Handle attach</span><span class="lt">github/X linked only when a name resolves to exactly one id (namesake-resistant)</span></div>
+      </div>
+      <div class="mono-note">registry/discover.py :: build_identity_clusters</div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">Exactly <b>one cluster per real person</b>; namesakes never merged; a handle attached only when it's provably theirs.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          <span class="vtag gold">gold</span><b>er_precision / recall / f1</b> over gold pairs — deliberately including <b>namesake false-pairs</b> (must NOT merge → guards precision) and <b>transliteration true-pairs</b> (must merge → guards recall). <b>Measured: P=R=F1=100%</b> on the scoreable set (3 pairs; 4 unscoreable — coverage-gated, the PDL residue, not accuracy-broken).
+        </span></div>
+      </div>
+      <div class="future">
+        <div class="fh">Could add / if time</div>
+        <ul>
+          <li><b>PDL-backed identity confirmation</b> — a structured second source de-risks the handle-attach beyond the "exactly one id" rule.</li>
+          <li><b>Personal-website links as a handle source</b> — we now store website URLs; bios often link github/X, raising ER recall.</li>
+          <li><b>Transliteration handling</b> for CN names (Qwen/DeepSeek) — the gold already carries variant pairs.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="stage">
+    <div class="rail"><span class="n">3</span></div>
+    <div class="body">
+      <div class="top"><h3>Rank</h3><span class="chip built">built</span><span class="chip free">free</span></div>
+      <div class="purpose">Score who matters, so every downstream (expensive) stage runs only on the top-N.</div>
+      <div class="io"><span class="box">contributor signals</span><span class="to">→</span><span class="box out">ranked list → top-N (≈60)</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="lh">Signals</span><span class="lt">frequency · author-position (U-shaped) · report authorship · github · corroboration</span></div>
+        <div class="lane"><span class="lh">Transparent</span><span class="lt">small explainable weighted sum; per-signal breakdown sums to the score</span></div>
+      </div>
+      <div class="mono-note">registry/scoring.py [PURE] · (models: registry/release_importance.py — fed by stage M)</div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">An ordering where the people who matter sit on top — and you can see <b>why</b> each one ranks where it does.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          <span class="vtag gold">gold</span><b>role_separation_auc</b> — do gold "leads" outrank "layer-below"? Ordinal: trust the ordering, not the 3rd decimal (small n → noisy).<br>
+          <span class="vtag const">by-construction</span>the per-signal breakdown sums to the score → every rank is auditable, not a black box.
+        </span></div>
+      </div>
+      <div class="future">
+        <div class="fh">Could add / if time</div>
+        <ul>
+          <li><b>X reach + GitHub activity</b> as scoring signals — reputation beyond publication counts.</li>
+          <li><b>PDL seniority / title</b> as a signal — a director outranks a fresh IC at equal paper volume.</li>
+          <li><b>Recency weighting</b> — recent work counts more, so a rising researcher isn't buried by an inactive veteran.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="stage">
+    <div class="rail"><span class="n">4</span></div>
+    <div class="body">
+      <div class="top"><h3>Detect moves</h3><span class="chip built">free + chatter + X-self</span><span class="chip built">agent lane</span><span class="chip plan">PDL lane</span></div>
+      <div class="purpose">The flagship <b>people</b> signal: who left, where to, when. Three lanes of rising freshness/cost, unioned. <i>(Its model-side sibling is stage M below.)</i></div>
+      <div class="io"><span class="box">top-N people</span><span class="to">→</span><span class="box out">merged moves (person→to, date, source)</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="chip free" style="align-self:center">free</span><span class="lt"><b>OpenAlex affiliations</b> — publication-derived transitions. Blind to founder-exits &amp; unindexed labs; ~2yr lag.</span></div>
+        <div class="lane"><span class="chip free" style="align-self:center">free</span><span class="lt"><b>HN chatter → rumor tier</b> — community discussion is the earliest trace (caught the SSI founding at announcement; Ilya-anomaly chatter ran 6 months ahead). Staged UNVERIFIED with a crowd-attention weight; promotion only through the cite gate; decays if never corroborated.</span></div>
+        <div class="lane"><span class="chip cheap" style="align-self:center">paid X</span><span class="lt"><b>First-person self-announcements</b> — join/found/leave cues over tracked people's own posts (the Tony Wu catch: an xAI co-founder's resignation, staged from his own post). Detection is a separate pass, so improved cues re-scan stored posts for free.</span></div>
+        <div class="lane"><span class="chip vendor" style="align-self:center">PDL</span><span class="lt"><b>Structured current-employer</b> — dated, deterministic, ~monthly. Fills the free lane's gap; LinkedIn-centric coverage.</span></div>
+        <div class="lane"><span class="chip agent" style="align-self:center">agent</span><span class="lt"><b>Cited web-search loop</b> — catches fresh + private founder-exits (SSI, Core Automation). Cite-or-drop: no source URL → dropped.</span></div>
+      </div>
+      <div class="mono-note">registry/moves.py [PURE] · hn/chatter.py [PURE] · x/extract.py [PURE] · moves/agent.py · (PDL: planned)</div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">Every real move (person, from→to, date) with a source — and <b>zero fabricated</b> moves. For a fund, a false move is worse than a missed one.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          <span class="vtag gold">gold</span><b>moves_recall + latency</b> — did we catch the gold move, and how fast?<br>
+          <span class="vtag const">by-construction</span><b>cite-or-drop</b> (agent) — a claimed move with no source URL is dropped, so precision isn't a matter of trust.<br>
+          <span class="vtag samp">sampling</span>spot-check detected moves are real (guards the free lane's transition heuristic).
+        </span></div>
+      </div>
+      <div class="future">
+        <div class="fh">Could add / if time</div>
+        <ul>
+          <li><b>Build the PDL lane</b> — structured, dated current-employer; the deterministic middle tier (you have free credits).</li>
+          <li><b>X-announced moves</b> — people announce moves on X first; feed that into the agent lane for freshness.</li>
+          <li><b>Domain-allowlist option</b> for the web search — a higher-precision mode (trusted outlets only) vs the open-web default.</li>
+          <li><b>Cluster detection</b> — several exits into one new company = a talent cluster forming (a higher-order signal than any single move).</li>
+          <li><b>Per-lab net talent-flow trend</b> — is a lab bleeding senior people, or gaining them?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- M : model adoption & momentum (parallel model track) -->
+  <div class="stage found">
+    <div class="rail"><span class="n">M</span></div>
+    <div class="body">
+      <div class="top"><h3>Model adoption &amp; momentum</h3><span class="chip built">built · this session</span><span class="chip free">free</span></div>
+      <div class="purpose">The <b>model-side sibling of moves</b>: stage&nbsp;4 tracks <i>people</i> switching labs — this tracks <i>models</i> rising or falling in real-world usage, for open <b>and closed</b> models (GPT-5 / Claude / Gemini / Grok, which have no download count to measure). A parallel lane, not a step in the people chain.</div>
+      <div class="io"><span class="box">OpenRouter rankings + Wayback (~2.5 yr)</span><span class="to">→</span><span class="box out">model_usage series → adoption %ile + momentum</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="chip free" style="align-self:center">free</span><span class="lt"><b>Usage source</b> — OpenRouter's per-model inference traffic (open+closed), hit directly (no browser); its <b>Wayback</b> history reconstructs a ~2.5-year series into an append-only <span class="mono-note">model_usage</span> table.</span></div>
+        <div class="lane"><span class="lh">adoption</span><span class="lt"><b>usage rank percentile</b>, rank-aggregated with HF downloads via a curated model-identity crosswalk — <b>rank, not raw</b>, so it's cross-source comparable and skew-robust.</span></div>
+        <div class="lane"><span class="lh">momentum</span><span class="lt"><b>Δ percentile</b> over a trailing window — is a model climbing or sliding? The actionable, move-like signal.</span></div>
+      </div>
+      <div class="mono-note">ingestion/openrouter · registry/model_identity.py · registry/adoption.py · registry/release_importance.py</div>
+      <div class="io" style="margin:2px 0 0"><span class="to">feeds →</span><span class="box out">release-importance scoring</span><span class="box out">Deliver ⑦ · Adoption movers</span></div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">A defensible read of <b>which models are actually used</b> and <b>which way the trend runs</b> — the one adoption signal that also covers closed models — turned into a ticker read (investment) and an adopt/investigate note (AI team).</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          <span class="vtag const">by-construction</span><b>rank/percentile</b> is invariant to the raw-metric scale seam across the 2.5-yr history (archived page ≈ daily tokens vs API ≈ trailing-month) — only per-date order matters, which is why rank beats raw here.<br>
+          <span class="vtag samp">sampling</span>leaderboard sanity (Claude/GPT/Gemini/DeepSeek near top) + a known riser/faller checked against the raw series.
+        </span></div>
+      </div>
+      <div class="future">
+        <div class="fh">Honest caveat / could add</div>
+        <ul>
+          <li><b>OpenRouter slice</b> — this is developer/startup traffic routed through OpenRouter; it <b>misses enterprise-direct</b> API usage. Rank + momentum blunt the bias (relative order &amp; change stay stable); documented, not hidden.</li>
+          <li><b>LMArena</b> as a second proxy <span class="defer">(deferred: measures preference/quality, not usage; stale + pickle-locked).</span></li>
+          <li><b>Reconstruction LANDED</b> — 77,942 observations spanning 2023-05 → 2026-07 (914 models); momentum live; R1 sanity 1.00→0.89. The IA outage en route forced real hardening: empty CDX = loud counted gap + retry-on-empty (a "clean" errors=0 run had silently skipped the history).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="stage">
+    <div class="rail"><span class="n">5</span></div>
+    <div class="body">
+      <div class="top"><h3>Enrich the top-N</h3><span class="chip plan">planned</span></div>
+      <div class="purpose">Turn a name into a report row. Each field on its cheapest honest source; escalate only where the free lane is blind.</div>
+      <div class="io"><span class="box">top-N + their papers</span><span class="to">→</span><span class="box out">enriched person records</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="chip free" style="align-self:center">free</span><span class="lt"><b>Works-on / research area</b> — recurring OpenAlex topic across their <i>lead</i>-authored papers, position-weighted (reuses the scorer's U-shape). Authorship = involvement, not reputation.</span></div>
+        <div class="lane"><span class="chip cheap" style="align-self:center">cheap</span><span class="lt"><b>Notable output</b> — top-cited/recent paper + a <b>grounded abstract-summary</b> (one-shot call(), summarizes our own data — no web, no hallucination). The v1 claim-extraction discipline, bounded.</span></div>
+        <div class="lane"><span class="chip agent" style="align-self:center">agent</span><span class="lt"><b>"Known-for" headline &amp; blog-only output</b> — corroboration-only, from bio/website/X (what papers can't see, e.g. Olah's interpretability blog).</span></div>
+        <div class="lane"><span class="chip vendor" style="align-self:center">PDL</span><span class="lt"><b>Title / seniority</b> — structured, on the same enrichment call.</span></div>
+        <div class="lane"><span class="chip plan" style="align-self:center">X lane</span><span class="lt"><b>X presence / signal</b> — the source the brief emphasizes; genuinely can't come from papers.</span></div>
+      </div>
+      <div class="mono-note">registry/scoring.py (position) · new: paper-summarizer via llm/client.py :: call() · moves/agent.py (fallback)</div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">Per person: a defensible <b>works-on</b>, a cited <b>notable output</b>, and a <b>known-for</b> headline only where corroborated — each with a confidence and a citation.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          No frozen gold here (open-ended), so:<br>
+          <span class="vtag grnd">grounded</span><b>grounding rate</b> — every claim traces to a citation (100% by construction for the free/cheap lanes; a claim never exceeds its source).<br>
+          <span class="vtag samp">sampling</span>spot-check a sample: does the cited paper/abstract actually support the phrase?
+        </span></div>
+      </div>
+      <div class="future">
+        <div class="fh">Could add / if time</div>
+        <ul>
+          <li><b>Website fetch + parse fallback</b> — for blog-only output papers miss (the Olah / "Towards Monosemanticity" case).</li>
+          <li><b>Full-text grounded summaries</b> — go beyond the abstract for deeper, span-cited claims (v1's full extraction).</li>
+          <li><b>"Works-on" confidence gating</b> — surface the position + recurrence evidence so a weak attribution reads as weak.</li>
+          <li><b>Talent-flow trend</b> derived from the moves set (feeds the investment "so what").</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="stage">
+    <div class="rail"><span class="n">6</span></div>
+    <div class="body">
+      <div class="top"><h3>Map to personas</h3><span class="chip built">built</span><span class="chip free">free</span></div>
+      <div class="purpose">Deterministic translation from a move/person to something a fund reader acts on.</div>
+      <div class="io"><span class="box">move → destination lab</span><span class="to">→</span><span class="box out">tickers + BIT-book tag</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="lh">public_proxies</span><span class="lt">lab → value-chain tickers (direct / strong / med), each with a source URL</span></div>
+        <div class="lane"><span class="lh">BIT overlay</span><span class="lt">held / thesis-aligned / new — from public disclosures; makes it a memo <i>for BIT</i></span></div>
+        <div class="lane"><span class="lh">private destinations</span><span class="lt">no ticker by design → render as founder-exit <b>watch</b> signals</span></div>
+      </div>
+      <div class="mono-note">registry/moves.py :: move_actionability · config/registry.yaml (proxies + bit_capital)</div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">Each move/person → the <b>right ticker(s)</b>, the <b>correct BIT-book tag</b>, and an honest direction (or "private → watch"). Adoption movers reuse this same lab→ticker map.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          <span class="vtag const">by-construction</span>the mapping is deterministic, so correctness lives in the <b>reference data</b>, not the logic. Which pushes the check up a level:<br>
+          <span class="vtag judge">human</span>every proxy source URL <b>resolves + supports</b> the claim (liveness pass already run).<br>
+          <span class="vtag samp">sampling</span>an agent-verify pass on the lab→ticker map + BIT holdings (freshness / accuracy).
+        </span></div>
+      </div>
+      <div class="future">
+        <div class="fh">Could add / if time</div>
+        <ul>
+          <li><b>Agent-verify the proxies + BIT holdings</b> — a cited freshness/accuracy pass on the lab→ticker map and the book overlay.</li>
+          <li><b>Funding-round tracking</b> — turn a private "watch" (SSI, Core Automation) into a dated event when they raise.</li>
+          <li><b>Explicit connecting-field tags</b> (semis / energy / cloud) + more proxies per lab for denser coverage.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="stage">
+    <div class="rail"><span class="n">7</span></div>
+    <div class="body">
+      <div class="top"><h3>Deliver</h3><span class="chip built">generated · live</span><span class="chip built">movers built</span><span class="chip built">alerts built</span></div>
+      <div class="purpose">Two audience-shaped reads of the same underlying data — now generated live from records (not a mock), with a model-adoption section alongside the people signal.</div>
+      <div class="io"><span class="box">enriched + mapped + movers</span><span class="to">→</span><span class="box out">Investment report · AI-team report</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="lh">Investment</span><span class="lt">move → ticker → thesis → BIT-book tag; senior-move-as-leading-indicator</span></div>
+        <div class="lane"><span class="lh">AI team</span><span class="lt">works-on · notable output · X presence · adopt / investigate / watch</span></div>
+        <div class="lane"><span class="chip built" style="align-self:center">new</span><span class="lt"><b>Adoption movers</b> (from stage M) — rising/falling models → investment tickers+thesis · AI-team adopt/investigate. Carries its <b>own vintage</b>, kept separate from the clustering run (no silent mixing of dates).</span></div>
+      </div>
+      <div class="mono-note">delivery/build.py · delivery/render.py · registry/adoption.py · the persona-briefing artifact</div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">Two reports where <b>every row is decision-useful, correctly attributed, and honestly hedged</b> — an analyst can act without re-checking.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          <span class="vtag grnd">grounded</span><b>faithfulness</b> — every rendered claim traces to an upstream record; the render introduces no new facts (the dossier resolution discipline).<br>
+          <span class="vtag judge">judge</span>optional cross-vendor <b>faithfulness judge</b> checks each claim is supported by its evidence.<br>
+          <span class="vtag judge">human</span>walk a sample of rows down the chain: row → move → source, row → ticker → proxy, and mover → model_usage series.
+        </span></div>
+      </div>
+      <div class="future">
+        <div class="fh">Could add / if time</div>
+        <ul>
+          <li><b>Per-mover deep-dive dossier</b> — reuse the existing span-grounded dossier agent for the top movers.</li>
+          <li><b>Scheduled cadence + new-move alerting</b> — the twice-monthly briefing, plus a ping when a high-signal move (person or model) lands.</li>
+          <li><b>Dashboard Moves panel + Adoption-movers panel</b> — data is staged; needs a consumer.</li>
+          <li><b>key_people leadership list</b> per lab — the marquee-names view (Dario, Musk, …) discussed earlier.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- E : exposure discovery -> compare (parallel, off Map) -->
+  <div class="stage found">
+    <div class="rail"><span class="n">E</span></div>
+    <div class="body">
+      <div class="top"><h3>Exposure discovery &amp; compare</h3><span class="chip built">built · this session</span><span class="chip agent">agentic loop</span></div>
+      <div class="purpose">Keeps the ticker map fresh without leaning on an analyst's priors. From the pipeline's own evidence for a heating-up technique, a <b>blind agent</b> finds BIT-mandate companies exposed to it; a <b>compare</b> step then maps each one's rivals and a cited edge. A parallel lane off <b>Map ⑥</b> — not a step in the people chain.</div>
+      <div class="io"><span class="box">technique evidence (no names)</span><span class="to">→</span><span class="box out">cited candidates → rivals + edge → human-promoted tickers</span></div>
+      <div class="lanes">
+        <div class="lane"><span class="chip agent" style="align-self:center">discover</span><span class="lt"><b>Blind discovery</b> — the rubric is the system prompt (listed · cap $2–100bn dated · a NAMED cited segment · ≥2 sources · never from memory). The agent never sees our candidate names; a pre-registered analyst slate is held out as a comparison baseline.</span></div>
+        <div class="lane"><span class="chip free" style="align-self:center">corroborate</span><span class="lt"><b>Client-side citation check</b> — we fetch each cited URL ourselves and machine-verify it names the company and carries the quote. No LLM, no cost, out-of-band: the model can't satisfy it by inventing URLs.</span></div>
+        <div class="lane"><span class="chip agent" style="align-self:center">compare</span><span class="lt"><b>Rivals + edge</b> — one grounded turn maps a candidate's listed competitors and the cited "why this one." An uncited rival is dropped and an uncited edge is <b>blanked</b> — the edge claim can never come from memory.</span></div>
+        <div class="lane"><span class="lh">human gate</span><span class="lt">the agent stages candidates to files; a <b>human promotes</b> survivors into value_chain.yaml — the one place a ticker enters a delivered report.</span></div>
+      </div>
+      <div class="mono-note">exposure/agent.py · exposure/schemas.py [PURE] · scripts/exposure_discovery_spike.py</div>
+      <div class="verify">
+        <div class="vrow"><span class="vk">Ideal out</span><span class="vv">New, in-mandate names an analyst would want — each with a cited segment, cited rivals, and a cited edge — and <b>zero fabricated</b> companies. An honest "none found" or "no clear edge" is a valid answer.</span></div>
+        <div class="vrow"><span class="vk">Correctness</span><span class="vv">
+          <span class="vtag const">by-construction</span><b>cite-or-drop</b> — a candidate without cap+segment citations, or a rival/edge without a source URL, is dropped; nothing survives on trust.<br>
+          <span class="vtag grnd">grounded</span><b>client-side corroboration</b> — cited pages fetched and checked out-of-band, not taken on the model's word.<br>
+          <span class="vtag gold">baseline</span><b>convergence</b> vs the pre-registered analyst slate: converged / agent-only / baseline-only, scored per family.
+        </span></div>
+        <div class="measured">Outcome (2 families, ~$0.17 discovery + ~$0.31 compare): the blind agent <b>converged on ALAB &amp; COHR</b> (matching the held-out analyst slate) and surfaced genuinely new in-mandate names — <b>Fabrinet, Modine, Credo</b>; it re-found <b>SMCI</b>, which the human gate vetoed. Compare produced cited edges (Credo's mature-node cost moat; Astera's COSMOS fleet software) and an honest <b>negative</b> (Coherent has no clear edge over InnoLight on scale/growth). <b>FN + MOD promoted</b> → now live in the investment report's mid/large-growth lines.</div>
+      </div>
+      <div class="future">
+        <div class="fh">Could add / if time</div>
+        <ul>
+          <li><b>DB staging table</b> for candidates (file-based for the spike) + a promotion CLI with the citations attached.</li>
+          <li><b>More families + a second vendor for discovery</b> (dual-vendor blind discovery) once the budget allows.</li>
+          <li><b>Full financial comp</b> behind the screening-grade compare — valuation vs peers, margin trends.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-band">
+    <h3>Two spines through every stage</h3>
+    <p><b>Budget ledger</b> — every LLM call (stages 5, the agent in 4, and the exposure lane) passes a hard gate before any spend, one itemized ledger row per turn, hard ceiling $16 (raised in user-approved steps). Free/vendor lanes don't touch it. <b>Stage M is entirely free</b> (OpenRouter + Wayback, no LLM). One hard-won lesson lives here: an invisible retry loop on a hung server-side search billed ~1.45× off-ledger before we caught it — now pinned to zero retries + a hard timeout.</p>
+    <p><b>Cost gradient</b> — the ordering is deliberate: do it <b>free</b> (OpenAlex, GitHub, scoring, derivation, OpenRouter usage) → <b>cheap grounded LLM</b> (summaries over our own data) → <b>vendor</b> (PDL for structure/freshness) → <b>agentic loop</b> only where nothing else can see it (fresh/private moves, X). The agent shrinks as more is pushed left.</p>
+    <p><b>Two subjects: people + models.</b> Stages 1–7 build and act on a register of <b>people</b>; stage&nbsp;M is a parallel lane about <b>models</b> — how much each is used and which way the trend runs. They meet at Deliver, where a model surging in adoption becomes a ticker read (investment) and an adopt/investigate note (AI team) — the same actionable shape a personnel move takes.</p>
+    <p><b>Closed-world</b> — the universe is 9 curated labs. Discovery finds new <i>people</i> within them; it does not surface new <i>orgs</i>. A deliberate, stated scope.</p>
+    <p><b>Three kinds of "correct."</b> Where a frozen answer key exists, we measure <b>recall exactly</b> against it (gold). Where there's no complete truth — the full population of a lab, an open-ended enrichment — recall is unknowable, so we measure <b>precision by sampling</b> outputs and report coverage honestly. And where a step is deterministic or grounded, correctness is <b>by construction</b> — it holds unless the logic or the cited source is wrong, which is what the human/judge spot-checks catch.</p>
+  </div>
+
+  <div class="foot">
+    Status 2026-07-20: stages 1–7 live end-to-end — the <b>two persona reports generate from records</b> (no longer a mock), with alerts; moves runs 5 lanes (incl. the HN-chatter rumor tier and X self-announcements — the Tony Wu catch); <b>ER measured P=R=F1=100%</b> on the scoreable set. <b>Stage M landed</b> — the ~3-year OpenRouter usage series reconstructed through Wayback (77,942 observations, 914 models), momentum live, feeding release scoring, builder credit, and the Adoption-movers section. <b>Stage E (exposure) landed</b> — blind discovery converged on the analyst slate and surfaced new mid-caps (Fabrinet/Modine/Credo); the compare step's live run produced cited rival/edge maps; FN + MOD promoted into the delivered report. Every named medium in the brief ingests (papers · blogs · GitHub · conferences · X-org · X-people · cards · newsrooms). Remaining: enrichment worked-example, dashboard panels, more exposure families. Spend: LLM ~$15.16/$16 · X ~$4.03 (licensed pay-per-use) · ~$19 of €100 total.
+  </div>
+</div>
