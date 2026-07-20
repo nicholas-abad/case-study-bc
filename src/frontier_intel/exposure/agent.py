@@ -26,7 +26,12 @@ import re
 from dataclasses import dataclass
 from typing import Any
 
-from frontier_intel.exposure.schemas import CandidateBatch, ExposureCandidate, RefutationVerdict
+from frontier_intel.exposure.schemas import (
+    CandidateBatch,
+    CompetitiveComparison,
+    ExposureCandidate,
+    RefutationVerdict,
+)
 from frontier_intel.llm.client import LLMCaller
 from frontier_intel.llm.sanitize import sanitize_schema
 
@@ -447,3 +452,125 @@ def refute_candidate(
     if v is None:
         logger.warning("exposure refute %s: unparseable grounded reply", cand.ticker)
     return v
+
+
+# --- COMPARE stage: given a confirmed candidate, its listed rivals + the edge ----
+# The discover->compare extension of the same lineage. A candidate is a name; the
+# question an analyst asks next is "who else plays here, and why this one?". This
+# runs ONE Gemini-grounded turn per candidate (same reliable search path as
+# discovery), returns a CompetitiveComparison as JSON-in-text, and drops any rival
+# or edge claim that isn't cited. It NEVER decides to buy — it stages the
+# competitive map for the human, exactly like discovery stages candidates.
+
+COMPARE_TASK = "exposure_compare"
+
+COMPARE_SYSTEM_PROMPT = """\
+You map the competitive landscape for a technology equity fund. Given ONE public
+company and the specific revenue segment that exposes it to an AI-infrastructure
+mechanism, do two things using web search only (NEVER from memory):
+
+1. RIVALS: identify the main LISTED competitors in THAT segment (not the whole
+   company — the named segment). For each: name, ticker if public, one line on
+   how it competes there, and a source that names it as a rival in the segment.
+2. EDGE: state, in one or two sentences, what puts the given company AHEAD of
+   those rivals in this segment — grounded in citable evidence (a design win,
+   a growth rate, a share statistic, a named product advantage). If it does NOT
+   clearly lead, say so honestly — a truthful "no clear edge" is a valid answer.
+
+Rules:
+- Every rival and the edge must be backed by a source URL. Drop anything you
+  cannot cite.
+- Prefer a few well-sourced rivals over a long unsourced list.
+- If you cannot find listed rivals or a citable edge, return empty lists and a
+  none_found_reason.
+"""
+
+_COMPARE_FORMAT = """\
+Reply with ONLY a JSON object (no prose before or after) shaped exactly:
+{"ticker": "...", "segment": "...",
+ "competitors": [{"name": "...", "ticker": "... or null",
+   "competes_on": "...", "source_url": "https://..."}],
+ "edge": "one or two sentences", "edge_source_url": "https://... or null",
+ "edge_quotes": ["short verbatim span"], "none_found_reason": null}
+"""
+
+
+def _parse_comparison(content: str | None) -> CompetitiveComparison | None:
+    """CompetitiveComparison from a grounded text reply (fenced or bare object)."""
+    if not content:
+        return None
+    candidates = [m.group(1) for m in _JSON_FENCE_RE.finditer(content)]
+    stripped = content.strip()
+    if stripped.startswith("{"):
+        candidates.append(stripped)
+    i, j = content.find("{"), content.rfind("}")
+    if 0 <= i < j:
+        candidates.append(content[i : j + 1])
+    for cand in candidates:
+        try:
+            return CompetitiveComparison.model_validate_json(cand)
+        except Exception:  # noqa: BLE001 — try the next candidate shape
+            continue
+    return None
+
+
+def _resolve_comparison(cmp: CompetitiveComparison) -> CompetitiveComparison:
+    """Cite-or-drop for the compare stage: a rival survives only with an http(s)
+    source; the edge is blanked unless it carries an http(s) source. Returns a
+    cleaned copy — never invents, only removes the uncited."""
+    kept = [
+        c
+        for c in cmp.competitors
+        if (c.source_url or "").lower().startswith(("http://", "https://"))
+    ]
+    edge_ok = (cmp.edge_source_url or "").lower().startswith(("http://", "https://"))
+    return cmp.model_copy(
+        update={
+            "competitors": kept,
+            "edge": cmp.edge if edge_ok else "",
+            "edge_source_url": cmp.edge_source_url if edge_ok else None,
+            "edge_quotes": cmp.edge_quotes if edge_ok else [],
+        }
+    )
+
+
+def compare_candidate_grounded(
+    caller: LLMCaller, cand: ExposureCandidate, model: str
+) -> CompetitiveComparison | None:
+    """ONE Gemini-grounded turn: the candidate's listed rivals + the cited edge.
+    Cite-or-drop applied to the result. Returns None on budget/parse failure
+    (an honest miss, never a fabricated landscape)."""
+    from frontier_intel.llm.budget import BudgetExceededError
+
+    messages: list[dict[str, Any]] = [
+        {"role": "system", "content": COMPARE_SYSTEM_PROMPT},
+        {
+            "role": "user",
+            "content": (
+                f"Company: {cand.company} ({cand.ticker}, {cand.exchange})\n"
+                f"Exposed segment: {cand.exposed_segment}\n"
+                f"Why it matters: {cand.thesis}\n\n"
+                "Map its listed rivals in that segment and the cited edge, using your "
+                "search grounding.\n\n" + _COMPARE_FORMAT
+            ),
+        },
+    ]
+    try:
+        resp, _run_id, _cost = caller.complete_turn(
+            task=COMPARE_TASK,
+            subject_id=f"exposure:{cand.ticker}:compare",
+            model=model,
+            messages=messages,
+            tools=[GEMINI_SEARCH_TOOL],
+            max_tokens=8192,
+        )
+    except BudgetExceededError:
+        logger.error("exposure compare %s: budget ceiling hit", cand.ticker)
+        return None
+    if resp is None:
+        return None
+    cmp = _parse_comparison(resp.choices[0].message.content)
+    if cmp is None:
+        logger.warning("exposure compare %s: unparseable grounded reply", cand.ticker)
+        return None
+    return _resolve_comparison(cmp)

@@ -35,11 +35,13 @@ from frontier_intel.delivery.build import latest_run  # noqa: E402
 from frontier_intel.delivery.value_chain import load_value_chain  # noqa: E402
 from frontier_intel.exposure.agent import (  # noqa: E402
     FamilyPayload,
+    compare_candidate_grounded,
     corroborate_candidate,
     discover_exposures,
     discover_exposures_grounded,
     refute_candidate,
 )
+from frontier_intel.exposure.schemas import ExposureCandidate  # noqa: E402
 from frontier_intel.llm import budget  # noqa: E402
 from frontier_intel.llm.models_config import task_model  # noqa: E402
 from frontier_intel.storage import connect  # noqa: E402
@@ -146,6 +148,70 @@ def _comparison(family_key: str, found: list[str]) -> list[str]:
     return lines
 
 
+def _run_compare(conn, family: str, live: bool) -> None:
+    """COMPARE stage (discover -> compare): read the staged candidates for a
+    family and map each one's listed rivals + cited edge. Dry-run by default."""
+    staged = OUT_DIR / f"{family}.json"
+    if not staged.exists():
+        raise SystemExit(f"no staged candidates at {staged} — run discovery first.")
+    try:
+        data = json.loads(staged.read_text(encoding="utf-8"))
+    except ValueError as exc:  # malformed staged file -> clean error, not a traceback
+        raise SystemExit(f"staged file {staged} is not valid JSON: {exc}") from exc
+    cands = [ExposureCandidate.model_validate(c) for c in data.get("candidates", [])]
+    c_model = task_model("exposure_compare")
+    headroom = budget.CEILING_USD - budget.spent_usd(conn)
+    print(f"COMPARE — family {family}: {len(cands)} staged candidate(s)")
+    for c in cands:
+        print(f"   {c.ticker} — {c.exposed_segment}")
+    print(f"model: {c_model}")
+    print(f"budget: ${budget.spent_usd(conn):.2f}/{budget.CEILING_USD:.2f} "
+          f"(headroom ${headroom:.2f}; est. ~$0.08-0.12/candidate, {len(cands)} candidate(s))")
+    print("NOTE: ledger prices TOKENS only — Gemini grounding fees are NOT in it.")
+    if not live:
+        print("\nDRY RUN — pass --live to spend.")
+        return
+    if not os.environ.get("GEMINI_API_KEY"):
+        raise SystemExit("GEMINI_API_KEY missing — refusing --live compare.")
+    from frontier_intel.llm.client import make_live_caller
+
+    caller = make_live_caller(conn)
+    now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    md = [f"# Competitive comparison — {family}", "",
+          f"_Compare stage {now} · {c_model} (grounded) · cite-or-drop rivals + edge_", ""]
+    results = {}
+    for c in cands:
+        cmp = compare_candidate_grounded(caller, c, c_model)
+        results[c.ticker] = cmp.model_dump() if cmp else None
+        if cmp is None:
+            print(f"  compare {c.ticker}: no result (parse/budget miss)")
+            md += [f"## {c.ticker} — no comparison returned", ""]
+            continue
+        edge = cmp.edge or "_no citable edge found_"
+        print(f"  compare {c.ticker}: {len(cmp.competitors)} listed rival(s), "
+              f"edge={'cited' if cmp.edge else 'none'}")
+        md += [
+            f"## {c.ticker} — {c.exposed_segment}",
+            "**Listed rivals:**",
+            *[f"- {r.name}"
+              + (f" ({r.ticker})" if r.ticker else " (private)")
+              + f" — {r.competes_on} · {r.source_url}" for r in cmp.competitors],
+            "",
+            f"**The edge:** {edge}"
+            + (f" — {cmp.edge_source_url}" if cmp.edge_source_url else ""),
+            *[f"  > {q}" for q in cmp.edge_quotes],
+            *([f"_none-found: {cmp.none_found_reason}_"] if cmp.none_found_reason else []),
+            "",
+        ]
+    out_md = OUT_DIR / f"{family}.compare.md"
+    out_md.write_text("\n".join(md) + "\n", encoding="utf-8")
+    (OUT_DIR / f"{family}.compare.json").write_text(
+        json.dumps({"run_at": now, "family": family, "comparisons": results}, indent=2),
+        encoding="utf-8",
+    )
+    print(f"\nwrote {out_md} (+ .json) | budget after ${budget.spent_usd(conn):.2f}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
@@ -153,9 +219,15 @@ def main() -> None:
     ap.add_argument("--grounded", action="store_true",
                     help="Gemini-grounded discovery + CLIENT-SIDE citation corroboration "
                     "(plan B: Anthropic server-side web_search errors on invocation)")
+    ap.add_argument("--compare", action="store_true",
+                    help="COMPARE stage: map each staged candidate's listed rivals + cited "
+                    "edge (reads reports/exposure/<family>.json). Dry-run unless --live.")
     args = ap.parse_args()
 
     conn = connect()
+    if args.compare:
+        _run_compare(conn, args.family, args.live)
+        return
     families = load_value_chain()
     if args.family not in families:
         raise SystemExit(f"unknown family {args.family!r}; known: {sorted(families)}")

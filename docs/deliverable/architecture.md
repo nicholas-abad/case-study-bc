@@ -117,6 +117,12 @@ mandate. The exposure-discovery lane addresses this **without** breaking contain
    cannot satisfy this by inventing URLs.
 4. A **human promotes** survivors into `value_chain.yaml`. The agent stages candidates to
    files; it never writes the map.
+5. **Compare (extension).** Once a candidate is confirmed, a further stage answers the
+   analyst's next question — "who else plays here, and why this one?" — with one grounded
+   turn that maps the candidate's *listed* rivals in the exposed segment and a **cited**
+   edge. Same discipline: an uncited rival is dropped and an uncited edge is blanked, so
+   the "why this one" claim can never come from memory. Built and tested; the live run is a
+   deliberate, budgeted step (it had not been run live at the time of writing).
 
 A pre-registered analyst baseline (held out of the agent's context but findable) lets each
 run be scored as converged / agent-only / baseline-only. In two live families ($0.17
