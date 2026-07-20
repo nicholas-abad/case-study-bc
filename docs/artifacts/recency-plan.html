@@ -116,12 +116,13 @@
     <div class="flow">
       <div class="node"><span class="tag reuse">reuse</span><div class="t">Register</div><div class="d">labs + people (thousands) — the standing watchlist</div></div>
       <div class="node"><span class="tag reuse">reuse</span><div class="t">Rank → top-N</div><div class="d">contributor score → ~40 people · all 9 labs run in parallel</div></div>
-      <div class="node"><span class="tag build">new wiring</span><div class="t">Cheap recent pass</div><div class="d">pull their last-90d papers / X / blogs, ranked by attention-velocity; extract grounded insights (cheap tier); flag who's materially recent</div></div>
+      <div class="node"><span class="tag build">new wiring</span><div class="t">Cheap recent pass</div><div class="d">pull last-90d papers / X / blogs; rank by attention-velocity — HN/HF for papers, <b>OpenRouter usage momentum for models</b>; extract grounded insights (cheap tier); flag who's materially recent</div></div>
       <div class="node agentn"><span class="tag agent">agent · few</span><div class="t">Targeted deep-dive</div><div class="d">only the ~5–10 that flagged → verify move / current role / handles, cited</div></div>
       <div class="node"><span class="tag reuse">reuse</span><div class="t">Score per persona</div><div class="d">materiality 1–5 + verdict + rationale, investment & AI-team</div></div>
       <div class="node"><span class="tag build">new wiring</span><div class="t">Deliver</div><div class="d">recent run becomes the headline; backtest demoted to a methodology appendix</div></div>
     </div>
     <div class="loopnote"><span class="k">↑ loop back</span> the agent's verified <b>current employer</b> and <b>handles</b> flow back into the register — fixing currency &amp; entity-resolution as a side effect.</div>
+    <div class="loopnote"><span class="k" style="color:var(--build);background:var(--build-wash)">＋ demand</span> <b>OpenRouter adoption</b> isn't a standalone section anymore — it feeds the velocity gate (real usage momentum for models) and <b>corroborates</b> the developments: a technique surging in recent papers whose models are <i>also</i> rising in usage is the strongest, most actionable signal. Surfaced as a tight top-movers callout, not a 150-row dump; the builder-credit term still helps rank people.</div>
     <div class="legend">
       <span class="k"><span class="sw" style="background:var(--reuse-wash);border:1px solid var(--reuse)"></span> reuse existing engine</span>
       <span class="k"><span class="sw" style="background:var(--build-wash);border:1px solid var(--build)"></span> new wiring to build</span>
@@ -159,6 +160,7 @@
         <li><b>Grounded extraction</b> — claims/insights extractor + the 425/427 grounding gate.</li>
         <li><b>Technique tagger</b> — <span class="mono">paper_techniques</span> (to cluster recent papers without citations).</li>
         <li><b>Per-persona materiality</b> — <span class="mono">cluster_materiality</span> scorer.</li>
+        <li><b>Model-adoption lane</b> — <span class="mono">registry/adoption.py</span> usage %ile + momentum (real demand, incl. closed models) — now a corroborating signal.</li>
         <li><b>Agent pattern</b> — the moves/dossier bounded, cited, cite-or-drop web-search loop.</li>
         <li><b>Value-chain mapping + delivery</b> — <span class="mono">delivery/build.py</span>, <span class="mono">render.py</span>, ticker containment.</li>
       </ul>
@@ -180,7 +182,7 @@
 
   <div class="phase">
     <div class="top"><h3>Phase 0 — rank &amp; window</h3><span class="cost free">free · no LLM</span></div>
-    <p>Run the contributor score, take the <b>top ~40 people</b> (+ all 9 labs). Pull their already-ingested last-90-day output and rank items by <b>attention-velocity</b> (HN points+comments, HF likes, submission counts). Output: a candidate list we <b>eyeball before spending a cent</b> — who/what is lighting up right now.</p>
+    <p>Run the contributor score, take the <b>top ~40 people</b> (+ all 9 labs). Pull their already-ingested last-90-day output and rank items by <b>attention-velocity</b> (HN points+comments, HF likes, submission counts, and <b>OpenRouter usage momentum for models</b>). Output: a candidate list we <b>eyeball before spending a cent</b> — who/what is lighting up right now.</p>
   </div>
   <div class="phase">
     <div class="top"><h3>Phase 1 — cheap recent extraction</h3><span class="cost spend">~$0.5–1.5</span></div>
@@ -192,7 +194,7 @@
   </div>
   <div class="phase">
     <div class="top"><h3>Phase 3 — score &amp; deliver</h3><span class="cost spend">~$0.5–1</span></div>
-    <p>Per-persona materiality (1–5 + verdict + rationale) over the recent clusters; attach deterministic ticker implications (investment only). <b>Flip the reports to lead with this recent run;</b> demote the 2023–24 backtest to a clearly-labelled methodology/validation appendix. Result: the headline is current, cited, filtered, and tailored per persona.</p>
+    <p>Per-persona materiality (1–5 + verdict + rationale) over the recent clusters; <b>corroborate with adoption</b> (a movement whose models are also rising in usage scores higher) and attach a tight top-movers callout + deterministic ticker implications (investment only). <b>Flip the reports to lead with this recent run;</b> demote the 2023–24 backtest to a clearly-labelled methodology/validation appendix. Result: the headline is current, cited, filtered, corroborated by real demand, and tailored per persona.</p>
   </div>
 
   <div class="foot">
