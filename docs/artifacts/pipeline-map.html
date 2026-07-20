@@ -209,7 +209,7 @@
   </div>
 
   <h2 class="sec">Flow graph</h2>
-  <p class="sub" style="margin:-4px 0 12px">The lanes at a glance — each box is a lane detailed below. Three lanes feed the same delivery: <b>people</b>, <b>models</b>, and <b>exposure</b> (which alone touches the ticker map).</p>
+  <p class="sub" style="margin:-4px 0 12px">The lanes at a glance — each box is a lane detailed below. Three lanes feed the same delivery: <b>people</b>, <b>models</b>, and <b>exposure</b> — the last shown in full (blind discover → corroborate → <b>compare agent</b> → human-promote), the only lane that touches the ticker map.</p>
   <div class="graph">
     <pre class="mermaid">
 %%{init: {'theme':'base','themeVariables':{'lineColor':'#9aa0ac','fontFamily':'ui-sans-serif, system-ui, sans-serif','fontSize':'14px'}}}%%
@@ -219,7 +219,12 @@ flowchart LR
   PPL["People pipeline · ①–⑤"]
   RS["Research signals"]
   MDL["Model adoption · M"]
-  EXP["Exposure lane · E"]
+
+  subgraph EXP["Exposure lane · E"]
+    direction LR
+    ED["Blind discover"] --> EC["Corroborate"] --> ECM["Compare agent · rivals + edge"] --> EP["Human promote"]
+  end
+
   VC["value_chain.yaml"]
   DEL["Deliver ⑦"]
   INV["Investment report"]
@@ -228,8 +233,8 @@ flowchart LR
   ING --> PPL
   ING --> MDL
   ING --> RS
-  RS --> EXP
-  EXP --> VC
+  RS --> ED
+  EP --> VC
   VC --> DEL
   PPL --> DEL
   MDL --> DEL
@@ -240,6 +245,7 @@ flowchart LR
   classDef people fill:#e7f1ef,stroke:#0f6e64,color:#0b544c;
   classDef model fill:#e8eefc,stroke:#2563eb,color:#1d4ed8;
   classDef expo fill:#f0eafb,stroke:#7c3aed,color:#5b21b6;
+  classDef compare fill:#e9d8fb,stroke:#6b21a8,color:#4c1d95;
   classDef gold fill:#fbf0df,stroke:#b45309,color:#7c3a00;
   classDef lock fill:#fff7e6,stroke:#b45309,color:#7c3a00;
   classDef out fill:#0f6e64,stroke:#0b544c,color:#ffffff;
@@ -248,7 +254,8 @@ flowchart LR
   class ING,RS src;
   class PPL people;
   class MDL model;
-  class EXP expo;
+  class ED,EC,EP expo;
+  class ECM compare;
   class GOLD gold;
   class VC lock;
   class DEL,INV,AIT out;
