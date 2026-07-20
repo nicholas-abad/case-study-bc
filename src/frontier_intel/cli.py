@@ -576,6 +576,64 @@ def dossier(
 
 
 @app.command()
+def recent(
+    days: int = typer.Option(90, "--days", help="Window length in days."),
+    top: int = typer.Option(40, "--top", help="How many top-ranked people to roll up."),
+    as_of: str = typer.Option(
+        None, "--as-of", help="ISO date to anchor the window (default: today)."
+    ),
+    out: str = typer.Option(
+        "reports/recent_window.md", "--out", help="Where to write the candidate list."
+    ),
+) -> None:
+    """Phase 0 of the v3 recent flow — free, deterministic, no LLM.
+
+    Rank -> top-N -> last-N-day ingested output -> attention-velocity candidate
+    list (papers/posts/blogs/podcasts + adoption movers), written as the eyeball
+    artifact reviewed BEFORE any Phase 1-3 spend is approved.
+    """
+    from pathlib import Path
+
+    from frontier_intel.registry import discover, recent_window, scoring
+
+    conn = connect()
+    signals = discover.load_contributor_signals(conn)
+    if not signals:
+        typer.echo(
+            "no contributor_signals — run register discovery first "
+            "(uv run python scripts/register_eval_live.py)."
+        )
+        raise typer.Exit(1)
+
+    anchor = as_of or datetime.now(UTC).date().isoformat()
+    ranked = scoring.rank(signals)
+    people = recent_window.top_people(conn, ranked, n=top)
+    window = recent_window.window_items(
+        conn, people, as_of=anchor, days=days, register_names=[z.name for z in ranked]
+    )
+    activity = recent_window.person_rollup(window, people)
+    risers, fallers = recent_window.model_movers(conn, as_of=anchor)
+
+    active = sum(1 for a in activity if a.n_papers + a.n_posts > 0)
+    typer.echo(
+        f"window {window.cutoff} -> {window.as_of}: {len(window.papers)} papers, "
+        f"{len(window.posts)} posts, {len(window.blogs)} blogs, "
+        f"{len(window.podcasts)} podcasts ({window.blogs_unparsed} blog dates unparseable)"
+    )
+    typer.echo(
+        f"top-{top} people active in window: {active} · register knows "
+        f"{window.n_register_authors} of {window.n_recent_authors} recent authors · "
+        f"adoption movers: {len(risers)} rising / {len(fallers)} falling"
+    )
+
+    md = recent_window.render_markdown(window, people, activity, risers, fallers)
+    path = Path(out)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(md, encoding="utf-8")
+    typer.echo(f"candidate list -> {path}  (no LLM calls made; ledger untouched)")
+
+
+@app.command()
 def status() -> None:
     """Row counts across all tables."""
     conn = connect()
