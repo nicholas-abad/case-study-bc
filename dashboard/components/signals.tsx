@@ -112,7 +112,7 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
   return (
     <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
       <header className="mb-6">
-        <FeedsReport nav={nav} />
+        <FeedsReport nav={nav} from="labs' channels & usage" />
         <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
           Signals · what&rsquo;s happening
         </div>

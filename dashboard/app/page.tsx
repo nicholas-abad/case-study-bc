@@ -35,7 +35,7 @@ export default function Home() {
     <div className="flex min-h-full">
       <Sidebar view={view} onView={setView} dark={dark} onToggle={toggle} />
       {view === "frame" ? (
-        <Framing data={gold as GoldData} />
+        <Framing data={gold as GoldData} nav={setView} />
       ) : view === "ingestion" ? (
         <Ingestion data={ingestion as IngestionData} />
       ) : view === "register" ? (
