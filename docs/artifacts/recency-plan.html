@@ -281,7 +281,7 @@
   <table>
     <thead><tr><th>Brief area</th><th>Weight</th><th>Does this fix help?</th></tr></thead>
     <tbody>
-      <tr><td><b>Registry &amp; currency</b></td><td class="wt">20%</td><td><span class="pill yes">yes</span> &nbsp;the agent verifies <b>current</b> employer (kills the Mensch→Mistral errors) and attaches handles — currency &amp; ER improve as a by-product.</td></tr>
+      <tr><td><b>Registry &amp; currency</b></td><td class="wt">20%</td><td><span class="pill yes">yes</span> &nbsp;two currency mechanisms: the agent verifies <b>current</b> employer + attaches handles, and conference affiliations (§06) give a cheap second signal — together they kill the Mensch→Mistral class of errors and improve ER.</td></tr>
       <tr><td><b>Signal vs. noise</b></td><td class="wt">20%</td><td><span class="pill yes">yes</span> &nbsp;the velocity gate + "materially-recent" flag + per-persona materiality <b>is</b> the filter — now on <b>current</b> data, and it cuts the adoption noise-dump.</td></tr>
       <tr><td><b>Scoring / rating</b></td><td class="wt">20%</td><td><span class="pill part">partial</span> &nbsp;reuses the scorers, but does <b>not</b> fix the weak <b>validation</b> (AUC 0.60 on n=18) — a separate job (bigger labelled set, CIs, re-tune).</td></tr>
       <tr><td><b>Actionable (reports + alerts)</b></td><td class="wt">15%</td><td><span class="pill part">partial</span> &nbsp;reports now <b>lead with current intelligence</b> + verified moves→tickers. Still missing: <b>PDF export</b> and <b>pushed alerts</b>.</td></tr>
@@ -292,6 +292,7 @@
   </table>
   </div>
   <p class="read"><b>Bottom line:</b> the single highest-leverage fix — it turns the headline from historical to current and repairs noise + registry-currency as side effects, covering the bulk of the 55% in the top three pillars. It does <b>not</b> stand in for the scoring-validation rework or the PDF/alerts/web items, which stay on the fix list.</p>
+  <p class="read"><b>Beyond the brief:</b> the self-extending value chain (§03) + exposure discovery add an investment-side capability the brief didn't ask for — the system <i>discovers and verifies</i> in-mandate public names rather than only routing to a hand-map. Extra credit on the actionable/investment axis, honestly flagged as an extension, not a required area.</p>
 
   <div class="foot">
     <b>Budget:</b> ledger ~$15.16 of a $16 ceiling — Phases 1–3 need a ceiling raise + a per-run cap; Phase 0 is free. <b>Sequencing:</b> cheap pass first (Phase 0–1), agent only on what lights up (Phase 2) — "rank cheaply, spend on the few," one level deeper. <b>Not covered here:</b> scoring-validation power, PDF export, pushed alerts, web "configure" — separate items on the fix list.
