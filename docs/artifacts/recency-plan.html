@@ -144,6 +144,47 @@
     <p class="read"><b>The honest tradeoff:</b> three of the four paths depend on a <b>self-authored</b> value-chain map. That's deliberate containment — no hallucinated tickers, every symbol auditable — and the brief explicitly allows this judgment ("connecting lab developments to where they land for a public-equity investor"). But it means the default ticker call is <b>analyst prior, not system discovery</b>. The exposure lane is what earns the judgment from evidence; it's why it's worth keeping despite being beyond the brief's letter.</p>
   </div>
 
+  <h2 class="sec">Making the value chain self-extending (keep the map, discover beyond it)</h2>
+  <p class="read" style="margin-top:0">The goal isn't to let an LLM print tickers freely (that's the hallucination failure containment prevents) — it's to let the system <b>discover names beyond the hand-map through a verifiable, gated process</b>, surfaced by <b>trust tier</b> rather than by a hand-list. Containment bends, it doesn't break.</p>
+
+  <div class="flowcard">
+    <div class="legend" style="margin-top:0;margin-bottom:14px">
+      <span class="k"><span class="sw" style="background:var(--reuse-wash);border:1px solid var(--reuse)"></span> <b>Tier 1</b> — curated map (default, auditable)</span>
+      <span class="k"><span class="sw" style="background:var(--agent-wash);border:1px solid var(--agent)"></span> <b>Tier 2</b> — discovered + verified (surfaces, labelled "verify")</span>
+      <span class="k"><span class="sw" style="background:var(--hair2);border:1px solid var(--faint)"></span> <b>Tier 3</b> — uncorroborated (stages for human only)</span>
+    </div>
+    <div class="flow" style="min-width:880px">
+      <div class="node agentn"><span class="tag agent">agent</span><div class="t">Discovered candidate</div><div class="d">blind agent finds a public name exposed to a surging mechanism</div></div>
+      <div class="node"><span class="tag reuse">built</span><div class="t">Gate 1 · client-side citations</div><div class="d">fetch the cited pages ourselves — do they exist, name the company, carry the quote?</div></div>
+      <div class="node" style="border-color:color-mix(in srgb,var(--build) 40%,var(--hair));background:var(--build-wash)"><span class="tag build">harden</span><div class="t">Gate 2 · cross-vendor refute</div><div class="d">a <b>different model family</b> (Gemini vs the Anthropic discoverer) independently tries to <b>refute</b> the claim — survives = corroborated by an outside opinion + search index</div></div>
+      <div class="node"><span class="tag reuse">built</span><div class="t">Gate 3 · convergence</div><div class="d">agrees with a held-out baseline or another signal (adoption / a move)?</div></div>
+      <div class="node"><div class="t">Decision</div><div class="d"><b>pass all → Tier 2</b> (surfaces, labelled) · <b>fail any → Tier 3</b> (stage for human)</div></div>
+    </div>
+    <div class="loopnote" style="margin-top:14px"><span class="k">＋ safe automation</span> the LLM also self-extends the <b>mechanism → value-chain layer</b> classification (pure reasoning, <b>no ticker</b>) — so a brand-new technique gets placed on the map automatically; only the <b>layer → names</b> step goes through the gate above.</div>
+    <p class="read"><b>Why the cross-vendor refute is the key hardening:</b> our client-side citation check (Gate 1) is real but currently <b>weak</b> — IR/SEC pages block automated fetches, so most citations come back unverifiable. A second, <b>independent-vendor</b> refutation (Gate 2) doesn't depend on fetching those pages — a different model with a different search index tries to knock the claim down, and only names that <i>survive an adversary</i> auto-surface. Two independent verification methods, different failure modes: a name has to beat both.</p>
+  </div>
+
+  <div class="cols" style="margin-top:14px">
+    <div class="col reuseh">
+      <h3>Already built</h3>
+      <ul>
+        <li><b>The discovery agent</b> — blind, cite-or-drop, "none found" valid.</li>
+        <li><b>Gate 1</b> — <span class="mono">corroborate_candidate</span> client-side citation check.</li>
+        <li><b>Gate 2 pattern</b> — <span class="mono">refute_candidate</span> (Gemini refutation of an Anthropic candidate) — the cross-vendor verify already exists.</li>
+        <li><b>Baseline convergence</b> — pre-registered analyst slate comparison.</li>
+      </ul>
+    </div>
+    <div class="col buildh">
+      <h3>Needs building / hardening</h3>
+      <ul>
+        <li><b>A staging table + promotion flow</b> — candidates accumulate with tier + evidence; threshold or human promotes into the live map (like the people register).</li>
+        <li><b>Auto-trigger</b> — run discovery when a family surges and lacks mid-cap coverage.</li>
+        <li><b>Tier-2 render</b> — surface verified discoveries in reports, clearly labelled "system-discovered · analyst-verify," never as a recommendation.</li>
+        <li><b>Harden Gate 1</b> — better fetch (headless render) so the citation check stops failing on IR pages; Gate 2 compensates meanwhile.</li>
+      </ul>
+    </div>
+  </div>
+
   <h2 class="sec">Does this answer what BIT asked for?</h2>
   <p class="read" style="margin-top:0">Mostly yes on the highest-weighted areas — because recency is the <b>root cause</b> behind the three 20% pillars a reviewer opens first. But it is <b>not</b> a complete answer; the honest gaps are marked below.</p>
   <div class="flowcard" style="overflow-x:auto">
