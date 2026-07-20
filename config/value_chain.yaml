@@ -56,7 +56,10 @@ families:
     # CRWV: in our own proxy map via Meta's $21B capacity deal (pipeline-evidenced);
     # NBIS (verify): neocloud peer; IREN/BE: BIT-held energy/DC names, now with a
     # measured mechanism (token demand) instead of a theme.
-    midlarge_tickers: [CRWV, NBIS, IREN, BE]
+    # MOD: agent-discovered 2026-07-19 (blind exposure run), human-promoted
+    #   2026-07-20 — datacenter cooling (Climate Solutions segment); recurring
+    #   inference heat load. Sources in reports/exposure/test_time_compute.md.
+    midlarge_tickers: [CRWV, NBIS, IREN, BE, MOD]
     thesis: >
       Spending more compute per query (search, long chains of thought) moves
       the compute bill from one-off training to recurring inference — the
@@ -114,7 +117,10 @@ families:
     tickers: [AVGO, ANET, NVDA]
     # ALAB (verify): AI-cluster connectivity (retimers/CXL); COHR (verify):
     # optical transceivers — the custom-silicon convergence one size down.
-    midlarge_tickers: [ALAB, COHR]
+    # FN: agent-discovered 2026-07-19 (blind exposure run), human-promoted
+    #   2026-07-20 — optical-transceiver contract manufacturer (one step down
+    #   the chain from COHR). Sources in reports/exposure/moe_sparsity.md.
+    midlarge_tickers: [ALAB, COHR, FN]
     thesis: >
       MoE decouples parameters from per-token FLOPs but explodes all-to-all
       communication; expert routing at scale is a networking and interconnect

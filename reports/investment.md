@@ -46,7 +46,7 @@ _What it is._ This research improves LLM reasoning by spending more compute at i
 
 **Market implications** (direction = effect on that layer's demand):
 - **inference-compute** — demand tailwind — mega-cap proxies: NVDA, AVGO, VRT, TSM
-  - mid/large-growth exposure: CRWV, NBIS, IREN, BE
+  - mid/large-growth exposure: CRWV, NBIS, IREN, BE, MOD
   - _Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out._
 - **training-compute** — demand tailwind — mega-cap proxies: NVDA, TSM, AVGO
   - mid/large-growth exposure: MRVL
@@ -110,7 +110,7 @@ _What it is._ This line of research designs sequence-model architectures that br
   - mid/large-growth exposure: RMBS
   - _KV-cache growth with context length makes serving memory-bound; HBM capacity per accelerator and cache-offload tiers capture the spend._
 - **networking** — demand tailwind — mega-cap proxies: AVGO, ANET, NVDA
-  - mid/large-growth exposure: ALAB, COHR
+  - mid/large-growth exposure: ALAB, COHR, FN
   - _MoE decouples parameters from per-token FLOPs but explodes all-to-all communication; expert routing at scale is a networking and interconnect story._
 
 **Evidence** (verbatim, grounded against source):
@@ -704,7 +704,7 @@ _Direction = usage trend; tickers are the lab's public proxies._
 
 ### Provenance
 
-- Generated: `2026-07-19T14:21:42Z` · code `514235f`
+- Generated: `2026-07-20T10:22:22Z` · code `c72248f`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.
