@@ -77,6 +77,15 @@
     border-radius:6px; padding:3px 7px; white-space:nowrap; }
   .parallel b { color:var(--ink); }
 
+  /* flow graph */
+  .graph { margin:0 0 30px; padding:16px 14px; background:var(--panel); border:1px solid var(--hair); border-radius:12px; overflow-x:auto; }
+  .graph .mermaid { text-align:center; min-width:640px; }
+  .graph svg { max-width:100%; height:auto; }
+  .glegend { display:flex; flex-wrap:wrap; gap:8px 16px; margin:12px 2px 0; font-size:11.5px; color:var(--muted); }
+  .glegend .k { display:inline-flex; align-items:center; gap:5px; }
+  .glegend .sw { width:11px; height:11px; border-radius:3px; border:1px solid var(--hair); }
+  .glegend b { color:var(--ink); font-weight:600; }
+
   /* detail stage cards */
   .stage { background:var(--panel); border:1px solid var(--hair); border-radius:12px; padding:0; margin-bottom:14px; overflow:hidden; display:flex; }
   .rail { flex:0 0 44px; background:var(--panel2); border-right:1px solid var(--hair); display:flex; align-items:flex-start; justify-content:center; padding-top:16px; }
@@ -197,6 +206,89 @@
   <div class="parallel">
     <span class="tag">＋ parallel · stage E</span>
     <div><b>Exposure-discovery lane</b> (detailed below). Hangs off <b>Map ⑥</b>: from the pipeline's own evidence for a heating-up technique, a <b>blind agent</b> researches the open web for BIT-mandate companies ($2–100bn) exposed to it, then a <b>compare</b> step maps each one's listed rivals and a cited edge. Every candidate/rival/edge is cite-or-drop; a <b>human promotes</b> survivors into the ticker map. Keeps the value-chain map fresh without an analyst's priors — and never lets the model write a ticker into a delivered report.</div>
+  </div>
+
+  <h2 class="sec">Flow graph</h2>
+  <div class="graph">
+    <pre class="mermaid">
+%%{init: {'theme':'base','themeVariables':{'lineColor':'#8a90a0','fontFamily':'ui-sans-serif, system-ui, sans-serif','fontSize':'13px','clusterBkg':'transparent'}}}%%
+flowchart TB
+  subgraph ING["Ingestion (free unless noted)"]
+    direction LR
+    SRC1["Papers &amp; code<br/>OpenAlex · GitHub · arXiv"]
+    SRC2["Attention channels<br/>HN · HF · blogs · confs · podcasts"]
+    SRC3["X posts<br/>paid API"]
+    SRC4["OpenRouter + Wayback<br/>usage history"]
+  end
+
+  GOLD["Gold set<br/>pre-registered yardstick"]
+  RS["Research signals<br/>technique bursts + claims"]
+
+  subgraph PPL["People pipeline"]
+    direction LR
+    P1["① Discover"] --> P2["② Resolve · ER"] --> P3["③ Rank top-N"] --> P4["④ Detect moves"] --> P5["⑤ Enrich"]
+  end
+
+  subgraph MDL["Model-adoption lane · M"]
+    direction LR
+    M1["Usage series"] --> M2["Adoption %ile<br/>+ momentum"]
+  end
+
+  subgraph EXP["Exposure lane · E"]
+    direction LR
+    E1["Technique<br/>evidence"] --> E2["Blind<br/>discover"] --> E3["Corroborate<br/>client-side"] --> E4["Compare<br/>rivals + edge"] --> E5["Human<br/>promote"]
+  end
+
+  VC["value_chain.yaml<br/>only ticker source"]
+  MAP["⑥ Map → tickers"]
+  DEL["⑦ Deliver"]
+  INV["Investment report"]
+  AIT["AI-team report"]
+
+  SRC1 --> P1
+  SRC1 --> RS
+  SRC2 --> RS
+  SRC2 --> P4
+  SRC3 --> P4
+  SRC4 --> M1
+  RS --> E1
+  RS --> DEL
+  M2 --> E1
+  M2 --> DEL
+  P4 --> MAP
+  P5 --> DEL
+  E5 --> VC
+  VC --> MAP
+  MAP --> DEL
+  DEL --> INV
+  DEL --> AIT
+  GOLD -. scores .-> P1
+  GOLD -.-> P2
+  GOLD -.-> P4
+
+  classDef src fill:#f4f4f1,stroke:#c9ccc4,color:#2b2b2b;
+  classDef people fill:#e7f1ef,stroke:#0f6e64,color:#0b544c;
+  classDef model fill:#e8eefc,stroke:#2563eb,color:#1d4ed8;
+  classDef expo fill:#f0eafb,stroke:#7c3aed,color:#5b21b6;
+  classDef gold fill:#fbf0df,stroke:#b45309,color:#7c3a00;
+  classDef lock fill:#fff7e6,stroke:#b45309,color:#7c3a00;
+  classDef out fill:#0f6e64,stroke:#0b544c,color:#ffffff;
+
+  class SRC1,SRC2,SRC3,SRC4 src;
+  class P1,P2,P3,P4,P5,MAP,RS people;
+  class M1,M2 model;
+  class E1,E2,E3,E4,E5 expo;
+  class GOLD gold;
+  class VC lock;
+  class DEL,INV,AIT out;
+    </pre>
+    <div class="glegend">
+      <span class="k"><span class="sw" style="background:#e7f1ef;border-color:#0f6e64"></span> <b>People</b> (①–⑦)</span>
+      <span class="k"><span class="sw" style="background:#e8eefc;border-color:#2563eb"></span> <b>Models</b> (lane M)</span>
+      <span class="k"><span class="sw" style="background:#f0eafb;border-color:#7c3aed"></span> <b>Exposure</b> (lane E)</span>
+      <span class="k"><span class="sw" style="background:#fbf0df;border-color:#b45309"></span> <b>Yardstick / ticker lock</b></span>
+      <span class="k">solid = data flow · dashed = scored against the gold set</span>
+    </div>
   </div>
 
   <h2 class="sec">Detail</h2>
