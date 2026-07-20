@@ -78,6 +78,51 @@ Reproduce: `uv run python scripts/panel_run.py` (dry-run, no spend) →
   dossier pool have follower counts, so no sampled pair had both covered. Stated,
   not hidden.
 
+## Are the weights defensible? (robustness + ablation)
+
+The six weights are a **hand-set prior**, not fitted — the *functional forms* were
+chosen on role-separation AUC (`log` transform, asymmetric-U position; see
+`scoring_experiment.py` / `position_sweep.py`), but fitting six weights against
+~19 gold labels or ~21 decisive panel pairs would overfit, so we didn't. The
+defensible question is therefore not "are these the optimal weights?" but "**does
+the ranking depend on them?**" `scripts/scoring_sensitivity.py` answers it:
+
+**(1) Perturbation sweep** — 2,000 random weightings, every weight jittered ±50%,
+re-ranked:
+
+| | median | worst draw |
+|---|---|---|
+| top-25 overlap with default | 22/25 | 2/25 |
+| top-50 overlap with default | 47/50 | 7/50 |
+| median rank shift (of 2,870) | 39 | 333 |
+| role-separation AUC | 0.600 | range [0.538, 0.646] |
+
+The top tiers are ~90–94% stable and the AUC never leaves a tight band around
+0.60 — so **the conclusions do not hinge on hand-tuned constants**. (The rare
+"worst draw" is a near-degenerate weighting that all but zeroes position.)
+
+**(2) Leave-one-signal-out** — zero each weight, renormalise, re-measure AUC:
+
+| dropped | AUC | Δ |
+|---|---|---|
+| position | 0.400 | **−0.200** |
+| reports | 0.631 | +0.031 |
+| frequency | 0.615 | +0.015 |
+| github / adoption / corroboration | 0.600 | 0.000 |
+
+**Position is the load-bearing signal** — removing it collapses AUC below chance.
+The other signals' movements are within the noise of an n=19 gold set (±0.03 is
+one or two pairs flipping), and github/adoption/corroboration are near-absent for
+the gold cohort so the metric can't credit them. Honest read: *position is the
+primary discriminator; the complementary signals cannot be empirically weighted on
+the labels available — which is exactly why they are a small transparent prior, not
+a fitted parameter.* We do **not** over-read "reports +0.031" as "reports hurt."
+
+Net defensible claim: a **small, explainable, theory-driven** weighted sum whose
+*shapes* were data-selected, whose *ordering* was independently validated (panel +
+human), and whose *ranking is robust* to the weights. Fitting the weights to the
+data we have would be less defensible, not more.
+
 ## Honest constraints
 
 - Clean-dossier pool is **1,421** people (report-authorship-linked); dossiers lean
