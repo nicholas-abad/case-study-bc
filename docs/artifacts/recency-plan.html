@@ -257,22 +257,23 @@
   </div>
   <p class="read"><b>Honest caveats:</b> conference talks are <b>seasonal</b> (latest Dec-2025, none in the last 90 days) — a currency/velocity signal, <i>not</i> recent-window content; podcasts are recent but read like an AI-news feed and store only a <span class="mono">transcript_available</span> flag, so use&nbsp;#3 is a deferred, gated layer. Activate #1 and #2 (cheap, high-leverage); treat #3 as the optional richer pass.</p>
 
-  <h2 class="sec"><span class="step-no">07</span> &nbsp;Built, but not currently reaching the reports</h2>
-  <p class="read" style="margin-top:0">Honest inventory of capability that exists in the repo but doesn't feed the delivered output today. Some is genuine dead weight; some is <b>latent capability this plan switches on</b> (marked <span class="pill part">activate</span>).</p>
+  <h2 class="sec"><span class="step-no">07</span> &nbsp;Latent capability — what this plan reclaims vs parks</h2>
+  <p class="read" style="margin-top:0">Everything built that doesn't reach the reports today. The point: most of it <b>isn't dead weight</b> — this plan <b>reclaims</b> it (assets already paid for). What stays parked is parked on purpose.</p>
   <div class="flowcard" style="overflow-x:auto">
   <table>
-    <thead><tr><th>Built</th><th>Current status</th><th>Disposition</th></tr></thead>
+    <thead><tr><th>Built</th><th>Idle today because…</th><th>Under this plan</th></tr></thead>
     <tbody>
-      <tr><td><b>Dossier agent</b><div class="mono">dossier/ · 3 dossiers in DB</div></td><td>A bounded, read-only web-search deep-dive agent — built and run 3×, but its output is <b>not wired into the reports</b>.</td><td><span class="pill part">activate</span> this <i>is</i> the per-person deep-dive engine Phase 2 reuses.</td></tr>
-      <tr><td><b>Conference talks + podcasts</b><div class="mono">5,409 + 2,417 rows</div></td><td>Ingested and parsed, but feed only a minor visibility signal — <b>zero extracted insights</b> in the reports.</td><td><span class="pill part">activate</span> conf affiliations → currency + moves; topics → velocity gate; transcripts → gated extraction (§06).</td></tr>
-      <tr><td><b>3-year OpenRouter history</b><div class="mono">77,942 usage rows</div></td><td>Fully reconstructed, but only a <b>trailing window</b> drives momentum — the multi-year depth isn't used live.</td><td><span class="pill no">keep as method</span> backtest/validation material, not live signal.</td></tr>
-      <tr><td><b>Exposure compare output</b><div class="mono">rivals + cited edge</div></td><td>Built and run once; lives in staging files + key-findings, <b>not in the persona reports</b> (only the promoted FN/MOD tickers are).</td><td><span class="pill no">keep as extension</span> optionally fold the promoted names' edge into the report.</td></tr>
-      <tr><td><b>Alerts — the push half</b><div class="mono">fi alerts</div></td><td>The alert <b>computation</b> is built (writes Markdown). The <b>push</b> to Slack/email is not wired ("a webhook away").</td><td><span class="pill part">finish</span> small build — an explicit brief requirement.</td></tr>
-      <tr><td><b>Newsroom lane</b></td><td>Ingested, but surfaces mostly low-signal items (e.g. "Inviting hard questions", 0.25).</td><td><span class="pill no">tighten/cut</span> raise its materiality gate or drop from lab signals.</td></tr>
-      <tr><td><b>Legacy v1 (idea-first)</b><div class="mono">legacy/ · v1-idea-first tag</div></td><td>The original citation-burst-first architecture, <b>archived</b> after measuring the ~2-year latency floor.</td><td><span class="pill no">stays archived</span> the documented pivot story, not live code.</td></tr>
+      <tr><td><b>Dossier agent</b><div class="mono">dossier/ · 3 dossiers</div></td><td>a bounded web-search deep-dive, run 3×, output never wired into the reports</td><td><span class="pill yes">reclaimed</span> &nbsp;becomes the Phase-2 per-person deep-dive (§01, §05)</td></tr>
+      <tr><td><b>Conference talks + podcasts</b><div class="mono">5,409 + 2,417 rows</div></td><td>feed only a visibility signal — zero extracted insights in the reports</td><td><span class="pill yes">reclaimed</span> &nbsp;affiliations → currency/moves · topics → velocity · transcripts → gated extraction (§06)</td></tr>
+      <tr><td><b>Exposure discovery + compare</b><div class="mono">blind agent + rivals/edge</div></td><td>run once; only the promoted FN/MOD tickers reach the report</td><td><span class="pill yes">reclaimed</span> &nbsp;the self-extending value-chain lane (§03)</td></tr>
+      <tr><td><b>3-year OpenRouter depth</b><div class="mono">77,942 rows</div></td><td>only a trailing window drives momentum; the multi-year depth is idle</td><td><span class="pill no">parked</span> &nbsp;kept as backtest / validation method</td></tr>
+      <tr><td><b>Alerts — the push half</b><div class="mono">fi alerts</div></td><td>computes + writes Markdown; no Slack/email push</td><td><span class="pill part">separate fix</span> &nbsp;small build; an explicit brief requirement</td></tr>
+      <tr><td><b>Newsroom lane</b></td><td>surfaces mostly low-signal items ("Inviting hard questions", 0.25)</td><td><span class="pill no">parked</span> &nbsp;tighten the materiality gate or cut</td></tr>
+      <tr><td><b>Legacy v1 (idea-first)</b><div class="mono">legacy/ · v1 tag</div></td><td>archived after the ~2-year latency-floor finding</td><td><span class="pill no">parked</span> &nbsp;the documented pivot story, not live code</td></tr>
     </tbody>
   </table>
   </div>
+  <p class="read"><b>The honest read:</b> three of the seven — the <b>dossier agent</b>, <b>conference/podcast</b> content, and the <b>exposure lane</b> — are <b>reclaimed by this plan</b> and wired in (§01/05, §06, §03). The rest is parked deliberately: method, a separate small fix (alerts push), or archive.</p>
 
   <h2 class="sec"><span class="step-no">08</span> &nbsp;Does this answer what BIT asked for?</h2>
   <p class="read" style="margin-top:0">Mostly yes on the highest-weighted areas — recency is the <b>root cause</b> behind the three 20% pillars a reviewer opens first. But it is <b>not</b> a complete answer; the honest gaps are marked.</p>
