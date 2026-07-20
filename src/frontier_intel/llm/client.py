@@ -38,6 +38,7 @@ CLI choice (--live), never inferred from credential presence (review fix m4).
 from __future__ import annotations
 
 import logging
+import os
 import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -394,7 +395,12 @@ class LLMCaller:
 def make_live_caller(conn: sqlite3.Connection) -> LLMCaller:
     """Construct against real providers. Called only from the CLI under
     --live. LiteLLM resolves credentials per provider prefix
-    (ANTHROPIC_API_KEY, GEMINI_API_KEY)."""
+    (ANTHROPIC_API_KEY, GEMINI_API_KEY, OPENAI_API_KEY)."""
     import litellm
+
+    # The .env stores the OpenAI key as OPEN_AI_KEY; LiteLLM/OpenAI read
+    # OPENAI_API_KEY. Alias it so the third juror works without editing .env.
+    if os.environ.get("OPEN_AI_KEY") and not os.environ.get("OPENAI_API_KEY"):
+        os.environ["OPENAI_API_KEY"] = os.environ["OPEN_AI_KEY"]
 
     return LLMCaller(conn, litellm.completion)
