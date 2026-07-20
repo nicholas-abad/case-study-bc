@@ -80,9 +80,12 @@ until this step.
 ## Containment: the LLM never emits a ticker
 
 This is the single most important invariant in the delivery layer. **`config/value_chain.yaml`
-is the only source of tickers in the entire system.** No model — not the extractor, not the
-moves agent, not the exposure-discovery agent — is ever allowed to output a stock symbol
-into a report. The reasons:
+is the only source of tickers in a *delivered* report.** No model — not the extractor, not
+the moves agent — ever writes a stock symbol into a persona/investment report. (The
+exposure-discovery agent is the deliberate exception that proves the rule: it *does* emit
+candidate tickers, but only into human-vetted staging scorecards under `reports/exposure/`,
+never into a delivered report — a human promotes survivors into the yaml, and only then can
+delivery render them.) The reasons:
 
 - **Auditability.** Every ticker in an investment report traces to a line a human wrote in
   a version-controlled file, with a mechanism and a source comment. A reviewer can diff it.
@@ -116,13 +119,15 @@ mandate. The exposure-discovery lane addresses this **without** breaking contain
    files; it never writes the map.
 
 A pre-registered analyst baseline (held out of the agent's context but findable) lets each
-run be scored as converged / agent-only / baseline-only. In two live families ($0.20
-total) the agent **independently converged** on ALAB and COHR (the pre-registered slate),
+run be scored as converged / agent-only / baseline-only. In two live families ($0.17
+discovery spend total) the agent **independently converged** on ALAB and COHR (the
+pre-registered slate),
 surfaced genuinely new in-band names (Modine $12bn, Fabrinet $17bn, Credo $37.8bn), and
 correctly re-surfaced SMCI — which the human gate vetoes on an undisclosed negative
 signal. That last case is the division of labor working: the machine finds, the human
-decides. See `tokenomics-and-eval.md` for the cost story behind this lane, including why
-discovery runs on Gemini grounding rather than server-side web_search.
+decides. See `tokenomics-and-eval.md` for the cost story behind this lane — including why
+the committed runs used the Gemini-grounded Plan-B path after Anthropic's server-side
+web_search proved unreliable.
 
 ## Determinism where it counts
 

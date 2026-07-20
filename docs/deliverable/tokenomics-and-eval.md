@@ -21,9 +21,11 @@ ever touches a short list that a **free, deterministic layer** has already ranke
   (`CEILING_USD = 16.00`, the LLM slice of the case study's ~€100 budget) and refuses any
   call whose *projected* spend would exceed it. Every ceiling raise in the project history
   is annotated with who approved it and why.
-- **The model tier matches the task.** Extraction of structured fields runs on Haiku where
-  it suffices and Opus where it doesn't; the discovery/verify agents pick their tier per
-  task in `config/models.yaml`. Nothing runs on the most expensive model by default.
+- **The model tier is a per-task choice, not a default.** Model assignment lives in
+  `config/models.yaml`, one entry per task: cheap high-volume post extraction runs on Haiku
+  (`extract_post`), while the reasoning-heavy agent tasks (extraction, moves discover/verify,
+  exposure discover) default to Opus where the quality matters. The point is that each task's
+  tier is a deliberate, auditable line in one file — not that everything is cheap.
 
 The result: the system ranks thousands of people and 914 models for free, and spends real
 money only on bounded, cited, top-N agent work — measured in cents per lead.
@@ -57,20 +59,27 @@ policy so it can't silently regress:
   instead of running for hours.
 
 **The deeper lesson — and the pivot it forced.** A token ledger cannot police a cost model
-where you're billed for work that yields no tokens. The structural fix was to **stop
-depending on the unreliable server-side tool entirely**: discovery moved to a single
-**Gemini-grounded turn** (whose search path was reliable across every run in our ledger),
-and verification moved to **client-side citation corroboration** — we fetch the cited URLs
-ourselves and machine-check them, at zero marginal cost and with no server-side billing
-surface at all. The overspend didn't just get patched; it redesigned the lane into a
-cheaper and more honest one. Total cost of the two families that finally ran under the new
-design: **$0.20**.
+where you're billed for work that yields no tokens. The lane's *default* design
+(`config/models.yaml`) is cross-vendor: **Anthropic Opus + server-side web_search does
+discovery** (it needs a search tool and a `submit_candidates` function tool in one loop,
+which only Anthropic supports), and **Gemini does a single-turn grounded refutation** (its
+grounding can't mix with function tools, so it can't run the discovery loop). When
+server-side web_search proved unreliable, we added a **Plan-B `--grounded` path** and ran
+the two committed families through it: a single **Gemini-grounded discovery turn** (whose
+search path was reliable across every run in our ledger — the `llm_runs` ledger confirms
+both committed runs billed Gemini, not Anthropic), with **client-side citation
+corroboration** replacing the Gemini refutation — we fetch the cited URLs ourselves and
+machine-check them, at zero marginal cost and with no server-side billing surface. The
+retry hardening (`NUM_RETRIES=0` + 300s timeout) makes the default Anthropic path safe to
+use again; Plan B is the cheaper route the reported runs actually took. Total discovery
+spend for the two families run under Plan B: **$0.17** ($0.08 + $0.09; the failed truncated
+attempt that preceded them added ~$0.03).
 
 **Honest note on the residual gap.** The ledger still prices tokens only; Anthropic
-server-side web_search and Gemini grounding fees are not in it. Every exposure report
-prints this caveat inline ("the true invoice can exceed the ledger figure by up to
-~$0.45") rather than presenting the ledger as the whole truth. Known and disclosed beats
-precise-looking and wrong.
+server-side web_search and Gemini grounding fees are not in it. The spike runner prints
+this caveat to stdout on every run ("the ledger prices TOKENS only … server-side
+web_search and Gemini grounding fees are NOT in it") rather than presenting the ledger as
+the whole truth. Known and disclosed beats precise-looking and wrong.
 
 ## Integrity under failure: the agent refused to fabricate
 
