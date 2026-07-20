@@ -292,6 +292,47 @@ def export_reports() -> None:
     )
 
 
+def export_ingestion() -> None:
+    """Per-source coverage + freshness for the Ingestion view (part 2)."""
+    conn = connect()
+    # (label, table, date_col, cadence, cost). date_col='' -> count only.
+    SOURCES = [
+        ("Papers — arXiv / OpenAlex", "papers", "published_at", "daily", "free"),
+        ("Lab blogs", "blog_posts", "published_at", "daily", "free"),
+        ("Conference talks", "conference_talks", "date", "on refresh", "free"),
+        ("Podcast episodes", "podcast_episodes", "published_at", "weekly", "free"),
+        ("X posts (org + people)", "x_posts", "created_at", "manual (paid API)", "paid"),
+        ("Model / system cards", "model_cards", "published_at", "on refresh", "free"),
+        ("OpenRouter usage", "model_usage", "observed_date", "daily + Wayback", "free"),
+    ]
+    rows = []
+    for label, table, date_col, cadence, cost in SOURCES:
+        try:
+            count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+        except Exception:  # noqa: BLE001 — table absent on a fresh DB
+            count = 0
+        latest = ""
+        if date_col and count:
+            try:
+                raw = (conn.execute(f"SELECT MAX({date_col}) FROM {table}").fetchone()[0] or "")
+                # keep only ISO-looking dates (some feeds store RFC-2822 strings
+                # that neither sort nor truncate cleanly) — blank otherwise.
+                latest = raw[:10] if raw[:1].isdigit() else ""
+            except Exception:  # noqa: BLE001
+                latest = ""
+        rows.append(
+            {"label": label, "count": count, "latest": latest, "cadence": cadence, "cost": cost}
+        )
+    payload = {
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sources": rows,
+    }
+    (OUT_DIR / "ingestion.json").write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(f"wrote {OUT_DIR / 'ingestion.json'}  sources={len(rows)}")
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     g = _load(GOLD)
@@ -301,6 +342,7 @@ def main() -> None:
     export_signals_and_moves()
     export_exposure()
     export_reports()
+    export_ingestion()
 
 
 if __name__ == "__main__":

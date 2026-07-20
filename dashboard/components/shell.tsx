@@ -3,11 +3,14 @@
 import { useSyncExternalStore } from "react";
 import {
   Activity,
+  Compass,
   Database,
   FileText,
+  Filter,
+  Gauge,
+  Inbox,
   Moon,
   Newspaper,
-  ShieldCheck,
   Sun,
   Target,
   Users,
@@ -15,30 +18,36 @@ import {
 import { cn } from "@/lib/cn";
 
 export type ViewKey =
-  | "gold"
+  | "frame"
+  | "ingestion"
   | "register"
-  | "moves"
   | "signals"
-  | "exposure"
-  | "reports";
+  | "moves"
+  | "scoring"
+  | "signalnoise"
+  | "reports"
+  | "exposure";
 
-// The nav mirrors the pipeline's layering: a synthesis on top, the derived
-// signals that feed it, and the foundation they're built + graded on.
+// The nav IS the case study's 7-part spine, in order — so each screen maps to
+// the section a reviewer is grading. The exposure lane is flagged as an extension.
 const NAV = [
-  { group: "Synthesis", items: [{ key: "reports", label: "Persona reports", icon: FileText, live: true }] },
   {
-    group: "Signals",
+    group: "The system, part by part",
     items: [
-      { key: "exposure", label: "Exposure", icon: Target, live: true },
-      { key: "moves", label: "People moves", icon: Users, live: true },
-      { key: "signals", label: "Lab signals & adoption", icon: Activity, live: true },
+      { key: "frame", label: "1 · Framing", icon: Compass, live: true },
+      { key: "ingestion", label: "2 · Ingestion", icon: Inbox, live: true },
+      { key: "register", label: "3 · Register", icon: Database, live: true },
+      { key: "signals", label: "4 · Lab signals & adoption", icon: Activity, live: true },
+      { key: "moves", label: "4 · People moves", icon: Users, live: true },
+      { key: "scoring", label: "5 · Scoring & rating", icon: Gauge, live: true },
+      { key: "signalnoise", label: "6 · Signal vs. noise", icon: Filter, live: true },
+      { key: "reports", label: "7 · Reports & alerts", icon: FileText, live: true },
     ],
   },
   {
-    group: "Foundation",
+    group: "Extension (beyond brief)",
     items: [
-      { key: "register", label: "Register", icon: Database, live: true },
-      { key: "gold", label: "Gold set", icon: ShieldCheck, live: true },
+      { key: "exposure", label: "Exposure discovery", icon: Target, live: true },
       { key: "dossiers", label: "Dossiers", icon: Newspaper, live: false },
     ],
   },

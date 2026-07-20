@@ -275,3 +275,17 @@ export interface MovementsData {
   total_movements: number;
   movements: Movement[];
 }
+
+// --- Ingestion (public/data/ingestion.json) ---
+
+export interface IngestionSource {
+  label: string;
+  count: number;
+  latest: string;
+  cadence: string;
+  cost: string;
+}
+export interface IngestionData {
+  generated_at: string;
+  sources: IngestionSource[];
+}

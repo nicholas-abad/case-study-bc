@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-07-20T18:27:53Z",
+  "sources": [
+    {
+      "label": "Papers — arXiv / OpenAlex",
+      "count": 24647,
+      "latest": "2026-07-08",
+      "cadence": "daily",
+      "cost": "free"
+    },
+    {
+      "label": "Lab blogs",
+      "count": 1206,
+      "latest": "Wed, 31 Oc",
+      "cadence": "daily",
+      "cost": "free"
+    },
+    {
+      "label": "Conference talks",
+      "count": 5409,
+      "latest": "2025-12-05",
+      "cadence": "on refresh",
+      "cost": "free"
+    },
+    {
+      "label": "Podcast episodes",
+      "count": 2417,
+      "latest": "2026-07-18",
+      "cadence": "weekly",
+      "cost": "free"
+    },
+    {
+      "label": "X posts (org + people)",
+      "count": 649,
+      "latest": "2026-07-19",
+      "cadence": "manual (paid API)",
+      "cost": "paid"
+    },
+    {
+      "label": "Model / system cards",
+      "count": 12,
+      "latest": "2025-12-19",
+      "cadence": "on refresh",
+      "cost": "free"
+    },
+    {
+      "label": "OpenRouter usage",
+      "count": 77942,
+      "latest": "2026-07-18",
+      "cadence": "daily + Wayback",
+      "cost": "free"
+    }
+  ]
+}
