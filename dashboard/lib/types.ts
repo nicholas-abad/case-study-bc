@@ -233,3 +233,45 @@ export interface ReportsData {
   investment: string;
   ai_team: string;
 }
+
+// --- Movements (public/data/movements.json) — the persona-report overview ---
+
+export interface Claim {
+  claim_type: string;
+  claim_text: string;
+  span_text: string;
+  paper_id: string;
+  title: string;
+  date: string;
+  url: string;
+}
+export interface TickerImplication {
+  family_key: string;
+  family_name: string;
+  value_accrues: string;
+  direction: string;
+  tickers: string[];
+  thesis: string;
+  midlarge_tickers: string[];
+}
+export interface PersonaTake {
+  persona: string;
+  score: number;
+  verdict: string;
+  rationale: string;
+}
+export interface Movement {
+  cluster_key: string;
+  name: string;
+  summary: string;
+  claims: Claim[];
+  implications: TickerImplication[];
+  takes: Record<string, PersonaTake | undefined>;
+}
+export interface MovementsData {
+  generated_at: string;
+  channel: string;
+  run_at: string;
+  total_movements: number;
+  movements: Movement[];
+}

@@ -191,6 +191,49 @@ def export_signals_and_moves() -> None:
         f"movers={len(bundle.movers)}"
     )
 
+    # Movements — the research families the persona reports analyse, structured for
+    # an overview + drilldown (score/verdict per persona, evidence with citations).
+    # Paper publish dates for the evidence (paper_id == arxiv_id).
+    all_pids = {c.paper_id for mv in bundle.movements for c in mv.claims}
+    pub_dates: dict[str, str] = {}
+    if all_pids:
+        qmarks = ",".join("?" * len(all_pids))
+        pub_dates = {
+            r[0]: (r[1] or "")[:10]
+            for r in conn.execute(
+                f"SELECT arxiv_id, published_at FROM papers WHERE arxiv_id IN ({qmarks})",
+                tuple(all_pids),
+            )
+        }
+
+    def _movement(m) -> dict:
+        d = _dc.asdict(m)
+        for c in d["claims"]:
+            pid = c["paper_id"]
+            c["title"] = d["titles"].get(pid, "")
+            c["date"] = pub_dates.get(pid, "")
+            c["url"] = f"https://arxiv.org/abs/{pid}" if pid else ""
+        return {
+            "cluster_key": d["cluster_key"],
+            "name": d["name"],
+            "summary": d["summary"],
+            "claims": d["claims"],
+            "implications": d["implications"],
+            "takes": d["takes"],
+        }
+
+    movements = {
+        "generated_at": ctx.generated_at,
+        "channel": ctx.channel,
+        "run_at": ctx.run_at,
+        "total_movements": ctx.total_movements,
+        "movements": [_movement(m) for m in bundle.movements],
+    }
+    (OUT_DIR / "movements.json").write_text(
+        json.dumps(movements, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
+    print(f"wrote {OUT_DIR / 'movements.json'}  movements={len(bundle.movements)}")
+
 
 def export_exposure() -> None:
     """Exposure candidates + client-side corroboration + the compare agent's
