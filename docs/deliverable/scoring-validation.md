@@ -1,0 +1,88 @@
+# Scoring validation — blind pairwise-judgment panel
+
+**What this validates:** the **contributor score** (`registry/scoring.py`) — the
+"who matters" ranking over the ~2,900-person register (the 20% *scoring* pillar).
+Not the insight/materiality score (separate).
+
+**Why we built it:** the audit found the contributor score's validation weak —
+role-separation AUC ≈ 0.60 on n=18, no confidence intervals, and it validated a
+*seniority* ordering, the opposite of the stated goal (surface the non-obvious
+**layer-below**). A naive predictive backtest was rejected in review: it would
+"succeed" for the wrong reason (the score keys on visibility; poaching/founding
+are visibility-driven → it would confirm fame, not the goal).
+
+## The method
+
+A **blind pairwise-judgment panel**. For a sampled pair of researchers, three
+cheap LLM jurors from three vendors — **Claude Haiku, Gemini 3.1 flash-lite,
+GPT-4o-mini** — each answer *"who has been the more important technical
+contributor?"* from **anonymized, fame-stripped evidence dossiers**. Majority
+vote is the panel verdict. A human (via `app/panel.py`) is a fourth judge on the
+same blind evidence.
+
+Honesty guards, all enforced in code:
+
+- **Fame-blind.** A dossier shows the *work* only — landmark reports authored,
+  author position (lead / senior-listed / contributor, suppressed when the list
+  is alphabetical), lab area, ships-code flag. **No name, no follower count, no
+  citation count, no score.** Built only from `report_authorships` (entity-
+  linked) so the v1 name-collision problem never enters.
+- **Position-bias guard.** A/B presentation order is randomized per (pair, juror),
+  seeded; the stored verdict is canonicalised (A = entity_a) with the shown-first
+  entity recorded.
+- **Cross-vendor.** Three independent model families — a majority vote cancels a
+  single vendor's idiosyncratic noise (the fame-blind dossier is what guards
+  against *shared* bias).
+- **Stratified to the mission.** Pairs are drawn mostly from the layer-below, plus
+  adjacent-in-rank, score-vs-fame, and lead-vs-layer **anchors** (which sanity-
+  check the judges).
+- **Reported directionally.** Counts + 95% Wilson CIs + a permutation test vs a
+  random-ranking null. Never a bare point estimate.
+
+Reproduce: `uv run python scripts/panel_run.py` (dry-run, no spend) →
+`--live` (jury, ~$0.13 on cheap tiers) → `--analyze`. Blind human voting:
+`uv run streamlit run app/panel.py`.
+
+## Results (seed=1, 69 pairs, 3-vendor jury — 2026-07-20)
+
+| Metric | Result |
+|---|---|
+| 1. Inter-model agreement (all 3 jurors concur) | **84%** [74%, 91%] (58/69) |
+| 2. Human ↔ jury-majority agreement | pending human votes |
+| 3. Score ↔ jury concordance (overall) | 62% [41%, 79%] (13/21), perm-p = 0.19 |
+| 3b. …within the layer-below (the mission) | 64% [35%, 85%] (7/11), perm-p = 0.27 |
+| 4. Lift over a fame (follower) baseline | uncomputable — see below |
+
+**The honest read:**
+
+- **When there's a real gap, "importance" is well-defined.** The three vendors
+  agree 84% of the time, and on the lead-vs-layer **anchors** the jury sided with
+  the score-favoured person **4/4** — the judges aren't random.
+- **But ~68% of pairs were ties** (46–48 of 69 per juror; 29 of 40 in the
+  layer-below). Deep in the layer-below, the blind evidence — a single mid-list
+  authorship on a 500-author report — genuinely *cannot* separate two people. The
+  score is being asked to impose a fine ordering the evidence doesn't support.
+- **On the 21 decisive pairs, the score tracks the jury only weakly** (62%, CI
+  spans 50%, not significant at this n). This *corroborates the audit*: the
+  contributor score's fine-grained ordering of the layer-below is not yet
+  validated — not because the method failed, but because the signal isn't there
+  to find at that depth.
+- **The fame-baseline lift could not be computed:** only 2 people in the clean-
+  dossier pool have follower counts, so no sampled pair had both covered. Stated,
+  not hidden.
+
+## Honest constraints
+
+- Clean-dossier pool is **1,421** people (report-authorship-linked); dossiers lean
+  on the 21 landmark reports (titles curated once from arXiv in
+  `config/landmark_reports.yaml` — real titles, never fabricated) because
+  `paper_techniques` is sparse.
+- Real report titles are recognisable ("GPT-4 Technical Report"), so a judge can
+  import a lab-prestige prior. That is intended — contribution to impactful work
+  is exactly the evidence we want weighed; what we strip is the *person's* direct
+  fame. This does not fully close the fame channel, and we say so.
+- Results are **directional**, small-n, not a validated AUC. The deliverable is
+  the *method* plus this directional finding and its re-tuning signal (the ties
+  say: don't over-fit fine ordering in the deep layer-below).
+- Jury spend ≈ **$0.13** (69 pairs × 3 cheap-tier jurors); Claude Haiku dominated
+  the cost (~$0.10) over Gemini flash-lite + GPT-4o-mini (~$0.01 combined).

@@ -42,9 +42,18 @@ UNSUPPORTED_KEYS = frozenset(
 
 
 def sanitize_schema(node: Any) -> Any:
-    """Recursively drop unsupported constraint keys; never mutates the input."""
+    """Recursively drop unsupported constraint keys; never mutates the input.
+
+    Also closes every object (`additionalProperties: false`): OpenAI's strict
+    structured-output mode REQUIRES it (a 400 otherwise), and Anthropic/Gemini
+    accept it — so the one sanitized schema works across all three juror vendors.
+    """
     if isinstance(node, dict):
-        return {k: sanitize_schema(v) for k, v in node.items() if k not in UNSUPPORTED_KEYS}
+        out = {k: sanitize_schema(v) for k, v in node.items() if k not in UNSUPPORTED_KEYS}
+        is_object = out.get("type") == "object" or "properties" in out
+        if is_object and "additionalProperties" not in out:
+            out["additionalProperties"] = False
+        return out
     if isinstance(node, list):
         return [sanitize_schema(v) for v in node]
     return node
