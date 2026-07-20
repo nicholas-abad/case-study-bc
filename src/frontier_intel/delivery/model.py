@@ -37,6 +37,7 @@ class TickerImplication:
     direction: str  # amplifies | substitutes | shifts
     tickers: tuple[str, ...]
     thesis: str
+    midlarge_tickers: tuple[str, ...] = ()  # BIT-mandate-band names ($2-100bn), same mechanism
 
 
 @dataclass(frozen=True)

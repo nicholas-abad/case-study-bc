@@ -1,0 +1,131 @@
+{
+  "run_at": "2026-07-19T16:49:54Z",
+  "family": "test_time_compute",
+  "status": "ok",
+  "candidates": [
+    {
+      "ticker": "ALAB",
+      "company": "Astera Labs, Inc.",
+      "exchange": "NASDAQ",
+      "market_cap_usd_bn": 52.04,
+      "cap_as_of": "2026-07",
+      "cap_source_url": "https://companiesmarketcap.com/astera-labs/marketcap/",
+      "exposed_segment": "Intelligent Connectivity Platform",
+      "segment_source_url": "https://ir.asteralabs.com/sec-filings",
+      "thesis": "Progressive, test-time reasoning models demand immense scaling of inference clusters; Astera Labs provides the essential high-speed PCIe/CXL retimers and connectivity needed to string these inference accelerators together without bottlenecking.",
+      "quotes": [
+        "Astera Labs, Inc. provides rack-scale AI infrastructure through purpose-built connectivity solutions designed to address bandwidth, latency, and reliability challenges in AI and cloud data centers."
+      ],
+      "source_urls": [
+        "https://companiesmarketcap.com/astera-labs/marketcap/",
+        "https://ir.asteralabs.com/sec-filings"
+      ]
+    },
+    {
+      "ticker": "COHR",
+      "company": "Coherent Corp.",
+      "exchange": "NYSE",
+      "market_cap_usd_bn": 54.3,
+      "cap_as_of": "2026-07",
+      "cap_source_url": "https://companiesmarketcap.com/coherent/marketcap/",
+      "exposed_segment": "Datacenter and Communications",
+      "segment_source_url": "https://investor.coherent.com/financials/sec-filings/default.aspx",
+      "thesis": "Longer chains of thought at inference require massive datacenter-scale networking, directly driving demand for Coherent's 800G and 1.6T datacom optical transceivers.",
+      "quotes": [
+        "Within our data center and communications segment, the breadth and depth of Coherent's photonics technology portfolio, combined with our manufacturing scale, continue to resonate strongly with customers."
+      ],
+      "source_urls": [
+        "https://companiesmarketcap.com/coherent/marketcap/",
+        "https://investor.coherent.com/financials/sec-filings/default.aspx"
+      ]
+    },
+    {
+      "ticker": "MOD",
+      "company": "Modine Manufacturing Company",
+      "exchange": "NYSE",
+      "market_cap_usd_bn": 12.18,
+      "cap_as_of": "2026-07",
+      "cap_source_url": "https://companiesmarketcap.com/modine-manufacturing/marketcap/",
+      "exposed_segment": "Data Centers (within Climate Solutions)",
+      "segment_source_url": "https://investors.modine.com/financials/sec-filings/default.aspx",
+      "thesis": "Expanding the compute-per-query generates significant heat loads in recurring inference environments, rapidly expanding the total addressable market for Modine's specialized datacenter cooling and thermal management systems.",
+      "quotes": [
+        "The Climate Solutions segment sells data center cooling solutions, heat transfer products, and HVAC&R products.",
+        "This agreement advances Modine's strategic objective of accelerating growth in its Data Centers segment and reflects the collaborative approach Modine takes with key customers."
+      ],
+      "source_urls": [
+        "https://companiesmarketcap.com/modine-manufacturing/marketcap/",
+        "https://investors.modine.com/financials/sec-filings/default.aspx"
+      ]
+    },
+    {
+      "ticker": "SMCI",
+      "company": "Super Micro Computer, Inc.",
+      "exchange": "NASDAQ",
+      "market_cap_usd_bn": 15.64,
+      "cap_as_of": "2026-07",
+      "cap_source_url": "https://companiesmarketcap.com/super-micro-computer/marketcap/",
+      "exposed_segment": "Server and Storage Systems",
+      "segment_source_url": "https://ir.supermicro.com/financials/sec-filings/default.aspx",
+      "thesis": "As recurring test-time compute requirements amplify demand for physical inference capacity, Supermicro benefits directly as a primary supplier of high-density AI servers and liquid-cooled rack-scale solutions.",
+      "quotes": [
+        "Our server and storage systems, sub-systems and accessories are architecturally designed for high reliability, quality, configurability, and scalability."
+      ],
+      "source_urls": [
+        "https://companiesmarketcap.com/super-micro-computer/marketcap/",
+        "https://ir.supermicro.com/financials/sec-filings/default.aspx"
+      ]
+    }
+  ],
+  "refutations": {},
+  "corroborations": {
+    "ALAB": {
+      "https://companiesmarketcap.com/astera-labs/marketcap/": {
+        "fetched": true,
+        "names_company": true,
+        "quote_found": false
+      },
+      "https://ir.asteralabs.com/sec-filings": {
+        "fetched": false,
+        "names_company": false,
+        "quote_found": false
+      }
+    },
+    "COHR": {
+      "https://companiesmarketcap.com/coherent/marketcap/": {
+        "fetched": true,
+        "names_company": true,
+        "quote_found": false
+      },
+      "https://investor.coherent.com/financials/sec-filings/default.aspx": {
+        "fetched": false,
+        "names_company": false,
+        "quote_found": false
+      }
+    },
+    "MOD": {
+      "https://companiesmarketcap.com/modine-manufacturing/marketcap/": {
+        "fetched": true,
+        "names_company": true,
+        "quote_found": false
+      },
+      "https://investors.modine.com/financials/sec-filings/default.aspx": {
+        "fetched": false,
+        "names_company": false,
+        "quote_found": false
+      }
+    },
+    "SMCI": {
+      "https://companiesmarketcap.com/super-micro-computer/marketcap/": {
+        "fetched": false,
+        "names_company": false,
+        "quote_found": false
+      },
+      "https://ir.supermicro.com/financials/sec-filings/default.aspx": {
+        "fetched": false,
+        "names_company": false,
+        "quote_found": false
+      }
+    }
+  }
+}
