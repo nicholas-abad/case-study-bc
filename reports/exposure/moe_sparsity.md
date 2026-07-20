@@ -1,6 +1,6 @@
 # Exposure discovery — Mixture-of-experts & conditional sparsity
 
-_Blind run 2026-07-19T16:53:29Z · discover anthropic/claude-opus-4-8 · refute gemini/gemini-3.1-pro-preview · status ok · $0.09 discovery spend_
+_Blind run 2026-07-19T16:53:29Z · discover gemini/gemini-3.1-pro-preview (grounded) · verify client-side corroboration · status ok · $0.09 discovery spend_
 
 ## Astera Labs, Inc. (ALAB, NASDAQ) — **WEAK citations — review before promotion**
 - cap: $52.0bn as of 2026-07 — https://companiesmarketcap.com/astera-labs/marketcap/

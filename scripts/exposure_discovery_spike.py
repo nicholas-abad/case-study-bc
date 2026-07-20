@@ -221,8 +221,15 @@ def main() -> None:
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Header records what ACTUALLY ran: --grounded discovers on the verify model
+    # (Gemini grounding) and verifies via client-side corroboration, NOT the
+    # Anthropic discover model / Gemini refutation of the default cross-vendor path.
+    if args.grounded:
+        provenance = f"discover {v_model} (grounded) · verify client-side corroboration"
+    else:
+        provenance = f"discover {d_model} · refute {v_model}"
     md = [f"# Exposure discovery — {payload.name}", "",
-          f"_Blind run {now} · discover {d_model} · refute {v_model} · "
+          f"_Blind run {now} · {provenance} · "
           f"status {res.status} · ${res.cost_usd:.2f} discovery spend_", ""]
     for c in res.candidates:
         v = verdicts.get(c.ticker)

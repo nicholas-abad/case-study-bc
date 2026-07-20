@@ -26,10 +26,15 @@ extract:
 extract_post:
   default: anthropic/claude-haiku-4-5
 
-# Exposure discovery — cross-vendor BY DESIGN: discovery needs server-side
-# web_search + a function submit tool in one loop (Anthropic); Gemini grounding
-# cannot mix with function tools, so it takes the single-turn REFUTATION role —
-# a different model family with a different search index at the gate.
+# Exposure discovery — cross-vendor BY DESIGN. Default path: Anthropic does
+# discovery (needs server-side web_search + a function submit tool in one loop),
+# Gemini does the single-turn grounded REFUTATION (its grounding can't mix with
+# function tools, so it can't run the discovery loop) — different model family +
+# search index at the gate.
+#   Plan-B (`--grounded`): when Anthropic server-side web_search is unreliable,
+#   the EXPOSURE_VERIFY model does discovery as one grounded turn instead, and
+#   verification falls back to client-side citation corroboration (no LLM). The
+#   two committed reports were produced this way; see docs/deliverable/.
 exposure_discover:
   default: anthropic/claude-opus-4-8
 
