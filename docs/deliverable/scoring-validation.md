@@ -48,7 +48,7 @@ Reproduce: `uv run python scripts/panel_run.py` (dry-run, no spend) →
 | Metric | Result |
 |---|---|
 | 1. Inter-model agreement (all 3 jurors concur) | **84%** [74%, 91%] (58/69) |
-| 2. Human ↔ jury-majority agreement | pending human votes |
+| 2. Human ↔ jury-majority agreement | **66%** [54%, 76%] (45/68) — 11 hard flips, 13 soft |
 | 3. Score ↔ jury concordance (overall) | 62% [41%, 79%] (13/21), perm-p = 0.19 |
 | 3b. …within the layer-below (the mission) | 64% [35%, 85%] (7/11), perm-p = 0.27 |
 | 4. Lift over a fame (follower) baseline | uncomputable — see below |
@@ -58,6 +58,13 @@ Reproduce: `uv run python scripts/panel_run.py` (dry-run, no spend) →
 - **When there's a real gap, "importance" is well-defined.** The three vendors
   agree 84% of the time, and on the lead-vs-layer **anchors** the jury sided with
   the score-favoured person **4/4** — the judges aren't random.
+- **But the models agree with each other (84%) more than with a human (66%).** A
+  human reading the same blind evidence matched the machine majority on 45/68
+  pairs; of the 23 disagreements, 13 were soft (one said tie, the other decisive)
+  but **11 were hard flips** — human and jury picked opposite winners (~16% of all
+  pairs). Majority-vote across three models cancels independent noise, not a
+  *shared* model reading — this is the direct evidence of that shared bias, and
+  the reason a human check is part of the design rather than an afterthought.
 - **But ~68% of pairs were ties** (46–48 of 69 per juror; 29 of 40 in the
   layer-below). Deep in the layer-below, the blind evidence — a single mid-list
   authorship on a 500-author report — genuinely *cannot* separate two people. The
