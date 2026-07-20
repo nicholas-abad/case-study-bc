@@ -154,7 +154,10 @@ def _run_compare(conn, family: str, live: bool) -> None:
     staged = OUT_DIR / f"{family}.json"
     if not staged.exists():
         raise SystemExit(f"no staged candidates at {staged} — run discovery first.")
-    data = json.loads(staged.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(staged.read_text(encoding="utf-8"))
+    except ValueError as exc:  # malformed staged file -> clean error, not a traceback
+        raise SystemExit(f"staged file {staged} is not valid JSON: {exc}") from exc
     cands = [ExposureCandidate.model_validate(c) for c in data.get("candidates", [])]
     c_model = task_model("exposure_compare")
     headroom = budget.CEILING_USD - budget.spent_usd(conn)

@@ -29,8 +29,10 @@ and move with the market; treat them as "which size bucket," not live quotes.
 
 ALAB, COHR, FN and MOD are now in the delivered investment report's
 "mid/large-growth exposure" lines (`reports/investment.md`); CRDO is a staged
-candidate awaiting review; SMCI was deliberately kept out. That path — machine
-finds, human decides what reaches the report — is the design, working.
+candidate awaiting review; SMCI was deliberately kept out of the promotion (it
+still appears elsewhere in the report as xAI's public proxy, but is not a
+promoted exposure name). That path — machine finds, human decides what gets
+promoted — is the design, working.
 
 ---
 
@@ -191,7 +193,9 @@ weak recent cash-flow and inventory picture (about $11bn of inventory, heavy cas
 use in the latest quarter) ([Kalkine](https://www.kalkine.com/news/premium/super-micro-computer-smci-stock-analysis-2026-ai-server-boom-accounting-aftermath-and-where-the-real-risk-sits),
 [Yahoo Finance](https://finance.yahoo.com/markets/stocks/articles/smci-overcome-rising-inventory-cash-132500773.html)).
 
-**The call: pass.** Kept out of the report on purpose.
+**The call: pass.** Kept out of the mid/large-growth exposure lines on purpose.
+(SMCI still shows up elsewhere in the report as xAI's public proxy — that's the
+deterministic value-chain map, not an exposure recommendation.)
 
 ---
 
