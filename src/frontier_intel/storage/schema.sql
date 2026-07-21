@@ -610,6 +610,21 @@ CREATE TABLE IF NOT EXISTS insights (
 );
 CREATE INDEX IF NOT EXISTS idx_insights_lab ON insights (lab_key);
 
+-- Value-chain technique tag for a recent insight (Option B): maps a fresh
+-- development to ONE value_chain family so the investment lead can surface the
+-- NON-OBVIOUS mid-cap beneficiary (interconnect/memory/neocloud) instead of the
+-- mega-cap lab proxy. LLM-classified; idempotent per (source_url, prompt_version).
+CREATE TABLE IF NOT EXISTS recent_insight_techniques (
+    source_url     TEXT NOT NULL,
+    prompt_version TEXT NOT NULL,
+    family         TEXT NOT NULL,             -- a value_chain family key, or 'other'
+    confidence     TEXT,                      -- high | med | low
+    rationale      TEXT,
+    run_id         INTEGER REFERENCES llm_runs (id),
+    created_at     TEXT NOT NULL,
+    UNIQUE (source_url, prompt_version)
+);
+
 -- Model usage observations — real-world ADOPTION for open AND closed models, from
 -- OpenRouter's rankings (per-model inference traffic). Unlike model_cards.downloads
 -- (overwritten in place), this is APPEND-ONLY: each observation carries the data's
