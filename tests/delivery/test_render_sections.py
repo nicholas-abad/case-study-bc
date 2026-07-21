@@ -118,6 +118,24 @@ def test_appendix_skipped_when_no_movements():
     assert "## Appendix" not in md and "materiality bar" not in md
 
 
+def test_per_lab_cap_stops_one_lab_monopolizing_the_lead():
+    from dataclasses import replace
+
+    # four same-lab items + one other-lab item: lab cap (2) must bite
+    dupes = tuple(
+        replace(RELEASE, summary=f"anthropic item {i} distinct words {i}",
+                quote=f"span {i}", source_url=f"https://x.com/a/{i}",
+                lab_key="anthropic", lab_name="Anthropic", score=0.9 - i * 0.01)
+        for i in range(4)
+    )
+    other = replace(RELEASE, summary="qwen item distinct", quote="qspan",
+                    source_url="https://x.com/q/1", lab_key="qwen",
+                    lab_name="Qwen", score=0.5)
+    md = render(ReportBundle(context=CTX, insights=(*dupes, other)), "investment")
+    assert md.count("**[release] Anthropic**") == 2  # capped at _PER_LAB_CAP
+    assert "qwen item distinct" in md  # the freed slot goes to the other lab
+
+
 def test_investment_lab_proxies_once_per_lab_ai_team_never():
     from dataclasses import replace
 

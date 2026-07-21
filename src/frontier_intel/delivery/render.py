@@ -49,6 +49,7 @@ _INSIGHT_PRIORITY = {
 }
 _INSIGHTS_SHOWN = 8  # per report; the rest counted, not printed (F2)
 _PER_KIND_CAP = 3  # diversity guard: one chatty kind can't fill every slot
+_PER_LAB_CAP = 2  # diversity guard: one chatty lab (product+dev accounts) can't either
 
 PERSONAS = ("investment", "ai_team")
 
@@ -309,19 +310,27 @@ def _render_insights(bundle: ReportBundle, persona: str) -> list[str]:
     )
     shown: list[InsightItem] = []
     per_kind: dict[str, int] = {}
-    for item in ordered:  # per-kind cap: preferred kinds lead, but never monopolize
+    per_lab: dict[str, int] = {}
+    for item in ordered:  # diversity caps: no kind and no lab monopolizes the lead
         if per_kind.get(item.kind, 0) >= _PER_KIND_CAP:
             continue
+        if per_lab.get(item.lab_key, 0) >= _PER_LAB_CAP:
+            continue
         per_kind[item.kind] = per_kind.get(item.kind, 0) + 1
+        per_lab[item.lab_key] = per_lab.get(item.lab_key, 0) + 1
         shown.append(item)
         if len(shown) >= _INSIGHTS_SHOWN:
             break
     lines = [
         "## Recent developments — last 90 days",
         "",
-        f"_{len(shown)} of {len(bundle.insights)} scored developments shown — dated, "
-        "quote-grounded, persona-ordered; items below the quality gate (undated, "
-        "stale, or under the score floor) are tracked but withheld as noise._",
+        # truthful denominator (review fix): bundle.insights IS the full
+        # quality-gated pool; selection here = persona kind-priority + score +
+        # per-kind/per-lab diversity caps — say so, don't imply a bigger filter.
+        f"_{len(shown)} shown of {len(bundle.insights)} quality-gated developments "
+        "(dated, in-window, above the score floor) — selected by persona-ordered "
+        "kind priority and score, with per-kind and per-lab diversity caps; every "
+        "item carries its verbatim source span._",
         "",
     ]
     seen_labs: set[str] = set()

@@ -288,11 +288,15 @@ def _in_lead_window(event_date: str | None, as_of: date) -> bool:
 
 
 def _insight_items(
-    conn: sqlite3.Connection, labs_by_key: dict, as_of: date, top_n: int = 12
+    conn: sqlite3.Connection, labs_by_key: dict, as_of: date
 ) -> tuple[InsightItem, ...]:
-    """Top-N scored insights + the newsroom headlines folded in LLM-free (titles
-    are verbatim-grounded by construction; scored on recency+authority only).
-    Everything passes the lead-quality gate: dated + in-window + score floor."""
+    """The FULL quality-gated insight pool (dated + in-window + score floor) +
+    the newsroom headlines folded in LLM-free. Deliberately NOT top-N-sliced
+    here: a pre-slice is persona-agnostic and score-ordered, which starves the
+    renderer's per-persona kind-priority of anything to reorder (review finding:
+    both personas showed identical items). Selection — persona ordering +
+    per-kind/per-lab diversity caps + the shown cap — is the renderer's job;
+    the truthful "N of M" denominator is this pool's size."""
     from frontier_intel.registry.insight_scoring import load_scored_insights
     from frontier_intel.registry.release_importance import recency_weight
 
@@ -313,10 +317,10 @@ def _insight_items(
             corroboration=s.corroboration,
             tickers=_tickers_for(labs_by_key, s.lab_key),
         )
-        # gate BEFORE the top_n slice, so undated/stale items can't occupy slots
+        # the gate is the ONLY cut here; selection happens at render
         for s in load_scored_insights(conn, as_of)
         if _in_lead_window(s.event_date, as_of) and s.score >= _LEAD_FLOOR
-    ][:top_n]
+    ]
     # per-publisher window (not a flat LIMIT): all newsroom rows land in one
     # retrieval batch, so a flat cut grabs a single publisher's block.
     q = ",".join("?" * len(NEWSROOM_PUBLISHERS))

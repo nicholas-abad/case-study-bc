@@ -6,7 +6,7 @@ _The sections below lead with the live window — dated, quote-grounded items fr
 
 ## Recent developments — last 90 days
 
-_5 of 12 scored developments shown — dated, quote-grounded, persona-ordered; items below the quality gate (undated, stale, or under the score floor) are tracked but withheld as noise._
+_8 shown of 329 quality-gated developments (dated, in-window, above the score floor) — selected by persona-ordered kind priority and score, with per-kind and per-lab diversity caps; every item carries its verbatim source span._
 
 - **[capability] Anthropic** · 2026-07-20 · score 0.81 (x_org)
   Claude Team plan includes shared projects, admin controls, centralized billing, SSO, and enterprise search features
@@ -16,6 +16,10 @@ _5 of 12 scored developments shown — dated, quote-grounded, persona-ordered; i
   OpenAI frontier model achieving 750 tokens/sec inference throughput
   > experiencing a frontier model running at 750 tokens/sec
   — https://x.com/stevenheidel/status/2070970771351171378
+- **[capability] Google DeepMind** · 2026-07-15 · score 0.78 (x_org)
+  Gemini Spark operates as a persistent background agent capable of autonomous task execution under user direction
+  > Spark is your personal AI agent that works in the background 24/7 to get things done under your direction.
+  — https://x.com/geminiapp/status/2077460573089058885
 - **[release] Qwen (Alibaba)** · 2026-07-19 · score 0.84 (x_org)
   Qwen3.8 model with 2.4 trillion parameters is launching with open-weight release
   > Qwen3.8 is launching and going open-weight soon!🌐 With a massive 2.4T parameters
@@ -28,6 +32,14 @@ _5 of 12 scored developments shown — dated, quote-grounded, persona-ordered; i
   Meta launched a public preview of a new Meta Model API for developers to access Muse Spark 1.1.
   > Along with this release, we are launching a public preview of the new Meta Model API where developers can access Muse Spark 1.1.
   — https://x.com/aiatmeta/status/2075221088821518394
+- **[benchmark] Mistral AI** · 2026-07-08 · score 0.72 (x_org)
+  Robostral Navigate achieves state-of-the-art performance on the R2R-CE benchmark for robot navigation
+  > State-of-the-art on R2R-CE.
+  — https://x.com/mistralai/status/2074856309438980145
+- **[benchmark] Mistral AI** · 2026-07-08 · score 0.69 (blog)
+  Model outperforms best single-camera approach by 9.7 points and best multi-sensor systems by 4.5 points without depth or multiple cameras
+  > beats the best single-camera approach by 9.7 points and the best system using depth or multiple cameras by 4.5 points, despite using neither
+  — https://mistral.ai/news/robostral-navigate/
 
 ## People moves
 
@@ -723,7 +735,7 @@ _What it is._ This research builds tests that check whether a model's natural-la
 
 ### Provenance
 
-- Generated: `2026-07-21T19:25:06Z` · code `83d17d3`
+- Generated: `2026-07-21T19:35:26Z` · code `833092d`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.
