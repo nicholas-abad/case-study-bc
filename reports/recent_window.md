@@ -64,9 +64,9 @@ Window: **2026-04-22 → 2026-07-21** (90 days) · papers 249 · posts 315 · bl
 
 ## Who's been active (top-N rollup — the Phase-1 shortlist input)
 
-| rank | person | lab | papers | posts | best recent item |
-|---:|---|---|---:|---:|---|
-| 23 | gabriel synnaeve | meta_fair | 1 | 0 | Sparse Delta Memory: Scaling the State of Linear RNNs through Sparsity |
+| rank | person | cohort | lab | papers | posts | best recent item |
+|---:|---|---|---|---:|---:|---|
+| 23 | gabriel synnaeve | active_core | meta_fair | 1 | 0 | Sparse Delta Memory: Scaling the State of Linear RNNs through Sparsity |
 
 *39 of the top 40 had no ingested output in the window.*
 

@@ -41,6 +41,31 @@ W_HF_FEATURE = 25.0
 W_TOP_AUTHOR = 40.0
 TOP_AUTHOR_CAP = 2  # >2 tracked authors adds breadth, not more signal
 
+# Cohort = contribution (career score) × recency (latest active year). The
+# second axis that lets historical veterans and current-active people coexist
+# in one register and be sliced, instead of one ranking fighting itself.
+COHORTS = ("established", "active_core", "rising", "dormant")
+
+
+def cohort_of(
+    score: float, latest_year: int | None, *, as_of_year: int, score_floor: float
+) -> str:
+    """Which quadrant a person sits in. `score_floor` is the high/low contribution
+    cut (caller passes a percentile of the register). `active` = seen active in
+    the current year (year-granular is enough for veteran-vs-active; the 90-day
+    recent PASS uses precise dates elsewhere).
+
+        high score + active  -> active_core   (feeds the recent headline)
+        high score + quiet   -> established    (veterans/founders; surface on a MOVE)
+        low  score + active  -> rising         (the layer-below; the gap we fill)
+        low  score + quiet   -> dormant        (long tail; kept, un-enriched)
+    """
+    active = latest_year is not None and latest_year >= as_of_year
+    high = score >= score_floor
+    if high:
+        return "active_core" if active else "established"
+    return "rising" if active else "dormant"
+
 
 @dataclass(frozen=True)
 class RankedPerson:
@@ -49,6 +74,8 @@ class RankedPerson:
     name: str
     lab: str | None
     score: float
+    latest_year: int | None = None  # most recent activity year (currency signal)
+    cohort: str = ""  # established | active_core | rising | dormant (see cohort_of)
 
 
 @dataclass(frozen=True)
@@ -131,34 +158,39 @@ def _as_iso(d: date | str) -> str:
 
 
 def top_people(
-    conn: sqlite3.Connection, ranked: list[Scored], *, n: int = 40
+    conn: sqlite3.Connection, ranked: list[Scored], *, n: int = 40, as_of_year: int = 2026
 ) -> list[RankedPerson]:
-    """Contributor-score top-N with entity ids + labs attached.
+    """Contributor-score top-N with entity ids, labs, and the vintage cohort
+    (contribution × recency) attached.
 
     `ranked` comes from `scoring.rank(discover.load_contributor_signals(conn))`
     — the caller does that load (discover imports the OpenAlex client, which
     this module deliberately stays free of)."""
-    lab_of = {
-        r["canonical_name"]: r["lab_key"]
+    sig = {
+        r["canonical_name"]: (r["lab_key"], r["latest_year"], r["id"])
         for r in conn.execute(
-            "SELECT e.canonical_name, s.lab_key FROM contributor_signals s "
-            "JOIN entities e ON e.id = s.entity_id"
+            "SELECT e.id, e.canonical_name, s.lab_key, s.latest_year "
+            "FROM contributor_signals s JOIN entities e ON e.id = s.entity_id"
         )
     }
-    eid_of = {
-        r["canonical_name"]: r["id"]
-        for r in conn.execute("SELECT id, canonical_name FROM entities WHERE kind = 'person'")
-    }
-    return [
-        RankedPerson(
-            rank=i + 1,
-            entity_id=eid_of.get(z.name),
-            name=z.name,
-            lab=lab_of.get(z.name),
-            score=z.score,
+    # high-contribution cut = top-quartile score over the whole register
+    all_scores = sorted(z.score for z in ranked)
+    floor = all_scores[int(0.75 * (len(all_scores) - 1))] if all_scores else 0.0
+    out = []
+    for i, z in enumerate(ranked[:n]):
+        lab, latest_year, eid = sig.get(z.name, (None, None, None))
+        out.append(
+            RankedPerson(
+                rank=i + 1,
+                entity_id=eid,
+                name=z.name,
+                lab=lab,
+                score=z.score,
+                latest_year=latest_year,
+                cohort=cohort_of(z.score, latest_year, as_of_year=as_of_year, score_floor=floor),
+            )
         )
-        for i, z in enumerate(ranked[:n])
-    ]
+    return out
 
 
 def _parse_blog_date(raw: str | None) -> str | None:
@@ -518,15 +550,15 @@ def render_markdown(
     L.append("")
     L.append("## Who's been active (top-N rollup — the Phase-1 shortlist input)")
     L.append("")
-    L.append("| rank | person | lab | papers | posts | best recent item |")
-    L.append("|---:|---|---|---:|---:|---|")
+    L.append("| rank | person | cohort | lab | papers | posts | best recent item |")
+    L.append("|---:|---|---|---|---:|---:|---|")
     for a in activity:
         if a.n_papers == 0 and a.n_posts == 0:
             continue
         best = (a.best_item or "—")[:80].replace("|", "\\|").replace("\n", " ")
         L.append(
-            f"| {a.person.rank} | {a.person.name} | {a.person.lab or '—'} "
-            f"| {a.n_papers} | {a.n_posts} | {best} |"
+            f"| {a.person.rank} | {a.person.name} | {a.person.cohort or '—'} "
+            f"| {a.person.lab or '—'} | {a.n_papers} | {a.n_posts} | {best} |"
         )
     quiet = sum(1 for a in activity if a.n_papers == 0 and a.n_posts == 0)
     L.append("")

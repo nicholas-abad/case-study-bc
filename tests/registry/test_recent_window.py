@@ -96,6 +96,17 @@ def _people(conn):
     return rw.top_people(conn, ranked, n=40), ranked
 
 
+def test_cohort_of_quadrants():
+    # high score: active-this-year -> active_core; else established
+    assert rw.cohort_of(0.9, 2026, as_of_year=2026, score_floor=0.3) == "active_core"
+    assert rw.cohort_of(0.9, 2024, as_of_year=2026, score_floor=0.3) == "established"
+    assert rw.cohort_of(0.9, None, as_of_year=2026, score_floor=0.3) == "established"
+    # low score: active -> rising (the layer-below); else dormant
+    assert rw.cohort_of(0.05, 2026, as_of_year=2026, score_floor=0.3) == "rising"
+    assert rw.cohort_of(0.05, 2023, as_of_year=2026, score_floor=0.3) == "dormant"
+    assert rw.cohort_of(0.05, None, as_of_year=2026, score_floor=0.3) == "dormant"
+
+
 def test_top_people_attaches_entity_and_lab(conn):
     people, _ = _people(conn)
     assert [(p.rank, p.name, p.entity_id, p.lab) for p in people] == [
