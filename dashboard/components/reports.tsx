@@ -429,6 +429,7 @@ export function Reports({
         <section className="mt-9">
           <button
             onClick={() => setShowAppendix((v) => !v)}
+            aria-expanded={showAppendix}
             className="flex w-full items-center gap-2 rounded-lg border border-hair bg-panel2 px-4 py-3 text-left"
           >
             <span className="text-[14px] font-semibold text-ink">

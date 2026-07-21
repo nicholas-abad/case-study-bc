@@ -158,7 +158,7 @@ function LeadTab({ data }: { data: SignalsData }) {
         </p>
         <div className="space-y-1.5">
           {(data.material_people ?? []).slice(0, 15).map((m) => (
-            <Card key={m.name} className="px-3 py-2">
+            <Card key={`${m.name}-${m.lab}`} className="px-3 py-2">
               <div className="flex items-center gap-2">
                 <span className="truncate text-[12.5px] font-medium text-ink">{m.name}</span>
                 {m.lab && <Badge tone="mut">{m.lab}</Badge>}

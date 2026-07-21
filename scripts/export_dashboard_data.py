@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import yaml
@@ -104,19 +104,31 @@ def export_ranked(g: dict) -> None:
         cohort_by_name[z.name] = c
         cohort_counts[c] = cohort_counts.get(c, 0) + 1
 
-    people = [
-        {
+    def _person_row(i: int, z) -> dict:
+        m = meta.get(z.name, (None, "", None))
+        return {
             "rank": i + 1,
             "name": z.name,
-            "lab": meta.get(z.name, (None, "", None))[0],
+            "lab": m[0],
             "score": z.score,
-            "sources": [s for s in (meta.get(z.name, (None, "", None))[1] or "").split(",") if s],
+            "sources": [s for s in (m[1] or "").split(",") if s],
             "breakdown": z.breakdown,
-            "latest_year": meta.get(z.name, (None, "", None))[2],
+            "latest_year": m[2],
             "cohort": cohort_by_name[z.name],
         }
-        for i, z in enumerate(ranked[:TOP_N])
-    ]
+
+    people = [_person_row(i, z) for i, z in enumerate(ranked[:TOP_N])]
+    # Per-cohort samples (top-by-score WITHIN each cohort, over the FULL register):
+    # the top-N `people` list is nearly all `established` by construction, so a
+    # cohort filter over it would show 0 rows for rising/dormant — the layer-below,
+    # which is the whole point. Samples let the UI surface real cohort members.
+    COHORT_SAMPLE_N = 12
+    cohort_samples: dict[str, list[dict]] = {}
+    for i, z in enumerate(ranked):
+        c = cohort_by_name[z.name]
+        bucket = cohort_samples.setdefault(c, [])
+        if len(bucket) < COHORT_SAMPLE_N:
+            bucket.append(_person_row(i, z))
 
     roles = {
         normalize_person(p["name"]): p["role"]
@@ -163,6 +175,7 @@ def export_ranked(g: dict) -> None:
             # honesty: the vintage signal doesn't cover everyone — undated people
             # classify as dormant/established by absence, not evidence.
             "latest_year_coverage": {"dated": n_dated, "total": len(ranked)},
+            "samples": cohort_samples,
         },
     }
     out = OUT_DIR / "ranked.json"
@@ -215,14 +228,10 @@ def export_signals_and_moves() -> None:
 
     # Materially-recent shortlist (the Phase-2 input): register people with fresh
     # insights attributed to them (x entity link + paper-author match).
-    from datetime import UTC as _UTC
-    from datetime import datetime as _dt
-    from datetime import timedelta as _td
-
     from frontier_intel.registry.recent_window import material_people
 
-    as_of = _dt.now(_UTC).date()
-    since = (as_of - _td(days=90)).isoformat()
+    as_of = datetime.now(UTC).date()
+    since = (as_of - timedelta(days=90)).isoformat()
     material = [
         _dc.asdict(m) for m in material_people(conn, since=since, as_of=as_of)
     ]

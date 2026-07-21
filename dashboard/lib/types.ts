@@ -127,6 +127,10 @@ export interface RankedData {
     as_of_year: number;
     counts: Record<string, number>;
     latest_year_coverage: { dated: number; total: number };
+    // top-by-score members WITHIN each cohort (over the full register) — the
+    // `people` top-N is nearly all `established`, so cohort filtering reads
+    // from here to surface real rising/dormant/active-core members.
+    samples: Record<string, RankedPerson[]>;
   };
 }
 

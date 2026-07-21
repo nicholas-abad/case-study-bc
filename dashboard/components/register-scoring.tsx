@@ -21,7 +21,7 @@ const SIGNAL_META: Record<string, { label: string; color: string; blurb: string 
   corroboration: { label: "Multi-source", color: "#64748b", blurb: "found by ≥2 independent channels" },
 };
 
-function labTone(lab: string | null): string {
+function labText(lab: string | null): string {
   return lab ?? "unknown";
 }
 
@@ -132,14 +132,16 @@ export function RegisterScoring({ data }: { data: RankedData }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [sel]);
 
+  // When a cohort is selected, list its real members (from the full-register
+  // samples), NOT the top-N `people` (which is nearly all `established`, so
+  // filtering it would show 0 rising/dormant). Search narrows whichever list.
   const filtered = useMemo(() => {
     const needle = q.toLowerCase();
-    let out = q
-      ? data.people.filter((p) => `${p.name} ${labTone(p.lab)}`.toLowerCase().includes(needle))
-      : data.people;
-    if (cohort) out = out.filter((p) => p.cohort === cohort);
-    return out;
-  }, [q, cohort, data.people]);
+    const base = cohort ? (data.cohorts?.samples?.[cohort] ?? []) : data.people;
+    return q
+      ? base.filter((p) => `${p.name} ${labText(p.lab)}`.toLowerCase().includes(needle))
+      : base;
+  }, [q, cohort, data.people, data.cohorts]);
 
   return (
     <>
@@ -242,7 +244,19 @@ export function RegisterScoring({ data }: { data: RankedData }) {
         {/* ranked people */}
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-[15px] font-semibold text-ink">
-            Ranked register <span className="font-mono text-[12px] text-faint">top {data.people.length}</span>
+            {cohort ? (
+              <>
+                {COHORT_META[cohort]?.label ?? cohort} cohort{" "}
+                <span className="font-mono text-[12px] text-faint">
+                  top {filtered.length} of {data.cohorts?.counts[cohort] ?? 0}
+                </span>
+              </>
+            ) : (
+              <>
+                Ranked register{" "}
+                <span className="font-mono text-[12px] text-faint">top {data.people.length}</span>
+              </>
+            )}
           </h2>
           <Legend />
         </div>
@@ -296,7 +310,9 @@ export function RegisterScoring({ data }: { data: RankedData }) {
           ))}
           {!filtered.length && (
             <div className="rounded-lg border border-dashed border-hair py-10 text-center text-sm text-faint">
-              No matches for &ldquo;{q}&rdquo;.
+              {q
+                ? `No matches for “${q}”${cohort ? ` in the ${cohort} cohort` : ""}.`
+                : `No people in the ${cohort} cohort sample.`}
             </div>
           )}
         </div>
