@@ -352,3 +352,49 @@ def parse_feed_date(raw: str | None) -> str | None:
         return parsedate_to_datetime(raw).date().isoformat()
     except (ValueError, TypeError):
         return None
+
+
+# --- publish-date extraction from a post PAGE ---------------------------------
+# HTML-scraped lab blogs (Anthropic/GDM/Meta/DeepSeek) carry no feed date, so the
+# ingest stores published=None and the recent-window body capture can't place
+# them in the 90-day window. But the date IS on the page — JSON-LD datePublished,
+# an og/article:published_time meta, a <time datetime>, or a dated URL slug.
+# Pulling it here unblocks windowing for those labs with NO headless browser
+# (verified: their pages return static HTML with the date present).
+
+_LD_PUBLISHED = re.compile(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', re.I)
+_META_PUB_A = re.compile(
+    r'<meta[^>]+(?:property|name)=["\'](?:article:published_time|og:published_time)'
+    r'["\'][^>]+content=["\'](\d{4}-\d{2}-\d{2})',
+    re.I,
+)
+_META_PUB_B = re.compile(
+    r'<meta[^>]+content=["\'](\d{4}-\d{2}-\d{2})[^"\']*["\'][^>]+(?:property|name)='
+    r'["\'](?:article:published_time|og:published_time)',
+    re.I,
+)
+_TIME_DT = re.compile(r'<time[^>]+datetime=["\'](\d{4}-\d{2}-\d{2})', re.I)
+_SLUG_YMD = re.compile(r"/(20\d{2})/(\d{2})/(\d{2})(?:/|\b)")  # blog.google, about.fb.com
+_SLUG_NEWS = re.compile(r"/news(\d{2})(\d{2})(\d{2})\b")  # deepseek: news260424 -> 2026-04-24
+
+
+def _valid_iso(s: str) -> str | None:
+    try:
+        return date.fromisoformat(s).isoformat()
+    except ValueError:
+        return None
+
+
+def extract_published_date(post_html: str, url: str = "") -> str | None:
+    """ISO publish date from a post page (or its URL), else None. Tries, in order:
+    JSON-LD datePublished, og/article:published_time meta, <time datetime>, then a
+    dated URL slug. Deterministic; no network."""
+    for rx in (_LD_PUBLISHED, _META_PUB_A, _META_PUB_B, _TIME_DT):
+        m = rx.search(post_html)
+        if m and (v := _valid_iso(m.group(1))):
+            return v
+    if (m := _SLUG_YMD.search(url)) and (v := _valid_iso(f"{m[1]}-{m[2]}-{m[3]}")):
+        return v
+    if (m := _SLUG_NEWS.search(url)) and (v := _valid_iso(f"20{m[1]}-{m[2]}-{m[3]}")):
+        return v
+    return None

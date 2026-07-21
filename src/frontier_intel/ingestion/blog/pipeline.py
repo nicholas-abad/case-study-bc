@@ -365,9 +365,14 @@ def fetch_bodies(
     from datetime import date as _date
     from datetime import timedelta
 
-    from frontier_intel.ingestion.blog.parse import extract_article_text, parse_feed_date
+    from frontier_intel.ingestion.blog.parse import (
+        extract_article_text,
+        extract_published_date,
+        parse_feed_date,
+    )
 
     cutoff = (_date.fromisoformat(as_of[:10]) - timedelta(days=days)).isoformat()
+    hi = as_of[:10]
     now = _utcnow()
     rows = conn.execute(
         """SELECT url, published_at FROM blog_posts
@@ -375,27 +380,37 @@ def fetch_bodies(
              AND url NOT IN (SELECT url FROM blog_bodies)
            ORDER BY id"""
     ).fetchall()
-    todo: list[tuple[str, str]] = []
+    # Queue in-window-by-feed-date posts AND undated ones (feed carried no date —
+    # HTML-scraped labs); the undated ones get their date resolved from the page.
+    # Skip posts whose feed date is present AND out-of-window (no need to fetch).
+    todo: list[tuple[str, str | None]] = []
     for r in rows:
-        iso = parse_feed_date(r["published_at"])
-        if iso and cutoff <= iso <= as_of[:10]:
-            todo.append((r["url"], iso))
-    tally = {"candidates": len(todo), "fetched_ok": 0, "empty": 0, "blocked": 0, "skipped": 0}
+        feed_iso = parse_feed_date(r["published_at"])
+        if feed_iso is None or cutoff <= feed_iso <= hi:
+            todo.append((r["url"], feed_iso))
+    tally = {"candidates": len(todo), "fetched_ok": 0, "empty": 0,
+             "blocked": 0, "stale": 0, "undated": 0, "skipped": 0}
     if limit is not None:
         tally["skipped"] = max(0, len(todo) - limit)
         todo = todo[:limit]
-    for url, iso in todo:
+    for url, feed_iso in todo:
         # browser-shaped headers throughout: required by some labs (Meta),
         # harmless elsewhere (the _scrape_html lesson)
         page = client.fetch_page(url, headers=BROWSER_HEADERS)
+        iso = feed_iso
         if page is None:
             status, text = "blocked", None
         else:
             body = extract_article_text(page)
-            if len(body) >= 200:
-                status, text = "ok", body
-            else:
+            iso = feed_iso or extract_published_date(page, url)  # page date if feed had none
+            if len(body) < 200:
                 status, text = "empty", None
+            elif iso is None:
+                status, text = "undated", None  # body present, but no datable signal
+            elif not (cutoff <= iso <= hi):
+                status, text = "stale", None  # resolved page date is out of window
+            else:
+                status, text = "ok", body
         conn.execute(
             """INSERT OR REPLACE INTO blog_bodies
                (url, text, published_iso, status, fetched_at) VALUES (?,?,?,?,?)""",
