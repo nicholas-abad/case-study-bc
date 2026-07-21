@@ -6,8 +6,13 @@ _The sections below lead with the live window — dated, quote-grounded items fr
 
 ## Recent developments — last 90 days
 
-_7 of 12 scored developments shown — dated, quote-grounded, persona-ordered; items below the quality gate (undated, stale, or under the score floor) are tracked but withheld as noise._
+_5 of 12 scored developments shown — dated, quote-grounded, persona-ordered; items below the quality gate (undated, stale, or under the score floor) are tracked but withheld as noise._
 
+- **[release] Qwen (Alibaba)** · 2026-07-19 · score 0.84 (x_org)
+  Qwen3.8 model with 2.4 trillion parameters is launching with open-weight release
+  > Qwen3.8 is launching and going open-weight soon!🌐 With a massive 2.4T parameters
+  — https://x.com/alibaba_qwen/status/2078759124914098291
+  Lab proxies (direction unassessed): BABA, 0981.HK, NVDA
 - **[release] Anthropic** · 2026-07-18 · score 0.84 (x_org)
   Anthropic is maintaining Claude Code weekly usage limits at 50% above standard levels through mid-August across Pro, Max, Team, and Enterprise tiers.
   > keeping Claude Code weekly limits 50% higher, now through August 19, for all Pro, Max, Team, and seat-based Enterprise users
@@ -18,29 +23,15 @@ _7 of 12 scored developments shown — dated, quote-grounded, persona-ordered; i
   > Along with this release, we are launching a public preview of the new Meta Model API where developers can access Muse Spark 1.1.
   — https://x.com/aiatmeta/status/2075221088821518394
   Lab proxies (direction unassessed): META, NVDA, AMD, AVGO, CRWV, CEG
-- **[release] Anthropic** · 2026-07-18 · score 0.84 (x_org)
-  Claude Fable 5 will be included in Max and Team Premium plans starting July 20 at 50% of standard limits.
-  > Beginning July 20, Claude Fable 5 will be included in all Max and Team Premium plans, at 50% of limits.
-  — https://x.com/claudeai/status/2078302415804379218
-- **[capability] OpenAI** · 2026-06-27 · 2 sources · score 0.81 (x_person)
+- **[capability] Anthropic** · 2026-07-20 · score 0.81 (x_org)
+  Claude Team plan includes shared projects, admin controls, centralized billing, SSO, and enterprise search features
+  > Get shared projects, admin controls, centralized billing, SSO, and enterprise search across all your team's tools, all under one plan.
+  — https://x.com/claudedevs/status/2079299754056614289
+- **[capability] OpenAI** · 2026-06-27 · 2 sources · score 0.80 (x_person)
   OpenAI frontier model achieving 750 tokens/sec inference throughput
   > experiencing a frontier model running at 750 tokens/sec
   — https://x.com/stevenheidel/status/2070970771351171378
   Lab proxies (direction unassessed): MSFT, NVDA, AMZN, ORCL, AMD, AVGO
-- **[capability] Google DeepMind** · 2026-07-15 · score 0.78 (x_org)
-  Gemini Spark operates as a persistent background agent capable of autonomous task execution under user direction
-  > Spark is your personal AI agent that works in the background 24/7 to get things done under your direction.
-  — https://x.com/geminiapp/status/2077460573089058885
-  Lab proxies (direction unassessed): GOOGL, AVGO, TSM, AAPL
-- **[architecture] Qwen (Alibaba)** · 2026-06-24 · score 0.78 (x_org)
-  Qwen-AgentWorld was trained with environment modeling as the primary objective from the start rather than as an add-on after training.
-  > Environment modeling is the training objective from day one, not a post-hoc adaptation
-  — https://x.com/alibaba_qwen/status/2069720365442719867
-  Lab proxies (direction unassessed): BABA, 0981.HK, NVDA
-- **[other] Meta AI / FAIR** · 2026-07-12 · score 0.79 (x_person)
-  Meta FAIR published an educational blog post series on modern reinforcement learning algorithms, starting with analysis of the REINFORCE estimator and policy gradient variance.
-  > Starting a new blog post series to better understand modern RL algorithms from the ground up. Part 1 covers the classic REINFORCE estimator: deriving unbiased policy gradients without differentiating through the environment, and analyzing its variance
-  — https://x.com/fpedregosa/status/2076337734214377492
 
 ## People moves
 
@@ -712,7 +703,7 @@ _What it is._ This research redesigns GAN architectures to generate images from 
 
 ### Provenance
 
-- Generated: `2026-07-21T19:07:06Z` · code `f4c16c8`
+- Generated: `2026-07-21T19:25:06Z` · code `83d17d3`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

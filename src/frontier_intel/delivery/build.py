@@ -424,8 +424,13 @@ def build_bundle(
         movers_as_of = as_of_d.isoformat()
         movers = _movers(conn, as_of_d, labs_by_key)
 
-    # People moves + lab signals (both empty-safe: fresh DBs render unchanged)
-    signals_as_of = as_of or (date.fromisoformat(latest) if latest else datetime.now(UTC).date())
+    # People moves + lab signals (both empty-safe: fresh DBs render unchanged).
+    # signals_as_of anchors to TODAY, not the adoption-data date: the movers
+    # deliberately carry the usage-data vintage, but the lead's 90-day window
+    # gate rejects event_date > as_of — inheriting the (lagging) usage date here
+    # silently dropped the FRESHEST days of intelligence (e.g. a flagship launch
+    # posted the day after the last OpenRouter observation).
+    signals_as_of = as_of or datetime.now(UTC).date()
     move_items = _move_items(conn, labs_by_key)
     insights = _insight_items(conn, labs_by_key, signals_as_of)
 

@@ -61,3 +61,46 @@ def test_gate_keeps_dated_engaged_drops_undated_newsroom(conn):
     assert "https://a/news/pr" not in urls  # undated newsroom -> out
     for i in items:  # every survivor is dated, in-window, above the floor
         assert i.event_date is not None and i.score >= _LEAD_FLOOR
+
+
+def test_signals_as_of_does_not_inherit_stale_adoption_date(conn, monkeypatch):
+    """Regression: build_bundle's signals as_of anchored to MAX(model_usage
+    .observed_date); with the window gate's `event_date <= as_of`, insights
+    FRESHER than the last adoption observation were silently dropped (the
+    Qwen3.8-launch bug). Signals must anchor to today, movers keep their own
+    vintage."""
+    from frontier_intel.delivery import build as build_mod
+
+    # adoption data ends 2026-07-01; the insight (p1) is dated 2026-07-10 — fresher
+    conn.execute(
+        "INSERT INTO model_usage (model_slug, canonical_key, lab_key, observed_date,"
+        " view, prompt_tokens, completion_tokens, requests, source, observed_at)"
+        " VALUES ('m','lab/m','openai','2026-07-01','month',10,0,1,'live','t')"
+    )
+    # minimal scored clustering run so build_bundle's latest_run resolves
+    conn.execute(
+        "INSERT INTO llm_runs (task, subject_id, model, prompt_version, status,"
+        " cost_usd, price_table_version, created_at)"
+        " VALUES ('t','t','m','v2','ok',0,'t','t')"
+    )
+    run_id = conn.execute("SELECT MAX(id) FROM llm_runs").fetchone()[0]
+    conn.execute(
+        "INSERT INTO cluster_materiality (run_at, cluster_key, persona, prompt_version,"
+        " run_id, score, verdict, rationale, observed_at)"
+        " VALUES ('2026-07-01T00:00:00Z','k','investment','v2',?,3,'watch','r','t')",
+        (run_id,),
+    )
+    conn.commit()
+
+    class _FixedDT:
+        @staticmethod
+        def now(tz=None):
+            from datetime import datetime as _dt
+
+            return _dt(2026, 7, 21, tzinfo=tz)
+
+    monkeypatch.setattr(build_mod, "datetime", _FixedDT)
+    bundle = build_mod.build_bundle(conn)
+    urls = {i.source_url for i in bundle.insights}
+    assert "https://x.com/openai/status/p1" in urls  # fresher-than-adoption kept
+    assert bundle.context.movers_as_of == "2026-07-01"  # movers keep THEIR vintage
