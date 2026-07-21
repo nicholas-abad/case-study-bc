@@ -182,7 +182,7 @@ def test_render_markdown_has_all_sections(conn):
         "attention-velocity",
         "Hot recent paper",
         "alice lead",
-        "register-currency gap",
+        "Register overlap, read honestly",
         "Adoption movers",
         "Honest caveats",
         "1 blog rows had unparseable feed dates",

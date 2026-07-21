@@ -459,11 +459,15 @@ def render_markdown(
     if window.n_recent_authors:
         L.append("")
         L.append(
-            f"**The register-currency gap, measured:** of **{window.n_recent_authors}** "
-            f"distinct authors on in-window papers, only **{window.n_register_authors}** "
-            "exist in the register at all — recent work is largely by people the "
-            "register (built from 2022–24 landmark reports) doesn't know yet. This is "
-            "the gap Phase 2's verified write-back loop exists to close."
+            f"**Register overlap, read honestly:** the register knows "
+            f"**{window.n_register_authors}** of **{window.n_recent_authors}** in-window "
+            "paper authors — but the recent-paper corpus is a BROAD arXiv sweep "
+            "(cs.LG/AI/CL/CV), so most of those authors were never register targets; low "
+            "overlap here is expected, not a register failure. The real currency signal "
+            "is the rollup above: the top-N (2022–24 landmark authors, many now "
+            "founders/execs who no longer publish) show almost no recent output in ANY "
+            "ingested lane — which is why Phase 1 should lean on the lab-anchored lanes "
+            "(X, blogs) and gate the paper lane, and Phase 2 verifies current roles."
         )
 
     L.append("")

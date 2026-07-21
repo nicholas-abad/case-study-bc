@@ -70,7 +70,7 @@ Window: **2026-04-22 → 2026-07-21** (90 days) · papers 249 · posts 315 · bl
 
 *39 of the top 40 had no ingested output in the window.*
 
-**The register-currency gap, measured:** of **1115** distinct authors on in-window papers, only **9** exist in the register at all — recent work is largely by people the register (built from 2022–24 landmark reports) doesn't know yet. This is the gap Phase 2's verified write-back loop exists to close.
+**Register overlap, read honestly:** the register knows **9** of **1115** in-window paper authors — but the recent-paper corpus is a BROAD arXiv sweep (cs.LG/AI/CL/CV), so most of those authors were never register targets; low overlap here is expected, not a register failure. The real currency signal is the rollup above: the top-N (2022–24 landmark authors, many now founders/execs who no longer publish) show almost no recent output in ANY ingested lane — which is why Phase 1 should lean on the lab-anchored lanes (X, blogs) and gate the paper lane, and Phase 2 verifies current roles.
 
 ## Adoption movers (90-day OpenRouter momentum — demand corroboration)
 
