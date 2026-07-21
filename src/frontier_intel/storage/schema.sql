@@ -650,3 +650,33 @@ CREATE TABLE IF NOT EXISTS x_posts (
     retrieved_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_x_posts_lab ON x_posts (lab_key, created_at);
+
+-- Scoring-validation panel: blind pairwise "who matters more?" comparisons used
+-- to validate the contributor score against a 3-vendor LLM jury + a human, on
+-- anonymized evidence dossiers. panel_pairs is the sampled comparison set;
+-- panel_verdicts collects one row per (pair, judge). Both seeded/replayable.
+CREATE TABLE IF NOT EXISTS panel_pairs (
+    pair_id     TEXT PRIMARY KEY,             -- deterministic id (seed + entities)
+    entity_a    INTEGER NOT NULL REFERENCES entities (id),
+    entity_b    INTEGER NOT NULL REFERENCES entities (id),
+    stratum     TEXT NOT NULL,                -- layer_below | adjacent | score_vs_fame | anchor
+    rank_a      INTEGER,                      -- contributor-score rank at sample time
+    rank_b      INTEGER,
+    role_a      TEXT,                         -- lead | layer_below | unknown (gold/proxy)
+    role_b      TEXT,
+    seed        INTEGER NOT NULL,             -- sampling seed (replayability)
+    created_at  TEXT NOT NULL,
+    UNIQUE (entity_a, entity_b)
+);
+
+CREATE TABLE IF NOT EXISTS panel_verdicts (
+    pair_id     TEXT NOT NULL REFERENCES panel_pairs (pair_id),
+    judge       TEXT NOT NULL,                -- claude | gemini | openai | human
+    choice      TEXT NOT NULL,                -- A | B | tie  (A = entity_a, B = entity_b)
+    reason      TEXT,                         -- one-line justification (evidence-based)
+    model       TEXT,                         -- model id for LLM judges; NULL for human
+    run_id      INTEGER REFERENCES llm_runs (id),
+    presented_a INTEGER NOT NULL,             -- which entity was shown as "A" (position-bias guard)
+    created_at  TEXT NOT NULL,
+    UNIQUE (pair_id, judge)
+);

@@ -47,3 +47,13 @@ exposure_verify:
 # and the edge. Staged for human review — never auto-promoted.
 exposure_compare:
   default: gemini/gemini-3.1-pro-preview
+
+# Scoring-validation panel — a cheap 3-vendor jury pairwise-judges researchers
+# "who matters more?" from anonymized evidence (majority vote). Cheap tiers: the
+# task is simple, the value is cross-vendor triangulation, not depth.
+juror_claude:
+  default: anthropic/claude-haiku-4-5
+juror_gemini:
+  default: gemini/gemini-3.1-flash-lite
+juror_openai:
+  default: openai/gpt-4o-mini

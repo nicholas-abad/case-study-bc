@@ -22,6 +22,8 @@ PRICES: dict[str, tuple[float, float]] = {
     "claude-sonnet-5": (2.00, 10.00),
     "claude-opus-4-8": (5.00, 25.00),
     "gemini-3.1-pro-preview": (2.00, 12.00),  # cross-vendor judge (ai.google.dev pricing)
+    "gpt-4o-mini": (0.15, 0.60),  # scoring-validation juror (OpenAI pricing)
+    "gemini-3.1-flash-lite": (0.10, 0.40),  # cheap Gemini juror (est.; revisit vs invoice)
 }
 
 CACHE_READ_MULT = 0.10  # of input price
