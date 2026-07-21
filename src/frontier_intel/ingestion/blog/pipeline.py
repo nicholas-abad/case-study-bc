@@ -345,3 +345,62 @@ def category_counts(
         args,
     ).fetchall()
     return [(r["category"], r["n"]) for r in rows]
+
+
+def fetch_bodies(
+    conn: sqlite3.Connection,
+    client: BlogClient,
+    *,
+    as_of: str,
+    days: int = 90,
+    limit: int | None = None,
+) -> dict[str, int]:
+    """Capture article BODIES for in-window lab-blog posts that lack one — the
+    text the recent-extraction lane grounds against (blog_posts is titles-only).
+
+    Free (HTTP, no LLM). Idempotent: a URL with ANY blog_bodies row is skipped
+    (including blocked ones — no infinite retries; clear the row to refetch).
+    Newsletters (lab_key IS NULL) are skipped: insights.lab_key is NOT NULL.
+    Returns an honest tally {candidates, fetched_ok, empty, blocked, skipped}."""
+    from datetime import date as _date
+    from datetime import timedelta
+
+    from frontier_intel.ingestion.blog.parse import extract_article_text, parse_feed_date
+
+    cutoff = (_date.fromisoformat(as_of[:10]) - timedelta(days=days)).isoformat()
+    now = _utcnow()
+    rows = conn.execute(
+        """SELECT url, published_at FROM blog_posts
+           WHERE lab_key IS NOT NULL
+             AND url NOT IN (SELECT url FROM blog_bodies)
+           ORDER BY id"""
+    ).fetchall()
+    todo: list[tuple[str, str]] = []
+    for r in rows:
+        iso = parse_feed_date(r["published_at"])
+        if iso and cutoff <= iso <= as_of[:10]:
+            todo.append((r["url"], iso))
+    tally = {"candidates": len(todo), "fetched_ok": 0, "empty": 0, "blocked": 0, "skipped": 0}
+    if limit is not None:
+        tally["skipped"] = max(0, len(todo) - limit)
+        todo = todo[:limit]
+    for url, iso in todo:
+        # browser-shaped headers throughout: required by some labs (Meta),
+        # harmless elsewhere (the _scrape_html lesson)
+        page = client.fetch_page(url, headers=BROWSER_HEADERS)
+        if page is None:
+            status, text = "blocked", None
+        else:
+            body = extract_article_text(page)
+            if len(body) >= 200:
+                status, text = "ok", body
+            else:
+                status, text = "empty", None
+        conn.execute(
+            """INSERT OR REPLACE INTO blog_bodies
+               (url, text, published_iso, status, fetched_at) VALUES (?,?,?,?,?)""",
+            (url, text, iso, status, now),
+        )
+        conn.commit()
+        tally["fetched_ok" if status == "ok" else status] += 1
+    return tally

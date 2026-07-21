@@ -27,8 +27,8 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass
 from datetime import date, timedelta
-from email.utils import parsedate_to_datetime
 
+from frontier_intel.ingestion.blog.parse import parse_feed_date
 from frontier_intel.registry.adoption import AdoptionScore, score_adoption
 from frontier_intel.registry.resolution import normalize_person
 from frontier_intel.registry.scoring import Scored
@@ -100,6 +100,18 @@ class PersonActivity:
 
 
 @dataclass(frozen=True)
+class MaterialPerson:
+    """A register person with FRESH extracted insights attributed to them — the
+    'materially recent' flag, i.e. the Phase-2 deep-dive shortlist input."""
+
+    name: str
+    lab: str | None
+    n_insights: int
+    top_score: float  # best insight score where the scorer covers it (else 0.0)
+    evidence: str  # the best insight's summary
+
+
+@dataclass(frozen=True)
 class RecentWindow:
     as_of: str  # ISO date
     days: int
@@ -149,18 +161,10 @@ def top_people(
 
 
 def _parse_blog_date(raw: str | None) -> str | None:
-    """Feed date string -> ISO date. blog_posts.published_at is stored raw
-    (mostly RFC-822, sometimes ISO); junk returns None (counted upstream)."""
-    if not raw:
-        return None
-    try:  # ISO first — cheap and covers already-clean rows
-        return date.fromisoformat(raw[:10]).isoformat()
-    except ValueError:
-        pass
-    try:
-        return parsedate_to_datetime(raw).date().isoformat()
-    except (ValueError, TypeError):
-        return None
+    """Feed date string -> ISO date; delegates to the shared blog parser
+    (ingestion/blog/parse.py — pure) so the body-capture pipeline and this
+    window use ONE definition. Junk returns None (counted upstream)."""
+    return parse_feed_date(raw)
 
 
 def _paper_velocity(hn_points: int, hn_comments: int, hf: int, n_top_authors: int) -> float:
@@ -368,6 +372,77 @@ def person_rollup(window: RecentWindow, people: list[RankedPerson]) -> list[Pers
             )
         )
     out.sort(key=lambda a: (-(a.n_papers + a.n_posts), -a.max_velocity, a.person.rank))
+    return out
+
+
+def material_people(
+    conn: sqlite3.Connection, *, since: str, as_of: date | str
+) -> list[MaterialPerson]:
+    """Attribute insights extracted since `since` to register people — via the
+    x_posts.entity_id join for posts, and the paper-author match (match-don't-
+    mint) for paper_abstract insights. Score lookup is best-effort: the scorer
+    clusters insights, so a fresh insight folded under an older representative
+    scores 0.0 here (counted via n_insights either way — the honest floor)."""
+    from frontier_intel.registry.insight_scoring import load_scored_insights
+
+    as_of_d = as_of if isinstance(as_of, date) else date.fromisoformat(_as_iso(as_of))
+    score_of = {s.source_url: s.score for s in load_scored_insights(conn, as_of_d)}
+    hits: dict[str, dict] = {}
+
+    def add(name: str, lab: str | None, summary: str, url: str) -> None:
+        h = hits.setdefault(
+            name, {"lab": lab, "n": 0, "top": 0.0, "evidence": summary}
+        )
+        h["n"] += 1
+        s = score_of.get(url, 0.0)
+        if s > h["top"]:
+            h["top"], h["evidence"] = s, summary
+
+    # x-person posts: entity-linked directly
+    for r in conn.execute(
+        """SELECT e.canonical_name AS name, cs.lab_key AS lab, i.summary, i.source_url
+           FROM insights i
+           JOIN x_posts p
+             ON i.source_url = 'https://x.com/' || p.handle || '/status/' || p.post_id
+           JOIN entities e ON e.id = p.entity_id
+           LEFT JOIN contributor_signals cs ON cs.entity_id = e.id
+           WHERE i.extracted_at >= ?""",
+        (since,),
+    ):
+        add(r["name"], r["lab"], r["summary"], r["source_url"])
+
+    # paper_abstract insights: author-name match to register persons
+    persons = {
+        normalize_person(r["canonical_name"]): r["canonical_name"]
+        for r in conn.execute("SELECT canonical_name FROM entities WHERE kind='person'")
+    }
+    labs = {
+        r["canonical_name"]: r["lab_key"]
+        for r in conn.execute(
+            "SELECT e.canonical_name, s.lab_key FROM contributor_signals s "
+            "JOIN entities e ON e.id = s.entity_id"
+        )
+    }
+    prefix = "https://arxiv.org/abs/"
+    for r in conn.execute(
+        """SELECT source_url, summary FROM insights
+           WHERE source_type = 'paper_abstract' AND extracted_at >= ?""",
+        (since,),
+    ):
+        aid = r["source_url"].removeprefix(prefix)
+        for a in conn.execute(
+            "SELECT name FROM paper_authors WHERE arxiv_id = ?", (aid,)
+        ):
+            match = persons.get(normalize_person(a["name"]))
+            if match:
+                add(match, labs.get(match), r["summary"], r["source_url"])
+
+    out = [
+        MaterialPerson(name=k, lab=v["lab"], n_insights=v["n"],
+                       top_score=round(v["top"], 3), evidence=v["evidence"])
+        for k, v in hits.items()
+    ]
+    out.sort(key=lambda m: (-m.top_score, -m.n_insights, m.name))
     return out
 
 

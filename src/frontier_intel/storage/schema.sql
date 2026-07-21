@@ -450,6 +450,20 @@ CREATE TABLE IF NOT EXISTS blog_post_authors (
     PRIMARY KEY (blog_post_id, position)
 );
 
+-- Blog article BODIES — captured separately from blog_posts (which is feed/index
+-- metadata, titles only) so the recent-extraction lane has text to ground
+-- against. published_iso is parsed ONCE at fetch time from the raw feed string
+-- (blog_posts.published_at is RFC-822-ish) so scoring can date-join cleanly.
+-- status records the honest fetch outcome; blocked/empty rows are counted, not
+-- retried forever, and never silently dropped.
+CREATE TABLE IF NOT EXISTS blog_bodies (
+    url           TEXT PRIMARY KEY REFERENCES blog_posts (url),
+    text          TEXT,                       -- extracted article text (NULL unless ok)
+    published_iso TEXT,                       -- ISO date parsed from the feed string
+    status        TEXT NOT NULL,              -- ok | blocked | empty
+    fetched_at    TEXT NOT NULL
+);
+
 -- Conference talks: per-source table (virtual-site JSON of NeurIPS/ICML/ICLR —
 -- one GET per venue-year, no scraping fragility). session_type IS the prominence
 -- signal (oral/spotlight vs poster; spotlights hide in `decision`, not eventtype).

@@ -19,6 +19,8 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from datetime import date
+from email.utils import parsedate_to_datetime
 
 from frontier_intel.registry.resolution import normalize_person
 
@@ -294,3 +296,59 @@ def build_author_records(posts: list[BlogPost]) -> list[BlogAuthor]:
             if latest.get(key) is None:
                 latest[key] = post.published
     return [BlogAuthor(display[k], counts[k], latest[k]) for k in order]
+
+
+# --- article body extraction (the recent-extraction lane needs TEXT) ----------
+# blog_posts stores titles only; these turn a fetched post page into plain
+# article text the grounded extractor can quote from. Deterministic, no DOM
+# library: strip the non-content containers, prefer the semantic article/main
+# region, fall back to joined <p> blocks.
+
+_STRIP_BLOCKS_RE = re.compile(
+    r"<(script|style|nav|header|footer|aside|form|noscript)\b.*?</\1>",
+    re.IGNORECASE | re.DOTALL,
+)
+_ARTICLE_RE = re.compile(r"<(article|main)\b[^>]*>(.*?)</\1>", re.IGNORECASE | re.DOTALL)
+_P_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.IGNORECASE | re.DOTALL)
+_WS_RE = re.compile(r"\s+")
+_ENTITIES = {"&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " "}
+
+
+def _detag(html: str) -> str:
+    text = _TAG_RE.sub(" ", html)
+    for ent, ch in _ENTITIES.items():
+        text = text.replace(ent, ch)
+    return _WS_RE.sub(" ", text).strip()
+
+
+def extract_article_text(post_html: str) -> str:
+    """Plain article text from a post page, or '' when nothing article-shaped is
+    found (the caller records status='empty' — counted, never invented).
+
+    Order: strip script/style/nav/etc -> the <article>/<main> region's <p>
+    blocks -> all <p> blocks page-wide (joined) -> the detagged region itself.
+    Paragraphs under 40 chars are dropped (nav crumbs, share buttons)."""
+    cleaned = _STRIP_BLOCKS_RE.sub(" ", post_html)
+    region_m = _ARTICLE_RE.search(cleaned)
+    region = region_m.group(2) if region_m else cleaned
+    paras = [_detag(p) for p in _P_RE.findall(region)]
+    paras = [p for p in paras if len(p) >= 40]
+    if not paras and region_m:  # article region without <p> markup
+        body = _detag(region)
+        return body if len(body) >= 200 else ""
+    return "\n\n".join(paras)
+
+
+def parse_feed_date(raw: str | None) -> str | None:
+    """Feed date string -> ISO date. blog_posts.published_at is stored raw
+    (mostly RFC-822, sometimes ISO); junk returns None (callers count it)."""
+    if not raw:
+        return None
+    try:  # ISO first — cheap and covers already-clean rows
+        return date.fromisoformat(raw[:10]).isoformat()
+    except ValueError:
+        pass
+    try:
+        return parsedate_to_datetime(raw).date().isoformat()
+    except (ValueError, TypeError):
+        return None

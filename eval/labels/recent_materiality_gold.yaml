@@ -1,0 +1,137 @@
+# Recent-materiality gold — PRE-REGISTERED answer key for the Phase-1 filter.
+#
+# Purpose: once frozen, scores the recent lane's signal-vs-noise: of the items
+# the extractor processes, which were actually MATERIAL per persona? Feeds
+# precision/recall of the "materially recent" flag — instead of eyeball-only.
+#
+# Fixed BEFORE any live Phase-1 extraction ran (the extractor never sees this
+# file). Same discipline + provenance flow as currency_gold.yaml:
+#
+# PROVENANCE (honest):
+#   2026-07-21  drafted by an assistant over a DETERMINISTIC sample of the
+#               Phase-1 item set (first 12 gated posts + all 8 register-author
+#               papers + first 8 captured blogs, as ordered by the lane
+#               builders in scripts/recent_extract.py). Labels are HYPOTHESES;
+#               every row carries `verify: true` — NOT frozen or scoreable
+#               until a human resolves each flag and stamps
+#               date_manually_verified.
+#   (pending)   human-verification pass -> freeze (set frozen_at).
+#
+# Label semantics (per persona, yes|no):
+#   investment  would this item change/inform a ticker thesis or watch item?
+#   ai_team     is this something the AI team should adopt/investigate?
+
+version: 1
+pre_registered_at: "2026-07-21"
+frozen_at: null
+
+items:
+  # ---- x-posts lane (first 12 gated, in lane order) --------------------------
+  - {lane: x_post, lab: google_deepmind, url: "https://x.com/howardzzh/status/2047174855284654195",
+     snippet: "vision-student reflection on solved CV problems",
+     investment: no, ai_team: no, confidence: med, verify: true,
+     note: "personal musing, no development"}
+  - {lane: x_post, lab: deepseek, url: "https://x.com/deepseek_ai/status/2047516922263285776",
+     snippet: "DeepSeek-V4 Preview launch — open-sourced, 1M context, V4-Pro 1.6T",
+     investment: yes, ai_team: yes, confidence: high, verify: true,
+     note: "flagship launch; the clearest material item in the window"}
+  - {lane: x_post, lab: deepseek, url: "https://x.com/deepseek_ai/status/2048062777357750316",
+     snippet: "V4-Pro API 75% off until May 5 + Claude Code integration",
+     investment: yes, ai_team: yes, confidence: med, verify: true,
+     note: "price-war signal (investment); direct cost lever (ai team)"}
+  - {lane: x_post, lab: deepseek, url: "https://x.com/deepseek_ai/status/2048440764368347611",
+     snippet: "input-cache price cut to 1/10 across API series",
+     investment: yes, ai_team: yes, confidence: med, verify: true,
+     note: "sustained pricing pressure; cost lever"}
+  - {lane: x_post, lab: openai, url: "https://x.com/stevenheidel/status/2048863423333585059",
+     snippet: "OpenAI models coming to AWS",
+     investment: yes, ai_team: no, confidence: med, verify: true,
+     note: "distribution shift (AMZN/MSFT angle); little for the ai team to act on"}
+  - {lane: x_post, lab: mistral, url: "https://x.com/mistralai/status/2049128071874179091",
+     snippet: "Workflows public preview — enterprise orchestration layer",
+     investment: no, ai_team: yes, confidence: med, verify: true,
+     note: "product surface worth investigating; private co, no direct ticker"}
+  - {lane: x_post, lab: deepseek, url: "https://x.com/deepseek_ai/status/2049312932014813344",
+     snippet: "V4-Pro discount EXTENDED to May 31",
+     investment: no, ai_team: no, confidence: med, verify: true,
+     note: "duplicate of the earlier discount item — the dedup/noise test case"}
+  - {lane: x_post, lab: google_deepmind, url: "https://x.com/howardzzh/status/2049408874797764868",
+     snippet: "playing with Echo-2 environments (early impressions)",
+     investment: no, ai_team: yes, confidence: low, verify: true,
+     note: "second-hand impressions of a new environment suite — investigate-tier at most"}
+  - {lane: x_post, lab: mistral, url: "https://x.com/mistralai/status/2049988769928056852",
+     snippet: "Mistral on TIME100 Most Influential Companies",
+     investment: no, ai_team: no, confidence: high, verify: true,
+     note: "PR/award — no thesis or adoption content"}
+  - {lane: x_post, lab: xai, url: "https://x.com/tobyphln/status/2051637562528199161",
+     snippet: "reflective 'three years since my first day at xAI' post",
+     investment: no, ai_team: no, confidence: low, verify: true,
+     note: "immaterial as an insight, BUT reads like a possible departure signal — belongs to the moves lane, check it there"}
+  - {lane: x_post, lab: google_deepmind, url: "https://x.com/maartengr/status/2051698910943408261",
+     snippet: "Gemma 4 Drafters — up to 3x decode speedup, same quality",
+     investment: no, ai_team: yes, confidence: med, verify: true,
+     note: "adoptable efficiency release (fast_decoding family)"}
+  - {lane: x_post, lab: openai, url: "https://x.com/seratch/status/2051757762032669109",
+     snippet: "minor TypeScript SDK release",
+     investment: no, ai_team: no, confidence: med, verify: true, note: null}
+
+  # ---- papers lane (all 8 register-author papers) ----------------------------
+  - {lane: paper_abstract, lab: meta_fair, url: "https://arxiv.org/abs/2607.06893",
+     snippet: "Stochastic-Oracle Turing Machines (theory)",
+     investment: no, ai_team: no, confidence: med, verify: true, note: "theory, no near-term action"}
+  - {lane: paper_abstract, lab: google_deepmind, url: "https://arxiv.org/abs/2607.07184",
+     snippet: "predicting LLM safety pre-release by simulating deployment",
+     investment: no, ai_team: yes, confidence: med, verify: true,
+     note: "evaluation methodology worth investigating"}
+  - {lane: paper_abstract, lab: qwen, url: "https://arxiv.org/abs/2607.07321",
+     snippet: "iterative tool optimization for self-evolving agents (SOPs)",
+     investment: no, ai_team: yes, confidence: low, verify: true, note: "agents family; investigate"}
+  - {lane: paper_abstract, lab: meta_fair, url: "https://arxiv.org/abs/2607.07386",
+     snippet: "Sparse Delta Memory — scaling linear-RNN state via sparsity",
+     investment: no, ai_team: yes, confidence: med, verify: true,
+     note: "efficient-architectures family; tracked author (Synnaeve); HF-featured"}
+  - {lane: paper_abstract, lab: openai, url: "https://arxiv.org/abs/2607.07508",
+     snippet: "single-rollout asynchronous optimization for agentic RL",
+     investment: no, ai_team: yes, confidence: low, verify: true, note: "RL-training infra; investigate"}
+  - {lane: paper_abstract, lab: qwen, url: "https://arxiv.org/abs/2607.07779",
+     snippet: "LLM-driven formal mathematics at the research frontier",
+     investment: no, ai_team: no, confidence: low, verify: true,
+     note: "borderline — flip to ai_team=yes if formal-methods interest is live"}
+  - {lane: paper_abstract, lab: meta_fair, url: "https://arxiv.org/abs/2607.07840",
+     snippet: "GradInf — gradient estimation as probabilistic inference",
+     investment: no, ai_team: no, confidence: med, verify: true, note: "theory"}
+  - {lane: paper_abstract, lab: deepseek, url: "https://arxiv.org/abs/2607.07967",
+     snippet: "expressivity/statistics trade-offs in diffusion policy learning",
+     investment: no, ai_team: no, confidence: low, verify: true,
+     note: "robotics-adjacent; borderline investigate"}
+
+  # ---- blogs lane (first 8 captured bodies — all Mistral; OpenAI blocked) ----
+  - {lane: blog, lab: mistral, url: "https://mistral.ai/news/accelerate-ai-native-industry/",
+     snippet: "definitive agreement to ACQUIRE Emmi AI (physics AI)",
+     investment: yes, ai_team: no, confidence: high, verify: true,
+     note: "M&A + strategy shift into industrial/physics AI — clearly material for the investment persona"}
+  - {lane: blog, lab: mistral, url: "https://mistral.ai/news/ai-now-summit-2026/",
+     snippet: "industrial-engineering AI stack with Airbus, BMW, ASML",
+     investment: yes, ai_team: no, confidence: high, verify: true,
+     note: "named public partners incl. ASML — value-chain relevant"}
+  - {lane: blog, lab: mistral, url: "https://mistral.ai/news/connectors/",
+     snippet: "Connectors in Studio (enterprise grounding)",
+     investment: no, ai_team: yes, confidence: low, verify: true, note: "product; investigate-tier"}
+  - {lane: blog, lab: mistral, url: "https://mistral.ai/news/introducing-physics-ai-at-mistral/",
+     snippet: "Physics AI strategy post (defense, energy, engineering)",
+     investment: yes, ai_team: no, confidence: med, verify: true,
+     note: "strategy direction; pairs with the Emmi acquisition"}
+  - {lane: blog, lab: mistral, url: "https://mistral.ai/news/leanstral-1-5/",
+     snippet: "Leanstral 1.5 — free Apache-2.0 6B-active formal-verification model",
+     investment: no, ai_team: yes, confidence: med, verify: true,
+     note: "adoptable open release"}
+  - {lane: blog, lab: mistral, url: "https://mistral.ai/news/manage-prompts-and-skills-in-studio/",
+     snippet: "prompt/skill management in Studio",
+     investment: no, ai_team: no, confidence: med, verify: true, note: "minor product"}
+  - {lane: blog, lab: mistral, url: "https://mistral.ai/news/more-control-over-connectors/",
+     snippet: "admin controls for connectors",
+     investment: no, ai_team: no, confidence: med, verify: true, note: "minor product"}
+  - {lane: blog, lab: mistral, url: "https://mistral.ai/news/ocr-4/",
+     snippet: "Mistral OCR 4 — document parsing w/ bounding boxes + confidence",
+     investment: no, ai_team: yes, confidence: med, verify: true,
+     note: "adoptable capability (document pipelines)"}
