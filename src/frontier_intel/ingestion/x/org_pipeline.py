@@ -38,10 +38,22 @@ class OrgHandle:
     lab_key: str
 
 
-# Supplementary org handles: accounts that carry a lab's announcements when its
-# configured org account doesn't. Measured: @xai's timeline is retweets/replies
-# only (0 originals in a live pull) — its product news flows through @grok.
-SUPPLEMENTARY_HANDLES: dict[str, tuple[str, ...]] = {"xai": ("grok",)}
+# Supplementary org handles: official product / developer accounts that carry a
+# lab's announcements alongside its primary research account (in channels.x).
+# Product accounts (@claudeai, @ChatGPTapp, @GeminiApp) feed the INVESTMENT
+# signal (launches, availability, pricing); developer accounts (@ClaudeDevs,
+# @OpenAIDevs, @GoogleAIStudio) feed the AI-TEAM signal (API/features). lowercased,
+# no '@'. Measured: @xai's timeline is retweets only (0 originals) — its product
+# news flows through @grok. VERIFY each is official + posts originals before a
+# live pull; a dead/renamed handle just returns nothing (no charge for no data).
+# The single-account labs (deepseek, qwen, mistral, meta) route everything through
+# their primary account, so no supplementary handle is added for them.
+SUPPLEMENTARY_HANDLES: dict[str, tuple[str, ...]] = {
+    "anthropic": ("claudeai", "claudedevs"),
+    "openai": ("chatgptapp", "openaidevs"),
+    "google_deepmind": ("geminiapp", "googleaistudio"),
+    "xai": ("grok",),
+}
 
 
 def org_handles(registry_path: str = REGISTRY_PATH) -> list[OrgHandle]:
