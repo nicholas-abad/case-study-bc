@@ -39,6 +39,7 @@ from frontier_intel.llm.client import make_live_caller  # noqa: E402
 from frontier_intel.llm.models_config import task_model  # noqa: E402
 from frontier_intel.llm.pricing import estimate_usd  # noqa: E402
 from frontier_intel.registry import recent_window  # noqa: E402
+from frontier_intel.registry.insight_scoring import handle_like_medians  # noqa: E402
 from frontier_intel.registry.resolution import normalize_person  # noqa: E402
 from frontier_intel.storage import connect  # noqa: E402
 
@@ -54,20 +55,15 @@ def _cutoff(as_of: str) -> str:
 
 
 def post_items(conn, as_of: str) -> list[ContentItem]:
-    """The extract_spike engagement gate, restricted to the window."""
+    """The engagement gate (likes >= 2x the handle's own median), restricted to
+    the window. Median comes from the ONE shared definition in insight_scoring
+    (handle_like_medians) — no inlined copy to drift."""
+    med = handle_like_medians(conn)
     rows = conn.execute(
-        """WITH med AS (
-             SELECT handle, AVG(likes) AS med FROM (
-               SELECT handle, likes, ROW_NUMBER() OVER
-                   (PARTITION BY handle ORDER BY likes) AS rn,
-                   COUNT(*) OVER (PARTITION BY handle) AS n
-               FROM x_posts WHERE likes IS NOT NULL)
-             WHERE rn IN ((n+1)/2, (n+2)/2) GROUP BY handle)
-           SELECT x.lab_key, x.handle, x.post_id, x.text
-           FROM x_posts x JOIN med m ON m.handle = x.handle
-           WHERE substr(x.created_at,1,10) >= ? AND substr(x.created_at,1,10) <= ?
-             AND x.likes >= 2 * MAX(m.med, 1) AND LENGTH(x.text) >= 60
-           ORDER BY x.post_id""",
+        """SELECT lab_key, handle, post_id, text, likes FROM x_posts
+           WHERE substr(created_at,1,10) >= ? AND substr(created_at,1,10) <= ?
+             AND likes IS NOT NULL AND LENGTH(text) >= 60
+           ORDER BY post_id""",
         (_cutoff(as_of), as_of),
     ).fetchall()
     return [
@@ -78,6 +74,7 @@ def post_items(conn, as_of: str) -> list[ContentItem]:
             text=r["text"],
         )
         for r in rows
+        if r["likes"] >= 2 * max(med.get(r["handle"], 0.0), 1.0)
     ]
 
 

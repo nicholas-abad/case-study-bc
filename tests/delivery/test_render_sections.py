@@ -35,9 +35,11 @@ RELEASE = InsightItem(
     quote="DeepSeek-V4 Preview is officially live", source_url="https://x.com/deepseek_ai/status/9",
     source_tier="x_org", event_date="2026-04-24", score=0.81, corroboration=3,
 )
-# A LEGITIMATE corporate event: dated + above the build-side lead floor (the
-# pipeline's gate excludes undated/weak items before they reach a bundle — see
-# tests/delivery/test_lead_gate.py; this fixture models what survives it).
+# A dated, above-floor corporate event — exercises the renderer's persona
+# ordering. NOTE: the current newsroom recipe caps at 0.46, so today's pipeline
+# cannot produce a newsroom-tier item like this; it models the FUTURE enriched-
+# newsroom lane (and any dated corporate_event from other tiers). The pipeline
+# gate itself is tested in tests/delivery/test_lead_gate.py.
 CORPORATE = InsightItem(
     lab_key="anthropic", lab_name="Anthropic", kind="corporate_event",
     summary="Ben Bernanke appointed to Anthropic's Long-Term Benefit Trust",

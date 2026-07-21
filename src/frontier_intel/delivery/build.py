@@ -334,10 +334,11 @@ def _insight_items(
         event = (r["published_at"] or "")[:10] or None
         # deliberately a PARTIAL insight_scoring recipe (recency+authority terms
         # only, same weights): headlines have no engagement/corroboration/
-        # confidence to score. NOTE: the lead-quality gate applies here too —
-        # today every newsroom row is undated (published_at NULL), so none pass;
-        # they re-enter the lead if/when the newsroom lane carries dates AND a
-        # headline clears the floor (the gate is the contract, not this comment).
+        # confidence to score, so this caps at 0.46 (0.30 + 0.20*0.8) — BELOW the
+        # 0.5 lead floor by design. The gate therefore excludes every newsroom
+        # headline today (all are undated anyway); re-entry requires enriching
+        # the recipe (engagement/corroboration for newsroom), not merely dating
+        # the rows. Kept as the explicit contract for that future lane.
         score = round(
             _IW["recency"] * recency_weight(event, as_of)
             + _IW["authority"] * _NEWSROOM_AUTHORITY,

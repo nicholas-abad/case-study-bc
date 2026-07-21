@@ -460,7 +460,7 @@ CREATE TABLE IF NOT EXISTS blog_bodies (
     url           TEXT PRIMARY KEY REFERENCES blog_posts (url),
     text          TEXT,                       -- extracted article text (NULL unless ok)
     published_iso TEXT,                       -- ISO date parsed from the feed string
-    status        TEXT NOT NULL,              -- ok | blocked | empty
+    status        TEXT NOT NULL,              -- ok | blocked | empty | stale | undated
     fetched_at    TEXT NOT NULL
 );
 

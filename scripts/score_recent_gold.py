@@ -62,7 +62,8 @@ def _fmt(c: dict) -> str:
 
 def main() -> None:
     conn = connect()
-    g = yaml.safe_load(open(GOLD))
+    with open(GOLD) as f:
+        g = yaml.safe_load(f)
     if not g.get("frozen_at"):
         print("WARNING: gold not frozen — this score is not pre-registered.")
     kept = {r["source_url"] for r in conn.execute("SELECT DISTINCT source_url FROM insights")}

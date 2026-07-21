@@ -24,6 +24,7 @@ import logging
 import os
 import sys
 from collections import defaultdict
+from datetime import UTC, datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
@@ -35,7 +36,6 @@ from frontier_intel.registry.recent_window import cohort_of  # noqa: E402
 from frontier_intel.registry.resolution import normalize_person  # noqa: E402
 from frontier_intel.storage import connect  # noqa: E402
 
-AS_OF_YEAR = 2026
 QUARTILE = 0.75  # "high contribution" = top-quartile score
 
 
@@ -93,7 +93,7 @@ def _score_floor(conn) -> float:
     return scores[int(QUARTILE * (len(scores) - 1))]
 
 
-def _cohorts(conn) -> dict[str, list[tuple[str, str | None, float, int | None]]]:
+def _cohorts(conn, as_of_year: int) -> dict[str, list[tuple[str, str | None, float, int | None]]]:
     """cohort -> [(name, lab, score, latest_year)], using freshly-computed years."""
     ly = latest_years(conn)
     floor = _score_floor(conn)
@@ -106,18 +106,20 @@ def _cohorts(conn) -> dict[str, list[tuple[str, str | None, float, int | None]]]
     for r in rows:
         yr = ly.get(r["id"])
         sc = ranked.get(r["name"], 0.0)
-        c = cohort_of(sc, yr, as_of_year=AS_OF_YEAR, score_floor=floor)
+        c = cohort_of(sc, yr, as_of_year=as_of_year, score_floor=floor)
         out[c].append((r["name"], r["lab"], sc, yr))
     return out
 
 
-def rising_evidence(conn) -> None:
+def rising_evidence(conn, as_of: str) -> None:
     """The checkpoint: do rising / layer-below people carry gradeable recent
     evidence? (a) existing low-score, active-now register people, and (b) the
     co-author expansion candidates — new people who co-authored a RECENT paper
     with a known register senior. If these read as real, non-obvious signal, an
     explicit report section is worth it; if they're thin, keep it plumbing-only."""
-    cut = f"{AS_OF_YEAR}-04-22"
+    cut = (
+        datetime.strptime(as_of, "%Y-%m-%d").date() - timedelta(days=90)
+    ).isoformat()
     reg = {
         normalize_person(r["canonical_name"]): r["canonical_name"]
         for r in conn.execute("SELECT canonical_name FROM entities WHERE kind='person'")
@@ -183,17 +185,20 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--apply", action="store_true", help="write latest_year to the DB")
     ap.add_argument("--rising-evidence", action="store_true", help="section-decision checkpoint")
+    ap.add_argument("--as-of", default=None, help="ISO date anchor (default: today)")
     args = ap.parse_args()
     conn = connect()
+    as_of = args.as_of or datetime.now(UTC).date().isoformat()
+    as_of_year = int(as_of[:4])
 
     if args.rising_evidence:
-        rising_evidence(conn)
+        rising_evidence(conn, as_of)
         return
 
-    cohorts = _cohorts(conn)
+    cohorts = _cohorts(conn, as_of_year)
     total = sum(len(v) for v in cohorts.values())
     print(f"register: {total} people · score_floor (top {int((1-QUARTILE)*100)}%) "
-          f"= {_score_floor(conn):.3f} · as-of {AS_OF_YEAR}")
+          f"= {_score_floor(conn):.3f} · as-of {as_of}")
     print("\ncohort split (contribution × recency):")
     for c in ("active_core", "established", "rising", "dormant"):
         rows = cohorts.get(c, [])
@@ -203,12 +208,14 @@ def main() -> None:
 
     if args.apply:
         ly = latest_years(conn)
+        written = 0
         for eid, yr in ly.items():
-            conn.execute(
+            cur = conn.execute(
                 "UPDATE contributor_signals SET latest_year=? WHERE entity_id=?", (yr, eid)
             )
+            written += cur.rowcount  # entities without a signals row are no-ops
         conn.commit()
-        print(f"\napplied: latest_year written for {len(ly)} people.")
+        print(f"\napplied: latest_year written for {written} of {len(ly)} matched people.")
     else:
         print("\n(dry-run: no writes. --apply to persist latest_year; --rising-evidence for "
               "the section-decision checkpoint.)")
