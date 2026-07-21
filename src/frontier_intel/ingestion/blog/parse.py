@@ -19,6 +19,8 @@ import json
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from datetime import date
+from email.utils import parsedate_to_datetime
 
 from frontier_intel.registry.resolution import normalize_person
 
@@ -294,3 +296,105 @@ def build_author_records(posts: list[BlogPost]) -> list[BlogAuthor]:
             if latest.get(key) is None:
                 latest[key] = post.published
     return [BlogAuthor(display[k], counts[k], latest[k]) for k in order]
+
+
+# --- article body extraction (the recent-extraction lane needs TEXT) ----------
+# blog_posts stores titles only; these turn a fetched post page into plain
+# article text the grounded extractor can quote from. Deterministic, no DOM
+# library: strip the non-content containers, prefer the semantic article/main
+# region, fall back to joined <p> blocks.
+
+_STRIP_BLOCKS_RE = re.compile(
+    r"<(script|style|nav|header|footer|aside|form|noscript)\b.*?</\1>",
+    re.IGNORECASE | re.DOTALL,
+)
+_ARTICLE_RE = re.compile(r"<(article|main)\b[^>]*>(.*?)</\1>", re.IGNORECASE | re.DOTALL)
+_P_RE = re.compile(r"<p\b[^>]*>(.*?)</p>", re.IGNORECASE | re.DOTALL)
+_WS_RE = re.compile(r"\s+")
+_ENTITIES = {"&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " "}
+
+
+def _detag(html: str) -> str:
+    text = _TAG_RE.sub(" ", html)
+    for ent, ch in _ENTITIES.items():
+        text = text.replace(ent, ch)
+    return _WS_RE.sub(" ", text).strip()
+
+
+def extract_article_text(post_html: str) -> str:
+    """Plain article text from a post page, or '' when nothing article-shaped is
+    found (the caller records status='empty' — counted, never invented).
+
+    Order: strip script/style/nav/etc -> the <article>/<main> region's <p>
+    blocks -> all <p> blocks page-wide (joined) -> the detagged region itself.
+    Paragraphs under 40 chars are dropped (nav crumbs, share buttons)."""
+    cleaned = _STRIP_BLOCKS_RE.sub(" ", post_html)
+    region_m = _ARTICLE_RE.search(cleaned)
+    region = region_m.group(2) if region_m else cleaned
+    paras = [_detag(p) for p in _P_RE.findall(region)]
+    paras = [p for p in paras if len(p) >= 40]
+    if not paras and region_m:  # article region without <p> markup
+        body = _detag(region)
+        return body if len(body) >= 200 else ""
+    return "\n\n".join(paras)
+
+
+def parse_feed_date(raw: str | None) -> str | None:
+    """Feed date string -> ISO date. blog_posts.published_at is stored raw
+    (mostly RFC-822, sometimes ISO); junk returns None (callers count it)."""
+    if not raw:
+        return None
+    try:  # ISO first — cheap and covers already-clean rows
+        return date.fromisoformat(raw[:10]).isoformat()
+    except ValueError:
+        pass
+    try:
+        return parsedate_to_datetime(raw).date().isoformat()
+    except (ValueError, TypeError):
+        return None
+
+
+# --- publish-date extraction from a post PAGE ---------------------------------
+# HTML-scraped lab blogs (Anthropic/GDM/Meta/DeepSeek) carry no feed date, so the
+# ingest stores published=None and the recent-window body capture can't place
+# them in the 90-day window. But the date IS on the page — JSON-LD datePublished,
+# an og/article:published_time meta, a <time datetime>, or a dated URL slug.
+# Pulling it here unblocks windowing for those labs with NO headless browser
+# (verified: their pages return static HTML with the date present).
+
+_LD_PUBLISHED = re.compile(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})', re.I)
+_META_PUB_A = re.compile(
+    r'<meta[^>]+(?:property|name)=["\'](?:article:published_time|og:published_time)'
+    r'["\'][^>]+content=["\'](\d{4}-\d{2}-\d{2})',
+    re.I,
+)
+_META_PUB_B = re.compile(
+    r'<meta[^>]+content=["\'](\d{4}-\d{2}-\d{2})[^"\']*["\'][^>]+(?:property|name)='
+    r'["\'](?:article:published_time|og:published_time)',
+    re.I,
+)
+_TIME_DT = re.compile(r'<time[^>]+datetime=["\'](\d{4}-\d{2}-\d{2})', re.I)
+_SLUG_YMD = re.compile(r"/(20\d{2})/(\d{2})/(\d{2})(?:/|\b)")  # blog.google, about.fb.com
+_SLUG_NEWS = re.compile(r"/news(\d{2})(\d{2})(\d{2})\b")  # deepseek: news260424 -> 2026-04-24
+
+
+def _valid_iso(s: str) -> str | None:
+    try:
+        return date.fromisoformat(s).isoformat()
+    except ValueError:
+        return None
+
+
+def extract_published_date(post_html: str, url: str = "") -> str | None:
+    """ISO publish date from a post page (or its URL), else None. Tries, in order:
+    JSON-LD datePublished, og/article:published_time meta, <time datetime>, then a
+    dated URL slug. Deterministic; no network."""
+    for rx in (_LD_PUBLISHED, _META_PUB_A, _META_PUB_B, _TIME_DT):
+        m = rx.search(post_html)
+        if m and (v := _valid_iso(m.group(1))):
+            return v
+    if (m := _SLUG_YMD.search(url)) and (v := _valid_iso(f"{m[1]}-{m[2]}-{m[3]}")):
+        return v
+    if (m := _SLUG_NEWS.search(url)) and (v := _valid_iso(f"20{m[1]}-{m[2]}-{m[3]}")):
+        return v
+    return None

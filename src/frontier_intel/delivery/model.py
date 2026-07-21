@@ -103,6 +103,11 @@ class InsightItem:
     event_date: str | None
     score: float
     corroboration: int
+    # Lab-level public proxies (registry.yaml public_proxies) — the deliberate
+    # COARSE exception to per-development tickers: rendered investment-only,
+    # labelled "direction unassessed". Development-specific theses are the
+    # deferred materiality pass.
+    tickers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

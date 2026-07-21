@@ -39,7 +39,16 @@ from frontier_intel.registry.scoring import _log, percentile_fn
 WEIGHTS = {"engagement": 0.35, "recency": 0.30, "authority": 0.20, "corroboration": 0.15}
 CAP_CORROBORATION = 3  # ~3 independent sources saturates the corroboration signal
 _CONFIDENCE_MULT = {"high": 1.0, "med": 0.85, "low": 0.6}
-_AUTHORITY = {"system_card": 1.0, "model_card": 1.0, "x_org": 0.6, "x_person": 0.4}
+# blog / paper_abstract (the v3 recent lanes): the lab's own publication — below
+# the model-documentation cards (1.0), above an org's X post (0.6).
+_AUTHORITY = {
+    "system_card": 1.0,
+    "model_card": 1.0,
+    "blog": 0.8,
+    "paper_abstract": 0.8,
+    "x_org": 0.6,
+    "x_person": 0.4,
+}
 _JACCARD_MERGE = 0.5  # summary token overlap at/above this (same lab) = same development
 
 
@@ -55,6 +64,24 @@ class ScoredInsight:
     score: float
     corroboration: int  # cluster size (1 = single-source)
     breakdown: dict[str, float] = field(default_factory=dict)
+
+
+def handle_like_medians(conn: sqlite3.Connection) -> dict[str, float]:
+    """handle -> median likes over ALL of that handle's posts (true median = mean
+    of the middle one/two by count). The ONE definition of "handle median" —
+    shared by the insight engagement score, the extraction gate, and the recent-
+    window velocity preview, so the preview matches the gate it previews."""
+    return {
+        r["handle"]: float(r["med"] or 0.0)
+        for r in conn.execute(
+            """SELECT handle, AVG(likes) AS med FROM (
+                   SELECT handle, likes, ROW_NUMBER() OVER
+                       (PARTITION BY handle ORDER BY likes) AS rn,
+                       COUNT(*) OVER (PARTITION BY handle) AS n
+                   FROM x_posts WHERE likes IS NOT NULL)
+               WHERE rn IN ((n+1)/2, (n+2)/2) GROUP BY handle"""
+        )
+    }
 
 
 def _tokens(text: str) -> frozenset[str]:
@@ -76,27 +103,24 @@ def _load_raw(conn: sqlite3.Connection) -> list[dict]:
                   i.confidence,
                   p.likes AS likes, p.created_at AS post_date, p.handle AS handle,
                   p.entity_id AS post_entity,
-                  c.published_at AS card_date
+                  c.published_at AS card_date,
+                  b.published_iso AS blog_date,
+                  pp.published_at AS paper_date
            FROM insights i
            LEFT JOIN x_posts p
              ON i.source_url = 'https://x.com/' || p.handle || '/status/' || p.post_id
            LEFT JOIN model_cards c ON i.source_url = c.url
                  OR (c.natural_key LIKE 'arxiv:%'
-                     AND i.source_url = 'https://arxiv.org/abs/' || SUBSTR(c.natural_key, 7))"""
+                     AND i.source_url = 'https://arxiv.org/abs/' || SUBSTR(c.natural_key, 7))
+           LEFT JOIN blog_bodies b ON i.source_url = b.url
+           LEFT JOIN papers pp
+             ON i.source_url = 'https://arxiv.org/abs/' || pp.arxiv_id
+           ORDER BY i.id"""
     ).fetchall()
-    medians: dict[str, float] = {}
-    for r in conn.execute(
-        """SELECT handle, AVG(likes) AS med FROM (
-               SELECT handle, likes, ROW_NUMBER() OVER
-                   (PARTITION BY handle ORDER BY likes) AS rn,
-                   COUNT(*) OVER (PARTITION BY handle) AS n
-               FROM x_posts WHERE likes IS NOT NULL)
-           WHERE rn IN ((n+1)/2, (n+2)/2) GROUP BY handle"""
-    ):
-        medians[r["handle"]] = float(r["med"] or 0.0)
+    medians = handle_like_medians(conn)
     out = []
     for r in rows:
-        if r["source_type"] in ("system_card", "model_card"):
+        if r["source_type"] in ("system_card", "model_card", "blog", "paper_abstract"):
             tier = r["source_type"]
         else:
             tier = "x_person" if r["post_entity"] is not None else "x_org"
@@ -107,7 +131,10 @@ def _load_raw(conn: sqlite3.Connection) -> list[dict]:
             "lab_key": r["lab_key"], "kind": r["kind"], "summary": r["summary"],
             "quote": r["quote"], "source_url": r["source_url"], "tier": tier,
             "confidence": r["confidence"],
-            "event_date": (r["post_date"] or r["card_date"] or "")[:10] or None,
+            "event_date": (
+                r["post_date"] or r["card_date"] or r["blog_date"] or r["paper_date"] or ""
+            )[:10]
+            or None,
             "ratio": ratio,
         })
     return out
