@@ -82,8 +82,15 @@ def post_items(conn, as_of: str) -> list[ContentItem]:
 
 
 def paper_items(conn, as_of: str) -> list[ContentItem]:
-    """In-window papers with a register-author match; lab = the matched author's
-    lab (first match wins; insights.lab_key is NOT NULL)."""
+    """The SECONDARY / corroboration lane (per the gold's tiering): in-window
+    papers that are BOTH register-author-anchored AND community-vetted.
+
+    A bare register-author name-match is not enough — that lane is a namesake
+    firehose (`di liu` etc. matching random academic papers, ~30 of 31 with zero
+    attention). Peer review is too slow for a 90-day window, so the substitute is
+    community vetting: the paper must carry attention (>=1 HN story OR >=1
+    HF-Papers featuring). That collapses the loose set to the handful the crowd is
+    actually engaging with, and namesake false-matches (no attention) drop out."""
     persons = {
         normalize_person(r["canonical_name"]): r["canonical_name"]
         for r in conn.execute("SELECT canonical_name FROM entities WHERE kind='person'")
@@ -95,6 +102,12 @@ def paper_items(conn, as_of: str) -> list[ContentItem]:
             "JOIN entities e ON e.id = s.entity_id"
         )
     }
+    attended = {
+        r["arxiv_id"]
+        for r in conn.execute(
+            "SELECT DISTINCT arxiv_id FROM signals WHERE source IN ('hn', 'hf_papers')"
+        )
+    }
     items: list[ContentItem] = []
     for p in conn.execute(
         """SELECT arxiv_id, title, abstract FROM papers
@@ -102,6 +115,8 @@ def paper_items(conn, as_of: str) -> list[ContentItem]:
            ORDER BY arxiv_id""",
         (_cutoff(as_of), as_of),
     ):
+        if p["arxiv_id"] not in attended:
+            continue  # not community-vetted -> not corroboration signal
         lab = None
         for a in conn.execute(
             "SELECT name FROM paper_authors WHERE arxiv_id = ? ORDER BY position",
@@ -176,10 +191,12 @@ def main() -> None:
                   f"x{m.n_insights}  {m.evidence[:70]}")
         return
 
+    # primary lanes = standalone-insight sources; papers are the SECONDARY /
+    # corroboration lane (community-vetted only), mirroring the gold's tiering.
     lanes = {
-        "x-posts": (post_items(conn, as_of), task_model("extract_post")),
-        "papers": (paper_items(conn, as_of), task_model("extract_post")),
-        "blogs": (blog_items(conn, as_of), task_model("extract_post")),
+        "x-posts (primary)": (post_items(conn, as_of), task_model("extract_post")),
+        "blogs (primary)": (blog_items(conn, as_of), task_model("extract_post")),
+        "papers (secondary)": (paper_items(conn, as_of), task_model("extract_post")),
     }
     if args.limit:
         lanes = {k: (v[:args.limit], m) for k, (v, m) in lanes.items()}
