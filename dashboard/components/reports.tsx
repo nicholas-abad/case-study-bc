@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, TrendingDown, TrendingUp, X } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
+import { ValueChainLine } from "./signals";
 import { cn } from "@/lib/cn";
 import type { ViewKey } from "./shell";
 import type {
@@ -408,16 +409,7 @@ export function Reports({
                   </span>
                 </div>
                 <p className="mt-1.5 text-[13px] text-inksoft">{i.summary}</p>
-                {persona === "investment" && (i.tickers ?? []).length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    <span className="font-mono text-[9.5px] text-faint uppercase">
-                      lab proxies · direction unassessed
-                    </span>
-                    {i.tickers.map((t) => (
-                      <Badge key={t} tone="mut">{t}</Badge>
-                    ))}
-                  </div>
-                )}
+                {persona === "investment" && <ValueChainLine i={i} showTickers />}
               </div>
             ))}
           </div>

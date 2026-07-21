@@ -24,6 +24,7 @@ from pathlib import Path
 from frontier_intel.delivery.model import (
     Claim,
     InsightItem,
+    LeadValueChain,
     MoveItem,
     Movement,
     Mover,
@@ -41,6 +42,7 @@ from frontier_intel.registry.discover import load_registry
 MATERIALITY_VERSION = "v2"
 CLAIMS_VERSION = "v2"
 TECHNIQUES_VERSION = "v1"
+RECENT_TECH_VERSION = "vc-v2"  # value-chain technique tags for the recent lead (Option B)
 
 
 def _git_rev() -> str:
@@ -287,8 +289,36 @@ def _in_lead_window(event_date: str | None, as_of: date) -> bool:
     return lo <= event_date <= as_of.isoformat()
 
 
+def _value_chain_reads(conn: sqlite3.Connection, families: dict) -> dict[str, LeadValueChain]:
+    """source_url -> the value-chain read, from the recent_insight_techniques tags
+    (Option B). family 'other' (or a family with no tickers) yields a read with
+    empty names — the honest 'classified, no compute edge' case."""
+    try:
+        rows = conn.execute(
+            "SELECT source_url, family, confidence FROM recent_insight_techniques "
+            "WHERE prompt_version = ?",
+            (RECENT_TECH_VERSION,),
+        ).fetchall()
+    except sqlite3.OperationalError:  # table absent on a fresh DB
+        return {}
+    out: dict[str, LeadValueChain] = {}
+    for r in rows:
+        fam = families.get(r["family"])
+        out[r["source_url"]] = LeadValueChain(
+            family=r["family"],
+            family_name=fam.name if fam else r["family"],
+            accrues=fam.value_accrues if fam else "",
+            direction=fam.direction if fam else "",
+            near=tuple(fam.tickers) if fam else (),
+            midlarge=tuple(fam.midlarge) if fam else (),
+            thesis=fam.thesis if fam else "",
+            confidence=r["confidence"] or "",
+        )
+    return out
+
+
 def _insight_items(
-    conn: sqlite3.Connection, labs_by_key: dict, as_of: date
+    conn: sqlite3.Connection, labs_by_key: dict, as_of: date, families: dict | None = None
 ) -> tuple[InsightItem, ...]:
     """The FULL quality-gated insight pool (dated + in-window + score floor) +
     the newsroom headlines folded in LLM-free. Deliberately NOT top-N-sliced
@@ -296,12 +326,15 @@ def _insight_items(
     renderer's per-persona kind-priority of anything to reorder (review finding:
     both personas showed identical items). Selection — persona ordering +
     per-kind/per-lab diversity caps + the shown cap — is the renderer's job;
-    the truthful "N of M" denominator is this pool's size."""
+    the truthful "N of M" denominator is this pool's size. `families` (value_chain)
+    attaches the per-development value-chain read (Option B) where a tag exists."""
     from frontier_intel.registry.insight_scoring import load_scored_insights
     from frontier_intel.registry.release_importance import recency_weight
 
     def _lab_name(key: str) -> str:
         return labs_by_key.get(key, {}).get("name", key)
+
+    reads = _value_chain_reads(conn, families or {})
 
     items = [
         InsightItem(
@@ -316,6 +349,7 @@ def _insight_items(
             score=s.score,
             corroboration=s.corroboration,
             tickers=_tickers_for(labs_by_key, s.lab_key),
+            value_chain=reads.get(s.source_url),
         )
         # the gate is the ONLY cut here; selection happens at render
         for s in load_scored_insights(conn, as_of)
@@ -437,7 +471,7 @@ def build_bundle(
     # posted the day after the last OpenRouter observation).
     signals_as_of = as_of or datetime.now(UTC).date()
     move_items = _move_items(conn, labs_by_key)
-    insights = _insight_items(conn, labs_by_key, signals_as_of)
+    insights = _insight_items(conn, labs_by_key, signals_as_of, families)
 
     ctx = ReportContext(
         generated_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),

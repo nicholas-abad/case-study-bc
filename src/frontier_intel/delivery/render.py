@@ -289,14 +289,28 @@ def _render_insight(i: InsightItem, persona: str, *, show_tickers: bool) -> list
     if i.quote and i.quote != i.summary:
         lines.append(f"  > {i.quote}")
     lines.append(f"  — {i.source_url}")
-    if persona == "investment" and show_tickers and i.tickers:
-        # the deliberate COARSE exception to F3's per-development direction rule:
-        # lab-level proxies with the direction explicitly marked unassessed —
-        # development-specific theses are the deferred materiality pass. Printed
-        # once per lab per section (first item), not on every repeat.
-        lines.append(
-            f"  Lab proxies (direction unassessed): {', '.join(i.tickers)}"
-        )
+    if persona == "investment":
+        vc = i.value_chain
+        if vc and (vc.midlarge or vc.near):
+            # the value-chain READ (Option B): the non-obvious mid-cap one layer
+            # down, not the mega-cap lab. Per-development (each development can
+            # map to a different family), so NOT deduped per lab.
+            mids = ", ".join(vc.midlarge) if vc.midlarge else "—"
+            lines.append(
+                f"  Value chain → **{mids}** (mid-cap) · {vc.family_name} "
+                f"[{vc.confidence}] · value → {vc.accrues} ({vc.direction})"
+            )
+            near = ", ".join(t for t in vc.near if t not in vc.midlarge)
+            if near:
+                lines.append(f"    near/large: {near}")
+        elif vc:  # classified but no compute edge (family 'other')
+            lines.append(
+                "  Value chain: no distinct read — product/packaging, not a compute shift"
+            )
+        elif show_tickers and i.tickers:
+            # fallback for UNtagged developments: the coarse lab proxy, deduped
+            # per lab, direction explicitly unassessed (not a call).
+            lines.append(f"  Lab proxies (direction unassessed): {', '.join(i.tickers)}")
     return lines
 
 

@@ -44,18 +44,56 @@ function InsightCard({ i, showTickers = false }: { i: InsightItem; showTickers?:
           </span>
         )}
       </div>
-      {showTickers && (i.tickers ?? []).length > 0 && (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-[10px] text-faint uppercase">
-            lab proxies · direction unassessed
-          </span>
-          {i.tickers.map((t) => (
-            <Badge key={t} tone="mut">{t}</Badge>
-          ))}
-        </div>
-      )}
+      <ValueChainLine i={i} showTickers={showTickers} />
     </Card>
   );
+}
+
+export function ValueChainLine({ i, showTickers }: { i: InsightItem; showTickers: boolean }) {
+  const vc = i.value_chain;
+  if (vc && (vc.midlarge.length || vc.near.length)) {
+    const near = vc.near.filter((t) => !vc.midlarge.includes(t));
+    return (
+      <div className="mt-2 rounded-md border border-hair bg-panel2/50 px-2.5 py-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-mono text-[10px] text-faint uppercase">value chain →</span>
+          {vc.midlarge.length ? (
+            vc.midlarge.map((t) => <Badge key={t} tone="ok">{t}</Badge>)
+          ) : (
+            <span className="text-[11px] text-faint">no mid-cap name</span>
+          )}
+          <span className="ml-auto font-mono text-[10px] text-faint">
+            {vc.family_name.split(" (")[0]} · {vc.confidence}
+          </span>
+        </div>
+        {near.length > 0 && (
+          <div className="mt-1 font-mono text-[10.5px] text-faint">
+            near/large: {near.join(", ")} · value → {vc.accrues} ({vc.direction})
+          </div>
+        )}
+      </div>
+    );
+  }
+  if (vc) {
+    return (
+      <div className="mt-2 text-[11px] text-faint italic">
+        Value chain: no distinct read — product/packaging, not a compute shift.
+      </div>
+    );
+  }
+  if (showTickers && (i.tickers ?? []).length > 0) {
+    return (
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <span className="font-mono text-[10px] text-faint uppercase">
+          lab proxies · direction unassessed
+        </span>
+        {i.tickers.map((t) => (
+          <Badge key={t} tone="mut">{t}</Badge>
+        ))}
+      </div>
+    );
+  }
+  return null;
 }
 
 function MoverRow({ m }: { m: Mover }) {

@@ -735,7 +735,7 @@ _What it is._ This research builds tests that check whether a model's natural-la
 
 ### Provenance
 
-- Generated: `2026-07-21T19:35:26Z` · code `833092d`
+- Generated: `2026-07-21T21:20:03Z` · code `5057329`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

@@ -158,6 +158,16 @@ export interface MovesData {
 
 // --- Signals view (public/data/signals.json) ---
 
+export interface LeadValueChain {
+  family: string;
+  family_name: string;
+  accrues: string;
+  direction: string;
+  near: string[];
+  midlarge: string[]; // the non-obvious mid-cap beneficiary ($2-100bn)
+  thesis: string;
+  confidence: string; // high | med | low
+}
 export interface InsightItem {
   lab_key: string;
   lab_name: string;
@@ -169,7 +179,8 @@ export interface InsightItem {
   event_date: string | null;
   score: number;
   corroboration: number;
-  tickers: string[]; // lab-level public proxies (coarse; direction unassessed)
+  tickers: string[]; // lab-level public proxies (coarse fallback; direction unassessed)
+  value_chain?: LeadValueChain | null; // per-development value-chain read (Option B)
 }
 export interface MaterialPerson {
   name: string;

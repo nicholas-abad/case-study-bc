@@ -90,6 +90,22 @@ class MoveItem:
 
 
 @dataclass(frozen=True)
+class LeadValueChain:
+    """A recent development's value-chain read (Option B): the value_chain family
+    it implies and the non-obvious mid-cap names one layer down. Empty near/
+    midlarge (family 'other') means classified-but-no-edge (product/PR)."""
+
+    family: str
+    family_name: str
+    accrues: str
+    direction: str
+    near: tuple[str, ...]
+    midlarge: tuple[str, ...]
+    thesis: str
+    confidence: str  # high | med | low (low = technique inferred, not stated)
+
+
+@dataclass(frozen=True)
 class InsightItem:
     """One scored, quote-grounded lab development (registry/insight_scoring)."""
 
@@ -103,11 +119,15 @@ class InsightItem:
     event_date: str | None
     score: float
     corroboration: int
-    # Lab-level public proxies (registry.yaml public_proxies) — the deliberate
-    # COARSE exception to per-development tickers: rendered investment-only,
-    # labelled "direction unassessed". Development-specific theses are the
-    # deferred materiality pass.
+    # Lab-level public proxies (registry.yaml public_proxies) — the COARSE
+    # fallback: rendered investment-only, "direction unassessed", only when the
+    # development has NO value-chain read below.
     tickers: tuple[str, ...] = ()
+    # The per-development value-chain read (Option B): LLM technique tag ->
+    # value_chain family -> the non-obvious mid-cap beneficiary one layer down.
+    # None = untagged (fall back to lab proxies); family 'other' = classified but
+    # no compute shift (product/PR — honest no-edge).
+    value_chain: LeadValueChain | None = None
 
 
 @dataclass(frozen=True)

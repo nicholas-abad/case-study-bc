@@ -12,39 +12,48 @@ _8 shown of 329 quality-gated developments (dated, in-window, above the score fl
   Qwen3.8 model with 2.4 trillion parameters is launching with open-weight release
   > Qwen3.8 is launching and going open-weight soon!🌐 With a massive 2.4T parameters
   — https://x.com/alibaba_qwen/status/2078759124914098291
-  Lab proxies (direction unassessed): BABA, 0981.HK, NVDA
+  Value chain → **ONTO, FORM, ACLS** (mid-cap) · Semiconductor capital equipment (fab tools for the buildout) [high] · value → fab-capacity (amplifies)
+    near/large: ASML, AMAT, LRCX, KLAC
 - **[release] Anthropic** · 2026-07-18 · score 0.84 (x_org)
   Anthropic is maintaining Claude Code weekly usage limits at 50% above standard levels through mid-August across Pro, Max, Team, and Enterprise tiers.
   > keeping Claude Code weekly limits 50% higher, now through August 19, for all Pro, Max, Team, and seat-based Enterprise users
   — https://x.com/claudedevs/status/2078511173759324328
-  Lab proxies (direction unassessed): AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX
+  Value chain: no distinct read — product/packaging, not a compute shift
 - **[release] Meta AI / FAIR** · 2026-07-09 · 2 sources · score 0.84 (x_org)
   Meta launched a public preview of a new Meta Model API for developers to access Muse Spark 1.1.
   > Along with this release, we are launching a public preview of the new Meta Model API where developers can access Muse Spark 1.1.
   — https://x.com/aiatmeta/status/2075221088821518394
-  Lab proxies (direction unassessed): META, NVDA, AMD, AVGO, CRWV, CEG
+  Value chain: no distinct read — product/packaging, not a compute shift
 - **[efficiency] OpenAI** · 2026-07-10 · 2 sources · score 0.69 (x_org)
   GPT-5.6 Luna model outperforms GPT-5.5 at its highest reasoning setting while being 25x cheaper.
   > GPT-5.6 Luna outperforms GPT-5.5 at its highest reasoning setting while costing 25x less.
   — https://x.com/openai/status/2075686461693898868
-  Lab proxies (direction unassessed): MSFT, NVDA, AMZN, ORCL, AMD, AVGO
+  Value chain → **CRWV, NBIS, IREN, BE, MOD** (mid-cap) · Test-time compute / reasoning-at-inference [high] · value → inference-compute (amplifies)
+    near/large: NVDA, AVGO, VRT, TSM
 - **[efficiency] Meta AI / FAIR** · 2026-07-08 · score 0.69 (blog)
   Meta is implementing a water-efficient closed-loop liquid-cooled system with dry cooling at the Sturgeon data center that will have no operational water use in the cooling system.
   > At our Sturgeon data center, we plan to use a water efficient closed-loop, liquid-cooled system with dry cooling, which means there will be no operational water use in the cooling system.
   — https://about.fb.com/news/2026/07/breaking-ground-on-metas-first-data-center-in-canada
+  Value chain → **VRT, MOD, BE, IREN, VST, TLN** (mid-cap) · Datacenter power & cooling (buildout / thermal / grid) [high] · value → datacenter-power (amplifies)
+    near/large: ETN, GEV
 - **[efficiency] Mistral AI** · 2026-07-08 · score 0.69 (blog)
   Mistral uses prefix-caching with tree-based attention-masking to reduce training tokens by 22× versus per-timestep training
   > Compared to training with one sample per time step, our approach reduces the number of training tokens by 22× while preserving all of the learning signals
   — https://mistral.ai/news/robostral-navigate/
-  Lab proxies (direction unassessed): ASML, NVDA, STLA, MSFT
+  Value chain → **—** (mid-cap) · Efficient architectures (SSMs, linear attention, sub-quadratic) [high] · value → inference-compute (substitutes)
+    near/large: NVDA, AMD, ARM
 - **[benchmark] Mistral AI** · 2026-07-08 · score 0.72 (x_org)
   Robostral Navigate achieves state-of-the-art performance on the R2R-CE benchmark for robot navigation
   > State-of-the-art on R2R-CE.
   — https://x.com/mistralai/status/2074856309438980145
+  Value chain → **—** (mid-cap) · Agents, tool use, computer use [med] · value → applications (amplifies)
+    near/large: MSFT, CRM, NOW, GOOGL
 - **[benchmark] OpenAI** · 2026-07-08 · score 0.69 (paper_abstract)
   SAO outperforms GRPO on agentic benchmarks including SWE-Bench Verified, BeyondAIME, and IMOAnswerBench.
   > consistently outperform GRPO and its variants on agentic coding and reasoning benchmarks, such as SWE-Bench Verified, BeyondAIME, and IMOAnswerBench
   — https://arxiv.org/abs/2607.07508
+  Value chain → **MRVL** (mid-cap) · RL for reasoning (verifier-driven RL, GRPO-style training) [high] · value → training-compute (amplifies)
+    near/large: NVDA, TSM, AVGO
 
 ## People moves
 
@@ -716,7 +725,7 @@ _What it is._ This research redesigns GAN architectures to generate images from 
 
 ### Provenance
 
-- Generated: `2026-07-21T19:35:26Z` · code `833092d`
+- Generated: `2026-07-21T21:20:03Z` · code `5057329`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.
