@@ -22,8 +22,6 @@ from __future__ import annotations
 import os
 import sys
 
-import yaml
-
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from frontier_intel.storage import connect  # noqa: E402
@@ -31,24 +29,7 @@ from frontier_intel.storage import connect  # noqa: E402
 GOLD = "eval/labels/recent_materiality_gold.yaml"
 
 
-def _confusion(items: list[dict], kept: set[str]) -> dict:
-    tp = fp = fn = tn = 0
-    for i in items:
-        material = bool(i["investment"]) or bool(i["ai_team"])
-        surfaced = i["url"] in kept
-        if material and surfaced:
-            tp += 1
-        elif not material and surfaced:
-            fp += 1
-        elif material and not surfaced:
-            fn += 1
-        else:
-            tn += 1
-    prec = tp / (tp + fp) if (tp + fp) else float("nan")
-    rec = tp / (tp + fn) if (tp + fn) else float("nan")
-    noise_rej = tn / (tn + fp) if (tn + fp) else float("nan")
-    return {"n": len(items), "tp": tp, "fp": fp, "fn": fn, "tn": tn,
-            "precision": prec, "recall": rec, "noise_rejection": noise_rej}
+from frontier_intel.registry.materiality_gold import confusion as _confusion  # noqa: E402
 
 
 def _fmt(c: dict) -> str:
@@ -62,8 +43,9 @@ def _fmt(c: dict) -> str:
 
 def main() -> None:
     conn = connect()
-    with open(GOLD) as f:
-        g = yaml.safe_load(f)
+    from frontier_intel.registry.materiality_gold import load_gold
+
+    g = load_gold()
     if not g.get("frozen_at"):
         print("WARNING: gold not frozen — this score is not pre-registered.")
     kept = {r["source_url"] for r in conn.execute("SELECT DISTINCT source_url FROM insights")}

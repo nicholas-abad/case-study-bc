@@ -78,21 +78,42 @@ def export_ranked(g: dict) -> None:
         return
 
     meta = {
-        r["name"]: (r["lab_key"], r["sources"])
+        r["name"]: (r["lab_key"], r["sources"], r["latest_year"])
         for r in conn.execute(
-            "SELECT e.canonical_name AS name, s.lab_key, s.sources "
+            "SELECT e.canonical_name AS name, s.lab_key, s.sources, s.latest_year "
             "FROM contributor_signals s JOIN entities e ON e.id = s.entity_id"
         )
     }
     ranked = scoring.rank(sigs)  # default transform (log) + position model (u_last_heavy)
+
+    # cohort = contribution (career score) x recency (latest activity year) —
+    # the vintage axis that lets veterans and active-now people coexist.
+    from frontier_intel.registry.recent_window import cohort_of
+
+    as_of_year = datetime.now(UTC).year
+    all_scores = sorted(z.score for z in ranked)
+    floor = all_scores[int(0.75 * (len(all_scores) - 1))] if all_scores else 0.0
+    cohort_counts: dict[str, int] = {}
+    cohort_by_name: dict[str, str] = {}
+    n_dated = 0
+    for z in ranked:
+        ly = meta.get(z.name, (None, "", None))[2]
+        if ly is not None:
+            n_dated += 1
+        c = cohort_of(z.score, ly, as_of_year=as_of_year, score_floor=floor)
+        cohort_by_name[z.name] = c
+        cohort_counts[c] = cohort_counts.get(c, 0) + 1
+
     people = [
         {
             "rank": i + 1,
             "name": z.name,
-            "lab": meta.get(z.name, (None, ""))[0],
+            "lab": meta.get(z.name, (None, "", None))[0],
             "score": z.score,
-            "sources": [s for s in (meta.get(z.name, (None, ""))[1] or "").split(",") if s],
+            "sources": [s for s in (meta.get(z.name, (None, "", None))[1] or "").split(",") if s],
             "breakdown": z.breakdown,
+            "latest_year": meta.get(z.name, (None, "", None))[2],
+            "cohort": cohort_by_name[z.name],
         }
         for i, z in enumerate(ranked[:TOP_N])
     ]
@@ -136,6 +157,13 @@ def export_ranked(g: dict) -> None:
         "people": people,
         "transform_sweep": transform_sweep,
         "position_sweep": position_sweep,
+        "cohorts": {
+            "as_of_year": as_of_year,
+            "counts": cohort_counts,
+            # honesty: the vintage signal doesn't cover everyone — undated people
+            # classify as dormant/established by absence, not evidence.
+            "latest_year_coverage": {"dated": n_dated, "total": len(ranked)},
+        },
     }
     out = OUT_DIR / "ranked.json"
     # allow_nan=False: an all-empty gold would make AUC NaN, which json.dumps would
@@ -176,11 +204,38 @@ def export_signals_and_moves() -> None:
     verified = sum(1 for m in bundle.move_items if m.status == "verified")
     print(f"wrote {OUT_DIR / 'moves.json'}  moves={len(bundle.move_items)} (verified={verified})")
 
+    # The report LEAD per persona — computed by the SAME select_lead the rendered
+    # reports use (one selection definition; the UI mirrors the reports exactly).
+    from frontier_intel.delivery.render import select_lead
+
+    lead = {
+        persona: [_dc.asdict(i) for i in select_lead(bundle.insights, persona)]
+        for persona in ("investment", "ai_team")
+    }
+
+    # Materially-recent shortlist (the Phase-2 input): register people with fresh
+    # insights attributed to them (x entity link + paper-author match).
+    from datetime import UTC as _UTC
+    from datetime import datetime as _dt
+    from datetime import timedelta as _td
+
+    from frontier_intel.registry.recent_window import material_people
+
+    as_of = _dt.now(_UTC).date()
+    since = (as_of - _td(days=90)).isoformat()
+    material = [
+        _dc.asdict(m) for m in material_people(conn, since=since, as_of=as_of)
+    ]
+
     signals = {
         "generated_at": ctx.generated_at,
         "channel": ctx.channel,
         "movers_as_of": ctx.movers_as_of,
         "insights": [_dc.asdict(i) for i in bundle.insights],
+        "lead": lead,
+        "lead_pool_size": len(bundle.insights),
+        "material_people": material,
+        "material_since": since,
         "movers": [_dc.asdict(m) for m in bundle.movers],
     }
     (OUT_DIR / "signals.json").write_text(
@@ -333,6 +388,142 @@ def export_ingestion() -> None:
     print(f"wrote {OUT_DIR / 'ingestion.json'}  sources={len(rows)}")
 
 
+def export_validation() -> None:
+    """validation.json — the three validation stories, with their honest caveats:
+    (1) the recent lead's signal-vs-noise vs the FROZEN materiality gold,
+    (2) the blind cross-vendor scoring panel (+ human), (3) the contributor
+    score's robustness headline. All computed from the same code paths the CLI
+    scorers use — the UI displays, it never recomputes."""
+    from frontier_intel.registry.materiality_gold import confusion, load_gold
+
+    conn = connect()
+    g = load_gold()
+    kept = {r["source_url"] for r in conn.execute("SELECT DISTINCT source_url FROM insights")}
+    primary = list(g["primary_lanes"])
+    secondary = list(g["secondary_lanes"])
+
+    def _lane(items):
+        c = confusion(items, kept)
+        # NaN-safe for json (allow_nan=False)
+        return {k: (None if isinstance(v, float) and v != v else v) for k, v in c.items()}
+
+    materiality = {
+        "frozen_at": g.get("frozen_at"),
+        "primary": _lane(primary),
+        "primary_by_lane": {
+            lane: _lane([i for i in primary if i["lane"] == lane])
+            for lane in ("x_post", "blog")
+        },
+        "secondary_papers": _lane(secondary),
+        "caveat": (
+            "Directional, small-n (29 primary / 8 secondary items), pre-registered "
+            "and human-verified before the live run. Secondary (papers) is the "
+            "corroboration lane — scored separately, never mixed into the primary "
+            "number. Blog noise-rejection at extraction is 0% — the render-time "
+            "scoring floor catches it; fixing rejection at extraction is future work."
+        ),
+    }
+
+    # the blind pairwise panel (PR #33): live tables, same analysis the app uses
+    panel = None
+    try:
+        from frontier_intel.panel.analysis import summarize
+
+        m = summarize(conn)
+
+        def _prop(p):
+            return {"k": p.k, "n": p.n,
+                    "p": None if p.p != p.p else round(p.p, 3),
+                    "lo": None if p.lo != p.lo else round(p.lo, 3),
+                    "hi": None if p.hi != p.hi else round(p.hi, 3)}
+
+        panel = {
+            "inter_model_agreement": _prop(m["inter_model_agreement"]),
+            "human_jury_agreement": _prop(m["human_jury_agreement"]),
+            "score_jury_concordance": _prop(m["score_jury_concordance"]),
+            "score_jury_concordance_p": round(m["score_jury_concordance_p"], 3),
+            "layer_below_concordance": _prop(m["score_jury_concordance_layer_below"]),
+            "caveat": (
+                "Blind, fame-stripped pairwise judgments; 3 cheap vendors + a human. "
+                "~68% of layer-below pairs tie — the evidence genuinely cannot "
+                "separate deep mid-list authors; the score is validated for coarse "
+                "tiering, not fine ordering."
+            ),
+        }
+    except Exception as exc:  # panel tables may be empty on a fresh DB
+        print(f"validation: panel section skipped ({exc})")
+
+    payload = {
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "materiality": materiality,
+        "panel": panel,
+        "contributor_robustness": {
+            # measured constants from scripts/scoring_sensitivity.py, documented in
+            # docs/deliverable/scoring-validation.md — cited, not recomputed here.
+            "headline": (
+                "2,000 random weightings (each weight ±50%): top-50 overlap median "
+                "47/50; role-separation AUC stays in [0.54, 0.65]. Position is the "
+                "load-bearing signal (drop it → AUC 0.40)."
+            ),
+            "source": "docs/deliverable/scoring-validation.md",
+        },
+    }
+    out = OUT_DIR / "validation.json"
+    out.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
+    print(f"wrote {out}  panel={'yes' if panel else 'skipped'}")
+
+
+def export_config() -> None:
+    """config.json — the READ-ONLY 'what's tracked' view: labs + their channels
+    (blog / X incl. the product+dev supplementary handles / github), blog sources,
+    and the recent-window gates. The brief's 'configure what's tracked' delivered
+    honestly as inspectable configuration (editing stays a config-file change)."""
+    from frontier_intel.delivery.build import _LEAD_FLOOR, _LEAD_WINDOW_DAYS
+    from frontier_intel.ingestion.blog.pipeline import BLOG_SOURCES
+    from frontier_intel.ingestion.x.org_pipeline import SUPPLEMENTARY_HANDLES, org_handles
+
+    reg = _load(REGISTRY)
+    handles_by_lab: dict[str, list[str]] = {}
+    for oh in org_handles():
+        handles_by_lab.setdefault(oh.lab_key, []).append(oh.handle)
+
+    labs = [
+        {
+            "key": lab["key"],
+            "name": lab.get("name", lab["key"]),
+            "channels": lab.get("channels", {}),
+            "x_handles": handles_by_lab.get(lab["key"], []),
+            "supplementary_x": list(SUPPLEMENTARY_HANDLES.get(lab["key"], ())),
+            "public_proxies": [
+                {"ticker": p.get("ticker"), "via": p.get("via"), "strength": p.get("strength")}
+                for p in lab.get("public_proxies", [])
+            ],
+        }
+        for lab in reg.get("labs", [])
+    ]
+    payload = {
+        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "labs": labs,
+        "blog_sources": [
+            {"publisher": b["publisher"], "lab_key": b["lab_key"], "mode": b["mode"]}
+            for b in BLOG_SOURCES
+        ],
+        "gates": {
+            "lead_window_days": _LEAD_WINDOW_DAYS,
+            "lead_score_floor": _LEAD_FLOOR,
+            "post_engagement_gate": "likes >= 2x the handle's own median",
+            "paper_gate": "register-author AND community-vetted (HN or HF featuring)",
+        },
+    }
+    out = OUT_DIR / "config.json"
+    out.write_text(
+        json.dumps(payload, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
+    )
+    print(f"wrote {out}  labs={len(labs)} blog_sources={len(BLOG_SOURCES)}")
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     g = _load(GOLD)
@@ -343,6 +534,8 @@ def main() -> None:
     export_exposure()
     export_reports()
     export_ingestion()
+    export_validation()
+    export_config()
 
 
 if __name__ == "__main__":

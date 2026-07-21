@@ -16,7 +16,7 @@ const TIER_TONE: Record<string, "ok" | "accent" | "mut"> = {
   newsroom: "mut",
 };
 
-function InsightCard({ i }: { i: InsightItem }) {
+function InsightCard({ i, showTickers = false }: { i: InsightItem; showTickers?: boolean }) {
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-center gap-2">
@@ -44,6 +44,16 @@ function InsightCard({ i }: { i: InsightItem }) {
           </span>
         )}
       </div>
+      {showTickers && (i.tickers ?? []).length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          <span className="font-mono text-[10px] text-faint uppercase">
+            lab proxies · direction unassessed
+          </span>
+          {i.tickers.map((t) => (
+            <Badge key={t} tone="mut">{t}</Badge>
+          ))}
+        </div>
+      )}
     </Card>
   );
 }
@@ -95,8 +105,78 @@ function MoverRow({ m }: { m: Mover }) {
   );
 }
 
+function LeadTab({ data }: { data: SignalsData }) {
+  const [persona, setPersona] = useState<"investment" | "ai_team">("investment");
+  const lead = data.lead?.[persona] ?? [];
+  // ticker line printed once per lab (mirrors the report)
+  const seen = new Set<string>();
+  return (
+    <div className="grid gap-5 lg:grid-cols-3">
+      <div className="lg:col-span-2">
+        <div className="mb-3 flex items-center gap-3">
+          <div className="inline-flex rounded-lg border border-hair p-0.5">
+            {(["investment", "ai_team"] as const).map((p) => (
+              <button
+                key={p}
+                onClick={() => setPersona(p)}
+                className={cn(
+                  "rounded-md px-3 py-1 text-[12.5px] font-medium",
+                  persona === p ? "bg-accentsoft text-accent" : "text-muted hover:text-ink",
+                )}
+              >
+                {p === "investment" ? "Investment" : "AI team"}
+              </button>
+            ))}
+          </div>
+          <span className="font-mono text-[11px] text-faint">
+            {lead.length} shown of {data.lead_pool_size} quality-gated (dated · in-window · above
+            floor) — identical to the report lead
+          </span>
+        </div>
+        <div className="space-y-3">
+          {lead.map((i, idx) => {
+            const first = !seen.has(i.lab_key);
+            seen.add(i.lab_key);
+            return (
+              <InsightCard
+                key={`${i.lab_key}-${idx}`}
+                i={i}
+                showTickers={persona === "investment" && first}
+              />
+            );
+          })}
+        </div>
+      </div>
+      <div>
+        <h3 className="mb-2 text-[13px] font-semibold text-ink">
+          Materially recent people ({data.material_people?.length ?? 0})
+        </h3>
+        <p className="mb-2.5 text-[11.5px] text-muted">
+          Register people with fresh grounded insights attributed to them (since{" "}
+          {data.material_since}) — the deep-dive shortlist. Name-matching caveat: namesakes can
+          collide until entity verification runs.
+        </p>
+        <div className="space-y-1.5">
+          {(data.material_people ?? []).slice(0, 15).map((m) => (
+            <Card key={m.name} className="px-3 py-2">
+              <div className="flex items-center gap-2">
+                <span className="truncate text-[12.5px] font-medium text-ink">{m.name}</span>
+                {m.lab && <Badge tone="mut">{m.lab}</Badge>}
+                <span className="ml-auto tnum font-mono text-[11px] text-muted">
+                  ×{m.n_insights} · {m.top_score.toFixed(2)}
+                </span>
+              </div>
+              <div className="mt-0.5 truncate text-[11px] text-faint">{m.evidence}</div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) => void }) {
-  const [tab, setTab] = useState<"insights" | "adoption">("insights");
+  const [tab, setTab] = useState<"lead" | "insights" | "adoption">("lead");
   const insights = useMemo(
     () => [...data.insights].sort((a, b) => b.score - a.score),
     [data.insights],
@@ -127,7 +207,7 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
       </header>
 
       <div className="mb-5 inline-flex rounded-lg border border-hair p-0.5">
-        {(["insights", "adoption"] as const).map((t) => (
+        {(["lead", "insights", "adoption"] as const).map((t) => (
           <button
             key={t}
             onClick={() => setTab(t)}
@@ -136,13 +216,28 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
               tab === t ? "bg-accentsoft text-accent" : "text-muted hover:text-ink",
             )}
           >
-            {t === "insights" ? `Lab signals (${insights.length})` : `Adoption (${movers.moved})`}
+            {t === "lead"
+              ? "Report lead — last 90 days"
+              : t === "insights"
+                ? `Gated pool (${insights.length})`
+                : `Adoption (${movers.moved})`}
           </button>
         ))}
       </div>
 
       <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-hair bg-panel2 px-3.5 py-3">
-        {tab === "insights" ? (
+        {tab === "lead" ? (
+          <>
+            <Activity className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+            <p className="max-w-3xl text-[12.5px] leading-relaxed text-muted">
+              <b className="text-inksoft">Exactly what opens the persona reports</b> — the same
+              selection rule (persona kind-priority + score, per-kind and per-lab diversity caps)
+              over the quality-gated pool (dated, in-window, above the score floor). Toggle the
+              persona to see how the lead differs; the side panel lists the people those fresh
+              insights attribute to — the deep-dive shortlist.
+            </p>
+          </>
+        ) : tab === "insights" ? (
           <>
             <Activity className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
             <p className="max-w-3xl text-[12.5px] leading-relaxed text-muted">
@@ -171,7 +266,9 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
         )}
       </div>
 
-      {tab === "insights" ? (
+      {tab === "lead" ? (
+        <LeadTab data={data} />
+      ) : tab === "insights" ? (
         <div className="grid gap-3 lg:grid-cols-2">
           {insights.map((i, idx) => (
             <InsightCard key={`${i.lab_key}-${idx}`} i={i} />

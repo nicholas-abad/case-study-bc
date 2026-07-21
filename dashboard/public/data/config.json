@@ -1,0 +1,394 @@
+{
+  "generated_at": "2026-07-21T19:53:30Z",
+  "labs": [
+    {
+      "key": "openai",
+      "name": "OpenAI",
+      "channels": {
+        "blog": "https://openai.com/research",
+        "x": "https://x.com/OpenAI",
+        "github": "https://github.com/openai"
+      },
+      "x_handles": [
+        "openai",
+        "chatgptapp",
+        "openaidevs"
+      ],
+      "supplementary_x": [
+        "chatgptapp",
+        "openaidevs"
+      ],
+      "public_proxies": [
+        {
+          "ticker": "MSFT",
+          "via": "~27% equity stake + Azure compute",
+          "strength": "direct"
+        },
+        {
+          "ticker": "NVDA",
+          "via": "compute + up to $100B (LOI, unsigned late-2025 — verify)",
+          "strength": "strong"
+        },
+        {
+          "ticker": "AMZN",
+          "via": "$50B investment + AWS/Trainium",
+          "strength": "direct"
+        },
+        {
+          "ticker": "ORCL",
+          "via": "Stargate cloud (~$300B / 4.5GW)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "AMD",
+          "via": "6GW Instinct GPUs + equity warrant",
+          "strength": "direct"
+        },
+        {
+          "ticker": "AVGO",
+          "via": "co-designed custom AI accelerators (~10GW)",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "key": "anthropic",
+      "name": "Anthropic",
+      "channels": {
+        "blog": "https://www.anthropic.com/research",
+        "x": "https://x.com/AnthropicAI",
+        "github": "https://github.com/anthropics"
+      },
+      "x_handles": [
+        "anthropicai",
+        "claudeai",
+        "claudedevs"
+      ],
+      "supplementary_x": [
+        "claudeai",
+        "claudedevs"
+      ],
+      "public_proxies": [
+        {
+          "ticker": "AMZN",
+          "via": "primary cloud + Trainium; ~$8B+ invested (up to $25B)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "GOOGL",
+          "via": "investor + up to ~1M TPUs",
+          "strength": "direct"
+        },
+        {
+          "ticker": "MSFT",
+          "via": "up to $5B + $30B Azure commitment",
+          "strength": "strong"
+        },
+        {
+          "ticker": "NVDA",
+          "via": "up to $10B investment + compute",
+          "strength": "strong"
+        },
+        {
+          "ticker": "AVGO",
+          "via": "Google/Broadcom TPU capacity (~3.5GW from 2027)",
+          "strength": "strong"
+        },
+        {
+          "ticker": "SPCX",
+          "via": "SpaceXAI as compute supplier — Colossus 1 access agreement (220k+ GPUs, May 2026); orbital-compute interest",
+          "strength": "med"
+        }
+      ]
+    },
+    {
+      "key": "google_deepmind",
+      "name": "Google DeepMind",
+      "channels": {
+        "blog": "https://deepmind.google/discover",
+        "x": "https://x.com/GoogleDeepMind",
+        "github": "https://github.com/google-deepmind"
+      },
+      "x_handles": [
+        "googledeepmind",
+        "geminiapp",
+        "googleaistudio"
+      ],
+      "supplementary_x": [
+        "geminiapp",
+        "googleaistudio"
+      ],
+      "public_proxies": [
+        {
+          "ticker": "GOOGL",
+          "via": "direct (Alphabet division)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "AVGO",
+          "via": "primary TPU co-design partner (Ironwood)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "TSM",
+          "via": "sole fab for Google TPUs (3nm)",
+          "strength": "strong"
+        },
+        {
+          "ticker": "AAPL",
+          "via": "Gemini licensed to power Siri (~$1B/yr)",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "key": "meta_fair",
+      "name": "Meta AI / FAIR",
+      "channels": {
+        "blog": "https://ai.meta.com/research",
+        "x": "https://x.com/AIatMeta",
+        "github": "https://github.com/facebookresearch"
+      },
+      "x_handles": [
+        "aiatmeta"
+      ],
+      "supplementary_x": [],
+      "public_proxies": [
+        {
+          "ticker": "META",
+          "via": "direct (Meta division)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "NVDA",
+          "via": "multiyear GPU supply (Blackwell/Rubin)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "AMD",
+          "via": "up to $60B / 6GW MI450 + warrant (~10% AMD)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "AVGO",
+          "via": "MTIA custom-silicon co-development (2nm)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "CRWV",
+          "via": "~$21B AI cloud capacity to 2032",
+          "strength": "direct"
+        },
+        {
+          "ticker": "CEG",
+          "via": "1.1GW nuclear PPA (20yr) — energy proxy",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "key": "meta",
+      "name": "Meta Superintelligence Labs (MSL)",
+      "channels": {
+        "blog": "https://ai.meta.com/blog",
+        "x": "https://x.com/AIatMeta",
+        "github": "https://github.com/facebookresearch"
+      },
+      "x_handles": [],
+      "supplementary_x": [],
+      "public_proxies": [
+        {
+          "ticker": "META",
+          "via": "direct (Meta division)",
+          "strength": "direct"
+        }
+      ]
+    },
+    {
+      "key": "xai",
+      "name": "xAI",
+      "channels": {
+        "blog": "https://x.ai/news",
+        "x": "https://x.com/xai",
+        "github": "https://github.com/xai-org"
+      },
+      "x_handles": [
+        "xai",
+        "grok"
+      ],
+      "supplementary_x": [
+        "grok"
+      ],
+      "public_proxies": [
+        {
+          "ticker": "SPCX",
+          "via": "parent — SpaceX acquired xAI (Feb 2026); combined co IPO'd on Nasdaq (SPCX, Jun 2026)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "NVDA",
+          "via": "investor + Colossus GPU supplier",
+          "strength": "direct"
+        },
+        {
+          "ticker": "TSLA",
+          "via": "investor (~$2B Series E) + Megapack customer",
+          "strength": "strong"
+        },
+        {
+          "ticker": "DELL",
+          "via": "Colossus servers (~$5B, press-reported)",
+          "strength": "strong"
+        },
+        {
+          "ticker": "SMCI",
+          "via": "~half of Colossus liquid-cooled GPU servers",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "key": "mistral",
+      "name": "Mistral AI",
+      "channels": {
+        "blog": "https://mistral.ai/news",
+        "x": "https://x.com/MistralAI",
+        "github": "https://github.com/mistralai"
+      },
+      "x_handles": [
+        "mistralai"
+      ],
+      "supplementary_x": [],
+      "public_proxies": [
+        {
+          "ticker": "ASML",
+          "via": "lead investor ~11% / €1.3B (Amsterdam + Nasdaq)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "NVDA",
+          "via": "investor + GPU supply (Paris DC)",
+          "strength": "strong"
+        },
+        {
+          "ticker": "STLA",
+          "via": "enterprise customer (in-car + manufacturing)",
+          "strength": "med"
+        },
+        {
+          "ticker": "MSFT",
+          "via": "sub-1% stake + Azure distribution (small)",
+          "strength": "med"
+        }
+      ]
+    },
+    {
+      "key": "deepseek",
+      "name": "DeepSeek",
+      "channels": {
+        "blog": null,
+        "x": "https://x.com/deepseek_ai",
+        "github": "https://github.com/deepseek-ai"
+      },
+      "x_handles": [
+        "deepseek_ai"
+      ],
+      "supplementary_x": [],
+      "public_proxies": [
+        {
+          "ticker": "NVDA",
+          "via": "compute dependency being SEVERED by export controls — sentiment (R1->NVDA Jan-2025 selloff)",
+          "strength": "med"
+        },
+        {
+          "ticker": "0981.HK",
+          "via": "SMIC — domestic foundry, 2nd-order (fabs Huawei Ascend); CMIC-listed",
+          "strength": "med"
+        }
+      ]
+    },
+    {
+      "key": "qwen",
+      "name": "Qwen (Alibaba)",
+      "channels": {
+        "blog": "https://qwenlm.github.io",
+        "x": "https://x.com/Alibaba_Qwen",
+        "github": "https://github.com/QwenLM"
+      },
+      "x_handles": [
+        "alibaba_qwen"
+      ],
+      "supplementary_x": [],
+      "public_proxies": [
+        {
+          "ticker": "BABA",
+          "via": "direct (parent; Alibaba Cloud + in-house T-Head silicon)",
+          "strength": "direct"
+        },
+        {
+          "ticker": "0981.HK",
+          "via": "SMIC — fabs Alibaba T-Head accelerators (2nd-order)",
+          "strength": "med"
+        },
+        {
+          "ticker": "NVDA",
+          "via": "H20 buyer (export-constrained) + Physical-AI tooling",
+          "strength": "med"
+        }
+      ]
+    }
+  ],
+  "blog_sources": [
+    {
+      "publisher": "openai",
+      "lab_key": "openai",
+      "mode": "feed"
+    },
+    {
+      "publisher": "mistral",
+      "lab_key": "mistral",
+      "mode": "feed"
+    },
+    {
+      "publisher": "anthropic",
+      "lab_key": "anthropic",
+      "mode": "html"
+    },
+    {
+      "publisher": "google_deepmind",
+      "lab_key": "google_deepmind",
+      "mode": "html"
+    },
+    {
+      "publisher": "meta",
+      "lab_key": "meta_fair",
+      "mode": "html"
+    },
+    {
+      "publisher": "deepseek",
+      "lab_key": "deepseek",
+      "mode": "html"
+    },
+    {
+      "publisher": "anthropic_news",
+      "lab_key": "anthropic",
+      "mode": "html"
+    },
+    {
+      "publisher": "meta_newsroom",
+      "lab_key": "meta_fair",
+      "mode": "html"
+    },
+    {
+      "publisher": "google_ai_news",
+      "lab_key": "google_deepmind",
+      "mode": "html"
+    }
+  ],
+  "gates": {
+    "lead_window_days": 90,
+    "lead_score_floor": 0.5,
+    "post_engagement_gate": "likes >= 2x the handle's own median",
+    "paper_gate": "register-author AND community-vetted (HN or HF featuring)"
+  }
+}

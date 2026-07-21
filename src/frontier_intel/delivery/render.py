@@ -300,14 +300,14 @@ def _render_insight(i: InsightItem, persona: str, *, show_tickers: bool) -> list
     return lines
 
 
-def _render_insights(bundle: ReportBundle, persona: str) -> list[str]:
-    if not bundle.insights:
-        return []
+def select_lead(insights: tuple[InsightItem, ...], persona: str) -> list[InsightItem]:
+    """THE lead selection — persona kind-priority + score, with per-kind and
+    per-lab diversity caps, capped at _INSIGHTS_SHOWN. Public and pure so the
+    dashboard export uses the SAME definition as the rendered reports: what a
+    reader sees in the UI is exactly the report lead, one selection rule."""
     priority = _INSIGHT_PRIORITY[persona]
     rank = {k: i for i, k in enumerate(priority)}
-    ordered = sorted(
-        bundle.insights, key=lambda i: (rank.get(i.kind, len(priority)), -i.score)
-    )
+    ordered = sorted(insights, key=lambda i: (rank.get(i.kind, len(priority)), -i.score))
     shown: list[InsightItem] = []
     per_kind: dict[str, int] = {}
     per_lab: dict[str, int] = {}
@@ -321,6 +321,13 @@ def _render_insights(bundle: ReportBundle, persona: str) -> list[str]:
         shown.append(item)
         if len(shown) >= _INSIGHTS_SHOWN:
             break
+    return shown
+
+
+def _render_insights(bundle: ReportBundle, persona: str) -> list[str]:
+    if not bundle.insights:
+        return []
+    shown = select_lead(bundle.insights, persona)
     lines = [
         "## Recent developments — last 90 days",
         "",

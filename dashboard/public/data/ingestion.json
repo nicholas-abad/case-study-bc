@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-20T18:27:53Z",
+  "generated_at": "2026-07-21T19:53:30Z",
   "sources": [
     {
       "label": "Papers — arXiv / OpenAlex",
@@ -11,7 +11,7 @@
     {
       "label": "Lab blogs",
       "count": 1206,
-      "latest": "Wed, 31 Oc",
+      "latest": "",
       "cadence": "daily",
       "cost": "free"
     },
@@ -31,8 +31,8 @@
     },
     {
       "label": "X posts (org + people)",
-      "count": 649,
-      "latest": "2026-07-19",
+      "count": 791,
+      "latest": "2026-07-20",
       "cadence": "manual (paid API)",
       "cost": "paid"
     },

@@ -347,21 +347,24 @@ export function Reports({
 
   const topN = rows.filter((m) => (take(m, persona)?.score ?? 0) >= 3).length;
   const backtest = data.channel === "s2";
+  const [showAppendix, setShowAppendix] = useState(false);
+  const lead = signals.lead?.[persona] ?? [];
 
   return (
     <>
       <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
         <header className="mb-5">
           <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
-            Persona reports · movements
+            Persona reports · current window first
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink md:text-3xl">
-            What&rsquo;s moving in the research
+            The report, as a reader gets it
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-muted">
-            The research families the pipeline surfaced, scored and framed for two audiences.
-            Pick a persona, then click any movement to drill into its take, ticker implications,
-            and the grounded evidence. People moves, signals, and exposure each have their own view.
+            Mirrors the delivered markdown reports: the <b className="text-inksoft">last-90-day
+            lead</b> opens (dated, quote-grounded, persona-selected), people moves and adoption
+            follow, and the 2023–24 citation-burst movement analysis is preserved as a{" "}
+            <b className="text-inksoft">methodology appendix</b> at the end.
           </p>
         </header>
 
@@ -381,18 +384,72 @@ export function Reports({
             ))}
           </div>
           <span className="text-[12.5px] text-faint">
-            {topN} material of {rows.length} scored
-            {backtest && " · backtest replay (2023–24), not a live feed"}
+            lead: {lead.length} shown of {signals.lead_pool_size ?? signals.insights.length}{" "}
+            quality-gated
           </span>
         </div>
 
-        <div className="space-y-2">
-          {rows.map((m) => (
-            <MovementRow key={m.cluster_key} m={m} persona={persona} onClick={() => setSel(m)} />
-          ))}
-        </div>
+        {/* the lead — identical selection to the rendered reports */}
+        <section className="mb-2">
+          <h2 className="mb-2 text-[15px] font-semibold text-ink">
+            Recent developments — last 90 days
+          </h2>
+          <div className="space-y-2">
+            {lead.map((i, idx) => (
+              <div key={`${i.lab_key}-${idx}`} className="rounded-lg border border-hair bg-panel p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="accent">{i.lab_name}</Badge>
+                  <span className="font-mono text-[10px] text-faint uppercase">{i.kind}</span>
+                  {i.event_date && (
+                    <span className="font-mono text-[11px] text-faint">{i.event_date}</span>
+                  )}
+                  <span className="ml-auto tnum font-mono text-[11px] text-muted">
+                    {i.score.toFixed(2)}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[13px] text-inksoft">{i.summary}</p>
+                {persona === "investment" && (i.tickers ?? []).length > 0 && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className="font-mono text-[9.5px] text-faint uppercase">
+                      lab proxies · direction unassessed
+                    </span>
+                    {i.tickers.map((t) => (
+                      <Badge key={t} tone="mut">{t}</Badge>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
 
         <SupportingSignals moves={moves} signals={signals} exposure={exposure} nav={nav} />
+
+        {/* the demoted movements — the methodology appendix, collapsed by default */}
+        <section className="mt-9">
+          <button
+            onClick={() => setShowAppendix((v) => !v)}
+            className="flex w-full items-center gap-2 rounded-lg border border-hair bg-panel2 px-4 py-3 text-left"
+          >
+            <span className="text-[14px] font-semibold text-ink">
+              Appendix — movements (citation-burst detector)
+            </span>
+            <span className="text-[12px] text-faint">
+              {topN} material of {rows.length} scored
+              {backtest && " · backtest replay (2023–24), not a live feed"}
+            </span>
+            <span className="ml-auto font-mono text-[11px] text-accent">
+              {showAppendix ? "collapse" : "expand"}
+            </span>
+          </button>
+          {showAppendix && (
+            <div className="mt-3 space-y-2">
+              {rows.map((m) => (
+                <MovementRow key={m.cluster_key} m={m} persona={persona} onClick={() => setSel(m)} />
+              ))}
+            </div>
+          )}
+        </section>
 
         <div className="mt-10 border-t border-hair pt-4 font-mono text-[11px] text-faint">
           Snapshot {data.generated_at} · run {data.run_at?.slice(0, 10)} · channel {data.channel} ·

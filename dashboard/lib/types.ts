@@ -104,6 +104,8 @@ export interface RankedPerson {
   score: number;
   sources: string[];
   breakdown: Record<string, number>; // signal -> weighted contribution (sums to score)
+  latest_year: number | null; // most recent observed activity (vintage signal)
+  cohort: string; // established | active_core | rising | dormant (contribution x recency)
 }
 export interface SweepRow {
   name: string;
@@ -121,6 +123,11 @@ export interface RankedData {
   people: RankedPerson[];
   transform_sweep: SweepRow[];
   position_sweep: SweepRow[];
+  cohorts: {
+    as_of_year: number;
+    counts: Record<string, number>;
+    latest_year_coverage: { dated: number; total: number };
+  };
 }
 
 // --- Moves view (public/data/moves.json) ---
@@ -158,6 +165,14 @@ export interface InsightItem {
   event_date: string | null;
   score: number;
   corroboration: number;
+  tickers: string[]; // lab-level public proxies (coarse; direction unassessed)
+}
+export interface MaterialPerson {
+  name: string;
+  lab: string | null;
+  n_insights: number;
+  top_score: number;
+  evidence: string;
 }
 export interface Mover {
   canonical_key: string;
@@ -174,7 +189,11 @@ export interface SignalsData {
   generated_at: string;
   channel: string;
   movers_as_of: string;
-  insights: InsightItem[];
+  insights: InsightItem[]; // the FULL quality-gated pool (dated + in-window + floor)
+  lead: { investment: InsightItem[]; ai_team: InsightItem[] }; // = the report lead, same select_lead
+  lead_pool_size: number;
+  material_people: MaterialPerson[];
+  material_since: string;
   movers: Mover[];
 }
 
@@ -288,4 +307,65 @@ export interface IngestionSource {
 export interface IngestionData {
   generated_at: string;
   sources: IngestionSource[];
+}
+
+// --- Validation view (public/data/validation.json) ---
+
+export interface LaneConfusion {
+  n: number;
+  tp: number;
+  fp: number;
+  fn: number;
+  tn: number;
+  precision: number | null;
+  recall: number | null;
+  noise_rejection: number | null;
+}
+export interface PanelProportion {
+  k: number;
+  n: number;
+  p: number | null;
+  lo: number | null;
+  hi: number | null;
+}
+export interface ValidationData {
+  generated_at: string;
+  materiality: {
+    frozen_at: string | null;
+    primary: LaneConfusion;
+    primary_by_lane: Record<string, LaneConfusion>;
+    secondary_papers: LaneConfusion;
+    caveat: string;
+  };
+  panel: {
+    inter_model_agreement: PanelProportion;
+    human_jury_agreement: PanelProportion;
+    score_jury_concordance: PanelProportion;
+    score_jury_concordance_p: number;
+    layer_below_concordance: PanelProportion;
+    caveat: string;
+  } | null;
+  contributor_robustness: { headline: string; source: string };
+}
+
+// --- Tracked-config view (public/data/config.json) ---
+
+export interface TrackedLab {
+  key: string;
+  name: string;
+  channels: { blog?: string | null; x?: string | null; github?: string | null };
+  x_handles: string[];
+  supplementary_x: string[];
+  public_proxies: { ticker: string | null; via: string | null; strength: string | null }[];
+}
+export interface ConfigData {
+  generated_at: string;
+  labs: TrackedLab[];
+  blog_sources: { publisher: string; lab_key: string; mode: string }[];
+  gates: {
+    lead_window_days: number;
+    lead_score_floor: number;
+    post_engagement_gate: string;
+    paper_gate: string;
+  };
 }

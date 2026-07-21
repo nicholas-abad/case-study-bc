@@ -11,6 +11,8 @@ import {
   Inbox,
   Moon,
   Newspaper,
+  Settings2,
+  ShieldCheck,
   Sun,
   Target,
   Users,
@@ -25,8 +27,10 @@ export type ViewKey =
   | "moves"
   | "scoring"
   | "signalnoise"
+  | "validation"
   | "reports"
-  | "exposure";
+  | "exposure"
+  | "tracked";
 
 // The nav IS the case study's 7-part spine, in order — so each screen maps to
 // the section a reviewer is grading. The exposure lane is flagged as an extension.
@@ -41,6 +45,7 @@ const NAV = [
       { key: "moves", label: "4 · People moves", icon: Users, live: true },
       { key: "scoring", label: "5 · Scoring & rating", icon: Gauge, live: true },
       { key: "signalnoise", label: "6 · Signal vs. noise", icon: Filter, live: true },
+      { key: "validation", label: "6 · Validation (gold-scored)", icon: ShieldCheck, live: true },
       { key: "reports", label: "7 · Reports & alerts", icon: FileText, live: true },
     ],
   },
@@ -48,6 +53,7 @@ const NAV = [
     group: "Extension (beyond brief)",
     items: [
       { key: "exposure", label: "Exposure discovery", icon: Target, live: true },
+      { key: "tracked", label: "Tracked config", icon: Settings2, live: true },
       { key: "dossiers", label: "Dossiers", icon: Newspaper, live: false },
     ],
   },

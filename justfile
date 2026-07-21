@@ -39,3 +39,7 @@ test:
 
 lint:
     uv run ruff check .
+
+# Refresh the dashboard's JSON snapshots from the live DB (free, no LLM)
+export-dashboard:
+    uv run python scripts/export_dashboard_data.py

@@ -110,8 +110,16 @@ function SweepPanel({
   );
 }
 
+const COHORT_META: Record<string, { label: string; tone: "ok" | "accent" | "warn" | "mut"; blurb: string }> = {
+  active_core: { label: "active core", tone: "ok", blurb: "high contribution AND shipping now" },
+  established: { label: "established", tone: "accent", blurb: "high contribution, quiet lately — veterans & founders; surface on a MOVE" },
+  rising: { label: "rising", tone: "warn", blurb: "low career score, active NOW — the layer-below" },
+  dormant: { label: "dormant", tone: "mut", blurb: "no recent observed output" },
+};
+
 export function RegisterScoring({ data }: { data: RankedData }) {
   const [q, setQ] = useState("");
+  const [cohort, setCohort] = useState<string | null>(null);
   const [sel, setSel] = useState<RankedPerson | null>(null);
   const maxScore = data.people[0]?.score || 1; // people are pre-sorted; guard all-zero/empty
 
@@ -126,10 +134,12 @@ export function RegisterScoring({ data }: { data: RankedData }) {
 
   const filtered = useMemo(() => {
     const needle = q.toLowerCase();
-    return q
+    let out = q
       ? data.people.filter((p) => `${p.name} ${labTone(p.lab)}`.toLowerCase().includes(needle))
       : data.people;
-  }, [q, data.people]);
+    if (cohort) out = out.filter((p) => p.cohort === cohort);
+    return out;
+  }, [q, cohort, data.people]);
 
   return (
     <>
@@ -153,6 +163,48 @@ export function RegisterScoring({ data }: { data: RankedData }) {
           <Kpi label="Transform" value={data.default_transform} hint="adopted (ties linear here)" />
           <Kpi label="Position model" value="U (senior)" hint={data.default_position_model} />
         </div>
+
+        {/* cohorts: contribution x recency — the vintage axis */}
+        {data.cohorts && (
+          <div className="mb-7">
+            <div className="mb-2 flex items-baseline gap-3">
+              <h2 className="text-[15px] font-semibold text-ink">
+                Cohorts — contribution × recency
+              </h2>
+              <span className="font-mono text-[11px] text-faint">
+                a roster nobody leaves: veterans and active-now people coexist; slice by cohort
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              {(["active_core", "established", "rising", "dormant"] as const).map((c) => {
+                const meta = COHORT_META[c];
+                const n = data.cohorts.counts[c] ?? 0;
+                const active = cohort === c;
+                return (
+                  <button key={c} onClick={() => setCohort(active ? null : c)} className="text-left">
+                    <Card
+                      className={`p-3 transition-colors ${active ? "border-accent" : "hover:border-accent/40"}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Badge tone={meta.tone}>{meta.label}</Badge>
+                        <span className="ml-auto tnum font-mono text-[15px] font-semibold text-ink">
+                          {n.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[10.5px] leading-tight text-faint">{meta.blurb}</div>
+                    </Card>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-2 text-[11px] text-muted">
+              Vintage coverage: {data.cohorts.latest_year_coverage.dated.toLocaleString()} of{" "}
+              {data.cohorts.latest_year_coverage.total.toLocaleString()} people carry an observed
+              latest-activity year — the undated classify by absence, not evidence. Click a cohort
+              to filter the list below.
+            </p>
+          </div>
+        )}
 
         {/* how it's scored: weights + sweeps */}
         <div className="mb-3 flex items-center justify-between">
@@ -221,6 +273,12 @@ export function RegisterScoring({ data }: { data: RankedData }) {
                     <div className="flex items-center gap-2">
                       <span className="truncate font-semibold text-ink capitalize">{p.name}</span>
                       {p.lab && <Badge tone="mut">{p.lab}</Badge>}
+                      {p.cohort && COHORT_META[p.cohort] && (
+                        <Badge tone={COHORT_META[p.cohort].tone}>
+                          {COHORT_META[p.cohort].label}
+                          {p.latest_year ? ` · ${p.latest_year}` : ""}
+                        </Badge>
+                      )}
                       {p.rank === 1 && (
                         <Trophy className="h-3.5 w-3.5 text-warn" aria-label="top-ranked" />
                       )}
