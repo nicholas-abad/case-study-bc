@@ -23,7 +23,7 @@
 
 version: 1
 pre_registered_at: "2026-07-21"
-frozen_at: null
+frozen_at: "2026-07-21"
 
 primary_lanes:
 - lane: x_post
@@ -186,7 +186,7 @@ primary_lanes:
   investment: true
   ai_team: false
   confidence: high
-  verify: true
+  date_verified: 21 July 2026
   note: M&A + strategy shift into industrial/physics AI — clearly material for the investment persona
 - lane: blog
   lab: mistral
@@ -195,7 +195,7 @@ primary_lanes:
   investment: true
   ai_team: false
   confidence: high
-  verify: true
+  date_verified: 21 July 2026
   note: named public partners incl. ASML — value-chain relevant
 - lane: blog
   lab: mistral
@@ -204,7 +204,7 @@ primary_lanes:
   investment: false
   ai_team: true
   confidence: low
-  verify: true
+  date_verified: 21 July 2026
   note: product; investigate-tier
 - lane: blog
   lab: mistral
@@ -213,7 +213,7 @@ primary_lanes:
   investment: true
   ai_team: false
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: strategy direction; pairs with the Emmi acquisition
 - lane: blog
   lab: mistral
@@ -222,7 +222,7 @@ primary_lanes:
   investment: false
   ai_team: true
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: adoptable open release
 - lane: blog
   lab: mistral
@@ -231,7 +231,7 @@ primary_lanes:
   investment: false
   ai_team: false
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: minor product
 - lane: blog
   lab: mistral
@@ -240,7 +240,7 @@ primary_lanes:
   investment: false
   ai_team: false
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: minor product
 - lane: blog
   lab: mistral
@@ -249,7 +249,7 @@ primary_lanes:
   investment: false
   ai_team: true
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: adoptable capability (document pipelines)
 - lane: blog
   lab: meta_fair
@@ -258,7 +258,7 @@ primary_lanes:
   investment: true
   ai_team: false
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: compute-capex buildout -> the semis/power/cooling value chain (non-obvious mid-cap exposure); META public. no AI-team action.
 - lane: blog
   lab: meta_fair
@@ -267,17 +267,17 @@ primary_lanes:
   investment: false
   ai_team: true
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: released multimodal capability -> adopt/investigate; product feature at a mega-cap, no clean thesis event
 - lane: blog
   lab: google_deepmind
   url: https://deepmind.google/blog/our-approach-to-bioresilience
   snippet: DeepMind's approach to bioresilience / biosecurity
-  investment: false
+  investment: true
   ai_team: false
   confidence: low
-  verify: true
-  note: policy/approach statement, not a released technique — borderline; flip ai_team->yes if bio+AI is in scope
+  date_verified: 21 July 2026
+  note: bio AI can be next AI frontier to tackle
 - lane: blog
   lab: google_deepmind
   url: https://blog.google/innovation-and-ai/products/gemini-app/gemini-southeast-asia-report-2026
@@ -285,7 +285,7 @@ primary_lanes:
   investment: false
   ai_team: false
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: adoption-PR; usage color, no thesis or adopt/investigate content — a noise test case
 secondary_lanes:
 - lane: paper_abstract
@@ -322,7 +322,7 @@ secondary_lanes:
   investment: false
   ai_team: true
   confidence: med
-  verify: true
+  date_verified: 21 July 2026
   note: efficient-architectures family; tracked author (Synnaeve); HF-featured
 - lane: paper_abstract
   lab: openai
@@ -358,5 +358,5 @@ secondary_lanes:
   investment: false
   ai_team: false
   confidence: low
-  verify: true
+  date_verified: 21 July 2026
   note: robotics-adjacent; borderline investigate
