@@ -1,0 +1,71 @@
+# Landmark-report titles for the scoring-validation dossier — fetched once
+# from arXiv (scripts/build_landmark_titles.py). These reports predate the
+# `papers` citation corpus, so their titles are curated here. Real titles
+# only; do not hand-edit.
+reports:
+  '2203.02155':
+    title: Training language models to follow instructions with human feedback
+    year: '2022'
+  '2203.15556':
+    title: Training Compute-Optimal Large Language Models
+    year: '2022'
+  '2204.14198':
+    title: 'Flamingo: a Visual Language Model for Few-Shot Learning'
+    year: '2022'
+  '2209.11895':
+    title: In-context Learning and Induction Heads
+    year: '2022'
+  '2212.04356':
+    title: Robust Speech Recognition via Large-Scale Weak Supervision
+    year: '2022'
+  '2212.08073':
+    title: 'Constitutional AI: Harmlessness from AI Feedback'
+    year: '2022'
+  '2302.13971':
+    title: 'LLaMA: Open and Efficient Foundation Language Models'
+    year: '2023'
+  '2303.08774':
+    title: GPT-4 Technical Report
+    year: '2023'
+  '2307.09288':
+    title: 'Llama 2: Open Foundation and Fine-Tuned Chat Models'
+    year: '2023'
+  '2308.12950':
+    title: 'Code Llama: Open Foundation Models for Code'
+    year: '2023'
+  '2309.16609':
+    title: Qwen Technical Report
+    year: '2023'
+  '2310.06825':
+    title: Mistral 7B
+    year: '2023'
+  '2401.02954':
+    title: 'DeepSeek LLM: Scaling Open-Source Language Models with Longtermism'
+    year: '2024'
+  '2401.04088':
+    title: Mixtral of Experts
+    year: '2024'
+  '2401.05566':
+    title: 'Sleeper Agents: Training Deceptive LLMs that Persist Through Safety Training'
+    year: '2024'
+  '2402.03300':
+    title: 'DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language
+      Models'
+    year: '2024'
+  '2403.08295':
+    title: 'Gemma: Open Models Based on Gemini Research and Technology'
+    year: '2024'
+  '2405.04434':
+    title: 'DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language
+      Model'
+    year: '2024'
+  '2407.10671':
+    title: Qwen2 Technical Report
+    year: '2024'
+  '2407.21783':
+    title: The Llama 3 Herd of Models
+    year: '2024'
+  '2501.12948':
+    title: 'DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement
+      Learning'
+    year: '2025'

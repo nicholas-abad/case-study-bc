@@ -18,7 +18,7 @@ from __future__ import annotations
 import sqlite3
 import subprocess
 from collections import Counter
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from frontier_intel.delivery.model import (
@@ -177,7 +177,7 @@ def _movers(conn: sqlite3.Connection, as_of: date, labs_by_key: dict) -> tuple[M
             continue
         lab = labs_by_key.get(s.lab_key, {})
         name = lab.get("name", s.lab_key)
-        tickers = tuple(p["ticker"] for p in lab.get("public_proxies", []) if p.get("ticker"))
+        tickers = _tickers_for(labs_by_key, s.lab_key)
         if s.direction == "rising":
             thesis = (
                 f"{name} inference usage rising — demand tailwind for its compute/proxy exposure"
@@ -270,11 +270,33 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
     return tuple(verified + rumors)
 
 
+# Lead-quality gate for the reports' "Recent developments" lead: an item enters
+# only if it is DATED, inside the window, and above the floor. Enforces the
+# section heading in code (F5: don't ship a heading the code doesn't honor) and
+# keeps weak PR out of the lead — undated newsroom titles score exactly 0.25 and
+# even freshly-dated ones top out at 0.46 (recency*0.30 + 0.8*0.20), so the 0.5
+# floor excludes headline-only items until they carry real engagement evidence.
+_LEAD_FLOOR = 0.5
+_LEAD_WINDOW_DAYS = 90
+
+
+def _in_lead_window(event_date: str | None, as_of: date) -> bool:
+    if not event_date:
+        return False  # undated -> cannot claim "last 90 days"; excluded
+    lo = (as_of - timedelta(days=_LEAD_WINDOW_DAYS)).isoformat()
+    return lo <= event_date <= as_of.isoformat()
+
+
 def _insight_items(
-    conn: sqlite3.Connection, labs_by_key: dict, as_of: date, top_n: int = 12
+    conn: sqlite3.Connection, labs_by_key: dict, as_of: date
 ) -> tuple[InsightItem, ...]:
-    """Top-N scored insights + the newsroom headlines folded in LLM-free (titles
-    are verbatim-grounded by construction; scored on recency+authority only)."""
+    """The FULL quality-gated insight pool (dated + in-window + score floor) +
+    the newsroom headlines folded in LLM-free. Deliberately NOT top-N-sliced
+    here: a pre-slice is persona-agnostic and score-ordered, which starves the
+    renderer's per-persona kind-priority of anything to reorder (review finding:
+    both personas showed identical items). Selection — persona ordering +
+    per-kind/per-lab diversity caps + the shown cap — is the renderer's job;
+    the truthful "N of M" denominator is this pool's size."""
     from frontier_intel.registry.insight_scoring import load_scored_insights
     from frontier_intel.registry.release_importance import recency_weight
 
@@ -293,8 +315,11 @@ def _insight_items(
             event_date=s.event_date,
             score=s.score,
             corroboration=s.corroboration,
+            tickers=_tickers_for(labs_by_key, s.lab_key),
         )
-        for s in load_scored_insights(conn, as_of)[:top_n]
+        # the gate is the ONLY cut here; selection happens at render
+        for s in load_scored_insights(conn, as_of)
+        if _in_lead_window(s.event_date, as_of) and s.score >= _LEAD_FLOOR
     ]
     # per-publisher window (not a flat LIMIT): all newsroom rows land in one
     # retrieval batch, so a flat cut grabs a single publisher's block.
@@ -311,6 +336,20 @@ def _insight_items(
         NEWSROOM_PUBLISHERS,
     ):
         event = (r["published_at"] or "")[:10] or None
+        # deliberately a PARTIAL insight_scoring recipe (recency+authority terms
+        # only, same weights): headlines have no engagement/corroboration/
+        # confidence to score, so this caps at 0.46 (0.30 + 0.20*0.8) — BELOW the
+        # 0.5 lead floor by design. The gate therefore excludes every newsroom
+        # headline today (all are undated anyway); re-entry requires enriching
+        # the recipe (engagement/corroboration for newsroom), not merely dating
+        # the rows. Kept as the explicit contract for that future lane.
+        score = round(
+            _IW["recency"] * recency_weight(event, as_of)
+            + _IW["authority"] * _NEWSROOM_AUTHORITY,
+            4,
+        )
+        if not (_in_lead_window(event, as_of) and score >= _LEAD_FLOOR):
+            continue
         items.append(
             InsightItem(
                 lab_key=r["lab_key"],
@@ -321,17 +360,9 @@ def _insight_items(
                 source_url=r["url"],
                 source_tier="newsroom",
                 event_date=event,
-                # deliberately a PARTIAL insight_scoring recipe (recency+authority
-                # terms only, same weights): headlines have no engagement/
-                # corroboration/confidence to score, so those terms are absent —
-                # not comparable 1:1 with full ScoredInsight scores, and kind-
-                # priority (not score) is the primary sort at render.
-                score=round(
-                    _IW["recency"] * recency_weight(event, as_of)
-                    + _IW["authority"] * _NEWSROOM_AUTHORITY,
-                    4,
-                ),
+                score=score,
                 corroboration=1,
+                tickers=_tickers_for(labs_by_key, r["lab_key"]),
             )
         )
     return tuple(sorted(items, key=lambda i: -i.score))
@@ -398,8 +429,13 @@ def build_bundle(
         movers_as_of = as_of_d.isoformat()
         movers = _movers(conn, as_of_d, labs_by_key)
 
-    # People moves + lab signals (both empty-safe: fresh DBs render unchanged)
-    signals_as_of = as_of or (date.fromisoformat(latest) if latest else datetime.now(UTC).date())
+    # People moves + lab signals (both empty-safe: fresh DBs render unchanged).
+    # signals_as_of anchors to TODAY, not the adoption-data date: the movers
+    # deliberately carry the usage-data vintage, but the lead's 90-day window
+    # gate rejects event_date > as_of — inheriting the (lagging) usage date here
+    # silently dropped the FRESHEST days of intelligence (e.g. a flagship launch
+    # posted the day after the last OpenRouter observation).
+    signals_as_of = as_of or datetime.now(UTC).date()
     move_items = _move_items(conn, labs_by_key)
     insights = _insight_items(conn, labs_by_key, signals_as_of)
 

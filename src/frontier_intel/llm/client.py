@@ -399,7 +399,7 @@ def make_live_caller(conn: sqlite3.Connection) -> LLMCaller:
     import litellm
 
     # The .env stores the OpenAI key as OPEN_AI_KEY; LiteLLM/OpenAI read
-    # OPENAI_API_KEY. Alias it so the third juror works without editing .env.
+    # OPENAI_API_KEY. Alias it so the scoring-validation juror works without .env edits.
     if os.environ.get("OPEN_AI_KEY") and not os.environ.get("OPENAI_API_KEY"):
         os.environ["OPENAI_API_KEY"] = os.environ["OPEN_AI_KEY"]
 

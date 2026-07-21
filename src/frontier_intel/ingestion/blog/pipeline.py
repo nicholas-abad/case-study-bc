@@ -345,3 +345,77 @@ def category_counts(
         args,
     ).fetchall()
     return [(r["category"], r["n"]) for r in rows]
+
+
+def fetch_bodies(
+    conn: sqlite3.Connection,
+    client: BlogClient,
+    *,
+    as_of: str,
+    days: int = 90,
+    limit: int | None = None,
+) -> dict[str, int]:
+    """Capture article BODIES for in-window lab-blog posts that lack one — the
+    text the recent-extraction lane grounds against (blog_posts is titles-only).
+
+    Free (HTTP, no LLM). Idempotent: a URL with ANY blog_bodies row is skipped
+    (including blocked ones — no infinite retries; clear the row to refetch).
+    Newsletters (lab_key IS NULL) are skipped: insights.lab_key is NOT NULL.
+    Returns an honest tally {candidates, fetched_ok, empty, blocked, skipped}."""
+    from datetime import date as _date
+    from datetime import timedelta
+
+    from frontier_intel.ingestion.blog.parse import (
+        extract_article_text,
+        extract_published_date,
+        parse_feed_date,
+    )
+
+    cutoff = (_date.fromisoformat(as_of[:10]) - timedelta(days=days)).isoformat()
+    hi = as_of[:10]
+    now = _utcnow()
+    rows = conn.execute(
+        """SELECT url, published_at FROM blog_posts
+           WHERE lab_key IS NOT NULL
+             AND url NOT IN (SELECT url FROM blog_bodies)
+           ORDER BY id"""
+    ).fetchall()
+    # Queue in-window-by-feed-date posts AND undated ones (feed carried no date —
+    # HTML-scraped labs); the undated ones get their date resolved from the page.
+    # Skip posts whose feed date is present AND out-of-window (no need to fetch).
+    todo: list[tuple[str, str | None]] = []
+    for r in rows:
+        feed_iso = parse_feed_date(r["published_at"])
+        if feed_iso is None or cutoff <= feed_iso <= hi:
+            todo.append((r["url"], feed_iso))
+    tally = {"candidates": len(todo), "fetched_ok": 0, "empty": 0,
+             "blocked": 0, "stale": 0, "undated": 0, "skipped": 0}
+    if limit is not None:
+        tally["skipped"] = max(0, len(todo) - limit)
+        todo = todo[:limit]
+    for url, feed_iso in todo:
+        # browser-shaped headers throughout: required by some labs (Meta),
+        # harmless elsewhere (the _scrape_html lesson)
+        page = client.fetch_page(url, headers=BROWSER_HEADERS)
+        iso = feed_iso
+        if page is None:
+            status, text = "blocked", None
+        else:
+            body = extract_article_text(page)
+            iso = feed_iso or extract_published_date(page, url)  # page date if feed had none
+            if len(body) < 200:
+                status, text = "empty", None
+            elif iso is None:
+                status, text = "undated", None  # body present, but no datable signal
+            elif not (cutoff <= iso <= hi):
+                status, text = "stale", None  # resolved page date is out of window
+            else:
+                status, text = "ok", body
+        conn.execute(
+            """INSERT OR REPLACE INTO blog_bodies
+               (url, text, published_iso, status, fetched_at) VALUES (?,?,?,?,?)""",
+            (url, text, iso, status, now),
+        )
+        conn.commit()
+        tally["fetched_ok" if status == "ok" else status] += 1
+    return tally

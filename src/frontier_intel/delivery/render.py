@@ -49,6 +49,7 @@ _INSIGHT_PRIORITY = {
 }
 _INSIGHTS_SHOWN = 8  # per report; the rest counted, not printed (F2)
 _PER_KIND_CAP = 3  # diversity guard: one chatty kind can't fill every slot
+_PER_LAB_CAP = 2  # diversity guard: one chatty lab (product+dev accounts) can't either
 
 PERSONAS = ("investment", "ai_team")
 
@@ -132,27 +133,24 @@ def _render_implication(imp: TickerImplication) -> list[str]:
     return lines
 
 
-def _header(bundle: ReportBundle, persona: str, n_shown: int) -> list[str]:
-    ctx = bundle.context
+def _header(bundle: ReportBundle, persona: str) -> list[str]:
     lines = [
         f"# {_PERSONA_TITLE[persona]}",
         "",
         f"*{_PERSONA_QUESTION[persona]}*",
         "",
     ]
-    if ctx.is_backtest:
+    # Framing (only when a live lead exists): the lead is the current window;
+    # the citation-burst movements live in the methodology appendix. Worded
+    # without the lead section's heading phrase so tests can anchor on "## ...".
+    if bundle.insights:
         lines += [
-            "> ⚠️ **Backtest demonstration, not a live feed.** Every movement below "
-            "was surfaced by replaying the 2023–24 citation record through the detector "
-            "(channel `s2`). It shows what the system *would* have flagged in-window; "
-            "the insights are real but historical.",
+            "_The sections below lead with the live window — dated, quote-grounded "
+            "items from lab channels, people moves, and adoption shifts. The "
+            "citation-burst movement analysis is preserved as a methodology "
+            "appendix at the end._",
             "",
         ]
-    lines += [
-        f"**{n_shown} of {ctx.total_movements}** movements cleared the materiality bar "
-        f"(persona score ≥ {MATERIALITY_FLOOR}); the rest are tracked but withheld as noise.",
-        "",
-    ]
     return lines
 
 
@@ -160,7 +158,9 @@ def _render_movement(movement: Movement, persona: str, rank: int) -> list[str]:
     take = movement.take(persona)
     assert take is not None  # guaranteed by _cleared
     lines = [
-        f"## {rank}. {movement.name}  ·  {take.score}/5 · {take.verdict}",
+        # ### not ##: movements render inside the appendix section, so the
+        # document outline keeps them under one "## Appendix" heading
+        f"### {rank}. {movement.name}  ·  {take.score}/5 · {take.verdict}",
         "",
         f"_{movement.kind.upper()} · {len(movement.paper_ids)} "
         f"paper{'s' if len(movement.paper_ids) != 1 else ''}_",
@@ -278,7 +278,7 @@ def _render_moves(bundle: ReportBundle, persona: str) -> list[str]:
     return lines
 
 
-def _render_insight(i: InsightItem) -> list[str]:
+def _render_insight(i: InsightItem, persona: str, *, show_tickers: bool) -> list[str]:
     date = f" · {i.event_date}" if i.event_date else ""
     corrob = f" · {i.corroboration} sources" if i.corroboration > 1 else ""
     lines = [
@@ -289,6 +289,14 @@ def _render_insight(i: InsightItem) -> list[str]:
     if i.quote and i.quote != i.summary:
         lines.append(f"  > {i.quote}")
     lines.append(f"  — {i.source_url}")
+    if persona == "investment" and show_tickers and i.tickers:
+        # the deliberate COARSE exception to F3's per-development direction rule:
+        # lab-level proxies with the direction explicitly marked unassessed —
+        # development-specific theses are the deferred materiality pass. Printed
+        # once per lab per section (first item), not on every repeat.
+        lines.append(
+            f"  Lab proxies (direction unassessed): {', '.join(i.tickers)}"
+        )
     return lines
 
 
@@ -302,23 +310,34 @@ def _render_insights(bundle: ReportBundle, persona: str) -> list[str]:
     )
     shown: list[InsightItem] = []
     per_kind: dict[str, int] = {}
-    for item in ordered:  # per-kind cap: preferred kinds lead, but never monopolize
+    per_lab: dict[str, int] = {}
+    for item in ordered:  # diversity caps: no kind and no lab monopolizes the lead
         if per_kind.get(item.kind, 0) >= _PER_KIND_CAP:
             continue
+        if per_lab.get(item.lab_key, 0) >= _PER_LAB_CAP:
+            continue
         per_kind[item.kind] = per_kind.get(item.kind, 0) + 1
+        per_lab[item.lab_key] = per_lab.get(item.lab_key, 0) + 1
         shown.append(item)
         if len(shown) >= _INSIGHTS_SHOWN:
             break
     lines = [
-        "## Lab signals",
+        "## Recent developments — last 90 days",
         "",
-        f"_{len(shown)} of {len(bundle.insights)} scored developments shown "
-        "(persona-ordered; every claim carries its verbatim source span). The rest are "
-        "tracked but withheld as noise._",
+        # truthful denominator (review fix): bundle.insights IS the full
+        # quality-gated pool; selection here = persona kind-priority + score +
+        # per-kind/per-lab diversity caps — say so, don't imply a bigger filter.
+        f"_{len(shown)} shown of {len(bundle.insights)} quality-gated developments "
+        "(dated, in-window, above the score floor) — selected by persona-ordered "
+        "kind priority and score, with per-kind and per-lab diversity caps; every "
+        "item carries its verbatim source span._",
         "",
     ]
+    seen_labs: set[str] = set()
     for i in shown:
-        lines += _render_insight(i)
+        first_for_lab = i.lab_key not in seen_labs
+        seen_labs.add(i.lab_key)
+        lines += _render_insight(i, persona, show_tickers=first_for_lab)
     lines.append("")
     return lines
 
@@ -340,19 +359,47 @@ def _footer(bundle: ReportBundle) -> list[str]:
     ]
 
 
-def render(bundle: ReportBundle, persona: str) -> str:
-    """Render one persona report to Markdown."""
-    if persona not in PERSONAS:
-        raise ValueError(f"unknown persona: {persona!r} (known: {PERSONAS})")
+def _render_movements_appendix(bundle: ReportBundle, persona: str) -> list[str]:
+    """The citation-burst movements, demoted to a methodology appendix (F5: the
+    live lead is current; this analysis is preserved, vintage-stamped, at the
+    end). Skipped entirely when the bundle carries no movements. The banner,
+    count line, and empty-case notice moved here VERBATIM from the header."""
+    ctx = bundle.context
+    if ctx.total_movements == 0:
+        return []
     shown = _cleared(bundle, persona)
-    lines = _header(bundle, persona, len(shown))
+    lines = ["## Appendix — movements (citation-burst detector)", ""]
+    if ctx.is_backtest:
+        lines += [
+            "> ⚠️ **Backtest demonstration, not a live feed.** Every movement below "
+            "was surfaced by replaying the 2023–24 citation record through the detector "
+            "(channel `s2`). It shows what the system *would* have flagged in-window; "
+            "the insights are real but historical.",
+            "",
+        ]
+    lines += [
+        f"**{len(shown)} of {ctx.total_movements}** movements cleared the materiality bar "
+        f"(persona score ≥ {MATERIALITY_FLOOR}); the rest are tracked but withheld as noise.",
+        "",
+    ]
     if not shown:
         lines.append("_No movements cleared the materiality bar for this persona._")
         lines.append("")
     for i, movement in enumerate(shown, start=1):
         lines += _render_movement(movement, persona, i)
-    lines += _render_moves(bundle, persona)
+    return lines
+
+
+def render(bundle: ReportBundle, persona: str) -> str:
+    """Render one persona report to Markdown. Order: current intelligence leads
+    (recent developments, moves, adoption movers); the citation-burst movement
+    analysis closes as a methodology appendix."""
+    if persona not in PERSONAS:
+        raise ValueError(f"unknown persona: {persona!r} (known: {PERSONAS})")
+    lines = _header(bundle, persona)
     lines += _render_insights(bundle, persona)
+    lines += _render_moves(bundle, persona)
     lines += _render_movers(bundle, persona)
+    lines += _render_movements_appendix(bundle, persona)
     lines += _footer(bundle)
     return "\n".join(lines).rstrip() + "\n"
