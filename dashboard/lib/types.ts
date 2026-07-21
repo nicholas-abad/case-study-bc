@@ -122,3 +122,170 @@ export interface RankedData {
   transform_sweep: SweepRow[];
   position_sweep: SweepRow[];
 }
+
+// --- Moves view (public/data/moves.json) ---
+
+export interface MoveItem {
+  person: string;
+  from_org: string | null;
+  to_org: string;
+  when: string | null;
+  status: "verified" | "rumor";
+  n_sources: number;
+  attention: number;
+  evidence_url: string | null;
+  tickers: string[];
+  note: string;
+  from_name: string | null;
+  to_name: string | null;
+}
+export interface MovesData {
+  generated_at: string;
+  channel: string;
+  moves: MoveItem[];
+}
+
+// --- Signals view (public/data/signals.json) ---
+
+export interface InsightItem {
+  lab_key: string;
+  lab_name: string;
+  kind: string;
+  summary: string;
+  quote: string;
+  source_url: string;
+  source_tier: string;
+  event_date: string | null;
+  score: number;
+  corroboration: number;
+}
+export interface Mover {
+  canonical_key: string;
+  lab_key: string;
+  lab_name: string;
+  adoption_pct: number;
+  momentum: number;
+  direction: "rising" | "falling" | "flat";
+  tickers: string[];
+  thesis: string;
+  ai_team_note: string;
+}
+export interface SignalsData {
+  generated_at: string;
+  channel: string;
+  movers_as_of: string;
+  insights: InsightItem[];
+  movers: Mover[];
+}
+
+// --- Exposure view (public/data/exposure.json) ---
+
+export interface ExposureCandidate {
+  ticker: string;
+  company: string;
+  exchange: string;
+  market_cap_usd_bn: number;
+  cap_as_of: string;
+  cap_source_url: string;
+  exposed_segment: string;
+  segment_source_url: string;
+  thesis: string;
+  quotes: string[];
+  source_urls: string[];
+}
+export interface Competitor {
+  name: string;
+  ticker: string | null;
+  competes_on: string;
+  source_url: string;
+}
+export interface Comparison {
+  ticker: string;
+  segment: string;
+  competitors: Competitor[];
+  edge: string;
+  edge_source_url: string | null;
+  edge_quotes: string[];
+  none_found_reason: string | null;
+}
+export interface CorroborationCheck {
+  fetched: boolean;
+  names_company: boolean;
+  quote_found: boolean;
+}
+export interface ExposureFamily {
+  family: string;
+  run_at: string | null;
+  status: string;
+  candidates: ExposureCandidate[];
+  corroborations: Record<string, Record<string, CorroborationCheck>>;
+  comparisons: Record<string, Comparison | null>;
+}
+export interface ExposureData {
+  generated_at: string;
+  families: ExposureFamily[];
+}
+
+// --- Reports view (public/data/reports.json) ---
+
+export interface ReportsData {
+  generated_at: string;
+  investment: string;
+  ai_team: string;
+}
+
+// --- Movements (public/data/movements.json) — the persona-report overview ---
+
+export interface Claim {
+  claim_type: string;
+  claim_text: string;
+  span_text: string;
+  paper_id: string;
+  title: string;
+  date: string;
+  url: string;
+}
+export interface TickerImplication {
+  family_key: string;
+  family_name: string;
+  value_accrues: string;
+  direction: string;
+  tickers: string[];
+  thesis: string;
+  midlarge_tickers: string[];
+}
+export interface PersonaTake {
+  persona: string;
+  score: number;
+  verdict: string;
+  rationale: string;
+}
+export interface Movement {
+  cluster_key: string;
+  name: string;
+  summary: string;
+  claims: Claim[];
+  implications: TickerImplication[];
+  takes: Record<string, PersonaTake | undefined>;
+}
+export interface MovementsData {
+  generated_at: string;
+  channel: string;
+  run_at: string;
+  total_movements: number;
+  movements: Movement[];
+}
+
+// --- Ingestion (public/data/ingestion.json) ---
+
+export interface IngestionSource {
+  label: string;
+  count: number;
+  latest: string;
+  cadence: string;
+  cost: string;
+}
+export interface IngestionData {
+  generated_at: string;
+  sources: IngestionSource[];
+}

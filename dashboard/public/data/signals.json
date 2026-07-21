@@ -1,0 +1,6362 @@
+{
+  "generated_at": "2026-07-20T18:27:53Z",
+  "channel": "s2",
+  "movers_as_of": "2026-07-18",
+  "insights": [
+    {
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "kind": "release",
+      "summary": "Meta launched a public preview of a new Meta Model API for developers to access Muse Spark 1.1.",
+      "quote": "Along with this release, we are launching a public preview of the new Meta Model API where developers can access Muse Spark 1.1.",
+      "source_url": "https://x.com/aiatmeta/status/2075221088821518394",
+      "source_tier": "x_org",
+      "event_date": "2026-07-09",
+      "score": 0.7983,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "kind": "other",
+      "summary": "Meta FAIR published an educational blog post series on modern reinforcement learning algorithms, starting with analysis of the REINFORCE estimator and policy gradient variance.",
+      "quote": "Starting a new blog post series to better understand modern RL algorithms from the ground up. Part 1 covers the classic REINFORCE estimator: deriving unbiased policy gradients without differentiating through the environment, and analyzing its variance",
+      "source_url": "https://x.com/fpedregosa/status/2076337734214377492",
+      "source_tier": "x_person",
+      "event_date": "2026-07-12",
+      "score": 0.7948,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "kind": "release",
+      "summary": "Qwen released Qwen-AgentWorld, a language model that simulates 7 agent environments (MCP, Search, Terminal, SWE, Web, OS, Android) as a native capability.",
+      "quote": "Qwen-AgentWorld — a native language world model that simulates 7 agent environments (MCP, Search, Terminal, SWE, Web, OS, Android) within a single model",
+      "source_url": "https://x.com/alibaba_qwen/status/2069720365442719867",
+      "source_tier": "x_org",
+      "event_date": "2026-06-24",
+      "score": 0.7887,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "kind": "architecture",
+      "summary": "Qwen-AgentWorld was trained with environment modeling as the primary objective from the start rather than as an add-on after training.",
+      "quote": "Environment modeling is the training objective from day one, not a post-hoc adaptation",
+      "source_url": "https://x.com/alibaba_qwen/status/2069720365442719867",
+      "source_tier": "x_org",
+      "event_date": "2026-06-24",
+      "score": 0.7887,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "kind": "capability",
+      "summary": "OpenAI frontier model achieving 750 tokens/sec inference throughput",
+      "quote": "experiencing a frontier model running at 750 tokens/sec",
+      "source_url": "https://x.com/stevenheidel/status/2070970771351171378",
+      "source_tier": "x_person",
+      "event_date": "2026-06-27",
+      "score": 0.7672,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "kind": "release",
+      "summary": "Qwen releases Qwen3.7-Plus, a multimodal agent model integrating vision and language capabilities.",
+      "quote": "Introducing Qwen3.7-Plus — a multimodal agent model that unifies vision and language into one versatile agent foundation.",
+      "source_url": "https://x.com/alibaba_qwen/status/2061506641120641494",
+      "source_tier": "x_org",
+      "event_date": "2026-06-01",
+      "score": 0.7492,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "kind": "capability",
+      "summary": "Mistral OCR 4 includes technical capabilities for bounding boxes, block classification, and confidence scoring in extracted text.",
+      "quote": "creates structure with bounding boxes, block classification, and inline confidence scores",
+      "source_url": "https://x.com/mistralai/status/2069420263825895917",
+      "source_tier": "x_org",
+      "event_date": "2026-06-23",
+      "score": 0.7452,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "kind": "release",
+      "summary": "Mistral released an OCR model (version 4) with multilingual support across 170 languages and structured output capabilities.",
+      "quote": "Introducing Mistral OCR 4. It creates structure with bounding boxes, block classification, and inline confidence scores in 170 languages.",
+      "source_url": "https://x.com/mistralai/status/2069420263825895917",
+      "source_tier": "x_org",
+      "event_date": "2026-06-23",
+      "score": 0.7452,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "kind": "release",
+      "summary": "Alibaba Qwen released a suite of three foundation models for embodied AI in robotics: Qwen-RobotNav, Qwen-RobotManip, and Qwen-RobotWorld.",
+      "quote": "Introducing the Qwen-Robot Suite — Qwen-RobotNav, Qwen-RobotManip, Qwen-RobotWorld, three foundation models, a full stack for embodied intelligence.",
+      "source_url": "https://x.com/alibaba_qwen/status/2066870197122899980",
+      "source_tier": "x_org",
+      "event_date": "2026-06-16",
+      "score": 0.7384,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "kind": "release",
+      "summary": "Mistral released Robostral Navigate, an 8B robotics navigation model for embodied AI tasks using natural language instructions",
+      "quote": "Announcing Robostral Navigate, our first model for embodied navigation: an 8B robotics navigation model that guides robots to autonomously perform tasks specified with natural language.",
+      "source_url": "https://x.com/mistralai/status/2074856309438980145",
+      "source_tier": "x_org",
+      "event_date": "2026-07-08",
+      "score": 0.7302,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "kind": "capability",
+      "summary": "OpenAI demonstrated a 3D rendering capability where complex visual scenes were generated from simple text instructions without manual code editing or asset uploads",
+      "quote": "no one read or edited the code, and no assets were uploaded. this was built entirely by giving 5.6-sol high simple text instructions",
+      "source_url": "https://x.com/keyanzhang/status/2075374891558425037",
+      "source_tier": "x_person",
+      "event_date": "2026-07-10",
+      "score": 0.718,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "kind": "release",
+      "summary": "OpenAI released GPT-5.6 across API, ChatGPT, and Codex platforms",
+      "quote": "we're excited to roll out GPT-5.6 today across the API, ChatGPT, and Codex",
+      "source_url": "https://x.com/stevenheidel/status/2075267981706150270",
+      "source_tier": "x_person",
+      "event_date": "2026-07-09",
+      "score": 0.6953,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "kind": "corporate_event",
+      "summary": "Inviting hard questions",
+      "quote": "Inviting hard questions",
+      "source_url": "https://www.anthropic.com/news/hard-questions",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "kind": "corporate_event",
+      "summary": "Redeploying Claude Fable 5",
+      "quote": "Redeploying Claude Fable 5",
+      "source_url": "https://www.anthropic.com/news/redeploying-fable-5",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "kind": "corporate_event",
+      "summary": "Introducing Claude Sonnet 5",
+      "quote": "Introducing Claude Sonnet 5",
+      "source_url": "https://www.anthropic.com/news/claude-sonnet-5",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "kind": "corporate_event",
+      "summary": "Claude Science, an AI workbench for scientists",
+      "quote": "Claude Science, an AI workbench for scientists",
+      "source_url": "https://www.anthropic.com/news/claude-science-ai-workbench",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "kind": "corporate_event",
+      "summary": "How Gemini is speaking the language of Southeast Asia",
+      "quote": "How Gemini is speaking the language of Southeast Asia",
+      "source_url": "https://blog.google/innovation-and-ai/products/gemini-app/gemini-southeast-asia-report-2026",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "kind": "corporate_event",
+      "summary": "Here’s how to make study notebooks in the Gemini app.",
+      "quote": "Here’s how to make study notebooks in the Gemini app.",
+      "source_url": "https://blog.google/innovation-and-ai/products/gemini-app/how-to-make-gemini-study-notebooks",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "kind": "corporate_event",
+      "summary": "Gemini Spark updates: macOS launch, connected apps and more",
+      "quote": "Gemini Spark updates: macOS launch, connected apps and more",
+      "source_url": "https://blog.google/innovation-and-ai/products/gemini-app/gemini-spark-updates-june-2026",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "kind": "corporate_event",
+      "summary": "How governments and organizations are leveraging Google’s AI breakthroughs for crisis resilience",
+      "quote": "How governments and organizations are leveraging Google’s AI breakthroughs for crisis resilience",
+      "source_url": "https://blog.google/innovation-and-ai/technology/research/technology-global-crisis-resilience",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "kind": "corporate_event",
+      "summary": "The 2026 Summer of Football: A Record-Breaking Moment Across Meta",
+      "quote": "The 2026 Summer of Football: A Record-Breaking Moment Across Meta",
+      "source_url": "https://about.fb.com/news/2026/07/the-2026-summer-of-football-a-record-breaking-moment-across-meta",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "kind": "corporate_event",
+      "summary": "Introducing Muse Image: Image Generation Built for Your World",
+      "quote": "Introducing Muse Image: Image Generation Built for Your World",
+      "source_url": "https://about.fb.com/news/2026/07/introducing-muse-image-meta-ai",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "kind": "corporate_event",
+      "summary": "Alerting Parents if Teens Show Signs of Distress in Conversations With Meta AI",
+      "quote": "Alerting Parents if Teens Show Signs of Distress in Conversations With Meta AI",
+      "source_url": "https://about.fb.com/news/2026/07/keeping-parents-informed-teens-distress-conversations-meta-ai",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    },
+    {
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "kind": "corporate_event",
+      "summary": "Teachers and Local Businesses Win as Meta Expands Louisiana Data Center",
+      "quote": "Teachers and Local Businesses Win as Meta Expands Louisiana Data Center",
+      "source_url": "https://about.fb.com/news/2026/07/teachers-local-businesses-win-as-meta-expands-louisiana-data-center",
+      "source_tier": "newsroom",
+      "event_date": null,
+      "score": 0.25,
+      "corroboration": 1
+    }
+  ],
+  "movers": [
+    {
+      "canonical_key": "deepseekv4flash",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.9987,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekv4flash adoption steady"
+    },
+    {
+      "canonical_key": "deepseekv4pro",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.9937,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekv4pro adoption steady"
+    },
+    {
+      "canonical_key": "claude47opus",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.9924,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude47opus adoption steady"
+    },
+    {
+      "canonical_key": "claude48opus",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.9911,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude48opus adoption steady"
+    },
+    {
+      "canonical_key": "claude46sonnet",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.9873,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude46sonnet adoption steady"
+    },
+    {
+      "canonical_key": "gpt55",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.986,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt55 adoption steady"
+    },
+    {
+      "canonical_key": "gemini3flashpreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9848,
+      "momentum": -0.0102,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini3flashpreview adoption steady"
+    },
+    {
+      "canonical_key": "gemini25flashlite",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9822,
+      "momentum": -0.0077,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini25flashlite adoption steady"
+    },
+    {
+      "canonical_key": "gemini25flash",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.981,
+      "momentum": -0.0123,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini25flash adoption steady"
+    },
+    {
+      "canonical_key": "claudesonnet5",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.9797,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claudesonnet5 adoption steady"
+    },
+    {
+      "canonical_key": "deepseekv32",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.9772,
+      "momentum": -0.0145,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekv32 adoption steady"
+    },
+    {
+      "canonical_key": "gemini31flashlite",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9746,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini31flashlite adoption steady"
+    },
+    {
+      "canonical_key": "gemini35flash",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9734,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini35flash adoption steady"
+    },
+    {
+      "canonical_key": "gpt54",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9721,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt54 adoption steady"
+    },
+    {
+      "canonical_key": "gpt4omini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9695,
+      "momentum": -0.0087,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4omini adoption steady"
+    },
+    {
+      "canonical_key": "mistralnemo",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.967,
+      "momentum": 0.0055,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mistralnemo adoption steady"
+    },
+    {
+      "canonical_key": "claude45haiku",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.9657,
+      "momentum": -0.0092,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude45haiku adoption steady"
+    },
+    {
+      "canonical_key": "claude46opus",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.9645,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude46opus adoption steady"
+    },
+    {
+      "canonical_key": "claude5fable",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.9619,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude5fable adoption steady"
+    },
+    {
+      "canonical_key": "gemini31propreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9607,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini31propreview adoption steady"
+    },
+    {
+      "canonical_key": "gpt54mini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9594,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt54mini adoption steady"
+    },
+    {
+      "canonical_key": "qwen37max",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9556,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen37max adoption steady"
+    },
+    {
+      "canonical_key": "gpt5mini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9543,
+      "momentum": -0.0139,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt5mini adoption steady"
+    },
+    {
+      "canonical_key": "qwen37plus",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.953,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen37plus adoption steady"
+    },
+    {
+      "canonical_key": "gemini31flashlitepreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9518,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini31flashlitepreview adoption steady"
+    },
+    {
+      "canonical_key": "gpt54nano",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.948,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt54nano adoption steady"
+    },
+    {
+      "canonical_key": "textembedding3small",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9467,
+      "momentum": 0.0286,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "textembedding3small adoption steady"
+    },
+    {
+      "canonical_key": "gpt56sol",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9454,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt56sol adoption steady"
+    },
+    {
+      "canonical_key": "qwen3embedding8b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9429,
+      "momentum": 0.0466,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3embedding8b adoption steady"
+    },
+    {
+      "canonical_key": "grok45",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.9416,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grok45 adoption steady"
+    },
+    {
+      "canonical_key": "grokcodefast1",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.9404,
+      "momentum": -0.0563,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grokcodefast1 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grok43",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.9391,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grok43 adoption steady"
+    },
+    {
+      "canonical_key": "claude45sonnet",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.9378,
+      "momentum": -0.0605,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude45sonnet adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3235ba22b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9365,
+      "momentum": -0.0233,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3235ba22b adoption steady"
+    },
+    {
+      "canonical_key": "gemini25pro",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9353,
+      "momentum": -0.0313,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini25pro adoption steady"
+    },
+    {
+      "canonical_key": "gpt41mini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.934,
+      "momentum": -0.0142,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt41mini adoption steady"
+    },
+    {
+      "canonical_key": "gpt56luna",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9327,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt56luna adoption steady"
+    },
+    {
+      "canonical_key": "qwen36plus",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9315,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen36plus adoption steady"
+    },
+    {
+      "canonical_key": "gpt52",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9289,
+      "momentum": -0.0359,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt52 adoption steady"
+    },
+    {
+      "canonical_key": "qwen3635ba3b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9277,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3635ba3b adoption steady"
+    },
+    {
+      "canonical_key": "grok41fast",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.9251,
+      "momentum": -0.0632,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok41fast adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "deepseek-r1",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.9245,
+      "momentum": -0.0674,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseek-r1 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen35flash",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9239,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen35flash adoption steady"
+    },
+    {
+      "canonical_key": "gpt5nano",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9226,
+      "momentum": -0.0222,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt5nano adoption steady"
+    },
+    {
+      "canonical_key": "qwen3627b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9201,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3627b adoption steady"
+    },
+    {
+      "canonical_key": "gpt53codex",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9188,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt53codex adoption steady"
+    },
+    {
+      "canonical_key": "llama318binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.9162,
+      "momentum": -0.0169,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama318binstruct adoption steady"
+    },
+    {
+      "canonical_key": "gpt-5",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.915,
+      "momentum": -0.0349,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt-5 adoption steady"
+    },
+    {
+      "canonical_key": "gemma327bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9137,
+      "momentum": -0.011,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemma327bit adoption steady"
+    },
+    {
+      "canonical_key": "gemini3propreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.9124,
+      "momentum": -0.0725,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini3propreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt41",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9074,
+      "momentum": -0.0391,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt41 adoption steady"
+    },
+    {
+      "canonical_key": "gpt56terra",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.9048,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt56terra adoption steady"
+    },
+    {
+      "canonical_key": "qwen3535ba3b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9036,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3535ba3b adoption steady"
+    },
+    {
+      "canonical_key": "qwen3coder480ba35b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.9023,
+      "momentum": -0.0041,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3coder480ba35b adoption steady"
+    },
+    {
+      "canonical_key": "gemini20flash001",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.901,
+      "momentum": -0.0806,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini20flash001 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llama4maverick17b128einstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.8997,
+      "momentum": -0.02,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama4maverick17b128einstruct adoption steady"
+    },
+    {
+      "canonical_key": "claude48opusfast",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.8985,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude48opusfast adoption steady"
+    },
+    {
+      "canonical_key": "qwen35397ba17b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8972,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen35397ba17b adoption steady"
+    },
+    {
+      "canonical_key": "deepseekv31terminus",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.8959,
+      "momentum": -0.0154,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekv31terminus adoption steady"
+    },
+    {
+      "canonical_key": "gpt51",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8934,
+      "momentum": -0.0364,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt51 adoption steady"
+    },
+    {
+      "canonical_key": "mistralsmall3224binstruct",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.8921,
+      "momentum": -0.0309,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mistralsmall3224binstruct adoption steady"
+    },
+    {
+      "canonical_key": "grok420",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.8909,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grok420 adoption steady"
+    },
+    {
+      "canonical_key": "claude45opus",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.8896,
+      "momentum": -0.1104,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude45opus adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "claude4sonnet",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.8883,
+      "momentum": -0.0649,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude4sonnet adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grok4fast",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.8871,
+      "momentum": -0.0862,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok4fast adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemma431bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.8858,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemma431bit adoption steady"
+    },
+    {
+      "canonical_key": "qwen359b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8832,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen359b adoption steady"
+    },
+    {
+      "canonical_key": "qwen36flash",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.882,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen36flash adoption steady"
+    },
+    {
+      "canonical_key": "gptoss20b",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8807,
+      "momentum": -0.0758,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gptoss20b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt41nano",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8794,
+      "momentum": -0.0286,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt41nano adoption steady"
+    },
+    {
+      "canonical_key": "qwen3codernext",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8782,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3codernext adoption steady"
+    },
+    {
+      "canonical_key": "mistralsmall",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.8769,
+      "momentum": 0.3217,
+      "direction": "rising",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "mistralsmall adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "o4mini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8744,
+      "momentum": 0.1403,
+      "direction": "rising",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "o4mini adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "qwen3527b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8731,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3527b adoption steady"
+    },
+    {
+      "canonical_key": "textembedding3large",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8718,
+      "momentum": 0.0524,
+      "direction": "rising",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "textembedding3large adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "gpt56solpro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.868,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt56solpro adoption steady"
+    },
+    {
+      "canonical_key": "deepseekv32exp",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.8668,
+      "momentum": -0.0547,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseekv32exp adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt-4o",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8655,
+      "momentum": -0.0442,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt-4o adoption steady"
+    },
+    {
+      "canonical_key": "gpt-oss-120b",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8629,
+      "momentum": -0.0074,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt-oss-120b adoption steady"
+    },
+    {
+      "canonical_key": "gemini25flashlitepreview09",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.8617,
+      "momentum": -0.0898,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini25flashlitepreview09 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen330ba3binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8604,
+      "momentum": -0.0142,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen330ba3binstruct adoption steady"
+    },
+    {
+      "canonical_key": "qwen332b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8591,
+      "momentum": -0.0455,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen332b adoption steady"
+    },
+    {
+      "canonical_key": "gpt56lunapro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8566,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt56lunapro adoption steady"
+    },
+    {
+      "canonical_key": "qwen3vl235ba22binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8553,
+      "momentum": -0.0828,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen3vl235ba22binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "geminiembedding001",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.8541,
+      "momentum": 0.0547,
+      "direction": "rising",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "geminiembedding001 adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "mistralembed",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.8528,
+      "momentum": 0.1705,
+      "direction": "rising",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "mistralembed adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "qwen3embedding4b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8503,
+      "momentum": 0.0375,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3embedding4b adoption steady"
+    },
+    {
+      "canonical_key": "gemma312bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.8477,
+      "momentum": -0.0419,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemma312bit adoption steady"
+    },
+    {
+      "canonical_key": "qwen3vl32binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8426,
+      "momentum": 0.2038,
+      "direction": "rising",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "qwen3vl32binstruct adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "llama4scout17b16einstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.8414,
+      "momentum": -0.0533,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama4scout17b16einstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3vl8binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8401,
+      "momentum": -0.0027,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3vl8binstruct adoption steady"
+    },
+    {
+      "canonical_key": "qwen35122ba10b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8376,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen35122ba10b adoption steady"
+    },
+    {
+      "canonical_key": "qwen3vl30ba3binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.835,
+      "momentum": -0.0245,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3vl30ba3binstruct adoption steady"
+    },
+    {
+      "canonical_key": "geminiembedding2",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.8338,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "geminiembedding2 adoption steady"
+    },
+    {
+      "canonical_key": "mistralsmall24binstruct",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.8325,
+      "momentum": -0.0689,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistralsmall24binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen257binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8312,
+      "momentum": -0.025,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen257binstruct adoption steady"
+    },
+    {
+      "canonical_key": "mistrallarge",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.8261,
+      "momentum": -0.01,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mistrallarge adoption steady"
+    },
+    {
+      "canonical_key": "musespark11",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.8211,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "musespark11 adoption steady"
+    },
+    {
+      "canonical_key": "gemini20flashlite001",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.8198,
+      "momentum": -0.1217,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini20flashlite001 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt53chat",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8173,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt53chat adoption steady"
+    },
+    {
+      "canonical_key": "gemini25flashimage",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.816,
+      "momentum": 0.0183,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini25flashimage adoption steady"
+    },
+    {
+      "canonical_key": "gptosssafeguard20b",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8122,
+      "momentum": -0.0724,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gptosssafeguard20b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini25flashpreview09",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.8109,
+      "momentum": -0.1255,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini25flashpreview09 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3coder30ba3binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8096,
+      "momentum": -0.0114,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3coder30ba3binstruct adoption steady"
+    },
+    {
+      "canonical_key": "qwen35plus",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8084,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen35plus adoption steady"
+    },
+    {
+      "canonical_key": "qwen3235ba22bthinking",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.8046,
+      "momentum": -0.0132,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3235ba22bthinking adoption steady"
+    },
+    {
+      "canonical_key": "gpt56terrapro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.8033,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt56terrapro adoption steady"
+    },
+    {
+      "canonical_key": "gemma426ba4bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.7995,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemma426ba4bit adoption steady"
+    },
+    {
+      "canonical_key": "grokbuild01",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.797,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grokbuild01 adoption steady"
+    },
+    {
+      "canonical_key": "o3mini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7944,
+      "momentum": 0.0837,
+      "direction": "rising",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "o3mini adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "llama3170binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.7931,
+      "momentum": -0.0564,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama3170binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "ministral8b",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.7919,
+      "momentum": -0.0024,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "ministral8b adoption steady"
+    },
+    {
+      "canonical_key": "gemini31propreviewcustomtools",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.7906,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini31propreviewcustomtools adoption steady"
+    },
+    {
+      "canonical_key": "ministral14b",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.7893,
+      "momentum": -0.0167,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "ministral14b adoption steady"
+    },
+    {
+      "canonical_key": "gemma34bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.7881,
+      "momentum": 0.2613,
+      "direction": "rising",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "gemma34bit adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "claude35haiku",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.7868,
+      "momentum": -0.1045,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude35haiku adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt51codexmini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7855,
+      "momentum": -0.0556,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt51codexmini adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "deepseek-v3",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.7846,
+      "momentum": -0.0425,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseek-v3 adoption steady"
+    },
+    {
+      "canonical_key": "mistralmedium35",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.7843,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mistralmedium35 adoption steady"
+    },
+    {
+      "canonical_key": "qwen38b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.7817,
+      "momentum": -0.0226,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen38b adoption steady"
+    },
+    {
+      "canonical_key": "qwen36maxpreview",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.7728,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen36maxpreview adoption steady"
+    },
+    {
+      "canonical_key": "gemini31flashimagepreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.7716,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini31flashimagepreview adoption steady"
+    },
+    {
+      "canonical_key": "geminiembedding2preview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.7703,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "geminiembedding2preview adoption steady"
+    },
+    {
+      "canonical_key": "claude3haiku",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.769,
+      "momentum": -0.0219,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude3haiku adoption steady"
+    },
+    {
+      "canonical_key": "qwen25vl72binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.7678,
+      "momentum": -0.0082,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen25vl72binstruct adoption steady"
+    },
+    {
+      "canonical_key": "devstral",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.7665,
+      "momentum": -0.2101,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "devstral adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen330ba3b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.7652,
+      "momentum": -0.1077,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen330ba3b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llamaguard412b",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.764,
+      "momentum": 0.0466,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llamaguard412b adoption steady"
+    },
+    {
+      "canonical_key": "qwen3coderplus",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.7589,
+      "momentum": 0.0599,
+      "direction": "rising",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "qwen3coderplus adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "gpt52chat",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7576,
+      "momentum": -0.1237,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt52chat adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini25proexp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.7563,
+      "momentum": -0.1467,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini25proexp adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt51chat",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.75,
+      "momentum": -0.051,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt51chat adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grok3mini",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.7462,
+      "momentum": -0.1468,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok3mini adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "mistralmedium31",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.7437,
+      "momentum": -0.1042,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistralmedium31 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini31flashimage",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.7424,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini31flashimage adoption steady"
+    },
+    {
+      "canonical_key": "qwen314b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.7411,
+      "momentum": -0.1134,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen314b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt55pro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7398,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt55pro adoption steady"
+    },
+    {
+      "canonical_key": "grok420multiagent",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.7386,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grok420multiagent adoption steady"
+    },
+    {
+      "canonical_key": "qwen3coderflash",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.736,
+      "momentum": 0.0655,
+      "direction": "rising",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "qwen3coderflash adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "qwenplus",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.7335,
+      "momentum": 0.0997,
+      "direction": "rising",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "qwenplus adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "mistral-7b-instruct",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.7319,
+      "momentum": -0.1185,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistral-7b-instruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3max",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.731,
+      "momentum": -0.0383,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3max adoption steady"
+    },
+    {
+      "canonical_key": "ministral3b",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.7284,
+      "momentum": -0.1395,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "ministral3b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen330ba3bthinking",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.7234,
+      "momentum": -0.1161,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen330ba3bthinking adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt54image2",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7221,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt54image2 adoption steady"
+    },
+    {
+      "canonical_key": "claude47opusfast",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.7208,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude47opusfast adoption steady"
+    },
+    {
+      "canonical_key": "gpt5codex",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7195,
+      "momentum": -0.0631,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt5codex adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini3proimagepreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.7183,
+      "momentum": -0.1145,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini3proimagepreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt5chat",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.717,
+      "momentum": -0.181,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt5chat adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "codestralembed",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.7157,
+      "momentum": 0.0585,
+      "direction": "rising",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "codestralembed adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "grokimagineimagequality",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.7145,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grokimagineimagequality adoption steady"
+    },
+    {
+      "canonical_key": "gpt51codex",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7094,
+      "momentum": -0.1618,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt51codex adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt52codex",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7081,
+      "momentum": -0.1614,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt52codex adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "textembeddingada002",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.7043,
+      "momentum": -0.0632,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "textembeddingada002 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt35turbo",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.703,
+      "momentum": -0.0294,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt35turbo adoption steady"
+    },
+    {
+      "canonical_key": "grok4",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.698,
+      "momentum": -0.1683,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok4 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "claude35sonnet",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.6954,
+      "momentum": -0.1658,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude35sonnet adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "claude4opus",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.6942,
+      "momentum": -0.045,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude4opus adoption steady"
+    },
+    {
+      "canonical_key": "o3",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.6929,
+      "momentum": 0.0039,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "o3 adoption steady"
+    },
+    {
+      "canonical_key": "gemma3ne4bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6916,
+      "momentum": -0.0458,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemma3ne4bit adoption steady"
+    },
+    {
+      "canonical_key": "gemini3proimage",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6904,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini3proimage adoption steady"
+    },
+    {
+      "canonical_key": "gemini31flashliteimage",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6853,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini31flashliteimage adoption steady"
+    },
+    {
+      "canonical_key": "claude46opusfast",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.684,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude46opusfast adoption steady"
+    },
+    {
+      "canonical_key": "mistralsmallcreative",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.6777,
+      "momentum": -0.1601,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistralsmallcreative adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "mistralmedium3",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.6739,
+      "momentum": -0.1037,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistralmedium3 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3vl235ba22bthinking",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.6726,
+      "momentum": -0.1803,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen3vl235ba22bthinking adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "codestral",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.6701,
+      "momentum": -0.1761,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "codestral adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3vl30ba3bthinking",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.6688,
+      "momentum": 0.0049,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3vl30ba3bthinking adoption steady"
+    },
+    {
+      "canonical_key": "gpt51codexmax",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.6675,
+      "momentum": -0.1837,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt51codexmax adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini20flashthinkingexp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.665,
+      "momentum": -0.1511,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini20flashthinkingexp adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "claude37sonnet",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.6637,
+      "momentum": -0.1507,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude37sonnet adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini20flashlitepreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6612,
+      "momentum": -0.1482,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini20flashlitepreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llama3211bvisioninstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.6599,
+      "momentum": -0.1478,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama3211bvisioninstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini25flashlitepreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6586,
+      "momentum": -0.144,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini25flashlitepreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3maxthinking",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.6574,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3maxthinking adoption steady"
+    },
+    {
+      "canonical_key": "gptchatlatest",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.6561,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gptchatlatest adoption steady"
+    },
+    {
+      "canonical_key": "gptimage2",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.6536,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gptimage2 adoption steady"
+    },
+    {
+      "canonical_key": "mistralsmall3124binstruct",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.6523,
+      "momentum": -0.0785,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistralsmall3124binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3next80ba3bthinking",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.651,
+      "momentum": -0.1717,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen3next80ba3bthinking adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llama321binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.6485,
+      "momentum": -0.0054,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama321binstruct adoption steady"
+    },
+    {
+      "canonical_key": "deepseekv32speciale",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.6472,
+      "momentum": -0.1387,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseekv32speciale adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "claude41opus",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.6459,
+      "momentum": -0.1049,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude41opus adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "tongyideepresearch30ba3b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.6447,
+      "momentum": -0.1346,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "tongyideepresearch30ba3b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini25flashpreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6371,
+      "momentum": -0.1355,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini25flashpreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "mistraltiny",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.6358,
+      "momentum": -0.1351,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistraltiny adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llama38binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.632,
+      "momentum": -0.149,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama38binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemma29bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6269,
+      "momentum": -0.1356,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemma29bit adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "chatgpt4olatest",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.6231,
+      "momentum": -0.1328,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "chatgpt4olatest adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen25vl32binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.618,
+      "momentum": -0.1295,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen25vl32binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3next80ba3binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.6168,
+      "momentum": 0.2656,
+      "direction": "rising",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "qwen3next80ba3binstruct adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "gemini20flashexp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6155,
+      "momentum": -0.1287,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini20flashexp adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grok3",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.6142,
+      "momentum": -0.1266,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok3 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "geminiflash15",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6129,
+      "momentum": -0.1228,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "geminiflash15 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt5imagemini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.6117,
+      "momentum": -0.0254,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt5imagemini adoption steady"
+    },
+    {
+      "canonical_key": "gemini31flashttspreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.6079,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemini31flashttspreview adoption steady"
+    },
+    {
+      "canonical_key": "qwen2vl72binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.6028,
+      "momentum": -0.1196,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen2vl72binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwq32b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.5964,
+      "momentum": -0.1193,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwq32b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gptaudiomini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5939,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gptaudiomini adoption steady"
+    },
+    {
+      "canonical_key": "mixtral8x22binstruct",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.5926,
+      "momentum": 0.0224,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mixtral8x22binstruct adoption steady"
+    },
+    {
+      "canonical_key": "mixtral-8x7b-instruct",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.5907,
+      "momentum": -0.163,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mixtral-8x7b-instruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llama31405binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.5876,
+      "momentum": -0.1148,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama31405binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwenturbo",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.5863,
+      "momentum": -0.1144,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwenturbo adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt4ominitranscribe",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.585,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4ominitranscribe adoption steady"
+    },
+    {
+      "canonical_key": "voxtralsmall24b",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.5838,
+      "momentum": 0.0603,
+      "direction": "rising",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "voxtralsmall24b adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "o4minihigh",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5825,
+      "momentum": -0.1132,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "o4minihigh adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "deepseekr1distillllama70b",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.5774,
+      "momentum": -0.1801,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseekr1distillllama70b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini25flashimagepreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.5761,
+      "momentum": -0.1095,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini25flashimagepreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "deepseekproverv2",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.5749,
+      "momentum": -0.1091,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseekproverv2 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grok3minibeta",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.5698,
+      "momentum": -0.1091,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok3minibeta adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen3vl8bthinking",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.5685,
+      "momentum": -0.1004,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen3vl8bthinking adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "deepseekr10528qwen38b",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.5673,
+      "momentum": -0.1083,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseekr10528qwen38b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt5image",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5584,
+      "momentum": 0.0049,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt5image adoption steady"
+    },
+    {
+      "canonical_key": "llama3290bvisioninstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.5571,
+      "momentum": -0.1084,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama3290bvisioninstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt4ominisearchpreview",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5546,
+      "momentum": -0.0391,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4ominisearchpreview adoption steady"
+    },
+    {
+      "canonical_key": "gpt54pro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5457,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt54pro adoption steady"
+    },
+    {
+      "canonical_key": "gpt4turbo",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5381,
+      "momentum": -0.1425,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt4turbo adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt4",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.533,
+      "momentum": -0.0255,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4 adoption steady"
+    },
+    {
+      "canonical_key": "llama370binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.5305,
+      "momentum": -0.1435,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama370binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt4osearchpreview",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5279,
+      "momentum": 0.0062,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4osearchpreview adoption steady"
+    },
+    {
+      "canonical_key": "qwen25coder32binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.5266,
+      "momentum": -0.1924,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen25coder32binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen2vl7binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.5228,
+      "momentum": -0.1093,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen2vl7binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llama323binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.5216,
+      "momentum": -0.3647,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama323binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llamaguard38b",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.5152,
+      "momentum": -0.1119,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llamaguard38b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen2.5-72b-instruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.5152,
+      "momentum": -0.0456,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen2.5-72b-instruct adoption steady"
+    },
+    {
+      "canonical_key": "grok3beta",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.514,
+      "momentum": -0.1115,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok3beta adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "deepseekr1distillqwen32b",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.5127,
+      "momentum": -0.1395,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseekr1distillqwen32b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt52pro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5102,
+      "momentum": -0.2825,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt52pro adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "o4minideepresearch",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5076,
+      "momentum": -0.0643,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "o4minideepresearch adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "o1",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5051,
+      "momentum": -0.0116,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "o1 adoption steady"
+    },
+    {
+      "canonical_key": "gpt4otranscribe",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5025,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4otranscribe adoption steady"
+    },
+    {
+      "canonical_key": "gpt41106preview",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.5013,
+      "momentum": -0.1158,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt41106preview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen34b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.4975,
+      "momentum": -0.1146,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen34b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "o3deepresearch",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4949,
+      "momentum": 0.0183,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "o3deepresearch adoption steady"
+    },
+    {
+      "canonical_key": "pixtral12b",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.4937,
+      "momentum": -0.1134,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "pixtral12b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "mistralsaba",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.4911,
+      "momentum": 0.1165,
+      "direction": "rising",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "mistralsaba adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "llama-3.3-70b-instruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.4908,
+      "momentum": -0.2245,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama-3.3-70b-instruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gptaudio",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4898,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gptaudio adoption steady"
+    },
+    {
+      "canonical_key": "claude3opus",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.4886,
+      "momentum": -0.1151,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude3opus adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "deepseekr1zero",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.4873,
+      "momentum": -0.1114,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseekr1zero adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwenvlmax",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.486,
+      "momentum": -0.1109,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwenvlmax adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "o3minihigh",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4848,
+      "momentum": -0.1072,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "o3minihigh adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini25propreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.481,
+      "momentum": -0.1093,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini25propreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "geminiexp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.4784,
+      "momentum": -0.1085,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "geminiexp adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwenmax",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.4759,
+      "momentum": -0.1077,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwenmax adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen25coder7binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.4695,
+      "momentum": -0.1057,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen25coder7binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "geminipro15",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.467,
+      "momentum": -0.0999,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "geminipro15 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "geminiflash158b",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.4632,
+      "momentum": -0.097,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "geminiflash158b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt5pro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.453,
+      "momentum": -0.0938,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt5pro adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemini20proexp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.4518,
+      "momentum": -0.0934,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemini20proexp adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gptimage1",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4505,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gptimage1 adoption steady"
+    },
+    {
+      "canonical_key": "geminipro",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.4492,
+      "momentum": -0.0942,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "geminipro adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "deepseekr1distillqwen14b",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.4442,
+      "momentum": -0.0893,
+      "direction": "falling",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage falling — watch for demand softening",
+      "ai_team_note": "deepseekr1distillqwen14b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "codexmini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4429,
+      "momentum": -0.0872,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "codexmini adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "geminiflash8b15exp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.4404,
+      "momentum": -0.0847,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "geminiflash8b15exp adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qwen2532binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.4353,
+      "momentum": -0.0748,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen2532binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt35turboinstruct",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4327,
+      "momentum": 0.0966,
+      "direction": "rising",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "gpt35turboinstruct adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "gptimage1mini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4315,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gptimage1mini adoption steady"
+    },
+    {
+      "canonical_key": "lyria3clippreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.4302,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "lyria3clippreview adoption steady"
+    },
+    {
+      "canonical_key": "mistral7binstructv02",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.4277,
+      "momentum": -0.0774,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistral7binstructv02 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "o3pro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4264,
+      "momentum": 0.1371,
+      "direction": "rising",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "o3pro adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "gemma3ne2bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.4213,
+      "momentum": -0.0787,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "gemma3ne2bit adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "qvq72bpreview",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.4188,
+      "momentum": -0.0779,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qvq72bpreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grok2",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.4162,
+      "momentum": -0.0737,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok2 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt35turbo16k",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.4137,
+      "momentum": -0.0729,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt35turbo16k adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "claude3sonnet",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.4112,
+      "momentum": -0.0771,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claude3sonnet adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "lyria3propreview",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.4086,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "lyria3propreview adoption steady"
+    },
+    {
+      "canonical_key": "qwenvlplus",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.4061,
+      "momentum": -0.0738,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwenvlplus adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "claudeinstant1",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.4036,
+      "momentum": -0.0714,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claudeinstant1 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "devstralmedium",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.4023,
+      "momentum": -0.071,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "devstralmedium adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "voxtralminitranscribe",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.3934,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "voxtralminitranscribe adoption steady"
+    },
+    {
+      "canonical_key": "gpt4turbopreview",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.3921,
+      "momentum": -0.0711,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt4turbopreview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "pixtrallarge",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.3909,
+      "momentum": -0.0707,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "pixtrallarge adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "magistralmedium",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.3883,
+      "momentum": -0.0715,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "magistralmedium adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grok2vision",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.3858,
+      "momentum": -0.0707,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok2vision adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "magistralsmall",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.382,
+      "momentum": -0.0695,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "magistralsmall adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grokvoicetts10",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.3756,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grokvoicetts10 adoption steady"
+    },
+    {
+      "canonical_key": "geminiprovision",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.3655,
+      "momentum": -0.0643,
+      "direction": "falling",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage falling — watch for demand softening",
+      "ai_team_note": "geminiprovision adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "mistral7binstructv01",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.3642,
+      "momentum": -0.0639,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "mistral7binstructv01 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "llama338binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.3579,
+      "momentum": -0.0619,
+      "direction": "falling",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage falling — watch for demand softening",
+      "ai_team_note": "llama338binstruct adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gpt45preview",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.3528,
+      "momentum": -0.0586,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "gpt45preview adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "o1mini",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.3464,
+      "momentum": -0.0599,
+      "direction": "falling",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage falling — watch for demand softening",
+      "ai_team_note": "o1mini adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "devstralsmall",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.3452,
+      "momentum": -0.3521,
+      "direction": "falling",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage falling — watch for demand softening",
+      "ai_team_note": "devstralsmall adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "grok2mini",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.3376,
+      "momentum": -0.0588,
+      "direction": "falling",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage falling — watch for demand softening",
+      "ai_team_note": "grok2mini adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "gemma-2-27b-it",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.336,
+      "momentum": 0.0553,
+      "direction": "rising",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "gemma-2-27b-it adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "claudeinstantv1",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.3338,
+      "momentum": -0.0575,
+      "direction": "falling",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage falling — watch for demand softening",
+      "ai_team_note": "claudeinstantv1 adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "o1pro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.3287,
+      "momentum": 0.1113,
+      "direction": "rising",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage rising — demand tailwind for its compute/proxy exposure",
+      "ai_team_note": "o1pro adoption rising — evaluate for adoption"
+    },
+    {
+      "canonical_key": "qwen3embedding06b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.3249,
+      "momentum": -0.0564,
+      "direction": "falling",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage falling — watch for demand softening",
+      "ai_team_note": "qwen3embedding06b adoption falling — deprioritize / monitor"
+    },
+    {
+      "canonical_key": "palm2chatbison32k",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.3096,
+      "momentum": -0.0499,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "palm2chatbison32k adoption steady"
+    },
+    {
+      "canonical_key": "llama370b",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.3084,
+      "momentum": -0.0495,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama370b adoption steady"
+    },
+    {
+      "canonical_key": "palm2chatbison",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.3071,
+      "momentum": -0.0491,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "palm2chatbison adoption steady"
+    },
+    {
+      "canonical_key": "qwen25vl3binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.3058,
+      "momentum": -0.0487,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen25vl3binstruct adoption steady"
+    },
+    {
+      "canonical_key": "grokbeta",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.297,
+      "momentum": -0.0492,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grokbeta adoption steady"
+    },
+    {
+      "canonical_key": "mistrallsmall",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.2919,
+      "momentum": -0.0493,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mistrallsmall adoption steady"
+    },
+    {
+      "canonical_key": "geminipro15exp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.2906,
+      "momentum": -0.0489,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "geminipro15exp adoption steady"
+    },
+    {
+      "canonical_key": "o1preview",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.2868,
+      "momentum": -0.046,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "o1preview adoption steady"
+    },
+    {
+      "canonical_key": "claude1",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.283,
+      "momentum": -0.0414,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude1 adoption steady"
+    },
+    {
+      "canonical_key": "qwen272binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.2805,
+      "momentum": -0.0406,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen272binstruct adoption steady"
+    },
+    {
+      "canonical_key": "llama31405b",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.2741,
+      "momentum": -0.0369,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama31405b adoption steady"
+    },
+    {
+      "canonical_key": "mixtral8x22b",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.2703,
+      "momentum": -0.0357,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mixtral8x22b adoption steady"
+    },
+    {
+      "canonical_key": "deepseekr1distillqwen15b",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.2678,
+      "momentum": -0.0316,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekr1distillqwen15b adoption steady"
+    },
+    {
+      "canonical_key": "gpt4oaudiopreview",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.2627,
+      "momentum": -0.03,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4oaudiopreview adoption steady"
+    },
+    {
+      "canonical_key": "llama38b",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.2589,
+      "momentum": -0.0271,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama38b adoption steady"
+    },
+    {
+      "canonical_key": "codestralmamba",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.2538,
+      "momentum": -0.0255,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "codestralmamba adoption steady"
+    },
+    {
+      "canonical_key": "qwen27binstruct",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.2525,
+      "momentum": -0.0234,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen27binstruct adoption steady"
+    },
+    {
+      "canonical_key": "mistralmedium",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.2449,
+      "momentum": -0.0226,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mistralmedium adoption steady"
+    },
+    {
+      "canonical_key": "mixtral8x7b",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.2437,
+      "momentum": -0.0222,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "mixtral8x7b adoption steady"
+    },
+    {
+      "canonical_key": "claudeinstant11",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.2386,
+      "momentum": -0.0206,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claudeinstant11 adoption steady"
+    },
+    {
+      "canonical_key": "llama213bchat",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.2348,
+      "momentum": -0.0194,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama213bchat adoption steady"
+    },
+    {
+      "canonical_key": "palm2codechatbison32k",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.231,
+      "momentum": -0.0182,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "palm2codechatbison32k adoption steady"
+    },
+    {
+      "canonical_key": "geminiflash15exp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.2272,
+      "momentum": -0.017,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "geminiflash15exp adoption steady"
+    },
+    {
+      "canonical_key": "claude12",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.2259,
+      "momentum": -0.0166,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude12 adoption steady"
+    },
+    {
+      "canonical_key": "qwen72bchat",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.2195,
+      "momentum": -0.0162,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen72bchat adoption steady"
+    },
+    {
+      "canonical_key": "deepseekchat",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.2183,
+      "momentum": -0.0158,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekchat adoption steady"
+    },
+    {
+      "canonical_key": "qwen317b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.217,
+      "momentum": -0.0154,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen317b adoption steady"
+    },
+    {
+      "canonical_key": "palm2codechatbison",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.2119,
+      "momentum": -0.0122,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "palm2codechatbison adoption steady"
+    },
+    {
+      "canonical_key": "claudev1100k",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.2094,
+      "momentum": -0.0113,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claudev1100k adoption steady"
+    },
+    {
+      "canonical_key": "qwen4bchat",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.2081,
+      "momentum": -0.0109,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen4bchat adoption steady"
+    },
+    {
+      "canonical_key": "gpt4ominitts",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.2069,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4ominitts adoption steady"
+    },
+    {
+      "canonical_key": "qwen110bchat",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.2005,
+      "momentum": -0.0069,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen110bchat adoption steady"
+    },
+    {
+      "canonical_key": "deepseekr1distillqwen7b",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.198,
+      "momentum": -0.006,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekr1distillqwen7b adoption steady"
+    },
+    {
+      "canonical_key": "qwen14bchat",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.1954,
+      "momentum": -0.0052,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen14bchat adoption steady"
+    },
+    {
+      "canonical_key": "gemma2bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.1891,
+      "momentum": -0.0032,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemma2bit adoption steady"
+    },
+    {
+      "canonical_key": "qwen7bchat",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.1827,
+      "momentum": -0.0012,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen7bchat adoption steady"
+    },
+    {
+      "canonical_key": "claudeinstant12",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.1777,
+      "momentum": 0.0004,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claudeinstant12 adoption steady"
+    },
+    {
+      "canonical_key": "deepseekv3base",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.1764,
+      "momentum": 0.0008,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekv3base adoption steady"
+    },
+    {
+      "canonical_key": "deepseekv31base",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.1688,
+      "momentum": 0.0032,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekv31base adoption steady"
+    },
+    {
+      "canonical_key": "voxtralminitts",
+      "lab_key": "mistral",
+      "lab_name": "Mistral AI",
+      "adoption_pct": 0.1675,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "ASML",
+        "NVDA",
+        "STLA",
+        "MSFT"
+      ],
+      "thesis": "Mistral AI inference usage stable",
+      "ai_team_note": "voxtralminitts adoption steady"
+    },
+    {
+      "canonical_key": "claudeinstantv1100k",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.1612,
+      "momentum": 0.004,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claudeinstantv1100k adoption steady"
+    },
+    {
+      "canonical_key": "deepseekcoder",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.1586,
+      "momentum": 0.0048,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekcoder adoption steady"
+    },
+    {
+      "canonical_key": "gpt4visionpreview",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.1574,
+      "momentum": 0.0052,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt4visionpreview adoption steady"
+    },
+    {
+      "canonical_key": "claude21",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.1523,
+      "momentum": 0.0068,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude21 adoption steady"
+    },
+    {
+      "canonical_key": "llamaguard28b",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.1497,
+      "momentum": 0.0076,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llamaguard28b adoption steady"
+    },
+    {
+      "canonical_key": "claudeinstant10",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.1459,
+      "momentum": 0.0088,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claudeinstant10 adoption steady"
+    },
+    {
+      "canonical_key": "deepseekr1distillllama8b",
+      "lab_key": "deepseek",
+      "lab_name": "DeepSeek",
+      "adoption_pct": 0.1421,
+      "momentum": 0.0084,
+      "direction": "flat",
+      "tickers": [
+        "NVDA",
+        "0981.HK"
+      ],
+      "thesis": "DeepSeek inference usage stable",
+      "ai_team_note": "deepseekr1distillllama8b adoption steady"
+    },
+    {
+      "canonical_key": "gemma31bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.1409,
+      "momentum": 0.0088,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemma31bit adoption steady"
+    },
+    {
+      "canonical_key": "gpt432k",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.1256,
+      "momentum": 0.0119,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "gpt432k adoption steady"
+    },
+    {
+      "canonical_key": "qwen32bchat",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.1231,
+      "momentum": 0.0127,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen32bchat adoption steady"
+    },
+    {
+      "canonical_key": "claude20",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.118,
+      "momentum": 0.0143,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude20 adoption steady"
+    },
+    {
+      "canonical_key": "qwq32bpreview",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.1066,
+      "momentum": 0.0196,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwq32bpreview adoption steady"
+    },
+    {
+      "canonical_key": "claude2",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.099,
+      "momentum": 0.0204,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claude2 adoption steady"
+    },
+    {
+      "canonical_key": "learnlm15proexperimental",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.0964,
+      "momentum": 0.0212,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "learnlm15proexperimental adoption steady"
+    },
+    {
+      "canonical_key": "codellama34binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.0914,
+      "momentum": 0.0228,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "codellama34binstruct adoption steady"
+    },
+    {
+      "canonical_key": "qwen306b",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.0825,
+      "momentum": 0.0256,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen306b adoption steady"
+    },
+    {
+      "canonical_key": "codellama70binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.0774,
+      "momentum": 0.0272,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "codellama70binstruct adoption steady"
+    },
+    {
+      "canonical_key": "grokvisionbeta",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.066,
+      "momentum": 0.0292,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grokvisionbeta adoption steady"
+    },
+    {
+      "canonical_key": "llama3270binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.0635,
+      "momentum": 0.0283,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama3270binstruct adoption steady"
+    },
+    {
+      "canonical_key": "claudev1",
+      "lab_key": "anthropic",
+      "lab_name": "Anthropic",
+      "adoption_pct": 0.0622,
+      "momentum": 0.0287,
+      "direction": "flat",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "thesis": "Anthropic inference usage stable",
+      "ai_team_note": "claudev1 adoption steady"
+    },
+    {
+      "canonical_key": "llama270bchat",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.0558,
+      "momentum": 0.0291,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama270bchat adoption steady"
+    },
+    {
+      "canonical_key": "gemma7bit",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.0546,
+      "momentum": 0.0295,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "gemma7bit adoption steady"
+    },
+    {
+      "canonical_key": "llama328binstruct",
+      "lab_key": "meta_fair",
+      "lab_name": "Meta AI / FAIR",
+      "adoption_pct": 0.052,
+      "momentum": 0.0286,
+      "direction": "flat",
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "thesis": "Meta AI / FAIR inference usage stable",
+      "ai_team_note": "llama328binstruct adoption steady"
+    },
+    {
+      "canonical_key": "geminiflash158bexp",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.0419,
+      "momentum": 0.0318,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "geminiflash158bexp adoption steady"
+    },
+    {
+      "canonical_key": "shape",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.0393,
+      "momentum": 0.0327,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "shape adoption steady"
+    },
+    {
+      "canonical_key": "textdavinci002",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.0355,
+      "momentum": 0.0339,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "textdavinci002 adoption steady"
+    },
+    {
+      "canonical_key": "chirp3",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "chirp3 adoption steady"
+    },
+    {
+      "canonical_key": "grokimaginevideo",
+      "lab_key": "xai",
+      "lab_name": "xAI",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "thesis": "xAI inference usage stable",
+      "ai_team_note": "grokimaginevideo adoption steady"
+    },
+    {
+      "canonical_key": "happyhorse10",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "happyhorse10 adoption steady"
+    },
+    {
+      "canonical_key": "happyhorse11",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "happyhorse11 adoption steady"
+    },
+    {
+      "canonical_key": "qwen3asrflash",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "qwen3asrflash adoption steady"
+    },
+    {
+      "canonical_key": "sora2pro",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "sora2pro adoption steady"
+    },
+    {
+      "canonical_key": "veo31",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "veo31 adoption steady"
+    },
+    {
+      "canonical_key": "veo31fast",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "veo31fast adoption steady"
+    },
+    {
+      "canonical_key": "veo31lite",
+      "lab_key": "google_deepmind",
+      "lab_name": "Google DeepMind",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "thesis": "Google DeepMind inference usage stable",
+      "ai_team_note": "veo31lite adoption steady"
+    },
+    {
+      "canonical_key": "wan26",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "wan26 adoption steady"
+    },
+    {
+      "canonical_key": "wan27",
+      "lab_key": "qwen",
+      "lab_name": "Qwen (Alibaba)",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "thesis": "Qwen (Alibaba) inference usage stable",
+      "ai_team_note": "wan27 adoption steady"
+    },
+    {
+      "canonical_key": "whisper1",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "whisper1 adoption steady"
+    },
+    {
+      "canonical_key": "whisperlargev3",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "whisperlargev3 adoption steady"
+    },
+    {
+      "canonical_key": "whisperlargev3turbo",
+      "lab_key": "openai",
+      "lab_name": "OpenAI",
+      "adoption_pct": 0.0343,
+      "momentum": 0.0,
+      "direction": "flat",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "thesis": "OpenAI inference usage stable",
+      "ai_team_note": "whisperlargev3turbo adoption steady"
+    }
+  ]
+}

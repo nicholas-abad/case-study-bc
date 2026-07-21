@@ -288,11 +288,51 @@ export function GoldDashboard({ data }: { data: GoldData }) {
 
   const sections = useMemo(
     () => [
-      { key: "labs", label: "Labs", icon: Building2, sub: "channels + proxies", items: labInfo(data) },
-      { key: "rosters", label: "Rosters", icon: FileText, sub: "roster recall", items: rosterInfo(data) },
-      { key: "people", label: "Held-out people", icon: Users, sub: "rediscovery", items: peopleInfo(data) },
-      { key: "er", label: "ER pairs", icon: ArrowLeftRight, sub: "entity resolution", items: erInfo(data) },
-      { key: "moves", label: "Moves", icon: Route, sub: "currency", items: moveInfo(data) },
+      {
+        key: "labs",
+        label: "Labs",
+        icon: Building2,
+        sub: "channels + proxies",
+        blurb:
+          "The frontier labs, tracked as first-class entities — each with its official channels (blog, X, GitHub) and the public-market tickers its signal maps to. This is the “what to track” foundation; a lot of the highest-value signal is published by the lab, not a person.",
+        items: labInfo(data),
+      },
+      {
+        key: "rosters",
+        label: "Rosters",
+        icon: FileText,
+        sub: "roster recall",
+        blurb:
+          "Landmark-paper author lists used as recall ground truth: did discovery actually find the true authors of each flagship paper? Deliberately spans well-covered and low-coverage labs.",
+        items: rosterInfo(data),
+      },
+      {
+        key: "people",
+        label: "Held-out people",
+        icon: Users,
+        sub: "rediscovery",
+        blurb:
+          "People deliberately hidden from the seed to test rediscovery — can the system re-find them from their work alone? Includes the layer-below ICs, not just the famous leads, since that's where much of the real signal sits.",
+        items: peopleInfo(data),
+      },
+      {
+        key: "er",
+        label: "ER pairs",
+        icon: ArrowLeftRight,
+        sub: "entity resolution",
+        blurb:
+          "Same/different identity labels — including namesake traps (two different “Wei Wang”s) and transliteration variants — used to score entity resolution. Getting these right is what lets an arXiv name, a GitHub account, and an X handle resolve to one person without merging strangers.",
+        items: erInfo(data),
+      },
+      {
+        key: "moves",
+        label: "Moves",
+        icon: Route,
+        sub: "currency",
+        blurb:
+          "Known personnel moves (person → destination, date, type) — the ground truth for how well, and how fast, the system detects who is moving. This is what keeps the register current as people leave and found new labs.",
+        items: moveInfo(data),
+      },
     ],
     [data],
   );
@@ -349,6 +389,10 @@ export function GoldDashboard({ data }: { data: GoldData }) {
               : s.items;
             return (
               <Tabs.Content key={s.key} value={s.key} className="focus:outline-none">
+                <div className="mb-4 flex items-start gap-2.5 rounded-lg border border-hair bg-panel2 px-3.5 py-3">
+                  <s.icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                  <p className="max-w-3xl text-[12.5px] leading-relaxed text-muted">{s.blurb}</p>
+                </div>
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
                   <div className="relative flex-1">
                     <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-faint" />

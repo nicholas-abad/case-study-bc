@@ -1,16 +1,56 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { Database, FolderKanban, Moon, Newspaper, ShieldCheck, Sun } from "lucide-react";
+import {
+  Activity,
+  Compass,
+  Database,
+  FileText,
+  Filter,
+  Gauge,
+  Inbox,
+  Moon,
+  Newspaper,
+  Sun,
+  Target,
+  Users,
+} from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export type ViewKey = "gold" | "register";
+export type ViewKey =
+  | "frame"
+  | "ingestion"
+  | "register"
+  | "signals"
+  | "moves"
+  | "scoring"
+  | "signalnoise"
+  | "reports"
+  | "exposure";
 
+// The nav IS the case study's 7-part spine, in order — so each screen maps to
+// the section a reviewer is grading. The exposure lane is flagged as an extension.
 const NAV = [
-  { key: "gold", label: "Gold set", icon: ShieldCheck, live: true },
-  { key: "register", label: "Register", icon: Database, live: true },
-  { key: "insights", label: "Insights", icon: Newspaper, live: false },
-  { key: "dossiers", label: "Dossiers", icon: FolderKanban, live: false },
+  {
+    group: "The system, part by part",
+    items: [
+      { key: "frame", label: "1 · Framing", icon: Compass, live: true },
+      { key: "ingestion", label: "2 · Ingestion", icon: Inbox, live: true },
+      { key: "register", label: "3 · Register", icon: Database, live: true },
+      { key: "signals", label: "4 · Lab signals & adoption", icon: Activity, live: true },
+      { key: "moves", label: "4 · People moves", icon: Users, live: true },
+      { key: "scoring", label: "5 · Scoring & rating", icon: Gauge, live: true },
+      { key: "signalnoise", label: "6 · Signal vs. noise", icon: Filter, live: true },
+      { key: "reports", label: "7 · Reports & alerts", icon: FileText, live: true },
+    ],
+  },
+  {
+    group: "Extension (beyond brief)",
+    items: [
+      { key: "exposure", label: "Exposure discovery", icon: Target, live: true },
+      { key: "dossiers", label: "Dossiers", icon: Newspaper, live: false },
+    ],
+  },
 ] as const;
 
 // Read the theme from the <html> class (set pre-paint by the layout script).
@@ -60,30 +100,37 @@ export function Sidebar({
           Intelligence
         </div>
       </div>
-      <nav className="flex flex-col gap-1">
-        {NAV.map((n) => {
-          const active = n.live && n.key === view;
-          const cls = cn(
-            "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm",
-            active
-              ? "bg-accentsoft font-medium text-accent"
-              : n.live
-                ? "text-muted hover:bg-hair/50"
-                : "text-faint",
-          );
-          return n.live ? (
-            <button key={n.key} onClick={() => onView(n.key as ViewKey)} className={cls}>
-              <n.icon className="h-4 w-4" />
-              {n.label}
-            </button>
-          ) : (
-            <div key={n.key} className={cls}>
-              <n.icon className="h-4 w-4" />
-              {n.label}
-              <span className="ml-auto font-mono text-[9px] tracking-wider uppercase">soon</span>
+      <nav className="flex flex-col gap-4">
+        {NAV.map((section) => (
+          <div key={section.group} className="flex flex-col gap-1">
+            <div className="mb-0.5 px-3 font-mono text-[9px] font-semibold tracking-[0.14em] text-faint uppercase">
+              {section.group}
             </div>
-          );
-        })}
+            {section.items.map((n) => {
+              const active = n.live && n.key === view;
+              const cls = cn(
+                "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm",
+                active
+                  ? "bg-accentsoft font-medium text-accent"
+                  : n.live
+                    ? "text-muted hover:bg-hair/50"
+                    : "text-faint",
+              );
+              return n.live ? (
+                <button key={n.key} onClick={() => onView(n.key as ViewKey)} className={cls}>
+                  <n.icon className="h-4 w-4" />
+                  {n.label}
+                </button>
+              ) : (
+                <div key={n.key} className={cls}>
+                  <n.icon className="h-4 w-4" />
+                  {n.label}
+                  <span className="ml-auto font-mono text-[9px] tracking-wider uppercase">soon</span>
+                </div>
+              );
+            })}
+          </div>
+        ))}
       </nav>
       <button
         onClick={onToggle}

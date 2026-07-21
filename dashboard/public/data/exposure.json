@@ -1,0 +1,271 @@
+{
+  "generated_at": "2026-07-20T18:27:53Z",
+  "families": [
+    {
+      "family": "moe_sparsity",
+      "run_at": "2026-07-19T16:53:29Z",
+      "status": "ok",
+      "candidates": [
+        {
+          "ticker": "ALAB",
+          "company": "Astera Labs, Inc.",
+          "exchange": "NASDAQ",
+          "market_cap_usd_bn": 52.0,
+          "cap_as_of": "2026-07",
+          "cap_source_url": "https://companiesmarketcap.com/astera-labs/marketcap/",
+          "exposed_segment": "Aries PCIe/CXL Smart DSP Retimers and Taurus Ethernet Smart Cable Modules",
+          "segment_source_url": "https://www.sec.gov/Archives/edgar/data/1735291/000119312524063461/d512444ds1.htm",
+          "thesis": "As Mixture-of-Experts architectures explode all-to-all parameter communication across massive GPU clusters, Astera Labs' purpose-built connectivity retimers and smart fabric switches directly relieve the resulting PCIe and Ethernet bandwidth bottlenecks.",
+          "quotes": [
+            "Astera Labs' connectivity portfolio supports merchant GPU platforms by offering Scorpio P-Series PCIe Smart Fabric Switches and Aries 6 PCIe Smart Retimers for customized scale-out networking",
+            "Each product family has been purpose-built for cloud and AI infrastructure."
+          ],
+          "source_urls": [
+            "https://www.sec.gov/Archives/edgar/data/1735291/000119312524063461/d512444ds1.htm",
+            "https://companiesmarketcap.com/astera-labs/marketcap/"
+          ]
+        },
+        {
+          "ticker": "CRDO",
+          "company": "Credo Technology Group Holding Ltd",
+          "exchange": "NASDAQ",
+          "market_cap_usd_bn": 37.8,
+          "cap_as_of": "2026-07",
+          "cap_source_url": "https://companiesmarketcap.com/credo-technology/marketcap/",
+          "exposed_segment": "Active Electrical Cables (AECs) and Optical DSPs",
+          "segment_source_url": "https://investors.credosemi.com/",
+          "thesis": "Scaling MoE demands highly robust intra-rack and inter-rack connectivity to rapidly exchange tokens; Credo fulfills this through high-speed, power-efficient Active Electrical Cables and 800G optical DSPs targeting AI clusters.",
+          "quotes": [
+            "Credo continues to see Active Electrical Cables (AECs) as one of its primary growth drivers, supported by increasing demand for reliable and power-efficient connectivity in AI infrastructure.",
+            "Our high-speed copper and optical interconnect products deliver industry-leading power and performance to meet the ever-expanding data infrastructure demands of AI."
+          ],
+          "source_urls": [
+            "https://investors.credosemi.com/",
+            "https://www.tradingview.com/news/zacks:16a1b24e4094b:0-how-are-active-electrical-cables-driving-credo-s-growth/",
+            "https://companiesmarketcap.com/credo-technology/marketcap/"
+          ]
+        },
+        {
+          "ticker": "COHR",
+          "company": "Coherent Corp.",
+          "exchange": "NYSE",
+          "market_cap_usd_bn": 54.3,
+          "cap_as_of": "2026-07",
+          "cap_source_url": "https://companiesmarketcap.com/coherent-corp/marketcap/",
+          "exposed_segment": "Networking",
+          "segment_source_url": "https://investors.coherent.com/news-releases/news-release-details/coherent-corp-reports-fourth-quarter-and-full-year-fiscal-2025",
+          "thesis": "The decentralized token routing required by MoE drastically increases the volume of data traveling between nodes, amplifying demand for Coherent's optical transceivers and interconnect components via its Networking segment.",
+          "quotes": [
+            "Networking saw a 49% increase in revenue, driven by strong AI datacenter demand and growth in telecom.",
+            "The company's Networking Platforms segment, which includes Converged Optical... networking for AI data centers."
+          ],
+          "source_urls": [
+            "https://tradingview.com/news/tradingview:110fa9bb2094b:0-coherent-corp-sec-10-k-report/",
+            "https://companiesmarketcap.com/coherent-corp/marketcap/"
+          ]
+        },
+        {
+          "ticker": "FN",
+          "company": "Fabrinet",
+          "exchange": "NYSE",
+          "market_cap_usd_bn": 17.1,
+          "cap_as_of": "2026-07",
+          "cap_source_url": "https://companiesmarketcap.com/fabrinet/marketcap/",
+          "exposed_segment": "Optical Communications",
+          "segment_source_url": "https://www.fool.com/earnings/call-transcripts/2026/05/04/fabrinet-fn-q3-2026-earnings-call-transcript/",
+          "thesis": "MoE inference and training heavily rely on ultra-fast optical interconnects for parameter routing, directly benefiting Fabrinet as the preeminent contract manufacturer of high-end optical transceivers used in hyperscale AI environments.",
+          "quotes": [
+            "Optical Communications Revenue -- $889 million, increasing 35% year over year and 7% from Q2",
+            "Revenues from optical communications products, which represented $2,619.4 million, or 76.6%, of our revenues for fiscal year 2025, increased by $330.3 million... due to an increase in our key customers’ demand"
+          ],
+          "source_urls": [
+            "https://www.fool.com/earnings/call-transcripts/2026/05/04/fabrinet-fn-q3-2026-earnings-call-transcript/",
+            "https://companiesmarketcap.com/fabrinet/marketcap/"
+          ]
+        }
+      ],
+      "corroborations": {
+        "ALAB": {
+          "https://companiesmarketcap.com/astera-labs/marketcap/": {
+            "fetched": true,
+            "names_company": true,
+            "quote_found": false
+          },
+          "https://www.sec.gov/Archives/edgar/data/1735291/000119312524063461/d512444ds1.htm": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          }
+        },
+        "CRDO": {
+          "https://companiesmarketcap.com/credo-technology/marketcap/": {
+            "fetched": true,
+            "names_company": true,
+            "quote_found": false
+          },
+          "https://investors.credosemi.com/": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          }
+        },
+        "COHR": {
+          "https://companiesmarketcap.com/coherent-corp/marketcap/": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          },
+          "https://investors.coherent.com/news-releases/news-release-details/coherent-corp-reports-fourth-quarter-and-full-year-fiscal-2025": {
+            "fetched": true,
+            "names_company": true,
+            "quote_found": false
+          }
+        },
+        "FN": {
+          "https://companiesmarketcap.com/fabrinet/marketcap/": {
+            "fetched": true,
+            "names_company": true,
+            "quote_found": false
+          },
+          "https://www.fool.com/earnings/call-transcripts/2026/05/04/fabrinet-fn-q3-2026-earnings-call-transcript/": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          }
+        }
+      },
+      "comparisons": {}
+    },
+    {
+      "family": "test_time_compute",
+      "run_at": "2026-07-19T16:49:54Z",
+      "status": "ok",
+      "candidates": [
+        {
+          "ticker": "ALAB",
+          "company": "Astera Labs, Inc.",
+          "exchange": "NASDAQ",
+          "market_cap_usd_bn": 52.04,
+          "cap_as_of": "2026-07",
+          "cap_source_url": "https://companiesmarketcap.com/astera-labs/marketcap/",
+          "exposed_segment": "Intelligent Connectivity Platform",
+          "segment_source_url": "https://ir.asteralabs.com/sec-filings",
+          "thesis": "Progressive, test-time reasoning models demand immense scaling of inference clusters; Astera Labs provides the essential high-speed PCIe/CXL retimers and connectivity needed to string these inference accelerators together without bottlenecking.",
+          "quotes": [
+            "Astera Labs, Inc. provides rack-scale AI infrastructure through purpose-built connectivity solutions designed to address bandwidth, latency, and reliability challenges in AI and cloud data centers."
+          ],
+          "source_urls": [
+            "https://companiesmarketcap.com/astera-labs/marketcap/",
+            "https://ir.asteralabs.com/sec-filings"
+          ]
+        },
+        {
+          "ticker": "COHR",
+          "company": "Coherent Corp.",
+          "exchange": "NYSE",
+          "market_cap_usd_bn": 54.3,
+          "cap_as_of": "2026-07",
+          "cap_source_url": "https://companiesmarketcap.com/coherent/marketcap/",
+          "exposed_segment": "Datacenter and Communications",
+          "segment_source_url": "https://investor.coherent.com/financials/sec-filings/default.aspx",
+          "thesis": "Longer chains of thought at inference require massive datacenter-scale networking, directly driving demand for Coherent's 800G and 1.6T datacom optical transceivers.",
+          "quotes": [
+            "Within our data center and communications segment, the breadth and depth of Coherent's photonics technology portfolio, combined with our manufacturing scale, continue to resonate strongly with customers."
+          ],
+          "source_urls": [
+            "https://companiesmarketcap.com/coherent/marketcap/",
+            "https://investor.coherent.com/financials/sec-filings/default.aspx"
+          ]
+        },
+        {
+          "ticker": "MOD",
+          "company": "Modine Manufacturing Company",
+          "exchange": "NYSE",
+          "market_cap_usd_bn": 12.18,
+          "cap_as_of": "2026-07",
+          "cap_source_url": "https://companiesmarketcap.com/modine-manufacturing/marketcap/",
+          "exposed_segment": "Data Centers (within Climate Solutions)",
+          "segment_source_url": "https://investors.modine.com/financials/sec-filings/default.aspx",
+          "thesis": "Expanding the compute-per-query generates significant heat loads in recurring inference environments, rapidly expanding the total addressable market for Modine's specialized datacenter cooling and thermal management systems.",
+          "quotes": [
+            "The Climate Solutions segment sells data center cooling solutions, heat transfer products, and HVAC&R products.",
+            "This agreement advances Modine's strategic objective of accelerating growth in its Data Centers segment and reflects the collaborative approach Modine takes with key customers."
+          ],
+          "source_urls": [
+            "https://companiesmarketcap.com/modine-manufacturing/marketcap/",
+            "https://investors.modine.com/financials/sec-filings/default.aspx"
+          ]
+        },
+        {
+          "ticker": "SMCI",
+          "company": "Super Micro Computer, Inc.",
+          "exchange": "NASDAQ",
+          "market_cap_usd_bn": 15.64,
+          "cap_as_of": "2026-07",
+          "cap_source_url": "https://companiesmarketcap.com/super-micro-computer/marketcap/",
+          "exposed_segment": "Server and Storage Systems",
+          "segment_source_url": "https://ir.supermicro.com/financials/sec-filings/default.aspx",
+          "thesis": "As recurring test-time compute requirements amplify demand for physical inference capacity, Supermicro benefits directly as a primary supplier of high-density AI servers and liquid-cooled rack-scale solutions.",
+          "quotes": [
+            "Our server and storage systems, sub-systems and accessories are architecturally designed for high reliability, quality, configurability, and scalability."
+          ],
+          "source_urls": [
+            "https://companiesmarketcap.com/super-micro-computer/marketcap/",
+            "https://ir.supermicro.com/financials/sec-filings/default.aspx"
+          ]
+        }
+      ],
+      "corroborations": {
+        "ALAB": {
+          "https://companiesmarketcap.com/astera-labs/marketcap/": {
+            "fetched": true,
+            "names_company": true,
+            "quote_found": false
+          },
+          "https://ir.asteralabs.com/sec-filings": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          }
+        },
+        "COHR": {
+          "https://companiesmarketcap.com/coherent/marketcap/": {
+            "fetched": true,
+            "names_company": true,
+            "quote_found": false
+          },
+          "https://investor.coherent.com/financials/sec-filings/default.aspx": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          }
+        },
+        "MOD": {
+          "https://companiesmarketcap.com/modine-manufacturing/marketcap/": {
+            "fetched": true,
+            "names_company": true,
+            "quote_found": false
+          },
+          "https://investors.modine.com/financials/sec-filings/default.aspx": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          }
+        },
+        "SMCI": {
+          "https://companiesmarketcap.com/super-micro-computer/marketcap/": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          },
+          "https://ir.supermicro.com/financials/sec-filings/default.aspx": {
+            "fetched": false,
+            "names_company": false,
+            "quote_found": false
+          }
+        }
+      },
+      "comparisons": {}
+    }
+  ]
+}

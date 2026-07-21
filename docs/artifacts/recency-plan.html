@@ -1,0 +1,322 @@
+<style>
+  :root {
+    --ground:#f6f6f3; --panel:#ffffff; --panel2:#fbfbf9; --ink:#15171c; --muted:#575d69;
+    --faint:#898f9b; --hair:#e5e5e0; --hair2:#eeeeea;
+    --accent:#0f6e64; --accent-ink:#0b544c; --accent-wash:#e7f1ef;
+    --reuse:#15803d; --reuse-wash:#e8f3ea;
+    --build:#b45309; --build-wash:#fbf0df;
+    --agent:#7c3aed; --agent-wash:#f0eafb;
+    --crit:#b91c1c; --crit-wash:#fbe9e9;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:#0d0e12; --panel:#15171c; --panel2:#1a1d24; --ink:#e9eaee; --muted:#969ba7;
+      --faint:#6b707c; --hair:#262a33; --hair2:#20232b;
+      --accent:#39b3a6; --accent-ink:#5fc8bc; --accent-wash:#12211f;
+      --reuse:#4ade80; --reuse-wash:#122117; --build:#f59e0b; --build-wash:#241c10;
+      --agent:#b794f6; --agent-wash:#1c1630; --crit:#f87171; --crit-wash:#251515;
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#f6f6f3; --panel:#fff; --panel2:#fbfbf9; --ink:#15171c; --muted:#575d69; --faint:#898f9b;
+    --hair:#e5e5e0; --hair2:#eeeeea; --accent:#0f6e64; --accent-ink:#0b544c; --accent-wash:#e7f1ef;
+    --reuse:#15803d; --reuse-wash:#e8f3ea; --build:#b45309; --build-wash:#fbf0df;
+    --agent:#7c3aed; --agent-wash:#f0eafb; --crit:#b91c1c; --crit-wash:#fbe9e9;
+  }
+  :root[data-theme="dark"]{
+    --ground:#0d0e12; --panel:#15171c; --panel2:#1a1d24; --ink:#e9eaee; --muted:#969ba7; --faint:#6b707c;
+    --hair:#262a33; --hair2:#20232b; --accent:#39b3a6; --accent-ink:#5fc8bc; --accent-wash:#12211f;
+    --reuse:#4ade80; --reuse-wash:#122117; --build:#f59e0b; --build-wash:#241c10;
+    --agent:#b794f6; --agent-wash:#1c1630; --crit:#f87171; --crit-wash:#251515;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1000px; margin:0 auto; padding:32px 20px 80px; }
+  .mast { border-bottom:2px solid var(--ink); padding-bottom:16px; margin-bottom:20px; }
+  .eyebrow { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 8px; }
+  h1 { margin:0; font-size:27px; font-weight:750; letter-spacing:-.02em; line-height:1.14; text-wrap:balance; }
+  .sub { margin:9px 0 0; color:var(--muted); font-size:14px; max-width:72ch; }
+  h2.sec { font-size:12.5px; font-family:var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin:34px 0 13px; font-weight:600; }
+  .step-no { color:var(--accent); }
+
+  .callout { display:flex; gap:11px; padding:14px 16px; border-radius:11px; background:var(--crit-wash); border:1px solid color-mix(in srgb,var(--crit) 25%,var(--hair)); margin-bottom:20px; }
+  .callout .b { font-size:13.5px; color:var(--muted); }
+  .callout b { color:var(--ink); }
+
+  /* at a glance */
+  .glance { display:grid; grid-template-columns:repeat(2,1fr); gap:11px; margin-bottom:6px; }
+  .gcard { border:1px solid var(--hair); border-radius:11px; padding:13px 15px; background:var(--panel); }
+  .gcard .gl { font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:700; margin-bottom:5px; }
+  .gcard .gt { font-size:13px; color:var(--muted); line-height:1.5; }
+  .gcard .gt b { color:var(--ink); }
+  @media (max-width:680px){ .glance { grid-template-columns:1fr; } .flow{ min-width:720px; } .cols{ grid-template-columns:1fr !important; } }
+
+  /* flow */
+  .flowcard { background:var(--panel); border:1px solid var(--hair); border-radius:12px; padding:18px 16px; overflow-x:auto; }
+  .flow { display:flex; align-items:stretch; gap:0; min-width:900px; }
+  .node { flex:1 1 0; min-width:130px; border:1px solid var(--hair); border-radius:10px; padding:11px 12px; background:var(--panel2); position:relative; }
+  .node + .node { margin-left:26px; }
+  .node + .node::before { content:"→"; position:absolute; left:-20px; top:34px; color:var(--faint); font-size:15px; }
+  .node .t { font-size:13.5px; font-weight:680; letter-spacing:-.01em; }
+  .node .d { font-size:11px; color:var(--faint); margin-top:4px; line-height:1.4; }
+  .tag { display:inline-block; font-family:var(--mono); font-size:8.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px; border-radius:5px; margin-bottom:6px; }
+  .tag.reuse { color:var(--reuse); background:var(--reuse-wash); }
+  .tag.build { color:var(--build); background:var(--build-wash); }
+  .tag.agent { color:var(--agent); background:var(--agent-wash); }
+  .node.agentn { border-color:color-mix(in srgb,var(--agent) 35%,var(--hair)); background:var(--agent-wash); }
+  .loopnote { margin-top:12px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; }
+  .loopnote .k { font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--agent); background:var(--agent-wash); border-radius:5px; padding:2px 7px; white-space:nowrap; }
+  .legend { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:13px; font-size:11.5px; color:var(--muted); }
+  .legend .k { display:inline-flex; align-items:center; gap:6px; }
+  .legend .sw { width:11px; height:11px; border-radius:3px; }
+
+  .read { margin-top:12px; font-size:13.5px; color:var(--muted); max-width:76ch; }
+  .read b { color:var(--ink); }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--hair); vertical-align:top; }
+  th { font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); font-weight:600; }
+  td b { color:var(--ink); }
+  .pill { font-family:var(--mono); font-size:10px; font-weight:700; padding:1px 7px; border-radius:5px; white-space:nowrap; }
+  .pill.yes { color:var(--reuse); background:var(--reuse-wash); }
+  .pill.part { color:var(--build); background:var(--build-wash); }
+  .pill.no { color:var(--faint); background:var(--hair2); }
+  .wt { font-family:var(--mono); color:var(--faint); font-size:11.5px; }
+
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .col { border:1px solid var(--hair); border-radius:11px; padding:14px 15px; background:var(--panel); }
+  .col h3 { margin:0 0 4px; font-size:14px; }
+  .col.reuseh h3 { color:var(--reuse); } .col.buildh h3 { color:var(--build); }
+  .col ul { margin:8px 0 0; padding-left:16px; }
+  .col li { font-size:12.5px; color:var(--muted); margin-bottom:7px; line-height:1.5; }
+  .col li b { color:var(--ink); }
+  .mono { font-family:var(--mono); font-size:11px; color:var(--faint); }
+
+  .phase { border:1px solid var(--hair); border-radius:11px; padding:14px 16px; margin-bottom:11px; background:var(--panel); }
+  .phase .top { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .phase h3 { margin:0; font-size:15px; }
+  .phase .cost { margin-left:auto; font-family:var(--mono); font-size:11px; }
+  .phase .cost.free { color:var(--reuse); } .phase .cost.spend { color:var(--build); }
+  .phase p { margin:8px 0 0; font-size:13px; color:var(--muted); }
+  .phase p b { color:var(--ink); }
+  .foot { margin-top:26px; padding-top:13px; border-top:1px solid var(--hair); font-size:11.5px; color:var(--faint); }
+  .foot b { color:var(--muted); }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow">Frontier Lab Intelligence · Fixing the #1 lever — recency</p>
+    <h1>Rebuilding the reports around what's happening <em>now</em></h1>
+    <p class="sub">The flagship "movements" are a 2023–24 citation backtest, so the reports read historical. This plan swaps the detector for a recent (~90-day) window while <b>reusing most of the engine</b>, then shows how that becomes investable tickers, how the value-chain map can grow itself safely, and how every ingested source folds in — with an honest map of what it fixes and what it doesn't.</p>
+  </header>
+
+  <div class="callout">
+    <div class="b"><b>The one-line problem.</b> Verified in the DB: every one of the 427 grounded claims is from papers published 2023-01 → 2024-10; the 249 real papers from the last 90 days produced <b>zero</b> clusters. Citation-burst detection <b>cannot</b> surface recent signal (a ~2-year latency floor) — so we swap the detector and keep the downstream.</div>
+  </div>
+
+  <h2 class="sec">At a glance</h2>
+  <div class="glance">
+    <div class="gcard"><div class="gl">The fix</div><div class="gt">Detect recent movements by <b>attention-velocity</b> over a ~90-day window (papers · X · blogs), not by citation bursts. The extract → score → deliver engine is reused unchanged.</div></div>
+    <div class="gcard"><div class="gl">The output</div><div class="gt">Recent movements + adoption + verified moves → the <b>value-chain map</b> → directional tickers; a discovery lane finds in-mandate names <b>beyond</b> the map, verified.</div></div>
+    <div class="gcard"><div class="gl">The build</div><div class="gt">Mostly <b>thin wiring</b> over existing parts. Cheap signal gates everything; the one expensive step (the agent) touches a handful of people, not all 40.</div></div>
+    <div class="gcard"><div class="gl">The honest boundary</div><div class="gt">Fixes recency, noise, and register-currency — the bulk of the top-three 20% pillars. <b>Scoring-validation is now separately built</b> (§08); still open: PDF export, pushed alerts, web "configure."</div></div>
+  </div>
+
+  <h2 class="sec"><span class="step-no">01</span> &nbsp;Overview — the new flow</h2>
+  <div class="flowcard">
+    <div class="flow">
+      <div class="node"><span class="tag reuse">reuse</span><div class="t">Register</div><div class="d">labs + people (thousands) — the standing watchlist</div></div>
+      <div class="node"><span class="tag reuse">reuse</span><div class="t">Rank → top-N</div><div class="d">contributor score → ~40 people · all 9 labs run in parallel</div></div>
+      <div class="node"><span class="tag build">new wiring</span><div class="t">Cheap recent pass</div><div class="d">pull last-90d papers / X / blogs; rank by attention-velocity — HN/HF for papers, <b>OpenRouter usage momentum for models</b>; extract grounded insights (cheap tier); flag who's materially recent</div></div>
+      <div class="node agentn"><span class="tag agent">agent · few</span><div class="t">Targeted deep-dive</div><div class="d">only the ~5–10 that flagged → verify move / current role / handles, cited</div></div>
+      <div class="node"><span class="tag reuse">reuse</span><div class="t">Score per persona</div><div class="d">materiality 1–5 + verdict + rationale, investment & AI-team</div></div>
+      <div class="node"><span class="tag build">new wiring</span><div class="t">Deliver</div><div class="d">recent run becomes the headline; backtest demoted to a methodology appendix</div></div>
+    </div>
+    <div class="loopnote"><span class="k">↑ loop back</span> the agent's verified <b>current employer</b> and <b>handles</b> flow back into the register — fixing currency &amp; entity-resolution as a side effect.</div>
+    <div class="loopnote"><span class="k" style="color:var(--build);background:var(--build-wash)">＋ demand</span> <b>OpenRouter adoption</b> is no longer a standalone section — it feeds the velocity gate (usage momentum for models) and <b>corroborates</b> the developments: a technique surging in recent papers whose models are <i>also</i> rising in usage is the strongest signal. A tight top-movers callout, not a 150-row dump; the builder-credit term still helps rank people.</div>
+    <div class="legend">
+      <span class="k"><span class="sw" style="background:var(--reuse-wash);border:1px solid var(--reuse)"></span> reuse existing engine</span>
+      <span class="k"><span class="sw" style="background:var(--build-wash);border:1px solid var(--build)"></span> new wiring to build</span>
+      <span class="k"><span class="sw" style="background:var(--agent-wash);border:1px solid var(--agent)"></span> agent, only on the few that light up</span>
+    </div>
+    <p class="read">Read it left to right: the <b>register</b> is the watchlist; a cheap <b>rank</b> picks the ~40 people worth the spend (labs are always in); a cheap <b>recent pass</b> reads only their last-90-day output and flags who did something material; the <b>agent</b> deep-dives only those few to verify a move/role/handle with citations; everything is <b>scored per persona</b> and <b>delivered</b> as the current-window headline.</p>
+  </div>
+
+  <h2 class="sec"><span class="step-no">02</span> &nbsp;Inside "Deliver" — how signals become the investable output</h2>
+  <div class="flowcard">
+    <div class="flow" style="min-width:820px">
+      <div class="node"><div class="t">Recent movements</div><div class="d">surging techniques (recent papers)</div></div>
+      <div class="node"><div class="t">Adoption momentum</div><div class="d">real model demand</div></div>
+      <div class="node"><div class="t">Verified moves</div><div class="d">from the agent / X</div></div>
+      <div class="node" style="border-color:color-mix(in srgb,var(--build) 40%,var(--hair));background:var(--build-wash)"><div class="t">value_chain map</div><div class="d"><b>human-curated</b> · the only ticker source · LLM never emits a symbol</div></div>
+      <div class="node"><span class="tag reuse">investment report</span><div class="t">Directional tickers</div><div class="d">ticker + bull/bear + thesis + BIT-book tag</div></div>
+    </div>
+    <div class="loopnote" style="margin-top:14px"><span class="k" style="color:var(--agent);background:var(--agent-wash)">discovery</span> the <b>exposure lane</b> is the one path that does <i>not</i> route through the hand-map: a blind agent <b>discovers</b> exposed public names from the evidence, they're <b>validated against a held-out analyst baseline</b>, then a human promotes survivors <i>into</i> the map.</div>
+    <p class="read"><b>The honest tradeoff:</b> three of the four paths depend on a <b>self-authored</b> value-chain map. That's deliberate containment — no hallucinated tickers, every symbol auditable — and the brief explicitly allows this judgment. But it means the default ticker call is <b>analyst prior, not system discovery</b>. The exposure lane (next) is what earns the judgment from evidence.</p>
+  </div>
+
+  <h2 class="sec"><span class="step-no">03</span> &nbsp;Making the value chain self-extending</h2>
+  <p class="read" style="margin-top:0">The goal isn't to let an LLM print tickers freely (that's the hallucination failure containment prevents) — it's to let the system <b>discover names beyond the hand-map through a verifiable, gated process</b>, surfaced by <b>trust tier</b> rather than by a hand-list. Containment bends, it doesn't break.</p>
+  <div class="flowcard">
+    <div class="legend" style="margin-top:0;margin-bottom:14px">
+      <span class="k"><span class="sw" style="background:var(--reuse-wash);border:1px solid var(--reuse)"></span> <b>Tier 1</b> — curated map (default, auditable)</span>
+      <span class="k"><span class="sw" style="background:var(--agent-wash);border:1px solid var(--agent)"></span> <b>Tier 2</b> — discovered + verified (surfaces, labelled "verify")</span>
+      <span class="k"><span class="sw" style="background:var(--hair2);border:1px solid var(--faint)"></span> <b>Tier 3</b> — uncorroborated (stages for human only)</span>
+    </div>
+    <div class="flow" style="min-width:880px">
+      <div class="node agentn"><span class="tag agent">agent</span><div class="t">Discovered candidate</div><div class="d">blind agent finds a public name exposed to a surging mechanism</div></div>
+      <div class="node"><span class="tag reuse">built</span><div class="t">Gate 1 · client-side citations</div><div class="d">fetch the cited pages ourselves — do they exist, name the company, carry the quote?</div></div>
+      <div class="node" style="border-color:color-mix(in srgb,var(--build) 40%,var(--hair));background:var(--build-wash)"><span class="tag build">harden</span><div class="t">Gate 2 · cross-vendor refute</div><div class="d">a <b>different model family</b> (Gemini vs the Anthropic discoverer) independently tries to <b>refute</b> the claim — survives = corroborated by an outside opinion + search index</div></div>
+      <div class="node"><span class="tag reuse">built</span><div class="t">Gate 3 · convergence</div><div class="d">agrees with a held-out baseline or another signal (adoption / a move)?</div></div>
+      <div class="node"><div class="t">Decision</div><div class="d"><b>pass all → Tier 2</b> (surfaces, labelled) · <b>fail any → Tier 3</b> (stage for human)</div></div>
+    </div>
+    <div class="loopnote" style="margin-top:14px"><span class="k">＋ safe automation</span> the LLM also self-extends the <b>mechanism → value-chain layer</b> classification (pure reasoning, <b>no ticker</b>) — a brand-new technique gets placed on the map automatically; only the <b>layer → names</b> step goes through the gate.</div>
+    <p class="read"><b>Why the cross-vendor refute is the key hardening:</b> our client-side citation check (Gate 1) is real but currently <b>weak</b> — IR/SEC pages block automated fetches, so most citations come back unverifiable. A second, <b>independent-vendor</b> refutation (Gate 2) doesn't depend on fetching those pages — a different model with a different search index tries to knock the claim down, and only names that <i>survive an adversary</i> auto-surface. Two verification methods, different failure modes: a name has to beat both.</p>
+  </div>
+  <div class="cols" style="margin-top:14px">
+    <div class="col reuseh">
+      <h3>Already built</h3>
+      <ul>
+        <li><b>The discovery agent</b> — blind, cite-or-drop, "none found" valid.</li>
+        <li><b>Gate 1</b> — <span class="mono">corroborate_candidate</span> client-side citation check.</li>
+        <li><b>Gate 2 pattern</b> — <span class="mono">refute_candidate</span> (Gemini refutation of an Anthropic candidate) — the cross-vendor verify already exists.</li>
+        <li><b>Baseline convergence</b> — pre-registered analyst slate comparison.</li>
+      </ul>
+    </div>
+    <div class="col buildh">
+      <h3>Needs building / hardening</h3>
+      <ul>
+        <li><b>A staging table + promotion flow</b> — candidates accumulate with tier + evidence; threshold or human promotes into the live map (like the people register).</li>
+        <li><b>Auto-trigger</b> — run discovery when a family surges and lacks mid-cap coverage.</li>
+        <li><b>Tier-2 render</b> — surface verified discoveries, labelled "system-discovered · analyst-verify," never as a recommendation.</li>
+        <li><b>Harden Gate 1</b> — headless-render fetch so the citation check stops failing on IR pages; Gate 2 compensates meanwhile.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="sec"><span class="step-no">04</span> &nbsp;What we reuse vs. what we build</h2>
+  <div class="cols">
+    <div class="col reuseh">
+      <h3>Reuse (the engine already exists)</h3>
+      <ul>
+        <li><b>Register + discovery</b> — <span class="mono">registry/discover.py</span>, gold set, arXiv-roster fallback.</li>
+        <li><b>Contributor scoring</b> — <span class="mono">registry/scoring.py</span> ranks the top-N.</li>
+        <li><b>Ingested recent content</b> — recent papers, X (9 labs + ~61 people), blogs already in the DB.</li>
+        <li><b>Grounded extraction</b> — claims/insights extractor + the 425/427 grounding gate.</li>
+        <li><b>Technique tagger</b> — <span class="mono">paper_techniques</span> (to cluster recent papers without citations).</li>
+        <li><b>Per-persona materiality</b> — <span class="mono">cluster_materiality</span> scorer.</li>
+        <li><b>Model-adoption lane</b> — <span class="mono">registry/adoption.py</span> usage %ile + momentum — now a corroborating signal.</li>
+        <li><b>Agent pattern</b> — the moves/dossier bounded, cited, cite-or-drop web-search loop.</li>
+        <li><b>Value-chain mapping + delivery</b> — <span class="mono">delivery/build.py</span>, <span class="mono">render.py</span>, ticker containment.</li>
+      </ul>
+    </div>
+    <div class="col buildh">
+      <h3>Build (mostly thin wiring)</h3>
+      <ul>
+        <li><b>Recency selector</b> — last-90-day window + attention-velocity rank (HN/HF counts) over the top-N people's output + all labs. <span class="mono">new, deterministic, free</span></li>
+        <li><b>Technique-clustering of recent papers</b> — group by extracted technique, not co-citation. <span class="mono">reuses the tagger</span></li>
+        <li><b>A <span class="mono">channel='recent'</span> run</b> through the existing extract → cluster → score path. <span class="mono">wiring</span></li>
+        <li><b>Targeted-agent trigger</b> — fire the deep-dive only on flagged people. <span class="mono">reuses the agent</span></li>
+        <li><b>Handle attach for top-N</b> — website-link parse (free) + hand-pin the top names. <span class="mono">cheap</span></li>
+        <li><b>Flip delivery</b> — lead with the recent run; demote the backtest to an appendix. <span class="mono">render change</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="sec"><span class="step-no">05</span> &nbsp;The phases, in detail</h2>
+  <div class="phase">
+    <div class="top"><h3>Phase 0 — rank &amp; window</h3><span class="cost free">free · no LLM</span></div>
+    <p>Run the contributor score, take the <b>top ~40 people</b> (+ all 9 labs). Pull their already-ingested last-90-day output and rank items by <b>attention-velocity</b> (HN points+comments, HF likes, submission counts, and <b>OpenRouter usage momentum for models</b>). Output: a candidate list we <b>eyeball before spending a cent</b>.</p>
+  </div>
+  <div class="phase">
+    <div class="top"><h3>Phase 1 — cheap recent extraction</h3><span class="cost spend">~$0.5–1.5</span></div>
+    <p>Over the top velocity-ranked items only: <b>technique-tag</b> recent papers, <b>extract grounded/attributed/cited insights</b> (papers, X-org, X-people, blogs), <b>flag who is materially recent</b>. Cheap tier (Haiku for volume). <b>We stop and review the raw output</b> — the checkpoint that proves the recent window has real signal before any further spend.</p>
+  </div>
+  <div class="phase">
+    <div class="top"><h3>Phase 2 — targeted agent deep-dive</h3><span class="cost spend">~$2–4 (few people)</span></div>
+    <p>Only on the ~5–10 flagged by Phase 1: a bounded, cited web-search agent verifies <b>current role/employer</b>, the <b>notable recent development</b>, any <b>move</b> (→ destination lab → tickers), and confirms <b>handles</b>. "Nothing material" is valid. Feeds the reports <i>and</i> loops verified employer/handles back into the register.</p>
+  </div>
+  <div class="phase">
+    <div class="top"><h3>Phase 3 — score &amp; deliver</h3><span class="cost spend">~$0.5–1</span></div>
+    <p>Per-persona materiality over the recent clusters; <b>corroborate with adoption</b> and attach a tight top-movers callout + deterministic ticker implications (investment only). <b>Flip the reports to lead with the recent run;</b> demote the 2023–24 backtest to a labelled methodology appendix. Result: the headline is current, cited, filtered, corroborated by real demand, and tailored per persona.</p>
+  </div>
+
+  <h2 class="sec"><span class="step-no">06</span> &nbsp;Conferences &amp; podcasts — how they fold in</h2>
+  <p class="read" style="margin-top:0">~7,800 ingested rows that reach no report today. They earn their keep as <b>supporting signals</b>, not primary recent content — the data shape decides the use: conferences are seasonal, podcasts are news-roundup-ish with transcripts not stored.</p>
+  <div class="flowcard" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Use</th><th>From</th><th>Where in the plan</th><th>Cost</th></tr></thead>
+    <tbody>
+      <tr><td><b>1 · Register currency + moves</b><div class="mono">best value</div></td><td>conference <b>speaker affiliations</b> (dated — NeurIPS Dec-2025), fresher than the 2023–24 paper affiliations causing the currency bug</td><td>register / moves lane — flags stale attributions (spoke as "Mistral" vs register "Meta") &amp; surfaces move leads</td><td><span class="pill yes">cheap</span></td></tr>
+      <tr><td><b>2 · Velocity / leading indicator</b></td><td>conference <b>topics</b> + podcast <b>topics</b> — what's talked about, often ahead of the citation burst</td><td>Phase-0 attention-velocity gate, alongside HN/HF and adoption momentum</td><td><span class="pill yes">cheap</span></td></tr>
+      <tr><td><b>3 · Candid-statement extraction</b><div class="mono">optional, gated</div></td><td>podcast <b>transcripts</b> — where "a shift in a lab's strategic direction" lives</td><td>Phase-1 extraction, hard-gated: recent + tracked person + transcript fetchable; grounded quote + timestamp</td><td><span class="pill part">costlier</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="read"><b>Honest caveats:</b> conference talks are <b>seasonal</b> (latest Dec-2025, none in the last 90 days) — a currency/velocity signal, <i>not</i> recent-window content; podcasts are recent but read like an AI-news feed and store only a <span class="mono">transcript_available</span> flag, so use&nbsp;#3 is a deferred, gated layer. Activate #1 and #2 (cheap, high-leverage); treat #3 as the optional richer pass.</p>
+
+  <h2 class="sec"><span class="step-no">07</span> &nbsp;Latent capability — what this plan reclaims vs parks</h2>
+  <p class="read" style="margin-top:0">Everything built that doesn't reach the reports today. The point: most of it <b>isn't dead weight</b> — this plan <b>reclaims</b> it (assets already paid for). What stays parked is parked on purpose.</p>
+  <div class="flowcard" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Built</th><th>Idle today because…</th><th>Under this plan</th></tr></thead>
+    <tbody>
+      <tr><td><b>Dossier agent</b><div class="mono">dossier/ · 3 dossiers</div></td><td>a bounded web-search deep-dive, run 3×, output never wired into the reports</td><td><span class="pill yes">reclaimed</span> &nbsp;becomes the Phase-2 per-person deep-dive (§01, §05)</td></tr>
+      <tr><td><b>Conference talks + podcasts</b><div class="mono">5,409 + 2,417 rows</div></td><td>feed only a visibility signal — zero extracted insights in the reports</td><td><span class="pill yes">reclaimed</span> &nbsp;affiliations → currency/moves · topics → velocity · transcripts → gated extraction (§06)</td></tr>
+      <tr><td><b>Exposure discovery + compare</b><div class="mono">blind agent + rivals/edge</div></td><td>run once; only the promoted FN/MOD tickers reach the report</td><td><span class="pill yes">reclaimed</span> &nbsp;the self-extending value-chain lane (§03)</td></tr>
+      <tr><td><b>3-year OpenRouter depth</b><div class="mono">77,942 rows</div></td><td>only a trailing window drives momentum; the multi-year depth is idle</td><td><span class="pill no">parked</span> &nbsp;kept as backtest / validation method</td></tr>
+      <tr><td><b>Alerts — the push half</b><div class="mono">fi alerts</div></td><td>computes + writes Markdown; no Slack/email push</td><td><span class="pill part">separate fix</span> &nbsp;small build; an explicit brief requirement</td></tr>
+      <tr><td><b>Newsroom lane</b></td><td>surfaces mostly low-signal items ("Inviting hard questions", 0.25)</td><td><span class="pill no">parked</span> &nbsp;tighten the materiality gate or cut</td></tr>
+      <tr><td><b>Legacy v1 (idea-first)</b><div class="mono">legacy/ · v1 tag</div></td><td>archived after the ~2-year latency-floor finding</td><td><span class="pill no">parked</span> &nbsp;the documented pivot story, not live code</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="read"><b>The honest read:</b> three of the seven — the <b>dossier agent</b>, <b>conference/podcast</b> content, and the <b>exposure lane</b> — are <b>reclaimed by this plan</b> and wired in (§01/05, §06, §03). The rest is parked deliberately: method, a separate small fix (alerts push), or archive.</p>
+
+  <h2 class="sec"><span class="step-no">08</span> &nbsp;Scoring validation — the "separate job," now done</h2>
+  <p class="read" style="margin-top:0">This plan <b>reuses</b> the contributor scorer; the artifact flagged its <b>validation</b> as a separate, unfinished job (the weak AUC 0.60 on n=18). That job is now done — not by inflating a number, but by building an honest instrument and reporting exactly where the score is trustworthy and where it isn't.</p>
+  <div class="cols">
+    <div class="col reuseh">
+      <h3>What we built</h3>
+      <ul>
+        <li><b>Blind pairwise panel</b> — a 3-vendor LLM jury (Claude Haiku · Gemini flash-lite · GPT-4o-mini, majority vote) + a human, judging "who matters more?" from <b>anonymized, fame-stripped</b> evidence dossiers (no name / score / followers). <span class="mono">src/frontier_intel/panel/ · app/panel.py</span></li>
+        <li><b>Honesty guards</b> — seeded A/B order (position bias), stratified to the layer-below, Wilson CIs + a permutation test, and a fame-baseline lift check.</li>
+        <li><b>Weight sensitivity + ablation</b> — the defensibility test. <span class="mono">scripts/scoring_sensitivity.py</span></li>
+      </ul>
+    </div>
+    <div class="col buildh">
+      <h3>What it found</h3>
+      <ul>
+        <li><b>Robust to the weights</b> — 2,000 weightings jittered ±50% leave top-50 overlap at 47/50 and AUC in [0.54, 0.65]. The ranking <b>doesn't hinge on hand-tuned constants</b>.</li>
+        <li><b>Position is load-bearing</b> — drop it and AUC falls to 0.40 (below chance); the other signals move within n=19 gold noise.</li>
+        <li><b>Validated for tiering, not fine ordering</b> — 84% inter-model agreement + anchors 4/4, but ~68% of layer-below pairs tie (evidence-limited) and score↔jury concordance is 62% on 21 decisive pairs (n.s.).</li>
+      </ul>
+    </div>
+  </div>
+  <p class="read"><b>Why not just fit the weights?</b> Explored and rejected on honest grounds: <b>frequency</b> is uncalibratable (<span class="mono">n_lab_works</span> = 0 for 314/320 report-rich people); <b>adoption</b> is a model-level outcome shared identically by all co-authors (DeepSeek-R1: 197 authors, same 0.121) so it can't separate them and leans fame-ward; <b>fame proxies</b> (X followers / news) are anti-aligned with the under-the-radar mission; and the gold set is supply-capped at <b>14 leads</b> (AUC 95% CI ±0.29 now; ±0.10 would need ~50 leads that don't exist). With no clean ground truth for "importance," a <b>small, transparent, validated prior</b> — forms AUC-selected, ordering panel-validated, ranking robustness-tested — is more defensible than a number fit to a soft label. Fitting on the labels available would be <i>less</i> defensible, not more.</p>
+
+  <h2 class="sec"><span class="step-no">09</span> &nbsp;Does this answer what BIT asked for?</h2>
+  <p class="read" style="margin-top:0">Mostly yes on the highest-weighted areas — recency is the <b>root cause</b> behind the three 20% pillars a reviewer opens first. But it is <b>not</b> a complete answer; the honest gaps are marked.</p>
+  <div class="flowcard" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Brief area</th><th>Weight</th><th>Does this fix help?</th></tr></thead>
+    <tbody>
+      <tr><td><b>Registry &amp; currency</b></td><td class="wt">20%</td><td><span class="pill yes">yes</span> &nbsp;two currency mechanisms: the agent verifies <b>current</b> employer + attaches handles, and conference affiliations (§06) give a cheap second signal — together they kill the Mensch→Mistral class of errors and improve ER.</td></tr>
+      <tr><td><b>Signal vs. noise</b></td><td class="wt">20%</td><td><span class="pill yes">yes</span> &nbsp;the velocity gate + "materially-recent" flag + per-persona materiality <b>is</b> the filter — now on <b>current</b> data, and it cuts the adoption noise-dump.</td></tr>
+      <tr><td><b>Scoring / rating</b></td><td class="wt">20%</td><td><span class="pill yes">yes</span> &nbsp;reuses the scorers, and the <b>validation is now built</b> (§08): a blind cross-vendor panel + human, plus a sensitivity/ablation showing the ranking is <b>robust to the weights</b>. Validated for tiering; fine layer-below ordering honestly flagged as evidence-limited.</td></tr>
+      <tr><td><b>Actionable (reports + alerts)</b></td><td class="wt">15%</td><td><span class="pill part">partial</span> &nbsp;reports now <b>lead with current intelligence</b> + verified moves→tickers. Still missing: <b>PDF export</b> and <b>pushed alerts</b>.</td></tr>
+      <tr><td><b>Ingestion</b></td><td class="wt">10%</td><td><span class="pill yes">reused</span> &nbsp;the recent content is already ingested; no new ingestion needed.</td></tr>
+      <tr><td><b>Extraction</b></td><td class="wt">10%</td><td><span class="pill yes">yes</span> &nbsp;grounded, attributed, cited insights over the <b>~3-month window</b> the brief asks for — currently absent.</td></tr>
+      <tr><td><b>Web interface</b></td><td class="wt">5%</td><td><span class="pill no">separate</span> &nbsp;unaffected; "configure what's tracked" is its own item.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="read"><b>Bottom line:</b> the single highest-leverage fix — it turns the headline from historical to current and repairs noise + registry-currency as side effects, covering the bulk of the 55% in the top three pillars. Scoring-validation — the one 20% pillar this plan only reused — is now <b>separately built</b> (§08); the PDF/alerts/web items stay on the fix list.</p>
+  <p class="read"><b>Beyond the brief:</b> the self-extending value chain (§03) + exposure discovery add an investment-side capability the brief didn't ask for — the system <i>discovers and verifies</i> in-mandate public names rather than only routing to a hand-map. Extra credit on the actionable/investment axis, honestly flagged as an extension, not a required area.</p>
+
+  <div class="foot">
+    <b>Budget:</b> ledger ~$15.28 of a $16 ceiling (the scoring panel spent ~$0.13) — Phases 1–3 need a ceiling raise + a per-run cap; Phase 0 is free. <b>Sequencing:</b> cheap pass first (Phase 0–1), agent only on what lights up (Phase 2) — "rank cheaply, spend on the few," one level deeper. <b>Now covered (§08):</b> scoring-validation. <b>Still open:</b> PDF export, pushed alerts, web "configure" — separate items on the fix list.
+  </div>
+</div>

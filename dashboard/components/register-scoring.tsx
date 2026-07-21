@@ -264,18 +264,18 @@ export function RegisterScoring({ data }: { data: RankedData }) {
               <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> HN / HuggingFace — attention
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ background: "var(--warn)" }} /> Lab blogs — channels configured, not yet ingested
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> Lab blogs — ingested (feeds signals)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ background: "var(--crit)" }} /> X — brief-emphasized; not built
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> X — ingested (org + people posts → moves)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full" style={{ background: "var(--crit)" }} /> Conference talks — not addressed
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--ok)" }} /> Conferences / podcasts — ingested
             </span>
           </div>
           <p className="mt-2.5 text-[11.5px] text-faint">
-            X is the intended source for the fresh lab-to-lab / founder-exit moves that publication data
-            (papers, affiliations) structurally can&rsquo;t see in time.
+            X drives the fresh lab-to-lab / founder-exit moves that publication data
+            (papers, affiliations) structurally can&rsquo;t see in time — see the People-moves view.
           </p>
         </Card>
 

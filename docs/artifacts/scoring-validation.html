@@ -1,0 +1,183 @@
+<style>
+  :root {
+    --ground:#f6f6f3; --panel:#ffffff; --panel2:#fbfbf9; --ink:#15171c; --muted:#575d69;
+    --faint:#898f9b; --hair:#e5e5e0; --hair2:#eeeeea;
+    --accent:#0f6e64; --accent-ink:#0b544c; --accent-wash:#e7f1ef;
+    --reuse:#15803d; --reuse-wash:#e8f3ea;
+    --build:#b45309; --build-wash:#fbf0df;
+    --agent:#7c3aed; --agent-wash:#f0eafb;
+    --crit:#b91c1c; --crit-wash:#fbe9e9;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground:#0d0e12; --panel:#15171c; --panel2:#1a1d24; --ink:#e9eaee; --muted:#969ba7;
+      --faint:#6b707c; --hair:#262a33; --hair2:#20232b;
+      --accent:#39b3a6; --accent-ink:#5fc8bc; --accent-wash:#12211f;
+      --reuse:#4ade80; --reuse-wash:#122117; --build:#f59e0b; --build-wash:#241c10;
+      --agent:#b794f6; --agent-wash:#1c1630; --crit:#f87171; --crit-wash:#251515;
+    }
+  }
+  :root[data-theme="light"]{
+    --ground:#f6f6f3; --panel:#fff; --panel2:#fbfbf9; --ink:#15171c; --muted:#575d69; --faint:#898f9b;
+    --hair:#e5e5e0; --hair2:#eeeeea; --accent:#0f6e64; --accent-ink:#0b544c; --accent-wash:#e7f1ef;
+    --reuse:#15803d; --reuse-wash:#e8f3ea; --build:#b45309; --build-wash:#fbf0df;
+    --agent:#7c3aed; --agent-wash:#f0eafb; --crit:#b91c1c; --crit-wash:#fbe9e9;
+  }
+  :root[data-theme="dark"]{
+    --ground:#0d0e12; --panel:#15171c; --panel2:#1a1d24; --ink:#e9eaee; --muted:#969ba7; --faint:#6b707c;
+    --hair:#262a33; --hair2:#20232b; --accent:#39b3a6; --accent-ink:#5fc8bc; --accent-wash:#12211f;
+    --reuse:#4ade80; --reuse-wash:#122117; --build:#f59e0b; --build-wash:#241c10;
+    --agent:#b794f6; --agent-wash:#1c1630; --crit:#f87171; --crit-wash:#251515;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink); font-family:var(--sans); font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased; }
+  .wrap { max-width:1000px; margin:0 auto; padding:32px 20px 80px; }
+  .mast { border-bottom:2px solid var(--ink); padding-bottom:16px; margin-bottom:20px; }
+  .eyebrow { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 8px; }
+  h1 { margin:0; font-size:27px; font-weight:750; letter-spacing:-.02em; line-height:1.14; text-wrap:balance; }
+  .sub { margin:9px 0 0; color:var(--muted); font-size:14px; max-width:72ch; }
+  h2.sec { font-size:12.5px; font-family:var(--mono); letter-spacing:.09em; text-transform:uppercase; color:var(--faint); margin:34px 0 13px; font-weight:600; }
+  .step-no { color:var(--accent); }
+
+  .callout { display:flex; gap:11px; padding:14px 16px; border-radius:11px; background:var(--crit-wash); border:1px solid color-mix(in srgb,var(--crit) 25%,var(--hair)); margin-bottom:6px; }
+  .callout .b { font-size:13.5px; color:var(--muted); }
+  .callout b { color:var(--ink); }
+  .callout.warn { background:var(--build-wash); border-color:color-mix(in srgb,var(--build) 30%,var(--hair)); }
+
+  .flowcard { background:var(--panel); border:1px solid var(--hair); border-radius:12px; padding:18px 16px; overflow-x:auto; }
+  .flow { display:flex; align-items:stretch; gap:0; min-width:840px; }
+  .node { flex:1 1 0; min-width:130px; border:1px solid var(--hair); border-radius:10px; padding:11px 12px; background:var(--panel2); position:relative; }
+  .node + .node { margin-left:26px; }
+  .node + .node::before { content:"→"; position:absolute; left:-20px; top:34px; color:var(--faint); font-size:15px; }
+  .node .t { font-size:13.5px; font-weight:680; letter-spacing:-.01em; }
+  .node .d { font-size:11px; color:var(--faint); margin-top:4px; line-height:1.4; }
+  .tag { display:inline-block; font-family:var(--mono); font-size:8.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:2px 6px; border-radius:5px; margin-bottom:6px; }
+  .tag.reuse { color:var(--reuse); background:var(--reuse-wash); }
+  .tag.build { color:var(--build); background:var(--build-wash); }
+  .tag.agent { color:var(--agent); background:var(--agent-wash); }
+  .jury { border:1px dashed color-mix(in srgb,var(--agent) 40%,var(--hair)); background:var(--agent-wash); border-radius:10px; padding:10px 11px; }
+  .jury .jl { font-family:var(--mono); font-size:9px; letter-spacing:.06em; text-transform:uppercase; color:var(--agent); font-weight:700; margin-bottom:7px; }
+  .juryrow { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip { font-family:var(--mono); font-size:10.5px; padding:3px 8px; border-radius:6px; border:1px solid var(--hair); background:var(--panel); color:var(--muted); white-space:nowrap; }
+  .loopnote { margin-top:12px; font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:flex-start; }
+  .loopnote .k { font-family:var(--mono); font-size:9px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; border-radius:5px; padding:2px 7px; white-space:nowrap; }
+
+  .read { margin-top:12px; font-size:13.5px; color:var(--muted); max-width:76ch; }
+  .read b { color:var(--ink); }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--hair); vertical-align:top; }
+  th { font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); font-weight:600; }
+  td b { color:var(--ink); }
+  .pill { font-family:var(--mono); font-size:10px; font-weight:700; padding:1px 7px; border-radius:5px; white-space:nowrap; }
+  .pill.yes { color:var(--reuse); background:var(--reuse-wash); }
+  .pill.part { color:var(--build); background:var(--build-wash); }
+  .pill.no { color:var(--faint); background:var(--hair2); }
+
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:680px){ .cols { grid-template-columns:1fr; } .flow{ min-width:640px; } }
+  .col { border:1px solid var(--hair); border-radius:11px; padding:14px 15px; background:var(--panel); }
+  .col h3 { margin:0 0 4px; font-size:14px; }
+  .col.reuseh h3 { color:var(--reuse); } .col.buildh h3 { color:var(--build); }
+  .col ul { margin:8px 0 0; padding-left:16px; }
+  .col li { font-size:12.5px; color:var(--muted); margin-bottom:7px; line-height:1.5; }
+  .col li b { color:var(--ink); }
+  .mono { font-family:var(--mono); font-size:11px; color:var(--faint); }
+  .foot { margin-top:26px; padding-top:13px; border-top:1px solid var(--hair); font-size:11.5px; color:var(--faint); }
+  .foot b { color:var(--muted); }
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <p class="eyebrow">Frontier Lab Intelligence · Scoring validation (fix #4 · the 20% pillar)</p>
+    <h1>Backing the contributor score with real data</h1>
+    <p class="sub">The "who matters" contributor score is defensible by design but thin on evidence — and an independent methodology review found its current validation both under-powered and pointed at the wrong target. This plan replaces it with a two-track validation whose <b>primary workhorse is a blind pairwise-judgment panel</b> — a cross-vendor LLM jury plus a human check — backed by an honest, baseline-relative temporal backtest.</p>
+  </header>
+
+  <div class="callout">
+    <div class="b"><b>The problem.</b> Current validation = role-separation AUC ≈ <b>0.60 on n=18</b> (5 leads vs 13 layer-below), no confidence interval. Worse, it validates a <b>seniority ordering</b> — the opposite of the stated goal (surface the non-obvious <b>layer-below</b>). There is no objective ground-truth for "importance," so any label is a chosen proxy.</div>
+  </div>
+
+  <h2 class="sec">What the cold methodology review found</h2>
+  <p class="read" style="margin-top:0">An independent reviewer (no project context) graded the first idea — a temporal backtest predicting future moves/foundings — as <b>"sound direction, not yet convincing."</b> Three findings reshaped the plan:</p>
+  <div class="flowcard" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Finding</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td><b>Under-powered</b></td><td>the real data has ~<b>8 confirmed poaches, ~5 foundings</b> (base rate 0.28%). An AUC on 8 positives is a lateral move from n=18, not a real-data upgrade.</td></tr>
+      <tr><td><b>Reverse causality → validates fame</b></td><td>the score puts ~half its weight on author-position/flagship authorship = <b>visibility</b>, and people get poached <i>because</i> they're visible. So "score predicts poaching" works <b>for the wrong reason</b> — it confirms the seniority ordering the brief warned against.</td></tr>
+      <tr><td><b>Doesn't test the goal</b></td><td>every outcome (poached/founded/keynote) is a <b>fame</b> outcome. A backtest on these rewards ranking the already-famous — the opposite of surfacing the layer-below.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 class="sec"><span class="step-no">01</span> &nbsp;Primary — the blind pairwise-judgment panel</h2>
+  <p class="read" style="margin-top:0">The method used to evaluate LLMs (Arena / RLHF preference), turned on our ranking: <b>show judges two researchers and ask "who matters more?" — blind to the score — then check how often the score agrees.</b> Pairwise (relative) beats absolute rating; it needs no big positive class; and we deliberately weight the pairs toward <b>layer-below vs layer-below</b> — the exact question the backtest can't touch.</p>
+  <div class="flowcard">
+    <div class="flow">
+      <div class="node"><span class="tag build">new</span><div class="t">Sample a pair</div><div class="d">two people from the register · <b>layer-below-weighted</b></div></div>
+      <div class="node"><span class="tag build">new</span><div class="t">Same neutral dossier</div><div class="d">recent papers · role · contributions — <b>blind to the score, and to fame</b></div></div>
+      <div class="node jury" style="flex:1.4"><div class="jl">Cross-vendor jury · majority wins</div><div class="juryrow"><span class="chip">Claude Haiku</span><span class="chip">Gemini flash-lite</span><span class="chip">GPT-4o-mini</span></div><div class="d" style="margin-top:7px">each judges "who matters more?" <b>from the evidence</b> → majority vote. All <b>cheap tier</b> — the task is simple; the value is triangulation, not depth (~$0.07 for 80 pairs).</div></div>
+      <div class="node"><span class="tag reuse">you</span><div class="t">Human check</div><div class="d">you judge a subset blind — the check on the jury</div></div>
+      <div class="node"><span class="tag build">new</span><div class="t">Compute</div><div class="d">4 numbers, with CIs (below)</div></div>
+    </div>
+    <div class="loopnote"><span class="k" style="color:var(--crit);background:var(--crit-wash)">critical</span> <b>Majority voting cancels independent noise, not a shared bias.</b> All three models "know" the famous and not the layer-below — judge from <i>memory</i> and they'll unanimously rank fame (a confident wrong answer). Judging <b>from the same evidence, blind to fame</b> is what makes the three votes independent and the majority meaningful.</div>
+  </div>
+  <div class="flowcard" style="margin-top:12px;overflow-x:auto">
+  <table>
+    <thead><tr><th>The four numbers we report</th><th>What it tells us</th></tr></thead>
+    <tbody>
+      <tr><td><b>Inter-model agreement</b> (do Claude/Gemini/ChatGPT agree?)</td><td>if they don't, "importance" is contested — no score can be validated against it (a real finding).</td></tr>
+      <tr><td><b>Human ↔ jury agreement</b></td><td>if you agree with the jury, the LLM jury is a trustworthy, <b>scalable</b> stand-in → it can grade hundreds of pairs cheaply. If not, human wins.</td></tr>
+      <tr><td><b>Score ↔ jury concordance</b> — overall <b>and within the layer-below stratum</b></td><td>the headline: does the score's ranking match the panel's preferences, <i>especially among the non-obvious</i>? (with a confidence interval).</td></tr>
+      <tr><td><b>Lift over a fame baseline</b> (citations / followers)</td><td>the honesty test — <b>if the score doesn't beat "rank by fame," it <i>is</i> fame.</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 class="sec"><span class="step-no">02</span> &nbsp;Supporting — the temporal backtest, done honestly</h2>
+  <p class="read" style="margin-top:0">Kept as an <b>external-outcome</b> check, but rebuilt per the review so it can't cheat:</p>
+  <div class="flowcard" style="overflow-x:auto">
+  <table>
+    <tbody>
+      <tr><td><b>Stratify to the layer-below</b></td><td>report the metric <i>among non-leads</i> — the only version that tests the goal, not fame.</td></tr>
+      <tr><td><b>Lift over a plain-visibility baseline</b></td><td>must beat "rank by citations/followers," or it's just a visibility proxy.</td></tr>
+      <tr><td><b>Rare-event statistics</b></td><td>positive count next to every number; <b>permutation test</b> vs random-ranking null + PR-AUC / lift-over-base-rate (not ROC-AUC vs 0.5); pool poaches+foundings+confirmed departures to lift positives into low double digits; present as <b>directional</b>.</td></tr>
+      <tr><td><b>Lock the temporal snapshot</b></td><td>recompute features strictly as-of T from paper dates; <b>confirmed-only</b> events with unambiguous post-T dates; treat "unverified" as unlabelled, not positive.</td></tr>
+      <tr><td><b>Drop the circular outcome</b></td><td>"led a later flagship" is author-position measured later — reclassify as a persistence check, not independent validation.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2 class="sec"><span class="step-no">03</span> &nbsp;Reuse vs build</h2>
+  <div class="cols">
+    <div class="col reuseh">
+      <h3>Reuse</h3>
+      <ul>
+        <li><b>Contributor score</b> — <span class="mono">registry/scoring.py</span> (the thing under test).</li>
+        <li><b>Claude + Gemini clients</b> — already wired (<span class="mono">llm/</span>, cross-vendor pattern from moves/exposure).</li>
+        <li><b>Register + gold roles</b> — for sampling pairs and the layer-below stratum.</li>
+        <li><b>Papers/moves/adoption</b> — for the backtest outcomes + fame baseline.</li>
+      </ul>
+    </div>
+    <div class="col buildh">
+      <h3>Build</h3>
+      <ul>
+        <li><b>OpenAI/ChatGPT client</b> — <b>done</b>: OPEN_AI_KEY aliased + gpt-4o-mini priced (the 3rd juror). <span class="mono">wired</span></li>
+        <li><b>Pair-sampler + neutral-dossier builder</b> — layer-below-weighted, fame-blind. <span class="mono">free</span></li>
+        <li><b>Blind A/B screen</b> for your votes. <span class="mono">free</span></li>
+        <li><b>Jury loop + majority vote</b>; store verdicts. <span class="mono">~$0.07 for 80 pairs · no ceiling bump</span></li>
+        <li><b>Analysis</b> — the four agreements/CIs + the stratified, baseline-relative backtest. <span class="mono">free, deterministic</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h2 class="sec"><span class="step-no">04</span> &nbsp;Honest boundary</h2>
+  <p class="read" style="margin-top:0">This validates <b>and</b> re-tunes the contributor score (fix #4 — the scoring 20% pillar). It is <b>separate</b> from the recency fix (the reports' recency), and from the <b>insight/materiality</b> score, which still needs its own validation story (does a high insight score predict a real downstream product/market move?). If both the panel and the backtest come back flat, that is the finding — "the score is essentially a visibility proxy, here's the evidence" is more credible than a shiny 0.75 on 8 poaches.</p>
+
+  <div class="foot">
+    <b>Sequencing:</b> free parts first (sampler, dossiers, your voting screen, analysis + the deterministic backtest), then the jury run — <b>~$0.07 total</b> for 3 cheap-tier models over ~80 pairs (Haiku + gemini-3.1-flash-lite + gpt-4o-mini), <b>no ceiling bump needed</b>; OpenAI on its own $10. <b>Ground truth:</b> the brief explicitly allows "ground truth, human judgment, or a defensible proxy" — this uses all three (gold roles, your judgment, the externally-revealed backtest), triangulated. <b>The one rule:</b> every judge — human and model — judges from the same evidence, blind to the score and to fame.
+  </div>
+</div>

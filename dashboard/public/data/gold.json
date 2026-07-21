@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-16T10:38:18Z",
+  "generated_at": "2026-07-20T18:27:53Z",
   "pre_registered_at": "2026-07-14",
   "labs": [
     {
@@ -100,6 +100,13 @@
           "strength": "strong",
           "verify": true,
           "source": "https://www.anthropic.com/news/google-broadcom-partnership-compute"
+        },
+        {
+          "ticker": "SPCX",
+          "via": "SpaceXAI as compute supplier — Colossus 1 access agreement (220k+ GPUs, May 2026); orbital-compute interest",
+          "strength": "med",
+          "verify": true,
+          "source": "https://web.archive.org/web/20260506/https://x.ai/news/anthropic-compute-partnership"
         }
       ]
     },
@@ -437,22 +444,22 @@
     {
       "arxiv": "2403.05530",
       "lab": "google_deepmind",
-      "verify": true
+      "date_manually_verified": "2026-07-17"
     },
     {
       "arxiv": "2312.11805",
       "lab": "google_deepmind",
-      "verify": true
+      "date_manually_verified": "2026-07-17"
     },
     {
       "arxiv": "2412.19437",
       "lab": "deepseek",
-      "verify": true
+      "date_manually_verified": "2026-07-17"
     },
     {
       "arxiv": "2412.15115",
       "lab": "qwen",
-      "verify": true
+      "date_manually_verified": "2026-07-17"
     }
   ],
   "held_out_people": [
@@ -470,7 +477,6 @@
         "x": "https://x.com/_jasonwei"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Google from Oct 2020 to Feb 2023; OpenAI from Feb 2023 to Jul 2025; Meta since July 2025",
       "manually_verified": "16 July 2026"
@@ -486,7 +492,6 @@
         "website": "https://millionintegrals.com"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "departed": true,
       "current_org": "Core Automation (CEO)",
@@ -504,7 +509,6 @@
         "website": "https://aidanbclark.com"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Staff Research Engineer at DeepMind from Aug 2017 to April 2022; OpenAI from July 2022 to present",
       "manually_verified": "16 July 2026"
@@ -523,7 +527,6 @@
         "github": "https://github.com/colah"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Google Brain from May 2015 to Sep 2018; OpenAI from Sep 2018 to Dec 2020; Cofounder, Interpretability Research Lead at Anthropic since Mar 2021",
       "manually_verified": "16 July 2026"
@@ -539,7 +542,6 @@
         "website": "https://nelhage.com"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Detailed description of his work history are on his website.",
       "manually_verified": "16 July 2026"
@@ -554,7 +556,6 @@
         "x": "https://x.com/catherineols?lang=en"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "OpenAI from Aug 2016 to May 2017; Google from Oct 2017 to Jan 2019; Anthropic from Mar 2021 to present",
       "manually_verified": "16 July 2026"
@@ -570,7 +571,6 @@
         "website": "https://www.trentonbricken.com"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "manually_verified": "16 July 2026"
     },
@@ -584,7 +584,6 @@
         "x": "https://x.com/OriolVinyalsML"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Google from Nov 2013 to Jan 2016; VP of Research at DeepMind since Jan 2016",
       "manually_verified": "16 July 2026"
@@ -599,7 +598,6 @@
         "x": "https://x.com/borgeaud_s?lang=en"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "DeepMind since Sep 2018",
       "manually_verified": "16 July 2026"
@@ -615,7 +613,6 @@
         "website": "https://www.jbalayrac.com"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "DeepMind since Sep 2018",
       "manually_verified": "16 July 2026"
@@ -630,7 +627,6 @@
         "x": "https://x.com/HugoTouvron"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Meta FAIR since Apr 2019",
       "manually_verified": "16 July 2026"
@@ -645,7 +641,6 @@
         "x": "https://x.com/b_roziere?lang=en"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Meta from Aug 2019 to Aug 2024; MistralAI since Aug 2024",
       "manually_verified": "16 July 2026"
@@ -661,7 +656,6 @@
         "website": "https://namangoyal.com"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "ML Engineer at DeepMind since Jul 2024",
       "manually_verified": "16 July 2026"
@@ -676,7 +670,6 @@
         "x": "https://x.com/ChrSzegedy"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "departed": true,
       "current_org": "uncertain (last known: co-founded Math Inc, to Nov 2025)",
@@ -694,7 +687,6 @@
         "website": "https://jimmylba.github.io"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "departed": true,
       "current_org": "uncertain (likely academia — UofT)",
@@ -711,7 +703,6 @@
         "x": "https://x.com/GuillaumeLample?lang=en"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Facebook from May 2014 to Jan 2023; Cofounder / Chief Scientist at Mistral AI since May 2023",
       "manually_verified": "16 July 2026"
@@ -727,7 +718,6 @@
         "website": "https://justinlin610.github.io"
       },
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Research Scientist at Qwen since Apr 2023",
       "manually_verified": "16 July 2026"
@@ -743,7 +733,6 @@
         "website": "https://huybery.github.io"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "Alibaba from Mar 2021 to Present; LinkedIn also says Scientific Researcher at Qwen from April 2023 to present",
       "manually_verified": "16 July 2026"
@@ -759,7 +748,6 @@
         "website": "https://guoday.github.io"
       },
       "confidence": "low",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "",
       "manually_verified": "16 July 2026"
@@ -809,7 +797,6 @@
       },
       "same": true,
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "",
       "manually_verified": "16 July 2026"
@@ -826,7 +813,6 @@
       },
       "same": true,
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "",
       "manually_verified": "16 July 2026"
@@ -843,7 +829,6 @@
       },
       "same": true,
       "confidence": "med",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "",
       "manually_verified": "16 July 2026"
@@ -859,7 +844,6 @@
       },
       "same": false,
       "confidence": "low",
-      "verify": true,
       "note": "TRAP: initials alone are NOT enough evidence to merge — should stay separate absent a confirmed link",
       "date_manually_verified": "16 July 2026",
       "notes": "",
@@ -876,7 +860,6 @@
       },
       "same": false,
       "confidence": "high",
-      "verify": true,
       "date_manually_verified": "16 July 2026",
       "notes": "",
       "manually_verified": "16 July 2026"
@@ -989,7 +972,9 @@
       "date": "2024-05",
       "type": "lab_to_lab",
       "confidence": "high",
-      "verify": true
+      "date_manually_verified": "2026-07-17",
+      "notes": "",
+      "manually_verified": "2026-07-17"
     },
     {
       "person": "John Schulman",
@@ -998,7 +983,9 @@
       "date": "2024-08",
       "type": "lab_to_lab",
       "confidence": "med",
-      "verify": true
+      "date_manually_verified": "2026-07-17",
+      "notes": "In Feb 2025, he left for Thinking Machines Lab",
+      "manually_verified": "2026-07-17"
     },
     {
       "person": "Ilya Sutskever",
@@ -1007,7 +994,9 @@
       "date": "2024-06",
       "type": "founder_exit",
       "confidence": "high",
-      "verify": true
+      "date_manually_verified": "2026-07-17",
+      "notes": "",
+      "manually_verified": "2026-07-17"
     },
     {
       "person": "Mira Murati",
@@ -1016,16 +1005,20 @@
       "date": "2025-02",
       "type": "founder_exit",
       "confidence": "med",
-      "verify": true
+      "date_manually_verified": "2026-07-17",
+      "notes": "Technically left OpenAI in September 2024 (stepped down as CTO) and founded TML in Feburary 2025.",
+      "manually_verified": "2026-07-17"
     },
     {
       "person": "Arthur Mensch",
       "from_lab": "google_deepmind",
       "to": "Mistral AI",
-      "date": "2023-04",
+      "date": "2023-05",
       "type": "founder_exit",
       "confidence": "med",
-      "verify": true
+      "date_manually_verified": "2026-07-17",
+      "notes": "",
+      "manually_verified": "2026-07-17"
     },
     {
       "person": "Guillaume Lample",
@@ -1042,10 +1035,12 @@
       "person": "Timothée Lacroix",
       "from_lab": "meta_fair",
       "to": "Mistral AI",
-      "date": "2023-04",
+      "date": "2023-06",
       "type": "founder_exit",
       "confidence": "med",
-      "verify": true
+      "date_manually_verified": "2026-07-17",
+      "notes": "",
+      "manually_verified": "2026-07-17"
     },
     {
       "person": "Igor Babuschkin",
@@ -1054,17 +1049,21 @@
       "date": "2025-08",
       "type": "founder_exit",
       "confidence": "low",
-      "verify": true
+      "date_manually_verified": "2026-07-17",
+      "notes": "Currently still at BV but also founded River AI",
+      "manually_verified": "2026-07-17"
     },
     {
       "person": "Jonathan Ross",
-      "from_lab": "google_deepmind",
+      "from_lab": "google",
       "to": "Groq (inference silicon)",
-      "date": "2016-01",
+      "date": "2016-09",
       "type": "founder_exit",
       "connecting_field": "semiconductors",
-      "confidence": "med",
-      "verify": true
+      "confidence": "high",
+      "date_manually_verified": "2026-07-17",
+      "notes": "Google TPU hardware engineer (2013-15, NOT DeepMind) -> X moonshot -> co-founded Groq (Sep 2016); LinkedIn-corrected from google_deepmind/2016-01",
+      "manually_verified": "2026-07-17"
     },
     {
       "person": "Noam Shazeer",
@@ -1072,8 +1071,33 @@
       "to": "Character.AI (then returned to Google 2024)",
       "date": "2021-11",
       "type": "founder_exit",
-      "confidence": "med",
-      "verify": true
+      "confidence": "high",
+      "date_manually_verified": "2026-07-17",
+      "notes": "Character.AI Nov 2021, returned to Google/Gemini Aug 2024 — both LinkedIn-confirmed",
+      "manually_verified": "2026-07-17"
+    },
+    {
+      "person": "Noam Shazeer",
+      "from_lab": "google_deepmind",
+      "to": "openai",
+      "date": "2026-06",
+      "type": "lab_to_lab",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-17",
+      "notes": "Google/Gemini VP Eng & co-tech-lead (Aug 2024-Jun 2026) -> OpenAI (Jun 2026); LinkedIn-confirmed",
+      "manually_verified": "2026-07-17"
+    },
+    {
+      "person": "Jonathan Ross",
+      "from_lab": "Groq",
+      "to": "NVIDIA (Chief Software Architect)",
+      "date": "2025-12",
+      "type": "lab_to_lab",
+      "connecting_field": "semiconductors",
+      "confidence": "high",
+      "date_manually_verified": "2026-07-17",
+      "notes": "Groq founder/CEO (2016-Dec 2025) -> NVIDIA Chief Software Architect (Dec 2025); LinkedIn-confirmed — semis, BIT tilt",
+      "manually_verified": "2026-07-17"
     }
   ]
 }
