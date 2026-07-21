@@ -112,7 +112,7 @@ items:
         investment: no,
         ai_team: yes,
         confidence: low,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "second-hand impressions of a new environment suite — investigate-tier at most",
      }
    - {
@@ -172,7 +172,7 @@ items:
         investment: no,
         ai_team: yes,
         confidence: med,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "product/packaging change at a PRIVATE co -> no clean public ticker event (investment no); but model availability + Claude Code limits are adoption-relevant (ai_team). the user-cited post.",
      }
    - {
@@ -183,7 +183,7 @@ items:
         investment: no,
         ai_team: yes,
         confidence: med,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "dev-tooling capability (dev account) -> AI-team investigate; no investment angle",
      }
    - {
@@ -194,7 +194,7 @@ items:
         investment: no,
         ai_team: yes,
         confidence: med,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "safety research (primary/research account) -> AI-team investigate",
      }
    - {
@@ -205,7 +205,7 @@ items:
         investment: yes,
         ai_team: yes,
         confidence: high,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "flagship open-weight frontier model; Alibaba is public (BABA) + open weights = both a competitive/compute-demand signal and an adopt/evaluate item. clearest material x-post in the rebalance.",
      }
    - {
@@ -216,7 +216,7 @@ items:
         investment: yes,
         ai_team: yes,
         confidence: high,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "Meta is public (META); flagship multimodal capability = competitive signal; adopt/evaluate for the AI team",
      }
 
@@ -229,7 +229,7 @@ items:
         investment: no,
         ai_team: no,
         confidence: med,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "theory, no near-term action",
      }
    - {
@@ -240,7 +240,7 @@ items:
         investment: no,
         ai_team: yes,
         confidence: med,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "evaluation methodology worth investigating",
      }
    - {
@@ -251,7 +251,7 @@ items:
         investment: no,
         ai_team: yes,
         confidence: low,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "agents family; investigate",
      }
    - {
@@ -273,7 +273,7 @@ items:
         investment: no,
         ai_team: yes,
         confidence: low,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "RL-training infra; investigate",
      }
    - {
@@ -284,7 +284,7 @@ items:
         investment: no,
         ai_team: no,
         confidence: low,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "borderline — flip to ai_team=yes if formal-methods interest is live",
      }
    - {
@@ -295,7 +295,7 @@ items:
         investment: no,
         ai_team: no,
         confidence: med,
-        verify: true,
+        date_verified: "21 July 2026",
         note: "theory",
      }
    - {
@@ -398,4 +398,54 @@ items:
         confidence: med,
         verify: true,
         note: "adoptable capability (document pipelines)",
+     }
+
+   # ---- blogs REBALANCE (2026-07-21): GDM + Meta bodies now captured (date-from-
+   # page fix). All verify:true, pre-registration intact. A material one (Meta
+   # data-center capex -> value chain), a capability one (Muse Image), + PR/noise
+   # cases to test discrimination. (Anthropic blog bodies are captured but UNDATED
+   # -> excluded from the window; its coverage rides on X.)
+   - {
+        lane: blog,
+        lab: meta_fair,
+        url: "https://about.fb.com/news/2026/07/breaking-ground-on-metas-first-data-center-in-canada",
+        snippet: "Meta breaks ground on first Canada data center — 1GW, 33rd in the fleet",
+        investment: yes,
+        ai_team: no,
+        confidence: med,
+        verify: true,
+        note: "compute-capex buildout -> the semis/power/cooling value chain (non-obvious mid-cap exposure); META public. no AI-team action.",
+     }
+   - {
+        lane: blog,
+        lab: meta_fair,
+        url: "https://about.fb.com/news/2026/07/introducing-muse-image-meta-ai",
+        snippet: "Introducing Muse Image — Meta AI image model (restore/reimagine photos)",
+        investment: no,
+        ai_team: yes,
+        confidence: med,
+        verify: true,
+        note: "released multimodal capability -> adopt/investigate; product feature at a mega-cap, no clean thesis event",
+     }
+   - {
+        lane: blog,
+        lab: google_deepmind,
+        url: "https://deepmind.google/blog/our-approach-to-bioresilience",
+        snippet: "DeepMind's approach to bioresilience / biosecurity",
+        investment: no,
+        ai_team: no,
+        confidence: low,
+        verify: true,
+        note: "policy/approach statement, not a released technique — borderline; flip ai_team->yes if bio+AI is in scope",
+     }
+   - {
+        lane: blog,
+        lab: google_deepmind,
+        url: "https://blog.google/innovation-and-ai/products/gemini-app/gemini-southeast-asia-report-2026",
+        snippet: "Gemini app usage in SE Asia more than doubled in a year (regional report)",
+        investment: no,
+        ai_team: no,
+        confidence: med,
+        verify: true,
+        note: "adoption-PR; usage color, no thesis or adopt/investigate content — a noise test case",
      }
