@@ -35,12 +35,15 @@ RELEASE = InsightItem(
     quote="DeepSeek-V4 Preview is officially live", source_url="https://x.com/deepseek_ai/status/9",
     source_tier="x_org", event_date="2026-04-24", score=0.81, corroboration=3,
 )
+# A LEGITIMATE corporate event: dated + above the build-side lead floor (the
+# pipeline's gate excludes undated/weak items before they reach a bundle — see
+# tests/delivery/test_lead_gate.py; this fixture models what survives it).
 CORPORATE = InsightItem(
     lab_key="anthropic", lab_name="Anthropic", kind="corporate_event",
     summary="Ben Bernanke appointed to Anthropic's Long-Term Benefit Trust",
     quote="Ben Bernanke appointed to Anthropic's Long-Term Benefit Trust",
     source_url="https://www.anthropic.com/news/bernanke", source_tier="newsroom",
-    event_date=None, score=0.4, corroboration=1,
+    event_date="2026-07-01", score=0.61, corroboration=1,
 )
 
 
@@ -85,4 +88,43 @@ def test_insight_persona_ordering_and_grounding():
 
 def test_empty_bundle_renders_without_new_sections():
     out = render(ReportBundle(context=CTX), "investment")
-    assert "People moves" not in out and "Lab signals" not in out
+    assert "People moves" not in out and "Recent developments" not in out
+
+
+def test_lead_section_order_and_appendix(bundle):
+    """The flip: recent developments lead; the citation-burst movements close as
+    a methodology appendix (banner INSIDE the appendix, not before the lead)."""
+    from dataclasses import replace
+
+    full = replace(bundle, insights=(RELEASE, CORPORATE), move_items=(VERIFIED, RUMOR))
+    for persona in ("investment", "ai_team"):
+        md = render(full, persona)
+        lead = md.index("## Recent developments")
+        moves = md.index("## People moves")
+        appendix = md.index("## Appendix — movements")
+        assert lead < moves < appendix
+    # backtest banner renders only inside the appendix (bundle ctx is s2)
+    inv = render(full, "investment")
+    if "Backtest demonstration" in inv:
+        assert inv.index("Backtest demonstration") > inv.index("## Appendix — movements")
+    # movements demoted to ### under the appendix heading
+    assert "### 1. " in inv and "\n## 1. " not in inv
+
+
+def test_appendix_skipped_when_no_movements():
+    md = render(ReportBundle(context=CTX, insights=(RELEASE,)), "investment")
+    assert "## Appendix" not in md and "materiality bar" not in md
+
+
+def test_investment_lab_proxies_once_per_lab_ai_team_never():
+    from dataclasses import replace
+
+    a1 = replace(RELEASE, tickers=("NVDA", "AMZN"))
+    a2 = replace(RELEASE, summary="second deepseek item, distinct summary",
+                 quote="distinct verbatim span", source_url="https://x.com/d/2",
+                 score=0.7, tickers=("NVDA", "AMZN"))
+    b = ReportBundle(context=CTX, insights=(a1, a2))
+    inv = render(b, "investment")
+    assert inv.count("Lab proxies (direction unassessed): NVDA, AMZN") == 1  # deduped per lab
+    ai = render(b, "ai_team")
+    assert "Lab proxies" not in ai

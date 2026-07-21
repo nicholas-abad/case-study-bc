@@ -18,7 +18,7 @@ from __future__ import annotations
 import sqlite3
 import subprocess
 from collections import Counter
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from frontier_intel.delivery.model import (
@@ -177,7 +177,7 @@ def _movers(conn: sqlite3.Connection, as_of: date, labs_by_key: dict) -> tuple[M
             continue
         lab = labs_by_key.get(s.lab_key, {})
         name = lab.get("name", s.lab_key)
-        tickers = tuple(p["ticker"] for p in lab.get("public_proxies", []) if p.get("ticker"))
+        tickers = _tickers_for(labs_by_key, s.lab_key)
         if s.direction == "rising":
             thesis = (
                 f"{name} inference usage rising — demand tailwind for its compute/proxy exposure"
@@ -270,11 +270,29 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
     return tuple(verified + rumors)
 
 
+# Lead-quality gate for the reports' "Recent developments" lead: an item enters
+# only if it is DATED, inside the window, and above the floor. Enforces the
+# section heading in code (F5: don't ship a heading the code doesn't honor) and
+# keeps weak PR out of the lead — undated newsroom titles score exactly 0.25 and
+# even freshly-dated ones top out at 0.46 (recency*0.30 + 0.8*0.20), so the 0.5
+# floor excludes headline-only items until they carry real engagement evidence.
+_LEAD_FLOOR = 0.5
+_LEAD_WINDOW_DAYS = 90
+
+
+def _in_lead_window(event_date: str | None, as_of: date) -> bool:
+    if not event_date:
+        return False  # undated -> cannot claim "last 90 days"; excluded
+    lo = (as_of - timedelta(days=_LEAD_WINDOW_DAYS)).isoformat()
+    return lo <= event_date <= as_of.isoformat()
+
+
 def _insight_items(
     conn: sqlite3.Connection, labs_by_key: dict, as_of: date, top_n: int = 12
 ) -> tuple[InsightItem, ...]:
     """Top-N scored insights + the newsroom headlines folded in LLM-free (titles
-    are verbatim-grounded by construction; scored on recency+authority only)."""
+    are verbatim-grounded by construction; scored on recency+authority only).
+    Everything passes the lead-quality gate: dated + in-window + score floor."""
     from frontier_intel.registry.insight_scoring import load_scored_insights
     from frontier_intel.registry.release_importance import recency_weight
 
@@ -293,9 +311,12 @@ def _insight_items(
             event_date=s.event_date,
             score=s.score,
             corroboration=s.corroboration,
+            tickers=_tickers_for(labs_by_key, s.lab_key),
         )
-        for s in load_scored_insights(conn, as_of)[:top_n]
-    ]
+        # gate BEFORE the top_n slice, so undated/stale items can't occupy slots
+        for s in load_scored_insights(conn, as_of)
+        if _in_lead_window(s.event_date, as_of) and s.score >= _LEAD_FLOOR
+    ][:top_n]
     # per-publisher window (not a flat LIMIT): all newsroom rows land in one
     # retrieval batch, so a flat cut grabs a single publisher's block.
     q = ",".join("?" * len(NEWSROOM_PUBLISHERS))
@@ -311,6 +332,19 @@ def _insight_items(
         NEWSROOM_PUBLISHERS,
     ):
         event = (r["published_at"] or "")[:10] or None
+        # deliberately a PARTIAL insight_scoring recipe (recency+authority terms
+        # only, same weights): headlines have no engagement/corroboration/
+        # confidence to score. NOTE: the lead-quality gate applies here too —
+        # today every newsroom row is undated (published_at NULL), so none pass;
+        # they re-enter the lead if/when the newsroom lane carries dates AND a
+        # headline clears the floor (the gate is the contract, not this comment).
+        score = round(
+            _IW["recency"] * recency_weight(event, as_of)
+            + _IW["authority"] * _NEWSROOM_AUTHORITY,
+            4,
+        )
+        if not (_in_lead_window(event, as_of) and score >= _LEAD_FLOOR):
+            continue
         items.append(
             InsightItem(
                 lab_key=r["lab_key"],
@@ -321,17 +355,9 @@ def _insight_items(
                 source_url=r["url"],
                 source_tier="newsroom",
                 event_date=event,
-                # deliberately a PARTIAL insight_scoring recipe (recency+authority
-                # terms only, same weights): headlines have no engagement/
-                # corroboration/confidence to score, so those terms are absent —
-                # not comparable 1:1 with full ScoredInsight scores, and kind-
-                # priority (not score) is the primary sort at render.
-                score=round(
-                    _IW["recency"] * recency_weight(event, as_of)
-                    + _IW["authority"] * _NEWSROOM_AUTHORITY,
-                    4,
-                ),
+                score=score,
                 corroboration=1,
+                tickers=_tickers_for(labs_by_key, r["lab_key"]),
             )
         )
     return tuple(sorted(items, key=lambda i: -i.score))
