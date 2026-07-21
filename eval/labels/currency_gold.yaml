@@ -1,0 +1,112 @@
+# Currency gold — PRE-REGISTERED answer key for register CURRENCY (v3 / Phase 2).
+#
+# Purpose: the frozen yardstick for "does the register know where these people
+# work TODAY?" — scored two ways:
+#   register_currency  <- does contributor_signals.lab_key match verified_org?
+#                         (measures the decay Phase 0 exposed)
+#   agent_currency     <- when the Phase-2 deep-dive agent write-back runs, does
+#                         its verified employer match this key? (scores the loop)
+#
+# Same day-one discipline as eval/labels/register_gold.yaml: the answers are
+# fixed BEFORE the system that will be graded on them runs. This file is
+# ADDITIVE — the v2 gold is frozen and is never retro-edited.
+#
+# PROVENANCE (honest):
+#   2026-07-21  drafted by an assistant (Jan-2026 knowledge cutoff — SIX MONTHS
+#               blind at drafting time) over the contributor-score top-20
+#               (`fi score --top 20`, deterministic). Every entry carries
+#               `verify: true` — the file is NOT frozen and MUST NOT be scored
+#               against until a human resolves every flag (check the person's
+#               own public announcements / employer pages; system never scrapes
+#               LinkedIn — human review of public sources is fine) and stamps
+#               `date_manually_verified`.
+#   (pending)   human-verification pass -> freeze.
+#
+# Semantics per entry:
+#   register_says   what contributor_signals.lab_key believes today (recorded at
+#                   drafting time so the staleness delta is measurable later)
+#   drafted_org/role/since  the assistant's best knowledge — a HYPOTHESIS
+#   confidence      high | med | low (drafting confidence, not verification)
+#   note            what specifically to check / known ambiguity
+
+version: 1
+pre_registered_at: "2026-07-21"
+frozen_at: null  # set when every verify flag is resolved
+
+people:
+  - {rank: 1, name: arthur mensch, register_says: meta_fair,
+     drafted_org: mistral, drafted_role: "co-founder & CEO", since: "2023-05",
+     confidence: high, verify: true,
+     note: "the canonical staleness example — register still says Meta from the Chinchilla-era paper trail"}
+  - {rank: 2, name: daya guo, register_says: deepseek,
+     drafted_org: deepseek, drafted_role: "researcher (DeepSeekMath/Coder/R1 author)", since: null,
+     confidence: med, verify: true,
+     note: "likely still DeepSeek; confirm no 2025-26 move"}
+  - {rank: 3, name: jared kaplan, register_says: anthropic,
+     drafted_org: anthropic, drafted_role: "co-founder & Chief Science Officer", since: "2021-01",
+     confidence: high, verify: true, note: null}
+  - {rank: 4, name: william el sayed, register_says: mistral,
+     drafted_org: mistral, drafted_role: "founding team", since: "2023-05",
+     confidence: low, verify: true,
+     note: "low-profile; confirm current role/whether still at Mistral"}
+  - {rank: 5, name: guillaume lample, register_says: meta_fair,
+     drafted_org: mistral, drafted_role: "co-founder & Chief Scientist", since: "2023-05",
+     confidence: high, verify: true,
+     note: "register stale (LLaMA-era Meta paper trail)"}
+  - {rank: 6, name: timothee lacroix, register_says: meta_fair,
+     drafted_org: mistral, drafted_role: "co-founder & CTO", since: "2023-05",
+     confidence: high, verify: true,
+     note: "register stale (Meta paper trail)"}
+  - {rank: 7, name: ziwei xie, register_says: deepseek,
+     drafted_org: deepseek, drafted_role: "researcher", since: null,
+     confidence: low, verify: true,
+     note: "thin public footprint; namesake risk"}
+  - {rank: 8, name: coty austin trout, register_says: anthropic,
+     drafted_org: anthropic, drafted_role: "researcher/engineer", since: null,
+     confidence: low, verify: true,
+     note: "assistant has no solid knowledge of this person — verify from scratch"}
+  - {rank: 9, name: karen simonyan, register_says: google_deepmind,
+     drafted_org: microsoft_ai, drafted_role: "Chief Scientist, Microsoft AI", since: "2024-03",
+     confidence: med, verify: true,
+     note: "ex-DeepMind, ex-Inflection; joined Microsoft AI with the Inflection deal — register stale; confirm still there in 2026"}
+  - {rank: 10, name: ilya sutskever, register_says: openai,
+     drafted_org: ssi, drafted_role: "co-founder & Chief Scientist, Safe Superintelligence", since: "2024-06",
+     confidence: high, verify: true,
+     note: "register stale (GPT-4-era OpenAI trail)"}
+  - {rank: 11, name: andrew zisserman, register_says: google_deepmind,
+     drafted_org: google_deepmind, drafted_role: "research scientist (also Oxford VGG professor)", since: null,
+     confidence: med, verify: true,
+     note: "long-standing dual affiliation — decide which counts as 'current employer'"}
+  - {rank: 12, name: thibaut lavril, register_says: meta_fair,
+     drafted_org: mistral, drafted_role: "researcher (early Mistral hire, ex-Meta LLaMA)", since: "2023",
+     confidence: med, verify: true,
+     note: "register likely stale; confirm still at Mistral"}
+  - {rank: 13, name: albert q. jiang, register_says: mistral,
+     drafted_org: mistral, drafted_role: "researcher (Mistral 7B/Mixtral author)", since: "2023",
+     confidence: med, verify: true,
+     note: "was also a Cambridge PhD — check for a 2025-26 move (academia or elsewhere)"}
+  - {rank: 14, name: zhen zhang, register_says: deepseek,
+     drafted_org: deepseek, drafted_role: "researcher", since: null,
+     confidence: low, verify: true,
+     note: "VERY common name — highest namesake risk in this file; verify the DeepSeek-paper person specifically"}
+  - {rank: 15, name: laurent sifre, register_says: google_deepmind,
+     drafted_org: h_company, drafted_role: "co-founder (H, Paris)", since: "2024",
+     confidence: med, verify: true,
+     note: "ex-DeepMind (Chinchilla); co-founded the Paris startup H — register stale; confirm H still current in 2026"}
+  - {rank: 16, name: jingren zhou, register_says: qwen,
+     drafted_org: qwen, drafted_role: "senior leadership, Alibaba Cloud intelligence/Qwen", since: null,
+     confidence: med, verify: true, note: null}
+  - {rank: 17, name: zeyu cui, register_says: qwen,
+     drafted_org: qwen, drafted_role: "researcher (Qwen technical reports)", since: null,
+     confidence: low, verify: true, note: "thin public footprint"}
+  - {rank: 18, name: ethan perez, register_says: anthropic,
+     drafted_org: anthropic, drafted_role: "researcher (adversarial robustness / alignment)", since: "2022",
+     confidence: high, verify: true, note: null}
+  - {rank: 19, name: ryan lowe, register_says: openai,
+     drafted_org: unknown, drafted_role: "left OpenAI (~2024); later affiliation unclear to the assistant", since: null,
+     confidence: low, verify: true,
+     note: "register likely stale (InstructGPT-era trail); verify where he actually is in 2026"}
+  - {rank: 20, name: hugo touvron, register_says: meta_fair,
+     drafted_org: meta_fair, drafted_role: "researcher (LLaMA/Llama lead author)", since: null,
+     confidence: low, verify: true,
+     note: "was Meta through Llama 3 (2024); 2025-26 Llama-team departures were widely reported — specifically check whether he left (e.g. to Mistral)"}
