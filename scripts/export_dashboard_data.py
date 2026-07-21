@@ -356,8 +356,77 @@ def export_reports() -> None:
     )
 
 
+# Per-source "what it gets + how" (authored) and a LIVE example query (a real
+# representative row from the DB — aliased to text/sub/url so the UI is uniform).
+# The example is pulled fresh at export time, so the dashboard shows real data,
+# never a fabricated sample.
+_INGEST_DETAIL = {
+    "papers": "arXiv's daily harvest, enriched via OpenAlex (citation counts, author "
+    "affiliations). We keep title, abstract, authors with position, categories and date. "
+    "Papers link to register people by AUTHOR-NAME MATCH — match-don't-mint, so a name that "
+    "isn't already in the register never invents a new person (the namesake guard).",
+    "blog_posts": "RSS where a lab publishes one (OpenAI, Mistral), otherwise a static-HTML "
+    "scrape of the newsroom (Google DeepMind, Meta, DeepSeek, Anthropic). We store title, URL "
+    "and date; a free date-from-page pass recovers dates the markup omits, and the recent lane "
+    "fetches the article body for grounded extraction.",
+    "conference_talks": "Conference program pages and talk indexes (NeurIPS, ICML, ICLR, …) "
+    "parsed for talk title, track/session and date — a read on who is presenting what, "
+    "refreshed when a new program drops.",
+    "podcast_episodes": "RSS feeds for AI podcasts; episode title, show, publish date and "
+    "description, scanned for lab and person mentions as a soft signal for themes and moves.",
+    "x_posts": "The official X API only (never scraped). Org accounts — including product and "
+    "developer handles — plus resolved individual researchers; we keep text, handle, like "
+    "count, timestamp and the entity link. Posts are engagement-gated (≥ 2× the handle's own "
+    "median likes) before they ever reach extraction.",
+    "model_cards": "Model and system cards from lab release pages; capability, eval and safety "
+    "sections are pulled into grounded, quote-cited claims — the highest-authority source tier.",
+    "model_usage": "OpenRouter's public model rankings, pulled daily and back-filled ~3 years "
+    "through the Wayback Machine. Per-model token/request share by date becomes an adoption "
+    "RANK + momentum — which works for closed models (GPT/Claude/Gemini) that have no download "
+    "count to measure.",
+}
+_INGEST_EXAMPLE_SQL = {
+    "papers": "SELECT title AS text, 'arXiv ' || arxiv_id AS sub, "
+    "'https://arxiv.org/abs/' || arxiv_id AS url FROM papers WHERE title != '' "
+    "ORDER BY published_at DESC LIMIT 1",
+    "blog_posts": "SELECT title AS text, lab_key AS sub, url FROM blog_posts "
+    "WHERE title != '' ORDER BY id DESC LIMIT 1",
+    "conference_talks": "SELECT title AS text, conference || ' ' || year AS sub, url "
+    "FROM conference_talks WHERE title != '' ORDER BY id DESC LIMIT 1",
+    "podcast_episodes": "SELECT title AS text, show AS sub, url FROM podcast_episodes "
+    "WHERE title != '' ORDER BY published_at DESC LIMIT 1",
+    "x_posts": "SELECT text, '@' || handle || ' · ' || likes || ' likes' AS sub, "
+    "'https://x.com/' || handle || '/status/' || post_id AS url FROM x_posts "
+    "ORDER BY likes DESC LIMIT 1",
+    "model_cards": "SELECT COALESCE(model, natural_key) AS text, lab_key AS sub, url "
+    "FROM model_cards ORDER BY published_at DESC LIMIT 1",
+    "model_usage": "SELECT canonical_key AS text, 'top by requests · observed ' || "
+    "observed_date AS sub, NULL AS url FROM model_usage "
+    "ORDER BY observed_date DESC, requests DESC LIMIT 1",
+}
+
+
+def _ingest_example(conn, table: str) -> dict | None:
+    sql = _INGEST_EXAMPLE_SQL.get(table)
+    if not sql:
+        return None
+    try:
+        r = conn.execute(sql).fetchone()
+    except Exception:  # noqa: BLE001 — table/column absent on a fresh DB
+        return None
+    if not r or not r["text"]:
+        return None
+    text = r["text"]
+    return {
+        "text": text[:280],  # keep long post/abstract text to a card-sized snippet
+        "sub": r["sub"],
+        "url": r["url"] if "url" in r.keys() else None,
+    }
+
+
 def export_ingestion() -> None:
-    """Per-source coverage + freshness for the Ingestion view (part 2)."""
+    """Per-source coverage + freshness for the Ingestion view (part 2), each with
+    an authored 'what + how' detail and a LIVE example row from the DB."""
     conn = connect()
     # (label, table, date_col, cadence, cost). date_col='' -> count only.
     SOURCES = [
@@ -384,9 +453,11 @@ def export_ingestion() -> None:
                 latest = raw[:10] if raw[:1].isdigit() else ""
             except Exception:  # noqa: BLE001
                 latest = ""
-        rows.append(
-            {"label": label, "count": count, "latest": latest, "cadence": cadence, "cost": cost}
-        )
+        rows.append({
+            "label": label, "count": count, "latest": latest, "cadence": cadence, "cost": cost,
+            "detail": _INGEST_DETAIL.get(table, ""),
+            "example": _ingest_example(conn, table) if count else None,
+        })
     payload = {
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sources": rows,

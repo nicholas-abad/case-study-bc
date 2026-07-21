@@ -1,7 +1,81 @@
 "use client";
 
-import { Badge, Card } from "./ui";
-import type { IngestionData } from "@/lib/types";
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { Badge, Card, SourceLink } from "./ui";
+import { cn } from "@/lib/cn";
+import type { IngestionData, IngestionSource } from "@/lib/types";
+
+function SourceRow({ s }: { s: IngestionSource }) {
+  const [open, setOpen] = useState(false);
+  const canExpand = Boolean(s.detail);
+  return (
+    <>
+      <tr
+        className={cn(
+          "border-b border-hair/60 last:border-0",
+          canExpand && "cursor-pointer hover:bg-panel2/60",
+        )}
+        onClick={() => canExpand && setOpen((v) => !v)}
+      >
+        <td className="px-4 py-2.5 text-inksoft">
+          <span className="flex items-center gap-1.5">
+            {canExpand && (
+              <ChevronRight
+                className={cn(
+                  "h-3.5 w-3.5 shrink-0 text-faint transition-transform",
+                  open && "rotate-90",
+                )}
+                aria-hidden
+              />
+            )}
+            {s.label}
+          </span>
+        </td>
+        <td className="tnum px-4 py-2.5 text-right font-mono text-ink">
+          {s.count.toLocaleString()}
+        </td>
+        <td className="px-4 py-2.5 font-mono text-[12px] text-muted">{s.latest || "—"}</td>
+        <td className="px-4 py-2.5 text-[12.5px] text-muted">{s.cadence}</td>
+        <td className="px-4 py-2.5">
+          <Badge tone={s.cost === "paid" ? "warn" : "ok"}>{s.cost}</Badge>
+        </td>
+      </tr>
+      {open && canExpand && (
+        <tr className="border-b border-hair/60 bg-panel2/40 last:border-0">
+          <td colSpan={5} className="px-4 py-3.5">
+            <div className="max-w-3xl space-y-3">
+              <div>
+                <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
+                  What it gets &amp; how
+                </div>
+                <p className="text-[13px] leading-relaxed text-muted">{s.detail}</p>
+              </div>
+              {s.example && (
+                <div>
+                  <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
+                    Live example (from the DB)
+                  </div>
+                  <div className="rounded-lg border border-hair bg-panel px-3 py-2">
+                    <p className="text-[13px] text-inksoft">{s.example.text}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-faint">
+                      {s.example.sub && <span>{s.example.sub}</span>}
+                      {s.example.url && (
+                        <span className="ml-auto">
+                          <SourceLink href={s.example.url}>source</SourceLink>
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+}
 
 export function Ingestion({ data }: { data: IngestionData }) {
   const total = data.sources.reduce((n, s) => n + s.count, 0);
@@ -18,6 +92,7 @@ export function Ingestion({ data }: { data: IngestionData }) {
           A thoughtfully-scoped set of sources done well beats a broad set done badly. Each source
           below is pulled on its own cadence, deduplicated by natural key, and stamped with
           freshness. <b className="text-inksoft">{total.toLocaleString()}</b> records ingested.
+          <span className="text-faint"> Click any source for what it captures, how, and a live example.</span>
         </p>
       </header>
 
@@ -34,17 +109,7 @@ export function Ingestion({ data }: { data: IngestionData }) {
           </thead>
           <tbody>
             {data.sources.map((s) => (
-              <tr key={s.label} className="border-b border-hair/60 last:border-0">
-                <td className="px-4 py-2.5 text-inksoft">{s.label}</td>
-                <td className="tnum px-4 py-2.5 text-right font-mono text-ink">
-                  {s.count.toLocaleString()}
-                </td>
-                <td className="px-4 py-2.5 font-mono text-[12px] text-muted">{s.latest || "—"}</td>
-                <td className="px-4 py-2.5 text-[12.5px] text-muted">{s.cadence}</td>
-                <td className="px-4 py-2.5">
-                  <Badge tone={s.cost === "paid" ? "warn" : "ok"}>{s.cost}</Badge>
-                </td>
-              </tr>
+              <SourceRow key={s.label} s={s} />
             ))}
           </tbody>
         </table>

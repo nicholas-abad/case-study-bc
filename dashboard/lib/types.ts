@@ -301,12 +301,19 @@ export interface MovementsData {
 
 // --- Ingestion (public/data/ingestion.json) ---
 
+export interface IngestionExample {
+  text: string;
+  sub: string | null;
+  url: string | null;
+}
 export interface IngestionSource {
   label: string;
   count: number;
   latest: string;
   cadence: string;
   cost: string;
+  detail: string; // what it gets + how (authored)
+  example: IngestionExample | null; // a live representative row from the DB
 }
 export interface IngestionData {
   generated_at: string;
