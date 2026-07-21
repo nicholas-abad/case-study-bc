@@ -30,6 +30,7 @@ from datetime import date, timedelta
 
 from frontier_intel.ingestion.blog.parse import parse_feed_date
 from frontier_intel.registry.adoption import AdoptionScore, score_adoption
+from frontier_intel.registry.insight_scoring import handle_like_medians
 from frontier_intel.registry.resolution import normalize_person
 from frontier_intel.registry.scoring import Scored
 
@@ -257,17 +258,9 @@ def window_items(
     )
 
     # --- x posts: engagement vs the handle's own median ------------------------
-    handle_median: dict[str, float] = {
-        r["handle"]: float(r["med"])
-        for r in conn.execute(
-            # per-handle median of likes over ALL posts (the extract-gate idiom)
-            "SELECT handle, likes AS med FROM ("
-            "  SELECT handle, likes, ROW_NUMBER() OVER "
-            "    (PARTITION BY handle ORDER BY likes) AS rn, "
-            "  COUNT(*) OVER (PARTITION BY handle) AS n FROM x_posts WHERE likes IS NOT NULL"
-            ") WHERE rn = (n + 1) / 2"
-        )
-    }
+    # the ONE median definition, shared with the extraction gate + insight scorer
+    # (so this preview's ×median matches what the gate will actually select)
+    handle_median = handle_like_medians(conn)
     person_of_eid = {p.entity_id: p.name for p in people if p.entity_id is not None}
     name_of_eid = {
         r["id"]: r["canonical_name"]
@@ -406,7 +399,8 @@ def material_people(
              ON i.source_url = 'https://x.com/' || p.handle || '/status/' || p.post_id
            JOIN entities e ON e.id = p.entity_id
            LEFT JOIN contributor_signals cs ON cs.entity_id = e.id
-           WHERE i.extracted_at >= ?""",
+           WHERE i.extracted_at >= ?
+           ORDER BY i.id""",
         (since,),
     ):
         add(r["name"], r["lab"], r["summary"], r["source_url"])
@@ -426,16 +420,22 @@ def material_people(
     prefix = "https://arxiv.org/abs/"
     for r in conn.execute(
         """SELECT source_url, summary FROM insights
-           WHERE source_type = 'paper_abstract' AND extracted_at >= ?""",
+           WHERE source_type = 'paper_abstract' AND extracted_at >= ?
+           ORDER BY id""",
         (since,),
     ):
         aid = r["source_url"].removeprefix(prefix)
-        for a in conn.execute(
-            "SELECT name FROM paper_authors WHERE arxiv_id = ?", (aid,)
-        ):
-            match = persons.get(normalize_person(a["name"]))
-            if match:
-                add(match, labs.get(match), r["summary"], r["source_url"])
+        # dedupe matched persons per paper: two byline spellings (or two author
+        # rows) normalizing to the same person must count the insight ONCE
+        matched = {
+            persons[normalize_person(a["name"])]
+            for a in conn.execute(
+                "SELECT name FROM paper_authors WHERE arxiv_id = ?", (aid,)
+            )
+            if normalize_person(a["name"]) in persons
+        }
+        for name in sorted(matched):
+            add(name, labs.get(name), r["summary"], r["source_url"])
 
     out = [
         MaterialPerson(name=k, lab=v["lab"], n_insights=v["n"],
@@ -569,8 +569,8 @@ def render_markdown(
 
     L.append("")
     L.append("---")
-    L.append("**Honest caveats:** " + _median_note(window) + "; velocity weights are ")
     L.append(
+        "**Honest caveats:** " + _median_note(window) + "; velocity weights are "
         "eyeball-ordering constants (documented in `recent_window.py`), not calibrated; "
         f"{window.blogs_unparsed} blog rows had unparseable feed dates and were skipped "
         "(counted, not hidden); author→person matching is by normalized name "

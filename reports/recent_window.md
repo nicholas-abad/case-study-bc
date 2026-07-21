@@ -36,29 +36,29 @@ Window: **2026-04-22 → 2026-07-21** (90 days) · papers 249 · posts 315 · bl
 
 | ×median | likes | who | lab | date | text |
 |---:|---:|---|---|---|---|
-| 60.3 | 543 | keyan zhang | openai | 2026-07-13 | some tips on 5.6 sol:  1. remove old slop. try disabling certain community skills and plug |
-| 56.0 | 56 | stanislas | mistral | 2026-07-17 | people of @pidotdev, here is a very important extension that improves session enjoyability |
-| 43.3 | 996 | steven heidel | openai | 2026-06-27 | experiencing a frontier model running at 750 tokens/sec gives you the same sense of wonder |
+| 73.0 | 73 | howard zhou | google_deepmind | 2026-04-23 | When I became a Computer Vision student many years ago, I would've never imagined, even in |
+| 49.4 | 543 | keyan zhang | openai | 2026-07-13 | some tips on 5.6 sol:  1. remove old slop. try disabling certain community skills and plug |
 | 39.5 | 870 | fabian pedregosa | meta_fair | 2026-07-12 | Starting a new blog post series to better understand modern RL algorithms from the ground  |
-| 37.8 | 4800 | @alibaba_qwen (org) | qwen | 2026-06-24 | 📣📣 Meet  Qwen-AgentWorld — a native language world model that simulates 7 agent environmen |
+| 39.1 | 996 | steven heidel | openai | 2026-06-27 | experiencing a frontier model running at 750 tokens/sec gives you the same sense of wonder |
 | 37.8 | 189 | nikunj handa | openai | 2026-05-07 | GPT-5.5 is in a league of it's own when it comes to coding. This was first clear based on  |
+| 37.3 | 56 | stanislas | mistral | 2026-07-17 | people of @pidotdev, here is a very important extension that improves session enjoyability |
+| 35.2 | 4800 | @alibaba_qwen (org) | qwen | 2026-06-24 | 📣📣 Meet  Qwen-AgentWorld — a native language world model that simulates 7 agent environmen |
 | 32.1 | 4071 | guodong zhang | xai | 2026-06-12 | SpaceX, even now, feels like something that should only exist in sci-fi. It will surely in |
-| 31.8 | 4034 | @alibaba_qwen (org) | qwen | 2026-06-01 | 👏👏 Introducing Qwen3.7-Plus — a multimodal agent model that unifies vision and language in |
-| 29.7 | 5014 | @aiatmeta (org) | meta_fair | 2026-07-09 | We’re excited to introduce Muse Spark 1.1, a significant upgrade from the first Muse Spark |
-| 22.9 | 2907 | @alibaba_qwen (org) | qwen | 2026-06-16 | 📣 Introducing the Qwen-Robot Suite — Qwen-RobotNav, Qwen-RobotManip, Qwen-RobotWorld, thre |
-| 21.8 | 45897 | @deepseek_ai (org) | deepseek | 2026-04-24 | 🚀 DeepSeek-V4 Preview is officially live &amp; open-sourced! Welcome to the era of cost-ef |
+| 29.6 | 4034 | @alibaba_qwen (org) | qwen | 2026-06-01 | 👏👏 Introducing Qwen3.7-Plus — a multimodal agent model that unifies vision and language in |
+| 27.1 | 5014 | @aiatmeta (org) | meta_fair | 2026-07-09 | We’re excited to introduce Muse Spark 1.1, a significant upgrade from the first Muse Spark |
+| 21.4 | 45897 | @deepseek_ai (org) | deepseek | 2026-04-24 | 🚀 DeepSeek-V4 Preview is officially live &amp; open-sourced! Welcome to the era of cost-ef |
+| 21.3 | 2907 | @alibaba_qwen (org) | qwen | 2026-06-16 | 📣 Introducing the Qwen-Robot Suite — Qwen-RobotNav, Qwen-RobotManip, Qwen-RobotWorld, thre |
 | 21.0 | 5555 | @mistralai (org) | mistral | 2026-06-23 | Introducing Mistral OCR 4. It creates structure with bounding boxes, block classification, |
-| 20.3 | 183 | keyan zhang | openai | 2026-07-10 | 3D pelican riding a tricycle, plus a pelican riding a pelican, demoed by @edbayes   https: |
-| 13.8 | 91477 | elon musk | xai | 2026-07-18 | Robot fights are fun 😂 https://t.co/br6jtV0u0p |
-| 13.1 | 2216 | @aiatmeta (org) | meta_fair | 2026-07-09 | Straight from @finkd — Muse Spark 1.1 is live. https://t.co/zUbPFzpnnh |
-| 12.6 | 290 | steven heidel | openai | 2026-06-26 | today we’re releasing a limited preview of GPT-5.6 in the OpenAI API. GPT-5.6 Sol is our m |
-| 11.4 | 24098 | @deepseek_ai (org) | deepseek | 2026-05-22 | We are making our discount permanent! 🎉  Enjoy building with DeepSeek-V4-Pro and bring you |
-| 11.4 | 262 | steven heidel | openai | 2026-07-09 | we're excited to roll out GPT-5.6 today across the API, ChatGPT, and Codex. our teams are  |
-| 10.1 | 413 | akshey d | xai | 2026-07-15 | We heard your feedback loud and clear. The Grok Build team sprinted tirelessly to make ope |
+| 16.6 | 183 | keyan zhang | openai | 2026-07-10 | 3D pelican riding a tricycle, plus a pelican riding a pelican, demoed by @edbayes   https: |
+| 12.0 | 2216 | @aiatmeta (org) | meta_fair | 2026-07-09 | Straight from @finkd — Muse Spark 1.1 is live. https://t.co/zUbPFzpnnh |
+| 11.4 | 290 | steven heidel | openai | 2026-06-26 | today we’re releasing a limited preview of GPT-5.6 in the OpenAI API. GPT-5.6 Sol is our m |
+| 11.2 | 24098 | @deepseek_ai (org) | deepseek | 2026-05-22 | We are making our discount permanent! 🎉  Enjoy building with DeepSeek-V4-Pro and bring you |
+| 10.5 | 91477 | elon musk | xai | 2026-07-18 | Robot fights are fun 😂 https://t.co/br6jtV0u0p |
+| 10.3 | 262 | steven heidel | openai | 2026-07-09 | we're excited to roll out GPT-5.6 today across the API, ChatGPT, and Codex. our teams are  |
 | 10.0 | 2650 | @mistralai (org) | mistral | 2026-07-08 | Announcing Robostral Navigate, our first model for embodied navigation: an 8B robotics nav |
-| 8.8 | 1111 | @alibaba_qwen (org) | qwen | 2026-05-27 | Fast, faster, Qwen. 🚀  Thrilled to see Qwen3.5 reaching a record-breaking 580 tps for agen |
-| 8.2 | 1137 | @googledeepmind (org) | google_deepmind | 2026-06-30 | We’re shipping 2 major releases:  🔘 Nano Banana 2 Lite: our fastest and cheapest Gemini Im |
-| 7.7 | 177 | steven heidel | openai | 2026-04-27 | very excited for everyone on AWS to get access to our models! https://t.co/UYVuhV6mXl |
+| 8.7 | 13 | jay wang | openai | 2026-07-09 | Super excited about the inline visualizations / interactive tools in the app by GPT-5.6!   |
+| 8.3 | 413 | akshey d | xai | 2026-07-15 | We heard your feedback loud and clear. The Grok Build team sprinted tirelessly to make ope |
+| 8.1 | 1111 | @alibaba_qwen (org) | qwen | 2026-05-27 | Fast, faster, Qwen. 🚀  Thrilled to see Qwen3.5 reaching a record-breaking 580 tps for agen |
 | 7.6 | 2023 | @mistralai (org) | mistral | 2026-04-28 | 🆕 Today, we're releasing the public preview of Workflows, the orchestration layer for ente |
 | 7.4 | 163 | fabian pedregosa | meta_fair | 2026-06-04 | As a student I was given the advice to shy away from research areas that are over-crowded. |
 
@@ -126,5 +126,4 @@ Window: **2026-04-22 → 2026-07-21** (90 days) · papers 249 · posts 315 · bl
 - 2026-06-30 · **openai** — [How ChatGPT adoption has expanded](https://openai.com/index/how-chatgpt-adoption-has-expanded)
 
 ---
-**Honest caveats:** attention coverage is thin (14 of 249 recent papers have any HN/HF signal) — most papers order by tracked-author presence + recency; velocity weights are 
-eyeball-ordering constants (documented in `recent_window.py`), not calibrated; 89 blog rows had unparseable feed dates and were skipped (counted, not hidden); author→person matching is by normalized name (namesakes can collide); conference talks have no in-window rows (seasonal — latest Dec-2025); podcasts listed for coverage, no engagement metric exists.
+**Honest caveats:** attention coverage is thin (14 of 249 recent papers have any HN/HF signal) — most papers order by tracked-author presence + recency; velocity weights are eyeball-ordering constants (documented in `recent_window.py`), not calibrated; 89 blog rows had unparseable feed dates and were skipped (counted, not hidden); author→person matching is by normalized name (namesakes can collide); conference talks have no in-window rows (seasonal — latest Dec-2025); podcasts listed for coverage, no engagement metric exists.

@@ -66,6 +66,24 @@ class ScoredInsight:
     breakdown: dict[str, float] = field(default_factory=dict)
 
 
+def handle_like_medians(conn: sqlite3.Connection) -> dict[str, float]:
+    """handle -> median likes over ALL of that handle's posts (true median = mean
+    of the middle one/two by count). The ONE definition of "handle median" —
+    shared by the insight engagement score, the extraction gate, and the recent-
+    window velocity preview, so the preview matches the gate it previews."""
+    return {
+        r["handle"]: float(r["med"] or 0.0)
+        for r in conn.execute(
+            """SELECT handle, AVG(likes) AS med FROM (
+                   SELECT handle, likes, ROW_NUMBER() OVER
+                       (PARTITION BY handle ORDER BY likes) AS rn,
+                       COUNT(*) OVER (PARTITION BY handle) AS n
+                   FROM x_posts WHERE likes IS NOT NULL)
+               WHERE rn IN ((n+1)/2, (n+2)/2) GROUP BY handle"""
+        )
+    }
+
+
 def _tokens(text: str) -> frozenset[str]:
     return frozenset(w for w in "".join(c.lower() if c.isalnum() else " " for c in text).split()
                      if len(w) > 2)
@@ -96,18 +114,10 @@ def _load_raw(conn: sqlite3.Connection) -> list[dict]:
                      AND i.source_url = 'https://arxiv.org/abs/' || SUBSTR(c.natural_key, 7))
            LEFT JOIN blog_bodies b ON i.source_url = b.url
            LEFT JOIN papers pp
-             ON i.source_url = 'https://arxiv.org/abs/' || pp.arxiv_id"""
+             ON i.source_url = 'https://arxiv.org/abs/' || pp.arxiv_id
+           ORDER BY i.id"""
     ).fetchall()
-    medians: dict[str, float] = {}
-    for r in conn.execute(
-        """SELECT handle, AVG(likes) AS med FROM (
-               SELECT handle, likes, ROW_NUMBER() OVER
-                   (PARTITION BY handle ORDER BY likes) AS rn,
-                   COUNT(*) OVER (PARTITION BY handle) AS n
-               FROM x_posts WHERE likes IS NOT NULL)
-           WHERE rn IN ((n+1)/2, (n+2)/2) GROUP BY handle"""
-    ):
-        medians[r["handle"]] = float(r["med"] or 0.0)
+    medians = handle_like_medians(conn)
     out = []
     for r in rows:
         if r["source_type"] in ("system_card", "model_card", "blog", "paper_abstract"):

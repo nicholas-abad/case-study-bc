@@ -131,8 +131,9 @@ def test_post_engagement_vs_handle_median(conn):
     people, _ = _people(conn)
     w = rw.window_items(conn, people, as_of=AS_OF, days=90)
     top = w.posts[0]
-    # alice's median likes = 100 (100,100,300,9000 -> lower median 100); p1 = 300 -> 3.0x
-    assert top.post_id == "p1" and top.engagement == 3.0
+    # alice likes [100,100,300,9000] -> TRUE median = avg(100,300) = 200; p1 = 300 -> 1.5x
+    # (shared true-median helper, matches the extraction gate this previews)
+    assert top.post_id == "p1" and top.engagement == 1.5
     assert top.person == "alice lead"
     org = next(p for p in w.posts if p.post_id == "p4")
     assert org.person is None  # org post stays org
