@@ -159,7 +159,7 @@ function buildStages(c: ReturnType<typeof cited>): Stage[] {
         { term: "corroboration", def: "how many independent sources agree on the same fact — more agreement, more confidence." },
       ],
       person: `Daya Guo's contributor score is ${c.daya_score} — high — so anything that happens to him (like leaving) is materially important, not noise.`,
-      development: "A development has a parallel 'materiality' score instead (engagement · recency · source authority · corroboration).",
+      development: THRU_MODELS + " Scoring ranks PEOPLE; a development is scored on the models track instead (its materiality: engagement · recency · authority · corroboration).",
       cite: `role-separation AUC ${c.auc} · ranking stable under a ±50% weight sweep.`,
     },
     {
