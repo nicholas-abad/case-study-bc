@@ -11,6 +11,7 @@ import {
   Inbox,
   Moon,
   Newspaper,
+  Route,
   Settings2,
   ShieldCheck,
   Sun,
@@ -20,6 +21,7 @@ import {
 import { cn } from "@/lib/cn";
 
 export type ViewKey =
+  | "walkthrough"
   | "frame"
   | "ingestion"
   | "register"
@@ -35,6 +37,12 @@ export type ViewKey =
 // The nav IS the case study's 7-part spine, in order — so each screen maps to
 // the section a reviewer is grading. The exposure lane is flagged as an extension.
 const NAV = [
+  {
+    group: "Guided tour",
+    items: [
+      { key: "walkthrough", label: "Walkthrough", icon: Route, live: true },
+    ],
+  },
   {
     group: "The system, part by part",
     items: [

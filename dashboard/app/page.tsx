@@ -13,6 +13,7 @@ import { SignalNoise } from "@/components/signal-noise";
 import { Signals } from "@/components/signals";
 import { Tracked } from "@/components/tracked";
 import { Validation } from "@/components/validation";
+import { Walkthrough } from "@/components/walkthrough";
 import type {
   ConfigData,
   ExposureData,
@@ -40,7 +41,9 @@ export default function Home() {
   return (
     <div className="flex min-h-full">
       <Sidebar view={view} onView={setView} dark={dark} onToggle={toggle} />
-      {view === "frame" ? (
+      {view === "walkthrough" ? (
+        <Walkthrough />
+      ) : view === "frame" ? (
         <Framing data={gold as GoldData} nav={setView} />
       ) : view === "ingestion" ? (
         <Ingestion data={ingestion as IngestionData} />
