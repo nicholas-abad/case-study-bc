@@ -11,11 +11,13 @@ import {
   Gauge,
   Inbox,
   ShieldCheck,
+  Target,
   Users,
 } from "lucide-react";
 import { Badge, Card, Progress } from "./ui";
 import { cn } from "@/lib/cn";
 import config from "@/public/data/config.json";
+import exposure from "@/public/data/exposure.json";
 import gold from "@/public/data/gold.json";
 import ingestion from "@/public/data/ingestion.json";
 import moves from "@/public/data/moves.json";
@@ -24,6 +26,7 @@ import signals from "@/public/data/signals.json";
 import validation from "@/public/data/validation.json";
 import type {
   ConfigData,
+  ExposureData,
   GoldData,
   IngestionData,
   MovesData,
@@ -55,6 +58,18 @@ function cited() {
   const pct = (x: number | null | undefined) =>
     x == null ? "n/a" : `${Math.round(x * 100)}%`;
 
+  const exp = exposure as unknown as ExposureData;
+  const fams = exp.families ?? [];
+  const expCands = fams.flatMap((f) => f.candidates);
+  let expCorr = 0;
+  for (const f of fams) {
+    for (const cand of f.candidates) {
+      const checks = f.corroborations?.[cand.ticker] ?? {};
+      const ok = Object.values(checks).filter((v) => v.fetched && v.names_company).length >= 2;
+      if (ok) expCorr += 1;
+    }
+  }
+
   return {
     n_sources: ing.sources.length,
     records: records.toLocaleString(),
@@ -70,11 +85,15 @@ function cited() {
     precision: pct(prim?.precision),
     recall: pct(prim?.recall),
     x_handles: cfg.labs.reduce((n, l) => n + (l.x_handles?.length ?? 0), 0),
+    exp_families: fams.length,
+    exp_cands: expCands.length,
+    exp_corr: expCorr,
+    exp_example: expCands[0]?.ticker ?? "ALAB",
   };
 }
 
 type NodeId =
-  | "ingest" | "register" | "score" | "signals" | "moves" | "validate" | "report";
+  | "ingest" | "register" | "score" | "signals" | "moves" | "validate" | "report" | "exposure";
 
 interface Stage {
   id: NodeId;
@@ -156,11 +175,22 @@ function buildStages(c: ReturnType<typeof cited>): Stage[] {
       development: "Gemini 3.6 leads the report; the investment view maps it to its value-chain (inference-compute mid-caps), not just the mega-cap lab.",
       cite: `both reports regenerate for free — zero LLM spend on render.`,
     },
+    {
+      id: "exposure", n: 8, name: "Exposure (extension)", icon: Target,
+      what: "Beyond the brief: from a heating-up technique's own evidence, a blind web-search agent finds mid/large-growth public companies ($2–100bn) exposed to it — names on no list — then client-side citation-checks each (fetch the page, confirm it names the company; cite-or-drop).",
+      why: "The value-chain map ROUTES to pre-vetted tickers; Exposure DISCOVERS names it doesn't already know, open-world. It reads raw search results (not an LLM's summary), and a quorum of fetchable sources must confirm a candidate — otherwise it's flagged 'weak, verify before promoting'.",
+      detail: "Run on test_time_compute, the blind agent surfaced ALAB / HPE / MPWR / COHR (interconnect / servers / power ICs) — diverging from the analyst's pre-registered baseline (CRWV / NBIS), an honest and contestable read. A human promotes survivors into the value-chain map (the discovery → map loop that keeps it growing from evidence, not guesses).",
+      person: "— exposure discovery is a models/investment-side extension; the person track ends at the watch-list.",
+      development: `Gemini's efficiency & reasoning gains amplify inference-compute, so Exposure hunts the NON-OBVIOUS mid-cap beneficiary (e.g. ${c.exp_example}) — citation-checked — rather than the mega-cap lab.`,
+      cite: `${c.exp_cands} candidates across ${c.exp_families} families · ${c.exp_corr} citation-corroborated (quorum of ≥2 fetchable sources).`,
+    },
   ];
 }
 
 // ---- the schematic pipeline diagram; the active stage lights up --------------
-function DiaNode({ label, id, active }: { label: string; id: NodeId; active: NodeId }) {
+function DiaNode({
+  label, id, active, dashed,
+}: { label: string; id: NodeId; active: NodeId; dashed?: boolean }) {
   const on = id === active;
   return (
     <div
@@ -168,7 +198,9 @@ function DiaNode({ label, id, active }: { label: string; id: NodeId; active: Nod
         "rounded-lg border px-2.5 py-1.5 text-[12px] whitespace-nowrap transition-colors",
         on
           ? "border-accent bg-accentsoft font-semibold text-accent ring-2 ring-accent/30"
-          : "border-hair bg-panel2 text-inksoft",
+          : dashed
+            ? "border-dashed border-hair bg-panel/40 text-muted"
+            : "border-hair bg-panel2 text-inksoft",
       )}
     >
       {label}
@@ -213,6 +245,8 @@ function PipelineDiagram({ active }: { active: NodeId }) {
         <DiaNode label="6 · Validate" id="validate" active={active} />
         <Arr />
         <DiaNode label="7 · Report" id="report" active={active} />
+        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint/60" />
+        <DiaNode label="8 · Exposure" id="exposure" active={active} dashed />
       </div>
     </Card>
   );
