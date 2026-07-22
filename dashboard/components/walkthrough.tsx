@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   Activity,
-  ArrowRight,
   ChevronLeft,
   ChevronRight,
   Database,
@@ -15,6 +14,7 @@ import {
   Users,
 } from "lucide-react";
 import { Badge, Card, Progress } from "./ui";
+import { PipelineDiagram, type PipelineStage } from "./pipeline-diagram";
 import { cn } from "@/lib/cn";
 import config from "@/public/data/config.json";
 import exposure from "@/public/data/exposure.json";
@@ -93,8 +93,7 @@ function cited() {
   };
 }
 
-type NodeId =
-  | "ingest" | "register" | "score" | "signals" | "moves" | "validate" | "report" | "exposure";
+type NodeId = PipelineStage;
 
 interface Term {
   term: string;
@@ -229,71 +228,6 @@ function buildStages(c: ReturnType<typeof cited>): Stage[] {
       cite: `${c.exp_cands} candidates across ${c.exp_families} families · ${c.exp_corr} citation-corroborated (≥2 fetchable sources).`,
     },
   ];
-}
-
-// ---- the schematic pipeline diagram; the active stage lights up --------------
-function DiaNode({
-  label, id, active, dashed,
-}: { label: string; id: NodeId; active: NodeId; dashed?: boolean }) {
-  const on = id === active;
-  return (
-    <div
-      className={cn(
-        "rounded-lg border px-2.5 py-1.5 text-[12px] whitespace-nowrap transition-colors",
-        on
-          ? "border-accent bg-accentsoft font-semibold text-accent ring-2 ring-accent/30"
-          : dashed
-            ? "border-dashed border-hair bg-panel/40 text-muted"
-            : "border-hair bg-panel2 text-inksoft",
-      )}
-    >
-      {label}
-    </div>
-  );
-}
-const Arr = () => <ArrowRight className="h-4 w-4 shrink-0 text-faint" />;
-
-function PipelineDiagram({ active }: { active: NodeId }) {
-  return (
-    <Card className="mb-5 overflow-x-auto p-4">
-      <div className="mb-3 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
-        where we are in the pipeline
-      </div>
-      <div className="flex min-w-[820px] items-center gap-2.5">
-        <DiaNode label="1 · Ingest" id="ingest" active={active} />
-        <Arr />
-        <DiaNode label="2 · Register" id="register" active={active} />
-        <Arr />
-        <div className="rounded-xl border border-dashed border-hair bg-panel/40 px-3 py-2.5">
-          <div className="mb-2 font-mono text-[9px] tracking-wider text-faint uppercase">
-            two parallel tracks
-          </div>
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <span className="w-12 shrink-0 text-right font-mono text-[9px] text-faint uppercase">
-                people
-              </span>
-              <DiaNode label="3 · Score" id="score" active={active} />
-              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint/70" />
-              <DiaNode label="5 · Moves" id="moves" active={active} />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="w-12 shrink-0 text-right font-mono text-[9px] text-faint uppercase">
-                models
-              </span>
-              <DiaNode label="4 · Signals" id="signals" active={active} />
-            </div>
-          </div>
-        </div>
-        <Arr />
-        <DiaNode label="6 · Validate" id="validate" active={active} />
-        <Arr />
-        <DiaNode label="7 · Report" id="report" active={active} />
-        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint/60" />
-        <DiaNode label="8 · Exposure" id="exposure" active={active} dashed />
-      </div>
-    </Card>
-  );
 }
 
 export function Walkthrough() {
