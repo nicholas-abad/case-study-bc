@@ -150,6 +150,7 @@ export interface MoveItem {
   from_name: string | null;
   to_name: string | null;
   subject_score?: number; // contributor score — the who-matters weight in rumor ranking
+  alt_destinations?: string[]; // other candidate destinations (one card per person)
 }
 export interface MovesData {
   generated_at: string;

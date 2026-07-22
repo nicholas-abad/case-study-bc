@@ -90,6 +90,9 @@ class MoveItem:
     subject_score: float = 0.0  # the person's contributor score — the "who matters"
     # weight; rumors rank by materiality = f(subject_score, attention), so a
     # top-contributor's departure surfaces even with zero web crowd-attention.
+    alt_destinations: tuple[str, ...] = ()  # other candidate destinations seen for
+    # this person — the rumor tier shows ONE card per person (one move story), with
+    # competing destinations listed here rather than as duplicate cards.
 
 
 @dataclass(frozen=True)

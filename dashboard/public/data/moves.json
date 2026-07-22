@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-22T14:25:54Z",
+  "generated_at": "2026-07-22T14:33:27Z",
   "channel": "s2",
   "moves": [
     {
@@ -20,7 +20,8 @@
       "note": "baptiste roziere → Mistral AI",
       "from_name": "Meta AI / FAIR",
       "to_name": "Mistral AI",
-      "subject_score": 0.2892
+      "subject_score": 0.2892,
+      "alt_destinations": []
     },
     {
       "person": "christopher choquette-choo",
@@ -42,7 +43,8 @@
       "note": "christopher choquette-choo → OpenAI",
       "from_name": "Google DeepMind",
       "to_name": "OpenAI",
-      "subject_score": 0.0
+      "subject_score": 0.0,
+      "alt_destinations": []
     },
     {
       "person": "jaehoon lee",
@@ -64,7 +66,8 @@
       "note": "jaehoon lee → Anthropic",
       "from_name": "Google DeepMind",
       "to_name": "Anthropic",
-      "subject_score": 0.0
+      "subject_score": 0.0,
+      "alt_destinations": []
     },
     {
       "person": "katherine lee",
@@ -86,7 +89,8 @@
       "note": "katherine lee → OpenAI",
       "from_name": "Google DeepMind",
       "to_name": "OpenAI",
-      "subject_score": 0.0272
+      "subject_score": 0.0272,
+      "alt_destinations": []
     },
     {
       "person": "matthew jagielski",
@@ -108,7 +112,8 @@
       "note": "matthew jagielski → Anthropic",
       "from_name": "Google DeepMind",
       "to_name": "Anthropic",
-      "subject_score": 0.0
+      "subject_score": 0.0,
+      "alt_destinations": []
     },
     {
       "person": "milad nasr",
@@ -130,7 +135,8 @@
       "note": "milad nasr → OpenAI",
       "from_name": "Google DeepMind",
       "to_name": "OpenAI",
-      "subject_score": 0.0
+      "subject_score": 0.0,
+      "alt_destinations": []
     },
     {
       "person": "milad nasr",
@@ -152,7 +158,8 @@
       "note": "milad nasr → Anthropic",
       "from_name": "OpenAI",
       "to_name": "Anthropic",
-      "subject_score": 0.0
+      "subject_score": 0.0,
+      "alt_destinations": []
     },
     {
       "person": "jeff clune",
@@ -167,7 +174,8 @@
       "note": "jeff clune → recursive (private/unknown destination — watch)",
       "from_name": "Google DeepMind",
       "to_name": "recursive",
-      "subject_score": 0.0
+      "subject_score": 0.0,
+      "alt_destinations": []
     },
     {
       "person": "daya guo",
@@ -182,7 +190,8 @@
       "note": "daya guo → departed (private/unknown destination — watch)",
       "from_name": "DeepSeek",
       "to_name": "departed",
-      "subject_score": 0.4336
+      "subject_score": 0.4336,
+      "alt_destinations": []
     },
     {
       "person": "jared kaplan",
@@ -197,7 +206,8 @@
       "note": "jared kaplan → departed (private/unknown destination — watch)",
       "from_name": "Anthropic",
       "to_name": "departed",
-      "subject_score": 0.4128
+      "subject_score": 0.4128,
+      "alt_destinations": []
     },
     {
       "person": "ilya sutskever",
@@ -212,44 +222,58 @@
       "note": "ilya sutskever → new_venture (private/unknown destination — watch)",
       "from_name": null,
       "to_name": "new_venture",
-      "subject_score": 0.3627
+      "subject_score": 0.3627,
+      "alt_destinations": [
+        "OpenAI",
+        "ssi"
+      ]
     },
     {
-      "person": "ilya sutskever",
+      "person": "devendra singh chaplot",
       "from_org": null,
-      "to_org": "openai",
-      "when": "2024-06-20",
+      "to_org": "xai",
+      "when": "Sat, 14 Ma",
       "status": "rumor",
       "n_sources": 2,
-      "attention": 3,
-      "evidence_url": "https://news.ycombinator.com/item?id=40733897",
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQcW1tb0sxNzBRbHB3Y1A2Z0ZEWkRCLXdONmFDY0p4TlNNR3UzNi1zXy1QUVF2bmY2VkFZWUMtTW5CZjFIYWJrZjI2R1otUlJEQXd5QXUzc1l1enI3a1RFWEt0eFlFOGVyYy12UDl0Z0ZCcmhxX3JfckhzbU44UXlkSTM0cW9FZUhNaUZ0ZDlYWlJNZUhqR1RCMHZPaWI3MnN0QXpIbFZJZjcwT3l1VWtJODVn0gG6AUFVX3lxTE1SZ3AyOXNRbG16Q1o4bmRYWDkzZmtDa1ZrU0c2cDE5aW1qUjJMVUJmWEpNTkU3cWhMclVLbVpwX2t4cnd4dWM4X0U4QWZhek5UY2VQNk9uZHJKSXJiOFhtSk9tMkJMdFoxMkxCejVaRWxGNm5UU1lCemplNU9KdnZ0dVBqRnZxTEZSMVNZbVMzMDRDY2NKWUxlc2N2RU1vM08xemprNmNFbl9FZjg3V2x3d3g1RWttZ0JuZw?oc=5",
       "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "devendra singh chaplot → xAI",
+      "from_name": null,
+      "to_name": "xAI",
+      "subject_score": 0.309,
+      "alt_destinations": []
+    },
+    {
+      "person": "demis hassabis",
+      "from_org": null,
+      "to_org": "anthropic",
+      "when": "Fri, 19 Ju",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeVp0TFo1UlZJZXB5TkxJRGt4azJMM0lwTVA2OW4tdlU2N0pXRGRGOUhoLUxETURIRkx4cTREVU9KN3NMN3g4dVhHbl9odWZYTUx0YjlBdG9VcFNFeTRwMUt4R0ZWeVpPVEZZQzVFNGI1ZG9UY0tLUlF2S3pjcXNNQ2J2alRTME1uQWdJTE04bWJqcTdLSzhabUtadVpQek1RYXdlS01GUmZGMGZ6VExLNDFVdXM?oc=5",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
         "MSFT",
         "NVDA",
-        "AMZN",
-        "ORCL",
-        "AMD",
-        "AVGO"
+        "AVGO",
+        "SPCX"
       ],
-      "note": "ilya sutskever → OpenAI",
+      "note": "demis hassabis → Anthropic",
       "from_name": null,
-      "to_name": "OpenAI",
-      "subject_score": 0.3627
-    },
-    {
-      "person": "ilya sutskever",
-      "from_org": null,
-      "to_org": "ssi",
-      "when": "2025-07-03",
-      "status": "rumor",
-      "n_sources": 2,
-      "attention": 2,
-      "evidence_url": "https://news.ycombinator.com/item?id=44457789",
-      "tickers": [],
-      "note": "ilya sutskever → ssi (private/unknown destination — watch)",
-      "from_name": null,
-      "to_name": "ssi",
-      "subject_score": 0.3627
+      "to_name": "Anthropic",
+      "subject_score": 0.3011,
+      "alt_destinations": [
+        "Google DeepMind"
+      ]
     }
   ]
 }

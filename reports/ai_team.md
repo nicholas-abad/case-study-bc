@@ -81,14 +81,16 @@ _5 unverified leads shown, ranked by MATERIALITY (the subject's contributor scor
   - _who to watch: jared kaplan → departed (private/unknown destination — watch)_
   - source: https://www.linkedin.com/in/jared-kaplan-683412
 - **ilya sutskever** → new_venture · 2024-06-19 · attention 11 · contributor 0.36
+  - also reported → OpenAI, ssi (unconfirmed)
   - _who to watch: ilya sutskever → new_venture (private/unknown destination — watch)_
   - source: https://news.ycombinator.com/item?id=40730198
-- **ilya sutskever** → OpenAI · 2024-06-20 · 2 sources · attention 3 · contributor 0.36
-  - _who to watch: ilya sutskever → OpenAI_
-  - source: https://news.ycombinator.com/item?id=40733897
-- **ilya sutskever** → ssi · 2025-07-03 · 2 sources · attention 2 · contributor 0.36
-  - _who to watch: ilya sutskever → ssi (private/unknown destination — watch)_
-  - source: https://news.ycombinator.com/item?id=44457789
+- **devendra singh chaplot** → xAI · Sat, 14 Ma · 2 sources · contributor 0.31
+  - _who to watch: devendra singh chaplot → xAI_
+  - source: https://news.google.com/rss/articles/CBMisgFBVV95cUxQcW1tb0sxNzBRbHB3Y1A2Z0ZEWkRCLXdONmFDY0p4TlNNR3UzNi1zXy1QUVF2bmY2VkFZWUMtTW5CZjFIYWJrZjI2R1otUlJEQXd5QXUzc1l1enI3a1RFWEt0eFlFOGVyYy12UDl0Z0ZCcmhxX3JfckhzbU44UXlkSTM0cW9FZUhNaUZ0ZDlYWlJNZUhqR1RCMHZPaWI3MnN0QXpIbFZJZjcwT3l1VWtJODVn0gG6AUFVX3lxTE1SZ3AyOXNRbG16Q1o4bmRYWDkzZmtDa1ZrU0c2cDE5aW1qUjJMVUJmWEpNTkU3cWhMclVLbVpwX2t4cnd4dWM4X0U4QWZhek5UY2VQNk9uZHJKSXJiOFhtSk9tMkJMdFoxMkxCejVaRWxGNm5UU1lCemplNU9KdnZ0dVBqRnZxTEZSMVNZbVMzMDRDY2NKWUxlc2N2RU1vM08xemprNmNFbl9FZjg3V2x3d3g1RWttZ0JuZw?oc=5
+- **demis hassabis** → Anthropic · Fri, 19 Ju · contributor 0.30
+  - also reported → Google DeepMind (unconfirmed)
+  - _who to watch: demis hassabis → Anthropic_
+  - source: https://news.google.com/rss/articles/CBMitAFBVV95cUxPeVp0TFo1UlZJZXB5TkxJRGt4azJMM0lwTVA2OW4tdlU2N0pXRGRGOUhoLUxETURIRkx4cTREVU9KN3NMN3g4dVhHbl9odWZYTUx0YjlBdG9VcFNFeTRwMUt4R0ZWeVpPVEZZQzVFNGI1ZG9UY0tLUlF2S3pjcXNNQ2J2alRTME1uQWdJTE04bWJqcTdLSzhabUtadVpQek1RYXdlS01GUmZGMGZ6VExLNDFVdXM?oc=5
 
 ## Adoption movers
 
@@ -725,7 +727,7 @@ _What it is._ This research builds tests that check whether a model's natural-la
 
 ### Provenance
 
-- Generated: `2026-07-22T14:25:45Z` · code `d2a3334`
+- Generated: `2026-07-22T14:33:19Z` · code `5c771a6`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

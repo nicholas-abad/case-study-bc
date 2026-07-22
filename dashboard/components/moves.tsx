@@ -48,6 +48,11 @@ function MoveCard({ m }: { m: MoveItem }) {
         </div>
       )}
       <p className="mt-2.5 text-[13px] text-muted">{m.note}</p>
+      {(m.alt_destinations?.length ?? 0) > 0 && (
+        <p className="mt-1 text-[12px] text-faint">
+          also reported → {m.alt_destinations!.join(", ")} <span className="italic">(unconfirmed)</span>
+        </p>
+      )}
       {m.evidence_url && (
         <div className="mt-2 text-[12px]">
           <SourceLink href={m.evidence_url}>source</SourceLink>

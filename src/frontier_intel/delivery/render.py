@@ -240,6 +240,8 @@ def _render_move(m: MoveItem, persona: str) -> list[str]:
     matters = f" · contributor {m.subject_score:.2f}" if m.subject_score else ""
     head = f"- **{m.person}** {frm}{when}{corrob}{attn}{matters}"
     lines = [head]
+    if m.alt_destinations:  # competing candidate destinations (one move story, many claims)
+        lines.append(f"  - also reported → {', '.join(m.alt_destinations)} (unconfirmed)")
     if persona == "investment":
         if m.tickers:
             lines.append(f"  - {', '.join(m.tickers)} — _{m.note}_")

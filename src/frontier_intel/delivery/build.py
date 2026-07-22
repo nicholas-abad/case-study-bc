@@ -236,7 +236,7 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
     # move_leads.person is stored) so a lead joins to the register ranking.
     score_of = {normalize_person(z.name): z.score for z in _rank(load_contributor_signals(conn))}
 
-    def _item(r, status: str) -> MoveItem:
+    def _item(r, status: str, alts: tuple[str, ...] = ()) -> MoveItem:
         dest = labs_by_key.get(r["to_org"], {})
         tickers = _tickers_for(labs_by_key, r["to_org"])
         dest_name = dest.get("name", r["to_org"])
@@ -259,6 +259,7 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             from_name=labs_by_key.get(r["from_org"] or "", {}).get("name"),
             to_name=dest_name,
             subject_score=round(score_of.get(normalize_person(r["person"]), 0.0), 4),
+            alt_destinations=alts,
         )
 
     verified = [
@@ -283,8 +284,35 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
         self_bonus = 0.1 if r["source"] == "x_person" else 0.0  # self-announcements are precise
         return min(1.0, 0.6 * contribution + 0.3 * att_norm + self_bonus)
 
-    ranked_rows = sorted(rows, key=lambda r: (_materiality(r), r["first_seen"] or ""), reverse=True)
-    rumors = [_item(r, "rumor") for r in ranked_rows[:RUMOR_LIMIT]]
+    # ONE card per person: a person has one move story; multiple to_orgs are
+    # competing candidate destinations (some may be mis-detections of the origin),
+    # not separate events. Representative = the person's highest-materiality lead;
+    # the rest become alt_destinations. Frees the tier from one loud name's dupes.
+    from collections import defaultdict
+
+    groups: dict[str, list] = defaultdict(list)
+    for r in rows:
+        groups[normalize_person(r["person"])].append(r)
+
+    def _dest_disp(to_org: str) -> str:
+        return labs_by_key.get(to_org, {}).get("name", to_org)
+
+    reps: list[tuple] = []
+    for leads in groups.values():
+        leads = sorted(
+            leads,
+            key=lambda r: (_materiality(r), n_sources.get((r["person"], r["to_org"]), 1)),
+            reverse=True,
+        )
+        rep = leads[0]
+        alts = tuple(
+            dict.fromkeys(
+                _dest_disp(x["to_org"]) for x in leads[1:] if x["to_org"] != rep["to_org"]
+            )
+        )
+        reps.append((rep, alts))
+    reps.sort(key=lambda ra: _materiality(ra[0]), reverse=True)
+    rumors = [_item(rep, "rumor", alts) for rep, alts in reps[:RUMOR_LIMIT]]
     return tuple(verified + rumors)
 
 
