@@ -45,7 +45,7 @@ _8 shown of 363 quality-gated developments (dated, in-window, above the score fl
 
 _8 verified moves (citation-gated)._
 
-- **baptiste roziere** Meta AI / FAIR → Mistral AI · 2024-08
+- **baptiste roziere** Meta AI / FAIR → Mistral AI · 2024-08 · contributor 0.29
   - _who to watch: baptiste roziere → Mistral AI_
   - source: https://vercel.hyper.ai/en/stories/4fd7af88858f657bce30ee29ae79fd16
 - **christopher choquette-choo** Google DeepMind → OpenAI · 2025-08
@@ -54,7 +54,7 @@ _8 verified moves (citation-gated)._
 - **jaehoon lee** Google DeepMind → Anthropic · 2025-01
   - _who to watch: jaehoon lee → Anthropic_
   - source: https://github.com/jaehlee
-- **katherine lee** Google DeepMind → OpenAI · 2025
+- **katherine lee** Google DeepMind → OpenAI · 2025 · contributor 0.03
   - _who to watch: katherine lee → OpenAI_
   - source: https://katelee168.github.io/
 - **matthew jagielski** Google DeepMind → Anthropic · 2025-09
@@ -72,23 +72,23 @@ _8 verified moves (citation-gated)._
 
 ### ⚠️ Unconfirmed signals (rumor tier)
 
-_5 unverified leads shown (attention-ranked; self-announcements first). These become moves only after the citation gate confirms a primary source — act as WATCH items, not facts._
+_5 unverified leads shown, ranked by MATERIALITY (the subject's contributor score blended with crowd-attention) — so a top-contributor's departure surfaces even with no web buzz, not just the loudest name. These become moves only after the citation gate confirms a primary source — act as WATCH items, not facts._
 
-- **yuhuai (tony) wu** xAI → unknown_destination · 2026-02-10
-  - _who to watch: yuhuai (tony) wu → unknown_destination (private/unknown destination — watch)_
-  - source: https://x.com/yuhu_ai_/status/2021113745024614671
-- **ilya sutskever** → new_venture · 2024-06-19 · attention 11
+- **daya guo** DeepSeek → departed · 2026-03-21 · contributor 0.43
+  - _who to watch: daya guo → departed (private/unknown destination — watch)_
+  - source: https://www.reddit.com/r/LocalLLaMA/comments/1rzu7rc/deepseek_core_researcher_daya_guo_rumored_to_have/
+- **jared kaplan** Anthropic → departed · 2020-03-26 · contributor 0.41
+  - _who to watch: jared kaplan → departed (private/unknown destination — watch)_
+  - source: https://www.linkedin.com/in/jared-kaplan-683412
+- **ilya sutskever** → new_venture · 2024-06-19 · attention 11 · contributor 0.36
   - _who to watch: ilya sutskever → new_venture (private/unknown destination — watch)_
   - source: https://news.ycombinator.com/item?id=40730198
-- **amanda askell** → Anthropic · 2026-02-09 · 3 sources · attention 5
-  - _who to watch: amanda askell → Anthropic_
-  - source: https://news.ycombinator.com/item?id=46952565
-- **ilya sutskever** → OpenAI · 2024-06-20 · 2 sources · attention 3
+- **ilya sutskever** → OpenAI · 2024-06-20 · 2 sources · attention 3 · contributor 0.36
   - _who to watch: ilya sutskever → OpenAI_
   - source: https://news.ycombinator.com/item?id=40733897
-- **christian szegedy** → xAI · 2025-06-06 · attention 2
-  - _who to watch: christian szegedy → xAI_
-  - source: https://news.ycombinator.com/item?id=44198780
+- **ilya sutskever** → ssi · 2025-07-03 · 2 sources · attention 2 · contributor 0.36
+  - _who to watch: ilya sutskever → ssi (private/unknown destination — watch)_
+  - source: https://news.ycombinator.com/item?id=44457789
 
 ## Adoption movers
 
@@ -725,7 +725,7 @@ _What it is._ This research builds tests that check whether a model's natural-la
 
 ### Provenance
 
-- Generated: `2026-07-22T13:58:41Z` · code `205ca48`
+- Generated: `2026-07-22T14:25:45Z` · code `d2a3334`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

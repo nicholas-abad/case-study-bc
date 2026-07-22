@@ -235,7 +235,10 @@ def _render_move(m: MoveItem, persona: str) -> list[str]:
     when = f" · {m.when}" if m.when else ""
     corrob = f" · {m.n_sources} sources" if m.n_sources > 1 else ""
     attn = f" · attention {m.attention}" if m.attention else ""
-    head = f"- **{m.person}** {frm}{when}{corrob}{attn}"
+    # the who-matters weight — why a zero-attention lead can still rank (a top
+    # contributor's departure is material even with no crowd buzz)
+    matters = f" · contributor {m.subject_score:.2f}" if m.subject_score else ""
+    head = f"- **{m.person}** {frm}{when}{corrob}{attn}{matters}"
     lines = [head]
     if persona == "investment":
         if m.tickers:
@@ -267,9 +270,11 @@ def _render_moves(bundle: ReportBundle, persona: str) -> list[str]:
         lines += [
             "### ⚠️ Unconfirmed signals (rumor tier)",
             "",
-            f"_{len(rumors)} unverified leads shown (attention-ranked; self-announcements "
-            "first). These become moves only after the citation gate confirms a primary "
-            "source — act as WATCH items, not facts._",
+            f"_{len(rumors)} unverified leads shown, ranked by MATERIALITY (the subject's "
+            "contributor score blended with crowd-attention) — so a top-contributor's "
+            "departure surfaces even with no web buzz, not just the loudest name. These "
+            "become moves only after the citation gate confirms a primary source — act as "
+            "WATCH items, not facts._",
             "",
         ]
         for m in rumors:

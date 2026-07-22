@@ -26,6 +26,14 @@ function MoveCard({ m }: { m: MoveItem }) {
         {m.attention > 0 && (
           <span className="font-mono text-[11px] text-faint">attention {m.attention}</span>
         )}
+        {rumor && (m.subject_score ?? 0) > 0 && (
+          <span
+            className="font-mono text-[11px] text-faint"
+            title="the subject's contributor score — the who-matters weight in rumor ranking"
+          >
+            contributor {m.subject_score!.toFixed(2)}
+          </span>
+        )}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-inksoft">
         {from ? <span className="capitalize">{title(from)}</span> : <span className="text-faint">—</span>}

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-21T19:53:23Z",
+  "generated_at": "2026-07-22T14:25:54Z",
   "channel": "s2",
   "moves": [
     {
@@ -19,7 +19,8 @@
       ],
       "note": "baptiste roziere → Mistral AI",
       "from_name": "Meta AI / FAIR",
-      "to_name": "Mistral AI"
+      "to_name": "Mistral AI",
+      "subject_score": 0.2892
     },
     {
       "person": "christopher choquette-choo",
@@ -40,7 +41,8 @@
       ],
       "note": "christopher choquette-choo → OpenAI",
       "from_name": "Google DeepMind",
-      "to_name": "OpenAI"
+      "to_name": "OpenAI",
+      "subject_score": 0.0
     },
     {
       "person": "jaehoon lee",
@@ -61,7 +63,8 @@
       ],
       "note": "jaehoon lee → Anthropic",
       "from_name": "Google DeepMind",
-      "to_name": "Anthropic"
+      "to_name": "Anthropic",
+      "subject_score": 0.0
     },
     {
       "person": "katherine lee",
@@ -82,7 +85,8 @@
       ],
       "note": "katherine lee → OpenAI",
       "from_name": "Google DeepMind",
-      "to_name": "OpenAI"
+      "to_name": "OpenAI",
+      "subject_score": 0.0272
     },
     {
       "person": "matthew jagielski",
@@ -103,7 +107,8 @@
       ],
       "note": "matthew jagielski → Anthropic",
       "from_name": "Google DeepMind",
-      "to_name": "Anthropic"
+      "to_name": "Anthropic",
+      "subject_score": 0.0
     },
     {
       "person": "milad nasr",
@@ -124,7 +129,8 @@
       ],
       "note": "milad nasr → OpenAI",
       "from_name": "Google DeepMind",
-      "to_name": "OpenAI"
+      "to_name": "OpenAI",
+      "subject_score": 0.0
     },
     {
       "person": "milad nasr",
@@ -145,7 +151,8 @@
       ],
       "note": "milad nasr → Anthropic",
       "from_name": "OpenAI",
-      "to_name": "Anthropic"
+      "to_name": "Anthropic",
+      "subject_score": 0.0
     },
     {
       "person": "jeff clune",
@@ -159,21 +166,38 @@
       "tickers": [],
       "note": "jeff clune → recursive (private/unknown destination — watch)",
       "from_name": "Google DeepMind",
-      "to_name": "recursive"
+      "to_name": "recursive",
+      "subject_score": 0.0
     },
     {
-      "person": "yuhuai (tony) wu",
-      "from_org": "xai",
-      "to_org": "unknown_destination",
-      "when": "2026-02-10",
+      "person": "daya guo",
+      "from_org": "deepseek",
+      "to_org": "departed",
+      "when": "2026-03-21",
       "status": "rumor",
       "n_sources": 1,
       "attention": 0,
-      "evidence_url": "https://x.com/yuhu_ai_/status/2021113745024614671",
+      "evidence_url": "https://www.reddit.com/r/LocalLLaMA/comments/1rzu7rc/deepseek_core_researcher_daya_guo_rumored_to_have/",
       "tickers": [],
-      "note": "yuhuai (tony) wu → unknown_destination (private/unknown destination — watch)",
-      "from_name": "xAI",
-      "to_name": "unknown_destination"
+      "note": "daya guo → departed (private/unknown destination — watch)",
+      "from_name": "DeepSeek",
+      "to_name": "departed",
+      "subject_score": 0.4336
+    },
+    {
+      "person": "jared kaplan",
+      "from_org": "anthropic",
+      "to_org": "departed",
+      "when": "2020-03-26",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://www.linkedin.com/in/jared-kaplan-683412",
+      "tickers": [],
+      "note": "jared kaplan → departed (private/unknown destination — watch)",
+      "from_name": "Anthropic",
+      "to_name": "departed",
+      "subject_score": 0.4128
     },
     {
       "person": "ilya sutskever",
@@ -187,28 +211,8 @@
       "tickers": [],
       "note": "ilya sutskever → new_venture (private/unknown destination — watch)",
       "from_name": null,
-      "to_name": "new_venture"
-    },
-    {
-      "person": "amanda askell",
-      "from_org": null,
-      "to_org": "anthropic",
-      "when": "2026-02-09",
-      "status": "rumor",
-      "n_sources": 3,
-      "attention": 5,
-      "evidence_url": "https://news.ycombinator.com/item?id=46952565",
-      "tickers": [
-        "AMZN",
-        "GOOGL",
-        "MSFT",
-        "NVDA",
-        "AVGO",
-        "SPCX"
-      ],
-      "note": "amanda askell → Anthropic",
-      "from_name": null,
-      "to_name": "Anthropic"
+      "to_name": "new_venture",
+      "subject_score": 0.3627
     },
     {
       "person": "ilya sutskever",
@@ -229,27 +233,23 @@
       ],
       "note": "ilya sutskever → OpenAI",
       "from_name": null,
-      "to_name": "OpenAI"
+      "to_name": "OpenAI",
+      "subject_score": 0.3627
     },
     {
-      "person": "christian szegedy",
+      "person": "ilya sutskever",
       "from_org": null,
-      "to_org": "xai",
-      "when": "2025-06-06",
+      "to_org": "ssi",
+      "when": "2025-07-03",
       "status": "rumor",
-      "n_sources": 1,
+      "n_sources": 2,
       "attention": 2,
-      "evidence_url": "https://news.ycombinator.com/item?id=44198780",
-      "tickers": [
-        "SPCX",
-        "NVDA",
-        "TSLA",
-        "DELL",
-        "SMCI"
-      ],
-      "note": "christian szegedy → xAI",
+      "evidence_url": "https://news.ycombinator.com/item?id=44457789",
+      "tickers": [],
+      "note": "ilya sutskever → ssi (private/unknown destination — watch)",
       "from_name": null,
-      "to_name": "xAI"
+      "to_name": "ssi",
+      "subject_score": 0.3627
     }
   ]
 }

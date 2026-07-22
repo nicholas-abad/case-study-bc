@@ -217,8 +217,14 @@ def _tickers_for(labs_by_key: dict, lab_key: str | None) -> tuple[str, ...]:
 
 
 def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, ...]:
-    """Verified moves first (all of them), then the top attention-ranked rumors.
-    n_sources counts distinct LANES that saw this (person, to_org) — corroboration."""
+    """Verified moves first (all), then the top rumors ranked by MATERIALITY —
+    a blend of the subject's contributor score (who-matters) and crowd-attention,
+    so a top-contributor's departure surfaces even with zero web buzz (a bare
+    Brave/web lead has attention 0). n_sources = distinct lanes (corroboration)."""
+    from frontier_intel.registry.discover import load_contributor_signals
+    from frontier_intel.registry.resolution import normalize_person
+    from frontier_intel.registry.scoring import rank as _rank
+
     n_sources = {
         (r["person"], r["to_org"]): r["n"]
         for r in conn.execute(
@@ -226,6 +232,9 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             "GROUP BY person, to_org"
         )
     }
+    # who-matters weight: the contributor score, keyed by normalized name (as
+    # move_leads.person is stored) so a lead joins to the register ranking.
+    score_of = {normalize_person(z.name): z.score for z in _rank(load_contributor_signals(conn))}
 
     def _item(r, status: str) -> MoveItem:
         dest = labs_by_key.get(r["to_org"], {})
@@ -249,6 +258,7 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             note=note,
             from_name=labs_by_key.get(r["from_org"] or "", {}).get("name"),
             to_name=dest_name,
+            subject_score=round(score_of.get(normalize_person(r["person"]), 0.0), 4),
         )
 
     verified = [
@@ -258,17 +268,23 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             "FROM move_leads WHERE status='confirmed' ORDER BY first_seen DESC"
         )
     ]
-    # rumor tier: self-announcements are high-precision; otherwise crowd attention ranks
-    rumors = [
-        _item(r, "rumor")
-        for r in conn.execute(
-            "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url "
-            "FROM move_leads WHERE status='unverified' "
-            "ORDER BY (source='x_person') DESC, COALESCE(attention,0) DESC, first_seen DESC "
-            "LIMIT ?",
-            (RUMOR_LIMIT,),
-        )
-    ]
+    # rumor tier: rank ALL unverified leads by materiality, then take the top few.
+    rows = conn.execute(
+        "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url, source "
+        "FROM move_leads WHERE status='unverified'"
+    ).fetchall()
+
+    _ATT_FULL = 300.0  # points+comments that counts as "the crowd really cares" (absolute,
+    # NOT max-relative: a set of quiet leads must not inflate a 5-point story to full weight)
+
+    def _materiality(r) -> float:
+        contribution = score_of.get(normalize_person(r["person"]), 0.0)
+        att_norm = min(int(r["attention"] or 0) / _ATT_FULL, 1.0)
+        self_bonus = 0.1 if r["source"] == "x_person" else 0.0  # self-announcements are precise
+        return min(1.0, 0.6 * contribution + 0.3 * att_norm + self_bonus)
+
+    ranked_rows = sorted(rows, key=lambda r: (_materiality(r), r["first_seen"] or ""), reverse=True)
+    rumors = [_item(r, "rumor") for r in ranked_rows[:RUMOR_LIMIT]]
     return tuple(verified + rumors)
 
 

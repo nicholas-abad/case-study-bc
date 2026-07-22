@@ -87,6 +87,9 @@ class MoveItem:
     note: str  # persona-neutral one-liner (renderers frame it per audience)
     from_name: str | None = None  # resolved display names (fall back to the raw keys)
     to_name: str | None = None
+    subject_score: float = 0.0  # the person's contributor score — the "who matters"
+    # weight; rumors rank by materiality = f(subject_score, attention), so a
+    # top-contributor's departure surfaces even with zero web crowd-attention.
 
 
 @dataclass(frozen=True)
