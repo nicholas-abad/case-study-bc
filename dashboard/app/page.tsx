@@ -36,7 +36,7 @@ import signals from "@/public/data/signals.json";
 import validation from "@/public/data/validation.json";
 
 export default function Home() {
-  const [view, setView] = useState<ViewKey>("frame");
+  const [view, setView] = useState<ViewKey>("walkthrough");
   const { dark, toggle } = useTheme();
   return (
     <div className="flex min-h-full">
