@@ -55,7 +55,7 @@ DEFAULT_LOOKBACK = {"hn": 2, "hf-papers": 7, "github": 0}
 def ingest(
     source: str = typer.Argument(
         help="Source: hn | hf-papers | github | blog | conference | podcast | openrouter "
-        "| x-org | x-people | hn-chatter | google-news"
+        "| x-org | x-people | hn-chatter | reddit-chatter | google-news"
     ),
     since: str = typer.Option(
         None, help="Earliest day (YYYY-MM-DD); default: per-source lookback window"
@@ -102,6 +102,20 @@ def ingest(
         typer.echo(
             f"hn-chatter  leads={result.items_seen} staged={result.items_new} "
             f"errors={result.errors} (leads are RUMORS until verified — `fi leads`)"
+        )
+        return
+
+    if source == "reddit-chatter":
+        # Reddit move-chatter over the top-N register people (rumor tier).
+        # Official OAuth API — set REDDIT_CLIENT_ID/SECRET; catches bare departures
+        # (e.g. "X rumored to have left DeepSeek") the news/HN lanes miss.
+        from frontier_intel.ingestion.reddit.chatter_pipeline import ingest_reddit_chatter
+
+        conn = connect()
+        result = ingest_reddit_chatter(conn)
+        typer.echo(
+            f"reddit-chatter  leads={result.items_seen} staged={result.items_new} "
+            f"errors={result.errors} (RUMORS until verified — `fi leads`)"
         )
         return
     if source == "x-people":

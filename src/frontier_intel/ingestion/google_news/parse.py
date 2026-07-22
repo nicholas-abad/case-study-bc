@@ -140,10 +140,48 @@ def _destination_lab(flat_title: str) -> str | None:
         rank = (score, idx)
         if best_rank is None or rank > best_rank:
             best_rank, best_key = rank, key
-    # a lab mentioned ONLY as an origin (net-negative score) is not a destination
-    if best_rank is not None and best_rank[0] < 0:
+    # A lab with no POSITIVE destination signal is not a destination: net-negative
+    # = named only as an origin ("leaving OpenAI"); zero = mentioned with no cue at
+    # all (a title-initial origin like "DeepSeek researcher X … left" — the bare-
+    # departure case detect_departure owns). Only a positive cue makes a destination.
+    if best_rank is not None and best_rank[0] <= 0:
         return None
     return best_key
+
+
+# Departure cues: a register person LEAVING, with no destination named. This is
+# the gap detect_leads (needs a destination) and detect_founding (needs a founding
+# verb) both miss — the "X rumored to have left Lab" chatter that is the earliest
+# trace of a flight before the destination is known.
+_DEPARTURE_CUES = (
+    "leaves", "leaving", "left", "departs", "departing", "departed",
+    "resigns", "resigned", "resignation", "quits", "quit", "steps down",
+    "stepping down", "stepped down", "exits", "out at",
+)
+DEPARTED = "departed"  # placeholder destination; the verifier resolves where they went
+
+
+def detect_departure(items: list[NewsItem], register_names: list[str]) -> list[NewsLead]:
+    """Departure-to-UNKNOWN leads: a register person in the title + a departure
+    cue + NO destination lab (else detect_leads already owns it). to_org=DEPARTED
+    (the destination is by definition unknown); the pipeline sets from_org from
+    the register. One lead per person. Rumor tier by construction — a flight
+    signal, not a confirmed move."""
+    folded = {name: _fold(name).strip() for name in register_names}
+    seen: set[str] = set()
+    out: list[NewsLead] = []
+    for it in items:
+        ft = _fold(it.title)
+        if not any(cue in ft for cue in _DEPARTURE_CUES):
+            continue
+        if _destination_lab(ft) is not None:
+            continue  # a named destination -> detect_leads' territory, not a bare departure
+        for name, fname in folded.items():
+            person = normalize_person(name)
+            if fname and f" {fname} " in ft and person not in seen:
+                seen.add(person)
+                out.append(NewsLead(person, DEPARTED, it.title, it.link, it.published))
+    return out
 
 
 def detect_leads(items: list[NewsItem], register_names: list[str]) -> list[NewsLead]:
