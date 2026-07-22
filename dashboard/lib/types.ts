@@ -183,6 +183,7 @@ export interface InsightItem {
   corroboration: number;
   tickers: string[]; // lab-level public proxies (coarse fallback; direction unassessed)
   value_chain?: LeadValueChain | null; // per-development value-chain read (Option B)
+  breakdown?: Record<string, number>; // per-signal score contributions (why the score)
 }
 export interface MaterialPerson {
   name: string;

@@ -134,6 +134,10 @@ class InsightItem:
     # None = untagged (fall back to lab proxies); family 'other' = classified but
     # no compute shift (product/PR — honest no-edge).
     value_chain: LeadValueChain | None = None
+    # per-signal score contributions (engagement/recency/authority/corroboration +
+    # confidence_mult) — so a reader can see WHY an item scored what it did, not an
+    # opaque number. Empty for the newsroom lane (partial recipe).
+    breakdown: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)

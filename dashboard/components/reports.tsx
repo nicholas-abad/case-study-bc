@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, TrendingDown, TrendingUp, X } from "lucide-react";
+import { ArrowRight, ChevronRight, TrendingDown, TrendingUp, X } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
 import { ValueChainLine } from "./signals";
 import { cn } from "@/lib/cn";
 import type { ViewKey } from "./shell";
 import type {
   ExposureData,
+  InsightItem,
   Movement,
   MovementsData,
   MovesData,
@@ -317,6 +318,115 @@ function SupportingSignals({
   );
 }
 
+// the materiality-score recipe (mirrors registry/insight_scoring WEIGHTS) — so the
+// expanded item can explain WHY it scored what it did, per signal, not a bare number.
+const MAT: Record<string, { w: number; label: string; gloss: string }> = {
+  engagement: { w: 0.35, label: "engagement", gloss: "likes vs the handle's own median (neutral 0.5 for a card, which has no engagement signal)" },
+  recency: { w: 0.3, label: "recency", gloss: "half-life decay on the event date — fresher scores higher" },
+  authority: { w: 0.2, label: "authority", gloss: "source tier — a lab card outranks an org X post, which outranks a personal post" },
+  corroboration: { w: 0.15, label: "corroboration", gloss: "how many independent sources carry it (saturates ~3)" },
+};
+
+function aiTeamTakeaway(kind: string): string {
+  if (["capability", "benchmark", "architecture", "efficiency"].includes(kind))
+    return "Adopt / investigate — evaluate this against the current stack.";
+  if (kind === "release") return "Investigate — a shipped capability; assess whether to adopt.";
+  if (kind === "safety") return "Investigate — safety / evaluation-relevant.";
+  return "Situational awareness — no direct action.";
+}
+
+// A recent-developments item that expands on click to show the CITED source, WHY
+// it got its score (per-signal), and WHAT TO DO (per persona). Actionable + cited.
+function LeadItem({ i, persona }: { i: InsightItem; persona: Persona }) {
+  const [open, setOpen] = useState(false);
+  const bd = i.breakdown ?? {};
+  return (
+    <div className="rounded-lg border border-hair bg-panel">
+      <button onClick={() => setOpen((v) => !v)} className="w-full p-3 text-left">
+        <div className="flex flex-wrap items-center gap-2">
+          <ChevronRight
+            className={cn("h-3.5 w-3.5 shrink-0 text-faint transition-transform", open && "rotate-90")}
+            aria-hidden
+          />
+          <Badge tone="accent">{i.lab_name}</Badge>
+          <span className="font-mono text-[10px] text-faint uppercase">{i.kind}</span>
+          {i.event_date && <span className="font-mono text-[11px] text-faint">{i.event_date}</span>}
+          <span className="ml-auto tnum font-mono text-[11px] text-muted">{i.score.toFixed(2)}</span>
+        </div>
+        <p className="mt-1.5 text-[13px] text-inksoft">{i.summary}</p>
+      </button>
+      {persona === "investment" && (
+        <div className="px-3 pb-2">
+          <ValueChainLine i={i} showTickers />
+        </div>
+      )}
+      {open && (
+        <div className="space-y-3 border-t border-hair px-3 py-3">
+          <div>
+            <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
+              Source (the cited evidence)
+            </div>
+            {i.quote && (
+              <blockquote className="border-l-2 border-hair pl-3 text-[12.5px] text-muted italic">
+                {i.quote}
+              </blockquote>
+            )}
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[11px] text-faint">
+              <Badge tone="mut">{i.source_tier}</Badge>
+              {i.corroboration > 1 && <span>{i.corroboration} sources</span>}
+              {i.source_url && <SourceLink href={i.source_url}>source</SourceLink>}
+            </div>
+          </div>
+          <div>
+            <div className="mb-1.5 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
+              Why this score ({i.score.toFixed(2)})
+            </div>
+            <div className="space-y-1.5">
+              {(["engagement", "recency", "authority", "corroboration"] as const).map((k) => {
+                const m = MAT[k];
+                const v = bd[k] ?? 0;
+                const frac = Math.max(0, Math.min(1, v / m.w));
+                return (
+                  <div key={k}>
+                    <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
+                      <span className="text-inksoft">
+                        {m.label} <span className="text-faint">· {m.gloss}</span>
+                      </span>
+                      <span className="tnum shrink-0 font-mono text-muted">
+                        {v.toFixed(2)}/{m.w.toFixed(2)}
+                      </span>
+                    </div>
+                    <div className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-hair/60">
+                      <div className="h-full rounded-full bg-accent" style={{ width: `${frac * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+              {typeof bd.confidence_mult === "number" && bd.confidence_mult !== 1 && (
+                <p className="text-[11px] text-faint">
+                  × {bd.confidence_mult.toFixed(2)} confidence multiplier (source-confidence penalty)
+                </p>
+              )}
+            </div>
+          </div>
+          <div>
+            <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
+              What to do
+            </div>
+            <p className="text-[12.5px] text-muted">
+              {persona === "investment"
+                ? i.value_chain && (i.value_chain.midlarge.length || i.value_chain.near.length)
+                  ? `The tradeable read is the value chain above (${i.value_chain.family_name}) — the non-obvious mid-cap beneficiary, not the mega-cap lab.`
+                  : "No distinct value-chain edge — product/packaging, not a compute shift. Watch, don't trade."
+                : aiTeamTakeaway(i.kind)}
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Reports({
   data,
   moves,
@@ -397,20 +507,7 @@ export function Reports({
           </h2>
           <div className="space-y-2">
             {lead.map((i, idx) => (
-              <div key={`${i.lab_key}-${idx}`} className="rounded-lg border border-hair bg-panel p-3">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="accent">{i.lab_name}</Badge>
-                  <span className="font-mono text-[10px] text-faint uppercase">{i.kind}</span>
-                  {i.event_date && (
-                    <span className="font-mono text-[11px] text-faint">{i.event_date}</span>
-                  )}
-                  <span className="ml-auto tnum font-mono text-[11px] text-muted">
-                    {i.score.toFixed(2)}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-[13px] text-inksoft">{i.summary}</p>
-                {persona === "investment" && <ValueChainLine i={i} showTickers />}
-              </div>
+              <LeadItem key={`${i.lab_key}-${idx}`} i={i} persona={persona} />
             ))}
           </div>
         </section>

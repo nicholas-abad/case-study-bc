@@ -397,6 +397,7 @@ def _insight_items(
             corroboration=s.corroboration,
             tickers=_tickers_for(labs_by_key, s.lab_key),
             value_chain=reads.get(s.source_url),
+            breakdown=s.breakdown,
         )
         # the gate is the ONLY cut here; selection happens at render
         for s in load_scored_insights(conn, as_of)
