@@ -1,10 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
 import { FeedsReport } from "./feeds-report";
 import type { ViewKey } from "./shell";
 import type { MoveItem, MovesData } from "@/lib/types";
+
+const RUMOR_DEFAULT = 6; // shown before "show all"
 
 function title(s: string) {
   return s.replace(/\b\w/g, (c) => c.toUpperCase());
@@ -65,6 +68,8 @@ function MoveCard({ m }: { m: MoveItem }) {
 export function Moves({ data, nav }: { data: MovesData; nav: (v: ViewKey) => void }) {
   const verified = data.moves.filter((m) => m.status === "verified");
   const rumor = data.moves.filter((m) => m.status === "rumor");
+  const [showAllRumor, setShowAllRumor] = useState(false);
+  const shownRumor = showAllRumor ? rumor : rumor.slice(0, RUMOR_DEFAULT);
   return (
     <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
       <header className="mb-6">
@@ -98,12 +103,23 @@ export function Moves({ data, nav }: { data: MovesData; nav: (v: ViewKey) => voi
           <div className="mt-8 mb-3 flex items-center gap-2">
             <h2 className="text-[15px] font-semibold text-ink">Unconfirmed — watch, not fact</h2>
             <Badge tone="warn">{rumor.length}</Badge>
+            <span className="font-mono text-[11px] text-faint">ranked by materiality</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            {rumor.map((m, i) => (
+            {shownRumor.map((m, i) => (
               <MoveCard key={`r-${m.person}-${i}`} m={m} />
             ))}
           </div>
+          {rumor.length > RUMOR_DEFAULT && (
+            <button
+              onClick={() => setShowAllRumor((v) => !v)}
+              className="mt-3 rounded-lg border border-hair px-3.5 py-2 text-[13px] font-medium text-accent hover:bg-accentsoft"
+            >
+              {showAllRumor
+                ? `Show fewer`
+                : `Show all ${rumor.length} watch-list leads`}
+            </button>
+          )}
         </>
       )}
 

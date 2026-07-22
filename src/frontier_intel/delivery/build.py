@@ -207,7 +207,8 @@ def _movers(conn: sqlite3.Connection, as_of: date, labs_by_key: dict) -> tuple[M
     return tuple(out)
 
 
-RUMOR_LIMIT = 5  # top unverified leads shown (attention-ranked); the rest counted
+RUMOR_EXPORT_MAX = 40  # cap the deduped rumor watch-list emitted to the bundle (a
+# sane bound); the report renders the top few, the dashboard offers "show all"
 NEWSROOM_PUBLISHERS = ("anthropic_news", "meta_newsroom", "google_ai_news")
 
 
@@ -312,7 +313,9 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
         )
         reps.append((rep, alts))
     reps.sort(key=lambda ra: _materiality(ra[0]), reverse=True)
-    rumors = [_item(rep, "rumor", alts) for rep, alts in reps[:RUMOR_LIMIT]]
+    # return the full deduped watch-list (bounded) — the renderer/dashboard decide
+    # how many to SHOW; the data layer no longer hides the tail.
+    rumors = [_item(rep, "rumor", alts) for rep, alts in reps[:RUMOR_EXPORT_MAX]]
     return tuple(verified + rumors)
 
 

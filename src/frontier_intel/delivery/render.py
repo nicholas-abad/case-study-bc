@@ -48,6 +48,7 @@ _INSIGHT_PRIORITY = {
     ),
 }
 _INSIGHTS_SHOWN = 8  # per report; the rest counted, not printed (F2)
+_RUMOR_SHOWN = 5  # rumor-tier leads in the (concise) report; dashboard shows all
 _PER_KIND_CAP = 3  # diversity guard: one chatty kind can't fill every slot
 _PER_LAB_CAP = 2  # diversity guard: one chatty lab (product+dev accounts) can't either
 
@@ -268,18 +269,22 @@ def _render_moves(bundle: ReportBundle, persona: str) -> list[str]:
         lines.append("")
     if rumors:
         # labeled, never laundered: rumors live under their own banner, apart from
-        # verified items, with the promotion criteria stated.
+        # verified items, with the promotion criteria stated. The report is concise
+        # (top few by materiality); the dashboard shows the full watch-list.
+        shown = rumors[:_RUMOR_SHOWN]
+        more = f" (top {len(shown)} of {len(rumors)} — full watch-list in the dashboard)" \
+            if len(rumors) > len(shown) else ""
         lines += [
             "### ⚠️ Unconfirmed signals (rumor tier)",
             "",
-            f"_{len(rumors)} unverified leads shown, ranked by MATERIALITY (the subject's "
-            "contributor score blended with crowd-attention) — so a top-contributor's "
-            "departure surfaces even with no web buzz, not just the loudest name. These "
-            "become moves only after the citation gate confirms a primary source — act as "
-            "WATCH items, not facts._",
+            f"_{len(shown)} of {len(rumors)} unverified leads shown{more}, ranked by "
+            "MATERIALITY (the subject's contributor score blended with crowd-attention) — so a "
+            "top-contributor's departure surfaces even with no web buzz, not just the loudest "
+            "name. These become moves only after the citation gate confirms a primary source — "
+            "act as WATCH items, not facts._",
             "",
         ]
-        for m in rumors:
+        for m in shown:
             lines += _render_move(m, persona)
         lines.append("")
     return lines
