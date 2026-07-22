@@ -17,9 +17,13 @@ const FAMILY_LABEL: Record<string, string> = {
   test_time_compute: "Test-time compute",
 };
 
+const CORROBORATION_QUORUM = 2; // mirrors exposure/agent.py: >=2 cited pages must confirm
+
+// Quorum, not all(): a candidate's citations "check out" when >= QUORUM of its
+// cited pages both load and name the company — robust to one blocked IR/JS page.
 function corroborated(checks: Record<string, CorroborationCheck> | undefined): boolean {
   const vals = checks ? Object.values(checks) : [];
-  return vals.length > 0 && vals.every((v) => v.fetched && v.names_company);
+  return vals.filter((v) => v.fetched && v.names_company).length >= CORROBORATION_QUORUM;
 }
 
 function CompareBlock({ cmp }: { cmp: Comparison }) {

@@ -33,7 +33,7 @@
       "segment_source_url": "https://ir.asteralabs.com/",
       "thesis": "Astera Labs supplies essential PCIe and CXL connectivity infrastructure required to scale out rack-level AI inference clusters that handle long chains-of-thought and complex logic.",
       "quotes": [
-        "Astera Labs' Aries\u2122 family covers high-speed PCIe/CXL retimers and active cable modules that extend interconnect reach while preserving signal fidelity."
+        "Astera Labs' Aries™ family covers high-speed PCIe/CXL retimers and active cable modules that extend interconnect reach while preserving signal fidelity."
       ],
       "source_urls": [
         "https://companiesmarketcap.com/astera-labs/marketcap/",
@@ -92,6 +92,11 @@
         "fetched": false,
         "names_company": false,
         "quote_found": false
+      },
+      "https://finance.yahoo.com/quote/MPWR/": {
+        "fetched": true,
+        "names_company": true,
+        "quote_found": false
       }
     },
     "ALAB": {
@@ -103,6 +108,11 @@
       "https://ir.asteralabs.com/": {
         "fetched": true,
         "names_company": true,
+        "quote_found": false
+      },
+      "https://www.sec.gov/Archives/edgar/data/1736297/000119312524044569/d512411ds1.htm": {
+        "fetched": false,
+        "names_company": false,
         "quote_found": false
       }
     },
@@ -116,6 +126,11 @@
         "fetched": true,
         "names_company": true,
         "quote_found": false
+      },
+      "https://www.forbes.com/sites/trefis/2026/07/13/coherent-cohr-stock/": {
+        "fetched": false,
+        "names_company": false,
+        "quote_found": false
       }
     },
     "HPE": {
@@ -125,6 +140,11 @@
         "quote_found": false
       },
       "https://investors.hpe.com/": {
+        "fetched": true,
+        "names_company": true,
+        "quote_found": false
+      },
+      "https://finance.yahoo.com/quote/HPE/": {
         "fetched": true,
         "names_company": true,
         "quote_found": false
