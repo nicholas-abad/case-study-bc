@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-21T21:09:33.626432+00:00",
+  "generated_at": "2026-07-22T13:57:20.437810+00:00",
   "items": [
     {
       "summary": "Qwen3.8 model with 2.4 trillion parameters is launching with open-weight release",
@@ -30,7 +30,7 @@
       }
     },
     {
-      "summary": "Anthropic is maintaining Claude Code weekly usage limits at 50% above standard levels through mid-August across Pro, Max, Team, and Enterprise tiers.",
+      "summary": "iOS simulator integration feature released in public beta",
       "lab": "Anthropic",
       "family": "other",
       "confidence": "high",
@@ -45,19 +45,43 @@
       "value_chain": null
     },
     {
-      "summary": "Meta launched a public preview of a new Meta Model API for developers to access Muse Spark 1.1.",
-      "lab": "Meta AI / FAIR",
+      "summary": "Claude Fable 5 will be included in Max and Team Premium plans starting July 20 at 50% of standard limits.",
+      "lab": "Anthropic",
       "family": "other",
       "confidence": "high",
       "lab_proxies": [
-        "META",
+        "AMZN",
+        "GOOGL",
+        "MSFT",
         "NVDA",
-        "AMD",
         "AVGO",
-        "CRWV",
-        "CEG"
+        "SPCX"
       ],
       "value_chain": null
+    },
+    {
+      "summary": "Gemini 3.6 Flash uses fewer tokens than 3.5 Flash while delivering higher quality at the same cost",
+      "lab": "Google DeepMind",
+      "family": "efficient_architectures",
+      "confidence": "high",
+      "lab_proxies": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "value_chain": {
+        "family": "Efficient architectures (SSMs, linear attention, sub-quadratic)",
+        "accrues": "inference-compute",
+        "direction": "substitutes",
+        "near": [
+          "NVDA",
+          "AMD",
+          "ARM"
+        ],
+        "midlarge": [],
+        "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts."
+      }
     },
     {
       "summary": "GPT-5.6 Luna model outperforms GPT-5.5 at its highest reasoning setting while being 25x cheaper.",
@@ -125,30 +149,6 @@
       }
     },
     {
-      "summary": "Mistral uses prefix-caching with tree-based attention-masking to reduce training tokens by 22\u00d7 versus per-timestep training",
-      "lab": "Mistral AI",
-      "family": "efficient_architectures",
-      "confidence": "high",
-      "lab_proxies": [
-        "ASML",
-        "NVDA",
-        "STLA",
-        "MSFT"
-      ],
-      "value_chain": {
-        "family": "Efficient architectures (SSMs, linear attention, sub-quadratic)",
-        "accrues": "inference-compute",
-        "direction": "substitutes",
-        "near": [
-          "NVDA",
-          "AMD",
-          "ARM"
-        ],
-        "midlarge": [],
-        "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts."
-      }
-    },
-    {
       "summary": "Robostral Navigate achieves state-of-the-art performance on the R2R-CE benchmark for robot navigation",
       "lab": "Mistral AI",
       "family": "agents_tool_use",
@@ -174,37 +174,40 @@
       }
     },
     {
-      "summary": "SAO outperforms GRPO on agentic benchmarks including SWE-Bench Verified, BeyondAIME, and IMOAnswerBench.",
-      "lab": "OpenAI",
-      "family": "rl_reasoning_training",
+      "summary": "Gemini 3.5 Flash Cyber achieved competitive performance on CyberGym benchmark against larger models when invoked multiple times.",
+      "lab": "Google DeepMind",
+      "family": "test_time_compute",
       "confidence": "high",
       "lab_proxies": [
-        "MSFT",
-        "NVDA",
-        "AMZN",
-        "ORCL",
-        "AMD",
-        "AVGO"
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
       ],
       "value_chain": {
-        "family": "RL for reasoning (verifier-driven RL, GRPO-style training)",
-        "accrues": "training-compute",
+        "family": "Test-time compute / reasoning-at-inference",
+        "accrues": "inference-compute",
         "direction": "amplifies",
         "near": [
           "NVDA",
-          "TSM",
-          "AVGO"
+          "AVGO",
+          "VRT",
+          "TSM"
         ],
         "midlarge": [
-          "MRVL"
+          "CRWV",
+          "NBIS",
+          "IREN",
+          "BE",
+          "MOD"
         ],
-        "thesis": "RL post-training at scale is a second training-compute wave on top of pretraining; long-horizon rollouts are compute-hungry and favor integrated accelerator + networking stacks."
+        "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference \u2014 the strongest structural demand signal for inference silicon, power, and datacenter build-out."
       }
     },
     {
-      "summary": "Claude Team plan includes shared projects, admin controls, centralized billing, SSO, and enterprise search features",
+      "summary": "Claude introduces a skill teaching feature that learns from recorded screen interactions and verbal narration.",
       "lab": "Anthropic",
-      "family": "other",
+      "family": "agents_tool_use",
       "confidence": "high",
       "lab_proxies": [
         "AMZN",
@@ -214,7 +217,19 @@
         "AVGO",
         "SPCX"
       ],
-      "value_chain": null
+      "value_chain": {
+        "family": "Agents, tool use, computer use",
+        "accrues": "applications",
+        "direction": "amplifies",
+        "near": [
+          "MSFT",
+          "CRM",
+          "NOW",
+          "GOOGL"
+        ],
+        "midlarge": [],
+        "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface."
+      }
     },
     {
       "summary": "OpenAI frontier model achieving 750 tokens/sec inference throughput",
@@ -242,15 +257,29 @@
       }
     },
     {
-      "summary": "Gemini Spark operates as a persistent background agent capable of autonomous task execution under user direction",
-      "lab": "Google DeepMind",
+      "summary": "Meta launched a public preview of a new Meta Model API for developers to access Muse Spark 1.1.",
+      "lab": "Meta AI / FAIR",
+      "family": "other",
+      "confidence": "high",
+      "lab_proxies": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "value_chain": null
+    },
+    {
+      "summary": "Qwen released Qwen-AgentWorld, a language model that simulates 7 agent environments (MCP, Search, Terminal, SWE, Web, OS, Android) as a native capability.",
+      "lab": "Qwen (Alibaba)",
       "family": "agents_tool_use",
       "confidence": "high",
       "lab_proxies": [
-        "GOOGL",
-        "AVGO",
-        "TSM",
-        "AAPL"
+        "BABA",
+        "0981.HK",
+        "NVDA"
       ],
       "value_chain": {
         "family": "Agents, tool use, computer use",

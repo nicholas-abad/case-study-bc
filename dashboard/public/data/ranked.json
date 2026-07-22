@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-07-21T20:24:07Z",
-  "n_people": 2870,
+  "generated_at": "2026-07-22T13:58:41Z",
+  "n_people": 2871,
   "headline_auc": 0.6,
   "n_lead": 5,
   "n_low": 13,
@@ -1206,14 +1206,14 @@
   "cohorts": {
     "as_of_year": 2026,
     "counts": {
-      "established": 1412,
+      "established": 1411,
       "active_core": 5,
-      "dormant": 1410,
+      "dormant": 1412,
       "rising": 43
     },
     "latest_year_coverage": {
       "dated": 1730,
-      "total": 2870
+      "total": 2871
     },
     "samples": {
       "established": [
@@ -1508,7 +1508,7 @@
           "cohort": "active_core"
         },
         {
-          "rank": 744,
+          "rank": 743,
           "name": "bolin ding",
           "lab": "qwen",
           "score": 0.101,
@@ -1527,7 +1527,7 @@
           "cohort": "active_core"
         },
         {
-          "rank": 905,
+          "rank": 904,
           "name": "hannah sheahan",
           "lab": "google_deepmind",
           "score": 0.101,
@@ -1548,7 +1548,7 @@
       ],
       "dormant": [
         {
-          "rank": 1418,
+          "rank": 1417,
           "name": "sandipan kundu",
           "lab": "anthropic",
           "score": 0.1,
@@ -1567,7 +1567,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1419,
+          "rank": 1418,
           "name": "zef rosnbrick",
           "lab": "meta_fair",
           "score": 0.0998,
@@ -1586,7 +1586,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1420,
+          "rank": 1419,
           "name": "aurelia guy",
           "lab": "google_deepmind",
           "score": 0.0987,
@@ -1605,7 +1605,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1421,
+          "rank": 1420,
           "name": "alan schelten",
           "lab": "meta_fair",
           "score": 0.0982,
@@ -1624,7 +1624,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1422,
+          "rank": 1421,
           "name": "itai gat",
           "lab": "meta_fair",
           "score": 0.0969,
@@ -1643,7 +1643,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1423,
+          "rank": 1422,
           "name": "szymon antoniak",
           "lab": "mistral",
           "score": 0.0954,
@@ -1662,7 +1662,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1424,
+          "rank": 1423,
           "name": "fraser kelton",
           "lab": "openai",
           "score": 0.095,
@@ -1681,7 +1681,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1425,
+          "rank": 1424,
           "name": "aida nematzadeh",
           "lab": "google_deepmind",
           "score": 0.0947,
@@ -1700,7 +1700,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1426,
+          "rank": 1425,
           "name": "antoine miech",
           "lab": "google_deepmind",
           "score": 0.0947,
@@ -1719,7 +1719,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1427,
+          "rank": 1426,
           "name": "carroll l. wainwright",
           "lab": "openai",
           "score": 0.0946,
@@ -1738,7 +1738,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1428,
+          "rank": 1427,
           "name": "wenhan xiong",
           "lab": "meta_fair",
           "score": 0.0938,
@@ -1757,7 +1757,7 @@
           "cohort": "dormant"
         },
         {
-          "rank": 1429,
+          "rank": 1428,
           "name": "robert dadashi",
           "lab": "google_deepmind",
           "score": 0.0936,
@@ -1874,7 +1874,7 @@
           "cohort": "rising"
         },
         {
-          "rank": 1742,
+          "rank": 1745,
           "name": "grant birkinbine",
           "lab": "openai",
           "score": 0.0412,
@@ -1893,7 +1893,7 @@
           "cohort": "rising"
         },
         {
-          "rank": 1761,
+          "rank": 1765,
           "name": "cameron raymond",
           "lab": "openai",
           "score": 0.0394,
@@ -1912,7 +1912,7 @@
           "cohort": "rising"
         },
         {
-          "rank": 1777,
+          "rank": 1781,
           "name": "jie tang",
           "lab": "openai",
           "score": 0.0394,
@@ -1931,7 +1931,7 @@
           "cohort": "rising"
         },
         {
-          "rank": 1891,
+          "rank": 1895,
           "name": "peter bakkum",
           "lab": "openai",
           "score": 0.0369,
@@ -1950,7 +1950,7 @@
           "cohort": "rising"
         },
         {
-          "rank": 2045,
+          "rank": 2049,
           "name": "kyle kosic",
           "lab": "openai",
           "score": 0.0281,
@@ -1969,7 +1969,7 @@
           "cohort": "rising"
         },
         {
-          "rank": 2126,
+          "rank": 2130,
           "name": "akshey d",
           "lab": "xai",
           "score": 0.026,
@@ -1988,7 +1988,7 @@
           "cohort": "rising"
         },
         {
-          "rank": 2139,
+          "rank": 2141,
           "name": "steven heidel",
           "lab": "openai",
           "score": 0.026,

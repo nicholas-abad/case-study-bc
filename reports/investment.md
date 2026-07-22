@@ -6,7 +6,7 @@ _The sections below lead with the live window — dated, quote-grounded items fr
 
 ## Recent developments — last 90 days
 
-_8 shown of 329 quality-gated developments (dated, in-window, above the score floor) — selected by persona-ordered kind priority and score, with per-kind and per-lab diversity caps; every item carries its verbatim source span._
+_8 shown of 363 quality-gated developments (dated, in-window, above the score floor) — selected by persona-ordered kind priority and score, with per-kind and per-lab diversity caps; every item carries its verbatim source span._
 
 - **[release] Qwen (Alibaba)** · 2026-07-19 · score 0.84 (x_org)
   Qwen3.8 model with 2.4 trillion parameters is launching with open-weight release
@@ -14,17 +14,23 @@ _8 shown of 329 quality-gated developments (dated, in-window, above the score fl
   — https://x.com/alibaba_qwen/status/2078759124914098291
   Value chain → **ONTO, FORM, ACLS** (mid-cap) · Semiconductor capital equipment (fab tools for the buildout) [high] · value → fab-capacity (amplifies)
     near/large: ASML, AMAT, LRCX, KLAC
+- **[release] Anthropic** · 2026-07-21 · score 0.84 (x_org)
+  iOS simulator integration feature released in public beta
+  > Available today in public beta.
+  — https://x.com/claudedevs/status/2079674432038248611
+  Value chain: no distinct read — product/packaging, not a compute shift
 - **[release] Anthropic** · 2026-07-18 · score 0.84 (x_org)
-  Anthropic is maintaining Claude Code weekly usage limits at 50% above standard levels through mid-August across Pro, Max, Team, and Enterprise tiers.
-  > keeping Claude Code weekly limits 50% higher, now through August 19, for all Pro, Max, Team, and seat-based Enterprise users
-  — https://x.com/claudedevs/status/2078511173759324328
+  Claude Fable 5 will be included in Max and Team Premium plans starting July 20 at 50% of standard limits.
+  > Beginning July 20, Claude Fable 5 will be included in all Max and Team Premium plans, at 50% of limits.
+  — https://x.com/claudeai/status/2078302415804379218
   Value chain: no distinct read — product/packaging, not a compute shift
-- **[release] Meta AI / FAIR** · 2026-07-09 · 2 sources · score 0.84 (x_org)
-  Meta launched a public preview of a new Meta Model API for developers to access Muse Spark 1.1.
-  > Along with this release, we are launching a public preview of the new Meta Model API where developers can access Muse Spark 1.1.
-  — https://x.com/aiatmeta/status/2075221088821518394
-  Value chain: no distinct read — product/packaging, not a compute shift
-- **[efficiency] OpenAI** · 2026-07-10 · 2 sources · score 0.69 (x_org)
+- **[efficiency] Google DeepMind** · 2026-07-21 · score 0.75 (x_org)
+  Gemini 3.6 Flash uses fewer tokens than 3.5 Flash while delivering higher quality at the same cost
+  > It uses fewer tokens than 3.5 Flash to deliver higher quality work at the exact same cost.
+  — https://x.com/googledeepmind/status/2079589698490572961
+  Value chain → **—** (mid-cap) · Efficient architectures (SSMs, linear attention, sub-quadratic) [high] · value → inference-compute (substitutes)
+    near/large: NVDA, AMD, ARM
+- **[efficiency] OpenAI** · 2026-07-10 · 2 sources · score 0.70 (x_org)
   GPT-5.6 Luna model outperforms GPT-5.5 at its highest reasoning setting while being 25x cheaper.
   > GPT-5.6 Luna outperforms GPT-5.5 at its highest reasoning setting while costing 25x less.
   — https://x.com/openai/status/2075686461693898868
@@ -36,24 +42,18 @@ _8 shown of 329 quality-gated developments (dated, in-window, above the score fl
   — https://about.fb.com/news/2026/07/breaking-ground-on-metas-first-data-center-in-canada
   Value chain → **VRT, MOD, BE, IREN, VST, TLN** (mid-cap) · Datacenter power & cooling (buildout / thermal / grid) [high] · value → datacenter-power (amplifies)
     near/large: ETN, GEV
-- **[efficiency] Mistral AI** · 2026-07-08 · score 0.69 (blog)
-  Mistral uses prefix-caching with tree-based attention-masking to reduce training tokens by 22× versus per-timestep training
-  > Compared to training with one sample per time step, our approach reduces the number of training tokens by 22× while preserving all of the learning signals
-  — https://mistral.ai/news/robostral-navigate/
-  Value chain → **—** (mid-cap) · Efficient architectures (SSMs, linear attention, sub-quadratic) [high] · value → inference-compute (substitutes)
-    near/large: NVDA, AMD, ARM
 - **[benchmark] Mistral AI** · 2026-07-08 · score 0.72 (x_org)
   Robostral Navigate achieves state-of-the-art performance on the R2R-CE benchmark for robot navigation
   > State-of-the-art on R2R-CE.
   — https://x.com/mistralai/status/2074856309438980145
   Value chain → **—** (mid-cap) · Agents, tool use, computer use [med] · value → applications (amplifies)
     near/large: MSFT, CRM, NOW, GOOGL
-- **[benchmark] OpenAI** · 2026-07-08 · score 0.69 (paper_abstract)
-  SAO outperforms GRPO on agentic benchmarks including SWE-Bench Verified, BeyondAIME, and IMOAnswerBench.
-  > consistently outperform GRPO and its variants on agentic coding and reasoning benchmarks, such as SWE-Bench Verified, BeyondAIME, and IMOAnswerBench
-  — https://arxiv.org/abs/2607.07508
-  Value chain → **MRVL** (mid-cap) · RL for reasoning (verifier-driven RL, GRPO-style training) [high] · value → training-compute (amplifies)
-    near/large: NVDA, TSM, AVGO
+- **[benchmark] Google DeepMind** · 2026-07-21 · score 0.71 (blog)
+  Gemini 3.5 Flash Cyber achieved competitive performance on CyberGym benchmark against larger models when invoked multiple times.
+  > Leveraging the low cost of 3.5 Flash Cyber by configuring CodeMender to call 3.5 Flash Cyber up to five times for a single, final report, the overall agent achieved competitive performance against significantly larger models on CyberGym
+  — https://deepmind.google/blog/introducing-gemini-3-5-flash-cyber
+  Value chain → **CRWV, NBIS, IREN, BE, MOD** (mid-cap) · Test-time compute / reasoning-at-inference [high] · value → inference-compute (amplifies)
+    near/large: NVDA, AVGO, VRT, TSM
 
 ## People moves
 
@@ -106,310 +106,300 @@ _5 unverified leads shown (attention-ranked; self-announcements first). These be
 
 ## Adoption movers
 
-_Real-world usage rank moves (OpenRouter + HuggingFace), as of `2026-07-18` — a separate vintage from the movements above. 150 of 367 tracked models moved past the noise floor._
+_Real-world usage rank moves (OpenRouter + HuggingFace), as of `2026-07-21` — a separate vintage from the movements above. 145 of 370 tracked models moved past the noise floor._
 
 _Direction = usage trend; tickers are the lab's public proxies._
 
-- **llama323binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.52 · Δ -0.36
-  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
-- **devstralsmall** (Mistral AI) — ▼ falling · usage pct 0.35 · Δ -0.35
+- **qwen3next80ba3binstruct** (Qwen (Alibaba)) — ▲ rising · usage pct 0.90 · Δ +0.55
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure_
+- **devstralsmall** (Mistral AI) — ▼ falling · usage pct 0.36 · Δ -0.34
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **mistralsmall** (Mistral AI) — ▲ rising · usage pct 0.88 · Δ +0.32
+- **mistralsmall** (Mistral AI) — ▲ rising · usage pct 0.87 · Δ +0.32
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure_
 - **gpt52pro** (OpenAI) — ▼ falling · usage pct 0.51 · Δ -0.28
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **qwen3next80ba3binstruct** (Qwen (Alibaba)) — ▲ rising · usage pct 0.62 · Δ +0.27
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure_
-- **gemma34bit** (Google DeepMind) — ▲ rising · usage pct 0.79 · Δ +0.26
+- **gemma34bit** (Google DeepMind) — ▲ rising · usage pct 0.80 · Δ +0.27
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage rising — demand tailwind for its compute/proxy exposure_
-- **llama-3.3-70b-instruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.49 · Δ -0.22
-  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
-- **devstral** (Mistral AI) — ▼ falling · usage pct 0.77 · Δ -0.21
+- **devstral** (Mistral AI) — ▼ falling · usage pct 0.75 · Δ -0.23
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **qwen3vl32binstruct** (Qwen (Alibaba)) — ▲ rising · usage pct 0.84 · Δ +0.20
+- **qwen3vl32binstruct** (Qwen (Alibaba)) — ▲ rising · usage pct 0.85 · Δ +0.21
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure_
-- **qwen25coder32binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.53 · Δ -0.19
+- **gpt51codexmax** (OpenAI) — ▼ falling · usage pct 0.65 · Δ -0.20
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **llama323binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.69 · Δ -0.20
+  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **qwen25coder32binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.52 · Δ -0.20
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **gpt51codexmax** (OpenAI) — ▼ falling · usage pct 0.67 · Δ -0.18
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **gpt5chat** (OpenAI) — ▼ falling · usage pct 0.72 · Δ -0.18
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **deepseekr1distillllama70b** (DeepSeek) — ▼ falling · usage pct 0.57 · Δ -0.18
+  - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
 - **qwen3vl235ba22bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.67 · Δ -0.18
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **deepseekr1distillllama70b** (DeepSeek) — ▼ falling · usage pct 0.58 · Δ -0.18
-  - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
 - **codestral** (Mistral AI) — ▼ falling · usage pct 0.67 · Δ -0.18
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **qwen3next80ba3bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.65 · Δ -0.17
+- **gpt5chat** (OpenAI) — ▼ falling · usage pct 0.72 · Δ -0.18
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **qwen3next80ba3bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.65 · Δ -0.18
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **mistralembed** (Mistral AI) — ▲ rising · usage pct 0.85 · Δ +0.17
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure_
 - **grok4** (xAI) — ▼ falling · usage pct 0.70 · Δ -0.17
   - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **claude35sonnet** (Anthropic) — ▼ falling · usage pct 0.70 · Δ -0.17
+- **mistralembed** (Mistral AI) — ▲ rising · usage pct 0.85 · Δ +0.17
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure_
+- **claude35sonnet** (Anthropic) — ▼ falling · usage pct 0.69 · Δ -0.17
   - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
-- **mixtral-8x7b-instruct** (Mistral AI) — ▼ falling · usage pct 0.59 · Δ -0.16
+- **mixtral-8x7b-instruct** (Mistral AI) — ▼ falling · usage pct 0.59 · Δ -0.17
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **gpt51codex** (OpenAI) — ▼ falling · usage pct 0.71 · Δ -0.16
+- **gpt51codex** (OpenAI) — ▼ falling · usage pct 0.70 · Δ -0.17
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **mistralsmallcreative** (Mistral AI) — ▼ falling · usage pct 0.67 · Δ -0.17
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
 - **gpt52codex** (OpenAI) — ▼ falling · usage pct 0.71 · Δ -0.16
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **mistralsmallcreative** (Mistral AI) — ▼ falling · usage pct 0.68 · Δ -0.16
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **gemini20flashthinkingexp** (Google DeepMind) — ▼ falling · usage pct 0.67 · Δ -0.15
+- **llama38binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.62 · Δ -0.16
+  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **llama3211bvisioninstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.65 · Δ -0.16
+  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **gemini20flashthinkingexp** (Google DeepMind) — ▼ falling · usage pct 0.66 · Δ -0.15
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
 - **claude37sonnet** (Anthropic) — ▼ falling · usage pct 0.66 · Δ -0.15
   - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
-- **llama38binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.63 · Δ -0.15
-  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **grok3mini** (xAI) — ▼ falling · usage pct 0.74 · Δ -0.15
+  - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
 - **gemini20flashlitepreview** (Google DeepMind) — ▼ falling · usage pct 0.66 · Δ -0.15
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **llama3211bvisioninstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.66 · Δ -0.15
-  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
-- **grok3mini** (xAI) — ▼ falling · usage pct 0.75 · Δ -0.15
-  - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
 - **gemini25proexp** (Google DeepMind) — ▼ falling · usage pct 0.76 · Δ -0.15
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gemini25flashlitepreview** (Google DeepMind) — ▼ falling · usage pct 0.66 · Δ -0.14
+- **gemini25flashlitepreview** (Google DeepMind) — ▼ falling · usage pct 0.66 · Δ -0.15
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **o3pro** (OpenAI) — ▲ rising · usage pct 0.43 · Δ +0.14
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
 - **llama370binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.53 · Δ -0.14
   - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **ministral3b** (Mistral AI) — ▼ falling · usage pct 0.73 · Δ -0.14
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
+- **deepseekv32speciale** (DeepSeek) — ▼ falling · usage pct 0.64 · Δ -0.14
+  - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
+- **tongyideepresearch30ba3b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.64 · Δ -0.14
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
 - **gpt4turbo** (OpenAI) — ▼ falling · usage pct 0.54 · Δ -0.14
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
 - **o4mini** (OpenAI) — ▲ rising · usage pct 0.87 · Δ +0.14
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **ministral3b** (Mistral AI) — ▼ falling · usage pct 0.73 · Δ -0.14
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
+- **gemini25flashpreview** (Google DeepMind) — ▼ falling · usage pct 0.63 · Δ -0.14
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **gemma29bit** (Google DeepMind) — ▼ falling · usage pct 0.62 · Δ -0.14
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
 - **deepseekr1distillqwen32b** (DeepSeek) — ▼ falling · usage pct 0.51 · Δ -0.14
   - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
-- **deepseekv32speciale** (DeepSeek) — ▼ falling · usage pct 0.65 · Δ -0.14
-  - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
-- **o3pro** (OpenAI) — ▲ rising · usage pct 0.43 · Δ +0.14
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **gemma29bit** (Google DeepMind) — ▼ falling · usage pct 0.63 · Δ -0.14
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gemini25flashpreview** (Google DeepMind) — ▼ falling · usage pct 0.64 · Δ -0.14
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **mistraltiny** (Mistral AI) — ▼ falling · usage pct 0.64 · Δ -0.14
+- **mistraltiny** (Mistral AI) — ▼ falling · usage pct 0.63 · Δ -0.14
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **tongyideepresearch30ba3b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.64 · Δ -0.13
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
 - **chatgpt4olatest** (OpenAI) — ▼ falling · usage pct 0.62 · Δ -0.13
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
 - **qwen25vl32binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.62 · Δ -0.13
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **gemini20flashexp** (Google DeepMind) — ▼ falling · usage pct 0.62 · Δ -0.13
+- **gemini25flashpreview09** (Google DeepMind) — ▼ falling · usage pct 0.81 · Δ -0.13
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
 - **grok3** (xAI) — ▼ falling · usage pct 0.61 · Δ -0.13
   - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **gemini25flashpreview09** (Google DeepMind) — ▼ falling · usage pct 0.81 · Δ -0.13
+- **gemini20flashlite001** (Google DeepMind) — ▼ falling · usage pct 0.82 · Δ -0.13
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gpt52chat** (OpenAI) — ▼ falling · usage pct 0.76 · Δ -0.12
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **gemini20flashexp** (Google DeepMind) — ▼ falling · usage pct 0.62 · Δ -0.13
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
 - **geminiflash15** (Google DeepMind) — ▼ falling · usage pct 0.61 · Δ -0.12
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gemini20flashlite001** (Google DeepMind) — ▼ falling · usage pct 0.82 · Δ -0.12
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **o1pro** (OpenAI) — ▲ rising · usage pct 0.34 · Δ +0.12
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
+- **gpt52chat** (OpenAI) — ▼ falling · usage pct 0.76 · Δ -0.12
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **mistralsaba** (Mistral AI) — ▲ rising · usage pct 0.50 · Δ +0.12
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure_
 - **qwen2vl72binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.60 · Δ -0.12
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **qwen330ba3bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.72 · Δ -0.12
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
 - **qwq32b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.60 · Δ -0.12
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **qwen314b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.74 · Δ -0.12
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **gemini3proimagepreview** (Google DeepMind) — ▼ falling · usage pct 0.72 · Δ -0.12
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **claude45opus** (Anthropic) — ▼ falling · usage pct 0.88 · Δ -0.12
+  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
 - **mistral-7b-instruct** (Mistral AI) — ▼ falling · usage pct 0.73 · Δ -0.12
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **mistralsaba** (Mistral AI) — ▲ rising · usage pct 0.49 · Δ +0.12
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **qwen330ba3bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.72 · Δ -0.12
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **gpt41106preview** (OpenAI) — ▼ falling · usage pct 0.50 · Δ -0.12
+- **gpt41106preview** (OpenAI) — ▼ falling · usage pct 0.50 · Δ -0.11
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **claude3opus** (Anthropic) — ▼ falling · usage pct 0.49 · Δ -0.12
-  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
-- **llama31405binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.59 · Δ -0.11
-  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
-- **qwen34b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.50 · Δ -0.11
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **gemini3proimagepreview** (Google DeepMind) — ▼ falling · usage pct 0.72 · Δ -0.11
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
 - **qwenturbo** (Qwen (Alibaba)) — ▼ falling · usage pct 0.59 · Δ -0.11
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **qwen314b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.74 · Δ -0.11
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **pixtral12b** (Mistral AI) — ▼ falling · usage pct 0.49 · Δ -0.11
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
 - **o4minihigh** (OpenAI) — ▼ falling · usage pct 0.58 · Δ -0.11
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **llamaguard38b** (Meta AI / FAIR) — ▼ falling · usage pct 0.52 · Δ -0.11
-  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
-- **grok3beta** (xAI) — ▼ falling · usage pct 0.51 · Δ -0.11
-  - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **deepseekr1zero** (DeepSeek) — ▼ falling · usage pct 0.49 · Δ -0.11
-  - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
-- **o1pro** (OpenAI) — ▲ rising · usage pct 0.33 · Δ +0.11
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **qwenvlmax** (Qwen (Alibaba)) — ▼ falling · usage pct 0.49 · Δ -0.11
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **claude45opus** (Anthropic) — ▼ falling · usage pct 0.89 · Δ -0.11
+- **claude3opus** (Anthropic) — ▼ falling · usage pct 0.49 · Δ -0.11
   - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
-- **gemini25flashimagepreview** (Google DeepMind) — ▼ falling · usage pct 0.58 · Δ -0.11
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **qwen2vl7binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.52 · Δ -0.11
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **gemini25propreview** (Google DeepMind) — ▼ falling · usage pct 0.48 · Δ -0.11
+- **pixtral12b** (Mistral AI) — ▼ falling · usage pct 0.49 · Δ -0.11
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
+- **gemini25flashimagepreview** (Google DeepMind) — ▼ falling · usage pct 0.57 · Δ -0.11
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
 - **deepseekproverv2** (DeepSeek) — ▼ falling · usage pct 0.57 · Δ -0.11
   - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
 - **grok3minibeta** (xAI) — ▼ falling · usage pct 0.57 · Δ -0.11
   - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **geminiexp** (Google DeepMind) — ▼ falling · usage pct 0.48 · Δ -0.11
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **llama3290bvisioninstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.56 · Δ -0.11
+- **llama31405binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.59 · Δ -0.11
   - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **qwen34b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.50 · Δ -0.11
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **llama3290bvisioninstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.55 · Δ -0.11
+  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **llamaguard38b** (Meta AI / FAIR) — ▼ falling · usage pct 0.52 · Δ -0.11
+  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **qwen2vl7binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.52 · Δ -0.11
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
 - **deepseekr10528qwen38b** (DeepSeek) — ▼ falling · usage pct 0.57 · Δ -0.11
   - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
+- **grok3beta** (xAI) — ▼ falling · usage pct 0.52 · Δ -0.11
+  - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
+- **gemini25flashlitepreview09** (Google DeepMind) — ▼ falling · usage pct 0.84 · Δ -0.11
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **deepseekr1zero** (DeepSeek) — ▼ falling · usage pct 0.49 · Δ -0.11
+  - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
+- **qwenvlmax** (Qwen (Alibaba)) — ▼ falling · usage pct 0.49 · Δ -0.11
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **mistralmedium31** (Mistral AI) — ▼ falling · usage pct 0.74 · Δ -0.11
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
 - **qwen330ba3b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.77 · Δ -0.11
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **claude41opus** (Anthropic) — ▼ falling · usage pct 0.64 · Δ -0.11
+  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
 - **qwenmax** (Qwen (Alibaba)) — ▼ falling · usage pct 0.48 · Δ -0.11
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **o3minihigh** (OpenAI) — ▼ falling · usage pct 0.48 · Δ -0.11
+- **gpt35turboinstruct** (OpenAI) — ▲ rising · usage pct 0.44 · Δ +0.11
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
+- **o3minihigh** (OpenAI) — ▼ falling · usage pct 0.49 · Δ -0.11
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **qwen25coder7binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.47 · Δ -0.11
+- **gemini25propreview** (Google DeepMind) — ▼ falling · usage pct 0.49 · Δ -0.10
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **geminiexp** (Google DeepMind) — ▼ falling · usage pct 0.48 · Δ -0.10
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **qwen25coder7binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.47 · Δ -0.10
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **claude41opus** (Anthropic) — ▼ falling · usage pct 0.65 · Δ -0.10
-  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
 - **claude35haiku** (Anthropic) — ▼ falling · usage pct 0.79 · Δ -0.10
   - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
-- **mistralmedium31** (Mistral AI) — ▼ falling · usage pct 0.74 · Δ -0.10
+- **mistralmedium3** (Mistral AI) — ▼ falling · usage pct 0.68 · Δ -0.10
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **mistralmedium3** (Mistral AI) — ▼ falling · usage pct 0.67 · Δ -0.10
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **qwen3vl8bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.57 · Δ -0.10
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
 - **geminipro15** (Google DeepMind) — ▼ falling · usage pct 0.47 · Δ -0.10
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **qwenplus** (Qwen (Alibaba)) — ▲ rising · usage pct 0.73 · Δ +0.10
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure_
-- **geminiflash158b** (Google DeepMind) — ▼ falling · usage pct 0.46 · Δ -0.10
+- **geminiflash158b** (Google DeepMind) — ▼ falling · usage pct 0.47 · Δ -0.09
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gpt35turboinstruct** (OpenAI) — ▲ rising · usage pct 0.43 · Δ +0.10
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **geminipro** (Google DeepMind) — ▼ falling · usage pct 0.45 · Δ -0.09
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gpt5pro** (OpenAI) — ▼ falling · usage pct 0.45 · Δ -0.09
+- **gptoss20b** (OpenAI) — ▼ falling · usage pct 0.86 · Δ -0.09
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **gemini20proexp** (Google DeepMind) — ▼ falling · usage pct 0.45 · Δ -0.09
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gemini25flashlitepreview09** (Google DeepMind) — ▼ falling · usage pct 0.86 · Δ -0.09
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **deepseekr1distillqwen14b** (DeepSeek) — ▼ falling · usage pct 0.44 · Δ -0.09
-  - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
-- **codexmini** (OpenAI) — ▼ falling · usage pct 0.44 · Δ -0.09
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **grok4fast** (xAI) — ▼ falling · usage pct 0.89 · Δ -0.09
+- **grok4fast** (xAI) — ▼ falling · usage pct 0.88 · Δ -0.09
   - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **geminiflash8b15exp** (Google DeepMind) — ▼ falling · usage pct 0.44 · Δ -0.08
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **o3mini** (OpenAI) — ▲ rising · usage pct 0.79 · Δ +0.08
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **qwen3vl235ba22binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.86 · Δ -0.08
+- **qwen3vl8bthinking** (Qwen (Alibaba)) — ▼ falling · usage pct 0.58 · Δ -0.09
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **gemini20flash001** (Google DeepMind) — ▼ falling · usage pct 0.90 · Δ -0.08
+- **qwenplus** (Qwen (Alibaba)) — ▲ rising · usage pct 0.72 · Δ +0.09
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure_
+- **gpt5pro** (OpenAI) — ▼ falling · usage pct 0.46 · Δ -0.09
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **gemini20proexp** (Google DeepMind) — ▼ falling · usage pct 0.46 · Δ -0.09
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gemma3ne2bit** (Google DeepMind) — ▼ falling · usage pct 0.42 · Δ -0.08
+- **geminipro** (Google DeepMind) — ▼ falling · usage pct 0.46 · Δ -0.09
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **qwen3vl235ba22binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.85 · Δ -0.08
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **deepseekr1distillqwen14b** (DeepSeek) — ▼ falling · usage pct 0.45 · Δ -0.08
+  - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
+- **codexmini** (OpenAI) — ▼ falling · usage pct 0.45 · Δ -0.08
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **geminiflash8b15exp** (Google DeepMind) — ▼ falling · usage pct 0.44 · Δ -0.08
   - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
 - **mistralsmall3124binstruct** (Mistral AI) — ▼ falling · usage pct 0.65 · Δ -0.08
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **qvq72bpreview** (Qwen (Alibaba)) — ▼ falling · usage pct 0.42 · Δ -0.08
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **mistral7binstructv02** (Mistral AI) — ▼ falling · usage pct 0.43 · Δ -0.08
+- **gemini20flash001** (Google DeepMind) — ▼ falling · usage pct 0.90 · Δ -0.08
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **gptosssafeguard20b** (OpenAI) — ▼ falling · usage pct 0.81 · Δ -0.08
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **gemini3propreview** (Google DeepMind) — ▼ falling · usage pct 0.91 · Δ -0.08
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **o3mini** (OpenAI) — ▲ rising · usage pct 0.79 · Δ +0.08
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
+- **mistralsmall24binstruct** (Mistral AI) — ▼ falling · usage pct 0.83 · Δ -0.08
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **claude3sonnet** (Anthropic) — ▼ falling · usage pct 0.41 · Δ -0.08
-  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
-- **gptoss20b** (OpenAI) — ▼ falling · usage pct 0.88 · Δ -0.08
+- **gpt5codex** (OpenAI) — ▼ falling · usage pct 0.71 · Δ -0.07
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
 - **qwen2532binstruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.44 · Δ -0.07
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **qwenvlplus** (Qwen (Alibaba)) — ▼ falling · usage pct 0.41 · Δ -0.07
+- **gemma3ne2bit** (Google DeepMind) — ▼ falling · usage pct 0.43 · Δ -0.07
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
+- **codestralembed** (Mistral AI) — ▲ rising · usage pct 0.73 · Δ +0.07
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure_
+- **claude3sonnet** (Anthropic) — ▼ falling · usage pct 0.42 · Δ -0.07
+  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
+- **qvq72bpreview** (Qwen (Alibaba)) — ▼ falling · usage pct 0.43 · Δ -0.07
   - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **mistral7binstructv02** (Mistral AI) — ▼ falling · usage pct 0.44 · Δ -0.07
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
 - **grok2** (xAI) — ▼ falling · usage pct 0.42 · Δ -0.07
   - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **gpt35turbo16k** (OpenAI) — ▼ falling · usage pct 0.41 · Δ -0.07
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **gemini3propreview** (Google DeepMind) — ▼ falling · usage pct 0.91 · Δ -0.07
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **gptosssafeguard20b** (OpenAI) — ▼ falling · usage pct 0.81 · Δ -0.07
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **magistralmedium** (Mistral AI) — ▼ falling · usage pct 0.39 · Δ -0.07
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **claudeinstant1** (Anthropic) — ▼ falling · usage pct 0.40 · Δ -0.07
-  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
-- **gpt4turbopreview** (OpenAI) — ▼ falling · usage pct 0.39 · Δ -0.07
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **devstralmedium** (Mistral AI) — ▼ falling · usage pct 0.40 · Δ -0.07
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **pixtrallarge** (Mistral AI) — ▼ falling · usage pct 0.39 · Δ -0.07
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **grok2vision** (xAI) — ▼ falling · usage pct 0.39 · Δ -0.07
+- **grok41fast** (xAI) — ▼ falling · usage pct 0.92 · Δ -0.07
   - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **magistralsmall** (Mistral AI) — ▼ falling · usage pct 0.38 · Δ -0.07
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **mistralsmall24binstruct** (Mistral AI) — ▼ falling · usage pct 0.83 · Δ -0.07
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
+- **qwenvlplus** (Qwen (Alibaba)) — ▼ falling · usage pct 0.41 · Δ -0.07
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
 - **deepseek-r1** (DeepSeek) — ▼ falling · usage pct 0.92 · Δ -0.07
   - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
-- **qwen3coderflash** (Qwen (Alibaba)) — ▲ rising · usage pct 0.74 · Δ +0.07
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure_
-- **claude4sonnet** (Anthropic) — ▼ falling · usage pct 0.89 · Δ -0.06
+- **gemma-2-27b-it** (Google DeepMind) — ▲ rising · usage pct 0.34 · Δ +0.07
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage rising — demand tailwind for its compute/proxy exposure_
+- **claude4sonnet** (Anthropic) — ▼ falling · usage pct 0.89 · Δ -0.07
   - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
+- **gpt4turbopreview** (OpenAI) — ▼ falling · usage pct 0.40 · Δ -0.07
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **pixtrallarge** (Mistral AI) — ▼ falling · usage pct 0.40 · Δ -0.07
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
+- **gpt35turbo16k** (OpenAI) — ▼ falling · usage pct 0.42 · Δ -0.07
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **claude45sonnet** (Anthropic) — ▼ falling · usage pct 0.93 · Δ -0.06
+  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
+- **qwen3coderflash** (Qwen (Alibaba)) — ▲ rising · usage pct 0.74 · Δ +0.06
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure_
+- **claudeinstant1** (Anthropic) — ▼ falling · usage pct 0.41 · Δ -0.06
+  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
+- **magistralmedium** (Mistral AI) — ▼ falling · usage pct 0.40 · Δ -0.06
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
+- **devstralmedium** (Mistral AI) — ▼ falling · usage pct 0.41 · Δ -0.06
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
 - **o4minideepresearch** (OpenAI) — ▼ falling · usage pct 0.51 · Δ -0.06
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **geminiprovision** (Google DeepMind) — ▼ falling · usage pct 0.37 · Δ -0.06
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
-- **mistral7binstructv01** (Mistral AI) — ▼ falling · usage pct 0.36 · Δ -0.06
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
-- **grok41fast** (xAI) — ▼ falling · usage pct 0.93 · Δ -0.06
+- **grok2vision** (xAI) — ▼ falling · usage pct 0.39 · Δ -0.06
   - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **textembeddingada002** (OpenAI) — ▼ falling · usage pct 0.70 · Δ -0.06
+- **magistralsmall** (Mistral AI) — ▼ falling · usage pct 0.39 · Δ -0.06
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
+- **textembeddingada002** (OpenAI) — ▼ falling · usage pct 0.71 · Δ -0.06
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **gpt5codex** (OpenAI) — ▼ falling · usage pct 0.72 · Δ -0.06
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **llama338binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.36 · Δ -0.06
-  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
-- **claude45sonnet** (Anthropic) — ▼ falling · usage pct 0.94 · Δ -0.06
-  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
+- **grokcodefast1** (xAI) — ▼ falling · usage pct 0.93 · Δ -0.06
+  - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
 - **voxtralsmall24b** (Mistral AI) — ▲ rising · usage pct 0.58 · Δ +0.06
   - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **qwen3coderplus** (Qwen (Alibaba)) — ▲ rising · usage pct 0.76 · Δ +0.06
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage rising — demand tailwind for its compute/proxy exposure_
-- **o1mini** (OpenAI) — ▼ falling · usage pct 0.35 · Δ -0.06
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **grok2mini** (xAI) — ▼ falling · usage pct 0.34 · Δ -0.06
-  - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **gpt45preview** (OpenAI) — ▼ falling · usage pct 0.35 · Δ -0.06
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **codestralembed** (Mistral AI) — ▲ rising · usage pct 0.72 · Δ +0.06
-  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **claudeinstantv1** (Anthropic) — ▼ falling · usage pct 0.33 · Δ -0.06
-  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage falling — watch for demand softening_
-- **llama3170binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.79 · Δ -0.06
-  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
-- **qwen3embedding06b** (Qwen (Alibaba)) — ▼ falling · usage pct 0.32 · Δ -0.06
-  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
-- **grokcodefast1** (xAI) — ▼ falling · usage pct 0.94 · Δ -0.06
-  - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage falling — watch for demand softening_
-- **gpt51codexmini** (OpenAI) — ▼ falling · usage pct 0.79 · Δ -0.06
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
-- **gemma-2-27b-it** (Google DeepMind) — ▲ rising · usage pct 0.34 · Δ +0.06
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage rising — demand tailwind for its compute/proxy exposure_
-- **deepseekv32exp** (DeepSeek) — ▼ falling · usage pct 0.87 · Δ -0.05
+- **deepseekv32exp** (DeepSeek) — ▼ falling · usage pct 0.86 · Δ -0.06
   - NVDA, 0981.HK — _DeepSeek inference usage falling — watch for demand softening_
-- **geminiembedding001** (Google DeepMind) — ▲ rising · usage pct 0.85 · Δ +0.05
-  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage rising — demand tailwind for its compute/proxy exposure_
+- **mistral7binstructv01** (Mistral AI) — ▼ falling · usage pct 0.37 · Δ -0.06
+  - ASML, NVDA, STLA, MSFT — _Mistral AI inference usage falling — watch for demand softening_
+- **llama-3.3-70b-instruct** (Meta AI / FAIR) — ▲ rising · usage pct 0.63 · Δ +0.05
+  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage rising — demand tailwind for its compute/proxy exposure_
+- **geminiprovision** (Google DeepMind) — ▼ falling · usage pct 0.38 · Δ -0.05
+  - GOOGL, AVGO, TSM, AAPL — _Google DeepMind inference usage falling — watch for demand softening_
 - **llama4scout17b16einstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.84 · Δ -0.05
+  - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
+- **llama338binstruct** (Meta AI / FAIR) — ▼ falling · usage pct 0.37 · Δ -0.05
   - META, NVDA, AMD, AVGO, CRWV, CEG — _Meta AI / FAIR inference usage falling — watch for demand softening_
 - **textembedding3large** (OpenAI) — ▲ rising · usage pct 0.87 · Δ +0.05
   - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage rising — demand tailwind for its compute/proxy exposure_
-- **gpt51chat** (OpenAI) — ▼ falling · usage pct 0.75 · Δ -0.05
-  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage falling — watch for demand softening_
+- **qwen2.5-72b-instruct** (Qwen (Alibaba)) — ▼ falling · usage pct 0.51 · Δ -0.05
+  - BABA, 0981.HK, NVDA — _Qwen (Alibaba) inference usage falling — watch for demand softening_
+- **gpt45preview** (OpenAI) — • flat · usage pct 0.36 · Δ -0.05
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage stable_
+- **o1mini** (OpenAI) — • flat · usage pct 0.36 · Δ -0.05
+  - MSFT, NVDA, AMZN, ORCL, AMD, AVGO — _OpenAI inference usage stable_
+- **grok2mini** (xAI) — • flat · usage pct 0.35 · Δ -0.05
+  - SPCX, NVDA, TSLA, DELL, SMCI — _xAI inference usage stable_
+- **claudeinstantv1** (Anthropic) — • flat · usage pct 0.34 · Δ -0.05
+  - AMZN, GOOGL, MSFT, NVDA, AVGO, SPCX — _Anthropic inference usage stable_
 
 ## Appendix — movements (citation-burst detector)
 
@@ -725,7 +715,7 @@ _What it is._ This research redesigns GAN architectures to generate images from 
 
 ### Provenance
 
-- Generated: `2026-07-21T21:20:03Z` · code `5057329`
+- Generated: `2026-07-22T13:58:41Z` · code `205ca48`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.
