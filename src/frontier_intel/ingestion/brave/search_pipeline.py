@@ -43,6 +43,11 @@ def _as_items(results: list[dict]) -> list[NewsItem]:
         url = r.get("url")
         if not title or not url:
             continue
+        # LinkedIn is an off-limits source AND a namesake trap (a "<name>" search
+        # returns the wrong person's profile — the FinTech CEO Jared Kaplan read as
+        # Anthropic's). Never let it into the move lane.
+        if "linkedin.com" in url.lower():
+            continue
         age = r.get("page_age") or r.get("age") or ""
         published = age[:10] if age[:4].isdigit() else None
         out.append(NewsItem(title=title, link=url, published=published, source="brave"))

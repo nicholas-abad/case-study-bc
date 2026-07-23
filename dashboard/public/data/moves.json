@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-23T04:51:02Z",
+  "generated_at": "2026-07-23T05:53:48Z",
   "channel": "s2",
   "moves": [
     {
@@ -191,22 +191,6 @@
       "from_name": "DeepSeek",
       "to_name": "departed",
       "subject_score": 0.4336,
-      "alt_destinations": []
-    },
-    {
-      "person": "jared kaplan",
-      "from_org": "anthropic",
-      "to_org": "departed",
-      "when": "2020-03-26",
-      "status": "rumor",
-      "n_sources": 1,
-      "attention": 0,
-      "evidence_url": "https://www.linkedin.com/in/jared-kaplan-683412",
-      "tickers": [],
-      "note": "jared kaplan → departed (private/unknown destination — watch)",
-      "from_name": "Anthropic",
-      "to_name": "departed",
-      "subject_score": 0.4128,
       "alt_destinations": []
     },
     {
@@ -624,7 +608,7 @@
       "to_org": "xai",
       "when": "Fri, 27 Fe",
       "status": "rumor",
-      "n_sources": 2,
+      "n_sources": 1,
       "attention": 0,
       "evidence_url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNNnJBYTlYc1dPRkRaN1BIMGh0S3pmUTBmS2xzdS1kaUs1OHUwaENGTzJUSGVLWm8zOVJWaUxJRURmSHZiLVdPandldnhXdjZ0RmxpZnZYZUpqV28yWmkwRGxYNGVGQjlaSVQ4OHh0cEFKcGo2Yjk5QUpPa0psUzRvdEo5QlF4Q2pNRnAwQ083V3ZENW5tWXR4WHNwWno4eEJM?oc=5",
       "tickers": [
