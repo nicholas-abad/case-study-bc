@@ -11,7 +11,11 @@ import { Reports } from "@/components/reports";
 import { Sidebar, useTheme, type ViewKey } from "@/components/shell";
 import { SignalNoise } from "@/components/signal-noise";
 import { Signals } from "@/components/signals";
+import { Tracked } from "@/components/tracked";
+import { Validation } from "@/components/validation";
+import { Walkthrough } from "@/components/walkthrough";
 import type {
+  ConfigData,
   ExposureData,
   GoldData,
   IngestionData,
@@ -19,7 +23,9 @@ import type {
   MovesData,
   RankedData,
   SignalsData,
+  ValidationData,
 } from "@/lib/types";
+import config from "@/public/data/config.json";
 import exposure from "@/public/data/exposure.json";
 import gold from "@/public/data/gold.json";
 import ingestion from "@/public/data/ingestion.json";
@@ -27,14 +33,17 @@ import movements from "@/public/data/movements.json";
 import moves from "@/public/data/moves.json";
 import ranked from "@/public/data/ranked.json";
 import signals from "@/public/data/signals.json";
+import validation from "@/public/data/validation.json";
 
 export default function Home() {
-  const [view, setView] = useState<ViewKey>("frame");
+  const [view, setView] = useState<ViewKey>("walkthrough");
   const { dark, toggle } = useTheme();
   return (
     <div className="flex min-h-full">
       <Sidebar view={view} onView={setView} dark={dark} onToggle={toggle} />
-      {view === "frame" ? (
+      {view === "walkthrough" ? (
+        <Walkthrough />
+      ) : view === "frame" ? (
         <Framing data={gold as GoldData} nav={setView} />
       ) : view === "ingestion" ? (
         <Ingestion data={ingestion as IngestionData} />
@@ -45,12 +54,16 @@ export default function Home() {
       ) : view === "moves" ? (
         <Moves data={moves as unknown as MovesData} nav={setView} />
       ) : view === "scoring" ? (
-        <RegisterScoring data={ranked as RankedData} />
+        <RegisterScoring data={ranked as RankedData} moves={moves as unknown as MovesData} />
       ) : view === "signalnoise" ? (
         <SignalNoise
           movements={movements as unknown as MovementsData}
           signals={signals as unknown as SignalsData}
         />
+      ) : view === "validation" ? (
+        <Validation data={validation as unknown as ValidationData} />
+      ) : view === "tracked" ? (
+        <Tracked data={config as unknown as ConfigData} />
       ) : view === "exposure" ? (
         <Exposure data={exposure as unknown as ExposureData} nav={setView} />
       ) : (

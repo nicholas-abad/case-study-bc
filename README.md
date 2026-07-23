@@ -25,6 +25,27 @@ ingestion → register (discover people) → rank (who matters) → enrich (top-
 Everything is scored against a **pre-registered gold set** by a replay-deterministic eval
 harness (`eval/register_harness.py`).
 
+## Viewing the results (no setup)
+
+The **dashboard is standalone** — it reads committed JSON snapshots, so a fresh clone can
+view the whole system with no database, no API keys, and no Python:
+
+```bash
+cd dashboard && npm install && npm run dev     # http://localhost:3000
+```
+
+Start on the **Guided tour**. You get the two persona reports (recent-developments lead
+with per-persona, cross-vendor materiality verdicts + the value chain in words), the
+ranked register, moves, gold-set validation, and the exposure lane. The two reports are
+also exportable to PDF (`just report-pdf`, or the in-app **Download PDF** button).
+
+**The database is NOT in Git** (`data/frontier.sqlite`, gitignored, ~107 MB — regenerable
+derived data). You don't need it to view the results (the dashboard reads the snapshots).
+To re-run the *pipeline*, either regenerate the DB (Quickstart below) or, if a packaged
+copy was shared, unzip it: `just db-package` produces `dist/frontier-sqlite.zip` (~31 MB)
+to attach to a GitHub Release; a downloader restores it with `unzip dist/frontier-sqlite.zip`
+(it lands back in `data/`).
+
 **Visual docs:** an interactive [pipeline map](docs/artifacts.md) walks all stages
 (gold set + discover → deliver) with per-stage status, cost tier, ideal output, and how
 correctness is checked; see [`docs/artifacts.md`](docs/artifacts.md) for that plus the
@@ -58,6 +79,8 @@ uv run fi adoption --credit        # usage rank + momentum; credit the builders
 uv run fi report --persona both    # the two persona reports (Markdown, cited)
 uv run fi alerts --since <date>    # material new events: moves, rumors, swings, signals
 uv run fi leads                    # the move-lead verification queue (rumor tier)
+just export-dashboard              # refresh dashboard/public/data/*.json from the DB
+just report-pdf                    # render the two reports to PDF (equity-note styled)
 ```
 
 ## Layout

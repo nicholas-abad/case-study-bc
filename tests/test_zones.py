@@ -51,6 +51,7 @@ PURE_MODULES = [
     "frontier_intel/dossier/schemas.py",
     "frontier_intel/dossier/render.py",
     "frontier_intel/registry/recent_window.py",
+    "frontier_intel/registry/materiality_gold.py",
     "frontier_intel/panel/dossier.py",
     "frontier_intel/panel/analysis.py",
 ]

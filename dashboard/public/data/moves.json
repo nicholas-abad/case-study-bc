@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-20T18:27:53Z",
+  "generated_at": "2026-07-23T06:02:14Z",
   "channel": "s2",
   "moves": [
     {
@@ -19,7 +19,10 @@
       ],
       "note": "baptiste roziere → Mistral AI",
       "from_name": "Meta AI / FAIR",
-      "to_name": "Mistral AI"
+      "to_name": "Mistral AI",
+      "subject_score": 0.2892,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "christopher choquette-choo",
@@ -40,7 +43,10 @@
       ],
       "note": "christopher choquette-choo → OpenAI",
       "from_name": "Google DeepMind",
-      "to_name": "OpenAI"
+      "to_name": "OpenAI",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "jaehoon lee",
@@ -61,7 +67,10 @@
       ],
       "note": "jaehoon lee → Anthropic",
       "from_name": "Google DeepMind",
-      "to_name": "Anthropic"
+      "to_name": "Anthropic",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "katherine lee",
@@ -82,7 +91,10 @@
       ],
       "note": "katherine lee → OpenAI",
       "from_name": "Google DeepMind",
-      "to_name": "OpenAI"
+      "to_name": "OpenAI",
+      "subject_score": 0.0272,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "matthew jagielski",
@@ -103,7 +115,10 @@
       ],
       "note": "matthew jagielski → Anthropic",
       "from_name": "Google DeepMind",
-      "to_name": "Anthropic"
+      "to_name": "Anthropic",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "milad nasr",
@@ -124,7 +139,10 @@
       ],
       "note": "milad nasr → OpenAI",
       "from_name": "Google DeepMind",
-      "to_name": "OpenAI"
+      "to_name": "OpenAI",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "milad nasr",
@@ -145,7 +163,10 @@
       ],
       "note": "milad nasr → Anthropic",
       "from_name": "OpenAI",
-      "to_name": "Anthropic"
+      "to_name": "Anthropic",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "jeff clune",
@@ -159,21 +180,44 @@
       "tickers": [],
       "note": "jeff clune → recursive (private/unknown destination — watch)",
       "from_name": "Google DeepMind",
-      "to_name": "recursive"
+      "to_name": "recursive",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
     },
     {
-      "person": "yuhuai (tony) wu",
-      "from_org": "xai",
-      "to_org": "unknown_destination",
-      "when": "2026-02-10",
+      "person": "daya guo",
+      "from_org": "deepseek",
+      "to_org": "departed",
+      "when": "2026-03-21",
       "status": "rumor",
       "n_sources": 1,
       "attention": 0,
-      "evidence_url": "https://x.com/yuhu_ai_/status/2021113745024614671",
+      "evidence_url": "https://www.reddit.com/r/LocalLLaMA/comments/1rzu7rc/deepseek_core_researcher_daya_guo_rumored_to_have/",
       "tickers": [],
-      "note": "yuhuai (tony) wu → unknown_destination (private/unknown destination — watch)",
-      "from_name": "xAI",
-      "to_name": "unknown_destination"
+      "note": "daya guo → departed (private/unknown destination — watch)",
+      "from_name": "DeepSeek",
+      "to_name": "departed",
+      "subject_score": 0.4336,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "jared kaplan",
+      "from_org": "anthropic",
+      "to_org": "departed",
+      "when": "2020-03-26",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://www.linkedin.com/in/jared-kaplan-683412",
+      "tickers": [],
+      "note": "jared kaplan → departed (private/unknown destination — watch)",
+      "from_name": "Anthropic",
+      "to_name": "departed",
+      "subject_score": 0.4128,
+      "alt_destinations": [],
+      "review": "LinkedIn source — we can't verify it (no scraping) and it's namesake-prone; confirm the person and the move by hand before trusting."
     },
     {
       "person": "ilya sutskever",
@@ -187,7 +231,103 @@
       "tickers": [],
       "note": "ilya sutskever → new_venture (private/unknown destination — watch)",
       "from_name": null,
-      "to_name": "new_venture"
+      "to_name": "new_venture",
+      "subject_score": 0.3627,
+      "alt_destinations": [
+        "OpenAI",
+        "ssi"
+      ],
+      "review": ""
+    },
+    {
+      "person": "devendra singh chaplot",
+      "from_org": null,
+      "to_org": "xai",
+      "when": "Sat, 14 Ma",
+      "status": "rumor",
+      "n_sources": 2,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxQcW1tb0sxNzBRbHB3Y1A2Z0ZEWkRCLXdONmFDY0p4TlNNR3UzNi1zXy1QUVF2bmY2VkFZWUMtTW5CZjFIYWJrZjI2R1otUlJEQXd5QXUzc1l1enI3a1RFWEt0eFlFOGVyYy12UDl0Z0ZCcmhxX3JfckhzbU44UXlkSTM0cW9FZUhNaUZ0ZDlYWlJNZUhqR1RCMHZPaWI3MnN0QXpIbFZJZjcwT3l1VWtJODVn0gG6AUFVX3lxTE1SZ3AyOXNRbG16Q1o4bmRYWDkzZmtDa1ZrU0c2cDE5aW1qUjJMVUJmWEpNTkU3cWhMclVLbVpwX2t4cnd4dWM4X0U4QWZhek5UY2VQNk9uZHJKSXJiOFhtSk9tMkJMdFoxMkxCejVaRWxGNm5UU1lCemplNU9KdnZ0dVBqRnZxTEZSMVNZbVMzMDRDY2NKWUxlc2N2RU1vM08xemprNmNFbl9FZjg3V2x3d3g1RWttZ0JuZw?oc=5",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "devendra singh chaplot → xAI",
+      "from_name": null,
+      "to_name": "xAI",
+      "subject_score": 0.309,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "demis hassabis",
+      "from_org": null,
+      "to_org": "anthropic",
+      "when": "Fri, 19 Ju",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxPeVp0TFo1UlZJZXB5TkxJRGt4azJMM0lwTVA2OW4tdlU2N0pXRGRGOUhoLUxETURIRkx4cTREVU9KN3NMN3g4dVhHbl9odWZYTUx0YjlBdG9VcFNFeTRwMUt4R0ZWeVpPVEZZQzVFNGI1ZG9UY0tLUlF2S3pjcXNNQ2J2alRTME1uQWdJTE04bWJqcTdLSzhabUtadVpQek1RYXdlS01GUmZGMGZ6VExLNDFVdXM?oc=5",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "note": "demis hassabis → Anthropic",
+      "from_name": null,
+      "to_name": "Anthropic",
+      "subject_score": 0.3011,
+      "alt_destinations": [
+        "Google DeepMind"
+      ],
+      "review": ""
+    },
+    {
+      "person": "sam mccandlish",
+      "from_org": null,
+      "to_org": "anthropic",
+      "when": "Fri, 03 Oc",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxNYVZ6VHFjOVh3aWxvVGRDYlFZT1llWjdlOTRWZXJJOERZNGpZZXRvdzM5YUUwMGVVdEl0UnM1VlFTY0RNbDlpOUtYc0E2cTk1VVljZG1kQ0U0MTVrZEcxZk9QbGdxcWY0bV8wem9rY25hbjhXZHNBdHUwNFU2VWFCMTAwRWR4QlVNVGdiU0FKbGl3c1Bld2VJUEtnTQ?oc=5",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "note": "sam mccandlish → Anthropic",
+      "from_name": null,
+      "to_name": "Anthropic",
+      "subject_score": 0.2986,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "alec radford",
+      "from_org": "openai",
+      "to_org": "departed",
+      "when": "2024-12-19",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://www.reddit.com/r/singularity/comments/1hi3tth/alec_radford_the_lead_author_of_openais_original/",
+      "tickers": [],
+      "note": "alec radford → departed (private/unknown destination — watch)",
+      "from_name": "OpenAI",
+      "to_name": "departed",
+      "subject_score": 0.2832,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "amanda askell",
@@ -208,17 +348,46 @@
       ],
       "note": "amanda askell → Anthropic",
       "from_name": null,
-      "to_name": "Anthropic"
+      "to_name": "Anthropic",
+      "subject_score": 0.2586,
+      "alt_destinations": [],
+      "review": ""
     },
     {
-      "person": "ilya sutskever",
+      "person": "jan leike",
+      "from_org": null,
+      "to_org": "anthropic",
+      "when": "Tue, 28 Ma",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMingFBVV95cUxNM3pCVENHVnIzUHRfWjJFSWtORGFkeWV4b1BrR0VfLVAzZUh4REdzbGVvYlJMMFRhaG9oLWJBdlM5NWtxTmZfMXpyOU5zM1NlTXVqbXkyNTY2V0lmQUJ6TUJ3V0lZU2t6cWg4QUZnYS1pU0pEaGp4ZmkwMklUNUh6NXNETkk3eUdQWi1xcE5RSkszRUl1X1I5WElmQjY3d9IBowFBVV95cUxNZXM5X0x4Q21LeFZxX25FOE94VU5xaXBLeVF0OS14RkJpS2VucVQ3QWlkaHE0bDJObWNqemN1XzZzbGgtNFZ1V09lRUVOc2xnVXZoenJzTDR6Qk1pNnhjbGNfOVY3dlZ6SmhNMkNtcTNERUdaVjNERElGcV9XT3o3ZmFYRW9aNFB4OFd4VlFyNTFjblhTLV9ESjFTRmZHOHhrVHlr?oc=5",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "note": "jan leike → Anthropic",
+      "from_name": null,
+      "to_name": "Anthropic",
+      "subject_score": 0.2398,
+      "alt_destinations": [
+        "OpenAI"
+      ],
+      "review": ""
+    },
+    {
+      "person": "greg brockman",
       "from_org": null,
       "to_org": "openai",
-      "when": "2024-06-20",
+      "when": "2023-11-20",
       "status": "rumor",
       "n_sources": 2,
-      "attention": 3,
-      "evidence_url": "https://news.ycombinator.com/item?id=40733897",
+      "attention": 2,
+      "evidence_url": "https://news.ycombinator.com/item?id=38349318",
       "tickers": [
         "MSFT",
         "NVDA",
@@ -227,9 +396,130 @@
         "AMD",
         "AVGO"
       ],
-      "note": "ilya sutskever → OpenAI",
+      "note": "greg brockman → OpenAI",
       "from_name": null,
-      "to_name": "OpenAI"
+      "to_name": "OpenAI",
+      "subject_score": 0.2347,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "yuhuai (tony) wu",
+      "from_org": "xai",
+      "to_org": "unknown_destination",
+      "when": "2026-02-10",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://x.com/yuhu_ai_/status/2021113745024614671",
+      "tickers": [],
+      "note": "yuhuai (tony) wu → unknown_destination (private/unknown destination — watch)",
+      "from_name": "xAI",
+      "to_name": "unknown_destination",
+      "subject_score": 0.0209,
+      "alt_destinations": [
+        "xAI",
+        "departed"
+      ],
+      "review": ""
+    },
+    {
+      "person": "lei zhang",
+      "from_org": "google_deepmind",
+      "to_org": "openai",
+      "when": "2026-07-17",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": null,
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "note": "lei zhang → OpenAI",
+      "from_name": "Google DeepMind",
+      "to_name": "OpenAI",
+      "subject_score": 0.1646,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "mira murati",
+      "from_org": null,
+      "to_org": "openai",
+      "when": "Thu, 16 Ju",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE11WEFRVVhHN1JoQkV1Vk9UbGVfQWNIa21DQWo5XzJlSUo3OGpfR2c3d085am0xVmY1ZF9COVFvcWxJeE1rRDhlTTdCZ2x2NGJjOUJLaHJjcWVGUG9GR2FHYnVJRkJvSUJoSGktOTFveWJmZThBVDJhdkpLbVROQdIBhgFBVV95cUxQNEY4OXp4MG5VUTY2RGRBRkNNVDA4RXRGSVVCS2UzMXJkNEcyUW1vSFZZSjh2RUpoN0JzUDhMUlI2NE5FR1MyZFVBQ0FPcjVDZlBVZjV4WjUxWVFDM2s2cVlJd2xrWTF0UHpCWXhzTVJIdkNHcWpHdGxzRXdXQ1loNldxZVNGZw?oc=5",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "note": "mira murati → OpenAI",
+      "from_name": null,
+      "to_name": "OpenAI",
+      "subject_score": 0.039,
+      "alt_destinations": [
+        "thinking_machines",
+        "Meta AI / FAIR"
+      ],
+      "review": ""
+    },
+    {
+      "person": "peter bakkum",
+      "from_org": null,
+      "to_org": "openai",
+      "when": "2026-07-22",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://x.com/pbbakkum/status/1790154860673007846?lang=en",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "note": "peter bakkum → OpenAI",
+      "from_name": null,
+      "to_name": "OpenAI",
+      "subject_score": 0.0369,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "kyle kosic",
+      "from_org": null,
+      "to_org": "xai",
+      "when": "Mon, 06 Ap",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMi0wFBVV95cUxPWnctcTVPN2NiQ1Y1TXMyV2kydlJaMTdFSUJlY1d5dlI5QVdrbzE4Z1ozYjBudHJpRGloa2JKRGQ1ZmtMVkg0RWIxeTh2WlpDQkMxYVM2WGlQMmtKUkJRRWVrWUJVNTYtZzE2OWJnclE2UlJyeEtLdmxHeUVYZVpZLWNRdEZTZHAzVVRXbVdjWkpPZGgtZTZLcGdWRnZnYS0tR3ZfXzdiYWtKaWZZRmtVTXYwcGxjTE5pQ1dmcjVpOXhPRFFOVDNmR0hmMmg1WFZyNk9R?oc=5",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "kyle kosic → xAI",
+      "from_name": null,
+      "to_name": "xAI",
+      "subject_score": 0.0281,
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "christian szegedy",
@@ -249,7 +539,251 @@
       ],
       "note": "christian szegedy → xAI",
       "from_name": null,
-      "to_name": "xAI"
+      "to_name": "xAI",
+      "subject_score": 0.0209,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "elon musk",
+      "from_org": null,
+      "to_org": "xai",
+      "when": "Fri, 24 Ap",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMiiwFBVV95cUxOQ3FJQWFpUkZYWmg3V3dqV1lCWXBaWnVidEFLbEJYQlo2LU5qODJ1OWtIRG1LMTc3SXNXbU5zcHNZc2JXVFh0QWRFRVNvMk9oRlhCdGc4ZXg5V1l5OVVrX2FyTEdqYUVUbzQ3b09NNHRPLXZqWktCQXJTSV9oRDNmYXdxZ0d3ZGpQc24w?oc=5",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "elon musk → xAI",
+      "from_name": null,
+      "to_name": "xAI",
+      "subject_score": 0.0209,
+      "alt_destinations": [
+        "OpenAI"
+      ],
+      "review": ""
+    },
+    {
+      "person": "jimmy ba",
+      "from_org": null,
+      "to_org": "xai",
+      "when": "Wed, 11 Fe",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMitgFBVV95cUxQTWkwbzdRYXd5LUhJdm5oTjUyMXJ3cUxITUFoRmJPbV9STXZra1A5Z1htVXBPbmZVUWp5VzlkMEhCUEQxX3ZOaDlkQTNvVjNkUDI5bS0wY3pROWlRbEJLWlkxZkJ2NWdnZnk2bzV4V0Nla1N6VFNteEozVXYwVTdXSndVMVpvWGJYbVRXZkpfQkxOVzhuMGlfcjRyUUdRSUVuRDZrUExiV20wbVpoT29NdFMxZUZaZw?oc=5",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "jimmy ba → xAI",
+      "from_name": null,
+      "to_name": "xAI",
+      "subject_score": 0.0209,
+      "alt_destinations": [
+        "departed"
+      ],
+      "review": ""
+    },
+    {
+      "person": "manuel kroiss",
+      "from_org": null,
+      "to_org": "xai",
+      "when": "Fri, 27 Ma",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxPNFhaLTJSSVNuNWhzX0ZSeS1sNTJMZG5WQWNFQ0JXSnFWNngyUmkyVmdudjM2V1VuTzAtNGpPYlFtdTI0NFpQMERmNm5EMlZoSXdndXNiLXNwRUpiWUtwWWxqeHptOUstbW5zQmhiVk1Edi04MjgzSWNTbjE2d0RHRUR6eUxoZUdvU2d3UEtRT0FXVXFORUFoOWtteW9Ga0xlYWFmaEh4bnprM2JxTTAzQUtGZEdOTFpzaDc2ZUNtRFpuN1hheDVaWGV1YUxrUncyZ2tHeG9VZ3Vxal9oYlFGOVY2NmJpS1hJTTNreW5LQdIB9gFBVV95cUxOdjBMZzQ0UF84amM0d19nVEdldGxjbFdZSEdISWI3ajZCOXpoNExGeVdEY05iZGN0bkdNQ1IyOWNLZEktLWlSbFd5UDF2cGVlQ05JSTdxQjVQTnVTV1RrVEdLY1hqTExrMzZKNzlGeHN1VkNRaGt4cVZNWjFzRDBUeXFNNDZ4clVSeFJvLWJYNzlfT3RkQ0VodEMwVHRVTjBON0Q0NDNWWmp6bXE3ejFFSkNzZlhNYnJBcnNSSTVsN2NFWjRBTmRrcHBIZF9BckpPNGt1R0VXTHF2OVdDeXBGdHpJdUVqNW9fN0txZU5CQTl3ZXJGR2c?oc=5",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "manuel kroiss → xAI",
+      "from_name": null,
+      "to_name": "xAI",
+      "subject_score": 0.0209,
+      "alt_destinations": [
+        "departed"
+      ],
+      "review": ""
+    },
+    {
+      "person": "ross nordeen",
+      "from_org": null,
+      "to_org": "anthropic",
+      "when": "Thu, 07 Ma",
+      "status": "rumor",
+      "n_sources": 2,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxPeTFTTWdZWldfWnIyU3VjQkk3RXF2UWdHQWhMVERjdU5zQlRkTHkteHk3eWttNUhjalBULVJRMS1qYXRVU2hHb1B3YWlqNS1lLThYMTRkOHVnaFp5dVpGcGdXTXB0WnZZa2dxWGgwdmVuU1hrMkJmX2hFd003bkRfOWJBVGdSMFFETm5ra2kzMl9VUHQ0dzhxcjZvMWtlNFRZMUl2M0laQnVYOWRTLVRYYnFOemRHOWlwQnVlUTFWZGtRZ1FnNG45WU5vcU9JUmRDZXc?oc=5",
+      "tickers": [
+        "AMZN",
+        "GOOGL",
+        "MSFT",
+        "NVDA",
+        "AVGO",
+        "SPCX"
+      ],
+      "note": "ross nordeen → Anthropic",
+      "from_name": null,
+      "to_name": "Anthropic",
+      "subject_score": 0.0209,
+      "alt_destinations": [
+        "xAI",
+        "departed"
+      ],
+      "review": ""
+    },
+    {
+      "person": "toby pohlen",
+      "from_org": null,
+      "to_org": "xai",
+      "when": "Fri, 27 Fe",
+      "status": "rumor",
+      "n_sources": 2,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNNnJBYTlYc1dPRkRaN1BIMGh0S3pmUTBmS2xzdS1kaUs1OHUwaENGTzJUSGVLWm8zOVJWaUxJRURmSHZiLVdPandldnhXdjZ0RmxpZnZYZUpqV28yWmkwRGxYNGVGQjlaSVQ4OHh0cEFKcGo2Yjk5QUpPa0psUzRvdEo5QlF4Q2pNRnAwQ083V3ZENW5tWXR4WHNwWno4eEJM?oc=5",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "toby pohlen → xAI",
+      "from_name": null,
+      "to_name": "xAI",
+      "subject_score": 0.0209,
+      "alt_destinations": [
+        "departed"
+      ],
+      "review": ""
+    },
+    {
+      "person": "zihang dai",
+      "from_org": null,
+      "to_org": "xai",
+      "when": "Thu, 12 Ma",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQV3ZCUWpIZVNXeHRFVzJKNWloQjZ0cWRXQjVyRkJuaW1xOEY1T05WSlR2Y1lRUFFxRlQ0OThWb3l6bWVEYzE4Q2E5Q1otWXkzOWZpR2JwVGtCcVE5RVYwVlpyS3AwU25MX0JPYy0xN05odlRTMnpaa3RnWjBza1pQLUV4ckJhNHVoWGZlNGo2RGVCSzZXSDZVSmhDNEVWcWpOaUVWZF9wR2VKVXhYREU0?oc=5",
+      "tickers": [
+        "SPCX",
+        "NVDA",
+        "TSLA",
+        "DELL",
+        "SMCI"
+      ],
+      "note": "zihang dai → xAI",
+      "from_name": null,
+      "to_name": "xAI",
+      "subject_score": 0.0209,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "daniel jiang",
+      "from_org": "anthropic",
+      "to_org": "meta_fair",
+      "when": "2026-07-17",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": null,
+      "tickers": [
+        "META",
+        "NVDA",
+        "AMD",
+        "AVGO",
+        "CRWV",
+        "CEG"
+      ],
+      "note": "daniel jiang → Meta AI / FAIR",
+      "from_name": "Anthropic",
+      "to_name": "Meta AI / FAIR",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "hao zhou",
+      "from_org": "google_deepmind",
+      "to_org": "qwen",
+      "when": "2026-07-17",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": null,
+      "tickers": [
+        "BABA",
+        "0981.HK",
+        "NVDA"
+      ],
+      "note": "hao zhou → Qwen (Alibaba)",
+      "from_name": "Google DeepMind",
+      "to_name": "Qwen (Alibaba)",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "jeff clune",
+      "from_org": "openai",
+      "to_org": "google_deepmind",
+      "when": "2026-07-17",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": null,
+      "tickers": [
+        "GOOGL",
+        "AVGO",
+        "TSM",
+        "AAPL"
+      ],
+      "note": "jeff clune → Google DeepMind",
+      "from_name": "OpenAI",
+      "to_name": "Google DeepMind",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "noam shazeer",
+      "from_org": null,
+      "to_org": "openai",
+      "when": "Fri, 03 Ju",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFA0cmQ2Smp4UUYxTTlwc0pBcVBRd2w5blBqSkJQc1diYkozYXFKamI4QlBkOXdaMC1fQm1qbExjZUd2aGU2c0Q5NC1iQS12WmdYN1F3OGE2c1U3UVhQM2NseXNTYVdpZw?oc=5",
+      "tickers": [
+        "MSFT",
+        "NVDA",
+        "AMZN",
+        "ORCL",
+        "AMD",
+        "AVGO"
+      ],
+      "note": "noam shazeer → OpenAI",
+      "from_name": null,
+      "to_name": "OpenAI",
+      "subject_score": 0.0,
+      "alt_destinations": [],
+      "review": ""
     }
   ]
 }

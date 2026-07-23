@@ -1,54 +1,96 @@
 {
-  "generated_at": "2026-07-20T18:27:53Z",
+  "generated_at": "2026-07-23T04:51:09Z",
   "sources": [
     {
       "label": "Papers — arXiv / OpenAlex",
       "count": 24647,
       "latest": "2026-07-08",
       "cadence": "daily",
-      "cost": "free"
+      "cost": "free",
+      "detail": "arXiv's daily harvest, enriched via OpenAlex (citation counts, author affiliations). We keep title, abstract, authors with position, categories and date. Papers link to register people by AUTHOR-NAME MATCH — match-don't-mint, so a name that isn't already in the register never invents a new person (the namesake guard).",
+      "example": {
+        "text": "Hallucination Self-Play: Bootstrapping Reinforced Detector via Evolved Generator",
+        "sub": "arXiv 2607.07993",
+        "url": "https://arxiv.org/abs/2607.07993"
+      }
     },
     {
       "label": "Lab blogs",
-      "count": 1206,
-      "latest": "Wed, 31 Oc",
+      "count": 1217,
+      "latest": "",
       "cadence": "daily",
-      "cost": "free"
+      "cost": "free",
+      "detail": "RSS where a lab publishes one (OpenAI, Mistral), otherwise a static-HTML scrape of the newsroom (Google DeepMind, Meta, DeepSeek, Anthropic). We store title, URL and date; a free date-from-page pass recovers dates the markup omits, and the recent lane fetches the article body for grounded extraction.",
+      "example": {
+        "text": "New Parental Supervision Tools Coming To Threads",
+        "sub": "meta_fair",
+        "url": "https://about.fb.com/news/2026/07/new-parental-supervision-tools-coming-threads"
+      }
     },
     {
       "label": "Conference talks",
       "count": 5409,
       "latest": "2025-12-05",
       "cadence": "on refresh",
-      "cost": "free"
+      "cost": "free",
+      "detail": "Conference program pages and talk indexes (NeurIPS, ICML, ICLR, …) parsed for talk title, track/session and date — a read on who is presenting what, refreshed when a new program drops.",
+      "example": {
+        "text": "Linear SCM Identification in the Presence of Confounders and Gaussian Noise",
+        "sub": "iclr 2025",
+        "url": "https://iclr.cc/virtual/2025/poster/29094"
+      }
     },
     {
       "label": "Podcast episodes",
       "count": 2417,
       "latest": "2026-07-18",
       "cadence": "weekly",
-      "cost": "free"
+      "cost": "free",
+      "detail": "RSS feeds for AI podcasts; episode title, show, publish date and description, scanned for lab and person mentions as a soft signal for themes and moves.",
+      "example": {
+        "text": "[AINews] not much happened today",
+        "sub": "latent_space",
+        "url": "https://www.latent.space/p/ainews-not-much-happened-today-830"
+      }
     },
     {
       "label": "X posts (org + people)",
-      "count": 649,
-      "latest": "2026-07-19",
+      "count": 824,
+      "latest": "2026-07-22",
       "cadence": "manual (paid API)",
-      "cost": "paid"
+      "cost": "paid",
+      "detail": "The official X API only (never scraped). Org accounts — including product and developer handles — plus resolved individual researchers; we keep text, handle, like count, timestamp and the entity link. Posts are engagement-gated (≥ 2× the handle's own median likes) before they ever reach extraction.",
+      "example": {
+        "text": "Robot fights are fun 😂 https://t.co/br6jtV0u0p",
+        "sub": "@elonmusk · 91477 likes",
+        "url": "https://x.com/elonmusk/status/2078521506007560474"
+      }
     },
     {
       "label": "Model / system cards",
       "count": 12,
       "latest": "2025-12-19",
       "cadence": "on refresh",
-      "cost": "free"
+      "cost": "free",
+      "detail": "Model and system cards from lab release pages; capability, eval and safety sections are pulled into grounded, quote-cited claims — the highest-authority source tier.",
+      "example": {
+        "text": "OpenAI GPT-5 System Card",
+        "sub": "openai",
+        "url": "https://arxiv.org/abs/2601.03267"
+      }
     },
     {
       "label": "OpenRouter usage",
-      "count": 77942,
-      "latest": "2026-07-18",
+      "count": 78362,
+      "latest": "2026-07-21",
       "cadence": "daily + Wayback",
-      "cost": "free"
+      "cost": "free",
+      "detail": "OpenRouter's public model rankings, pulled daily and back-filled ~3 years through the Wayback Machine. Per-model token/request share by date becomes an adoption RANK + momentum — which works for closed models (GPT/Claude/Gemini) that have no download count to measure.",
+      "example": {
+        "text": "deepseekv4flash",
+        "sub": "top by requests · observed 2026-07-21",
+        "url": null
+      }
     }
   ]
 }

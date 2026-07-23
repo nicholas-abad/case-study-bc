@@ -73,7 +73,12 @@ Find up to {max_candidates} public companies meeting ALL of these criteria:
    "Mentions AI" does not qualify — name the segment/product.
 4. DIRECTION: the exposure must match the stated demand direction (a company
    hurt by the mechanism does not qualify as exposure to it).
-5. SOURCES: at least two independent sources per candidate.
+5. SOURCES: at least THREE independent sources per candidate, and PREFER
+   machine-fetchable primary documents — SEC/EDGAR filings, a company
+   press-release page, or reputable news — over JavaScript-rendered IR landing
+   pages and market-cap dashboards (those often can't be verified programmatically).
+   Put every source in source_urls; the citations are re-fetched and checked, so
+   a well-sourced candidate survives one unreachable page.
 
 Rules:
 - Use the web_search tool for EVERY factual claim. NEVER answer from memory.
@@ -264,8 +269,10 @@ Reply with ONLY a JSON object (no prose before or after) shaped exactly:
   "market_cap_usd_bn": 12.3, "cap_as_of": "YYYY-MM", "cap_source_url": "https://...",
   "exposed_segment": "...", "segment_source_url": "https://...",
   "thesis": "one sentence", "quotes": ["short verbatim span from a source"],
-  "source_urls": ["https://...", "https://..."]}],
+  "source_urls": ["https://...", "https://...", "https://..."]}],
  "none_found_reason": null}
+Put >= 3 independent sources in source_urls, preferring machine-fetchable primary
+docs (SEC/EDGAR, press releases, reputable news) over JS-rendered IR/market-cap pages.
 """
 
 
@@ -344,7 +351,11 @@ def corroborate_candidate(fetch_page, cand: ExposureCandidate) -> dict[str, dict
     from frontier_intel.moves.agent import _flat
 
     out: dict[str, dict[str, bool]] = {}
-    for url in dict.fromkeys([cand.cap_source_url, cand.segment_source_url]):
+    # ALL cited sources (cap + segment + the source_urls list), deduped — so a
+    # single blocked IR/JS page can't decide the verdict; a quorum of fetchable
+    # sources (corroboration_ok) carries it.
+    cited = [cand.cap_source_url, cand.segment_source_url, *cand.source_urls]
+    for url in dict.fromkeys(u for u in cited if u):
         page = fetch_page(url)
         if not page:
             out[url] = {"fetched": False, "names_company": False, "quote_found": False}
@@ -356,6 +367,18 @@ def corroborate_candidate(fetch_page, cand: ExposureCandidate) -> dict[str, dict
             "quote_found": any(_flat(q) in flat for q in cand.quotes if len(q) >= 12),
         }
     return out
+
+
+CORROBORATION_QUORUM = 2  # >= this many cited pages must load AND name the company
+
+
+def corroboration_ok(cor: dict[str, dict[str, bool]]) -> bool:
+    """THE 'citations check out' rule (one definition, shared by the runner's
+    print + markdown paths): a QUORUM of the candidate's cited pages both load
+    and name the company. Robust to one blocked IR/JS page — the old all()
+    rule failed an otherwise well-sourced name on a single unfetchable URL."""
+    confirmed = sum(1 for v in cor.values() if v["fetched"] and v["names_company"])
+    return confirmed >= CORROBORATION_QUORUM
 
 
 # --- cross-vendor refutation (Gemini grounding; single turn, JSON-in-text) ------

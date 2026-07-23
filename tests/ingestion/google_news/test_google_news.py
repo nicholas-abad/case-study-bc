@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from frontier_intel.ingestion.google_news.parse import (
+    DEPARTED,
     NewsItem,
+    detect_departure,
     detect_leads,
     parse_feed,
 )
@@ -115,3 +117,28 @@ def test_cue_matching_is_word_bounded():
                       "http://x", None, None)]
     leads = detect_leads(items, ["Jane Roe"])
     assert leads and leads[0].to_org == "anthropic"
+
+
+def test_detect_departure_fires_on_bare_departure_no_destination():
+    # the Daya Guo case: a departure with NO named destination — missed by
+    # detect_leads (needs a destination) and detect_founding (needs a founding verb)
+    items = [NewsItem("DeepSeek Core Researcher Daya Guo Rumored to Have Left", "http://r/1",
+                      "2026-07-21", "reddit")]
+    dep = detect_departure(items, ["Daya Guo"])
+    assert len(dep) == 1 and dep[0].to_org == DEPARTED
+    assert dep[0].person == "daya guo"
+    # detect_leads must NOT fire (no destination) — no double-count
+    assert detect_leads(items, ["Daya Guo"]) == []
+
+
+def test_detect_departure_yields_to_detect_leads_when_destination_named():
+    # "leaves DeepSeek for OpenAI" has a destination -> detect_leads owns it,
+    # detect_departure stays silent (no duplicate rumor)
+    items = [NewsItem("Daya Guo leaves DeepSeek for OpenAI", "http://r/2", None, "reddit")]
+    assert detect_departure(items, ["Daya Guo"]) == []
+    assert len(detect_leads(items, ["Daya Guo"])) == 1
+
+
+def test_detect_departure_needs_a_departure_cue():
+    items = [NewsItem("Daya Guo publishes new DeepSeek paper", "http://r/3", None, "reddit")]
+    assert detect_departure(items, ["Daya Guo"]) == []

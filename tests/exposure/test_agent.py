@@ -79,8 +79,8 @@ def test_candidate_cap_enforced(tmp_path):
 
 def test_rubric_prompt_carries_the_criteria():
     # the user-editable gate: the written requirements ARE the system prompt
-    for phrase in ("$2-100 billion", "NAMED revenue segment", "two independent sources",
-                   "NEVER answer from memory", "excluded list"):
+    for phrase in ("$2-100 billion", "NAMED revenue segment", "THREE independent sources",
+                   "machine-fetchable", "NEVER answer from memory", "excluded list"):
         assert phrase in SYSTEM_PROMPT
 
 

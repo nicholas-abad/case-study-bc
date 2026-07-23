@@ -37,6 +37,7 @@ from frontier_intel.exposure.agent import (  # noqa: E402
     FamilyPayload,
     compare_candidate_grounded,
     corroborate_candidate,
+    corroboration_ok,
     discover_exposures,
     discover_exposures_grounded,
     refute_candidate,
@@ -212,6 +213,32 @@ def _run_compare(conn, family: str, live: bool) -> None:
     print(f"\nwrote {out_md} (+ .json) | budget after ${budget.spent_usd(conn):.2f}")
 
 
+def _run_recorroborate(family: str) -> None:
+    """Re-verify staged candidates' citations against the CURRENT rule (multi-
+    source + quorum) — free, no LLM. Rewrites the family's .json corroborations
+    + verdict so the dashboard/report reflect the improved check."""
+    from frontier_intel.moves.agent import _default_fetch
+
+    staged = OUT_DIR / f"{family}.json"
+    if not staged.exists():
+        raise SystemExit(f"no staged run at {staged}")
+    data = json.loads(staged.read_text())
+    cands = [ExposureCandidate.model_validate(c) for c in data.get("candidates", [])]
+    print(f"re-corroborate {family}: {len(cands)} staged candidates (free, no LLM)")
+    cors: dict[str, dict] = {}
+    for c in cands:
+        cor = corroborate_candidate(_default_fetch, c)
+        cors[c.ticker] = cor
+        n_ok = sum(1 for v in cor.values() if v["fetched"] and v["names_company"])
+        print(f"  {c.ticker}: {'checks out' if corroboration_ok(cor) else 'WEAK — review'} "
+              f"({n_ok}/{len(cor)} of {len(cor)} sources confirm)")
+        for url, v in cor.items():
+            print(f"     {url[:66]}: fetched={v['fetched']} names={v['names_company']}")
+    data["corroborations"] = cors
+    staged.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    print(f"\nrewrote {staged}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--live", action="store_true")
@@ -222,9 +249,15 @@ def main() -> None:
     ap.add_argument("--compare", action="store_true",
                     help="COMPARE stage: map each staged candidate's listed rivals + cited "
                     "edge (reads reports/exposure/<family>.json). Dry-run unless --live.")
+    ap.add_argument("--recorroborate", action="store_true",
+                    help="Re-run CLIENT-SIDE corroboration over the staged candidates "
+                    "(reads/writes reports/exposure/<family>.json). Free — no LLM.")
     args = ap.parse_args()
 
     conn = connect()
+    if args.recorroborate:
+        _run_recorroborate(args.family)
+        return
     if args.compare:
         _run_compare(conn, args.family, args.live)
         return
@@ -278,8 +311,11 @@ def main() -> None:
         for c in res.candidates:
             cor = corroborate_candidate(_default_fetch, c)
             corroborations[c.ticker] = cor
-            ok = all(v["fetched"] and v["names_company"] for v in cor.values())
-            print(f"  corroborate {c.ticker}: {'citations check out' if ok else 'WEAK — review'}")
+            ok = corroboration_ok(cor)
+            n_ok = sum(1 for v in cor.values() if v["fetched"] and v["names_company"])
+            print(f"  corroborate {c.ticker}: "
+                  f"{'citations check out' if ok else 'WEAK — review'} "
+                  f"({n_ok}/{len(cor)} sources confirm)")
             for url, v in cor.items():
                 print(f"     {url[:70]}: fetched={v['fetched']} names={v['names_company']} "
                       f"quote={v['quote_found']}")
@@ -307,7 +343,7 @@ def main() -> None:
         v = verdicts.get(c.ticker)
         cor = corroborations.get(c.ticker)
         if cor is not None:
-            solid = all(x["fetched"] and x["names_company"] for x in cor.values())
+            solid = corroboration_ok(cor)
             gate = ("citations corroborated client-side" if solid
                     else "**WEAK citations — review before promotion**")
         elif v is not None:

@@ -24,6 +24,8 @@ from pathlib import Path
 from frontier_intel.delivery.model import (
     Claim,
     InsightItem,
+    LeadMateriality,
+    LeadValueChain,
     MoveItem,
     Movement,
     Mover,
@@ -31,6 +33,7 @@ from frontier_intel.delivery.model import (
     ReportBundle,
     ReportContext,
     TickerImplication,
+    VendorVerdict,
 )
 from frontier_intel.delivery.render import PERSONAS
 from frontier_intel.delivery.value_chain import DEFAULT_PATH as VALUE_CHAIN_PATH
@@ -41,6 +44,10 @@ from frontier_intel.registry.discover import load_registry
 MATERIALITY_VERSION = "v2"
 CLAIMS_VERSION = "v2"
 TECHNIQUES_VERSION = "v1"
+RECENT_TECH_VERSION = "vc-v2"  # value-chain technique tags for the recent lead (Option B)
+RECENT_MATERIALITY_VERSION = "recent-v2"  # cross-vendor per-persona materiality verdicts
+# (v2: anchored-example rubric + reason-first — cut the cross-vendor score gap and the
+# contested rate 25%→~7% vs v1; v1 rows retained in the DB as a comparison baseline)
 
 
 def _git_rev() -> str:
@@ -205,7 +212,8 @@ def _movers(conn: sqlite3.Connection, as_of: date, labs_by_key: dict) -> tuple[M
     return tuple(out)
 
 
-RUMOR_LIMIT = 5  # top unverified leads shown (attention-ranked); the rest counted
+RUMOR_EXPORT_MAX = 40  # cap the deduped rumor watch-list emitted to the bundle (a
+# sane bound); the report renders the top few, the dashboard offers "show all"
 NEWSROOM_PUBLISHERS = ("anthropic_news", "meta_newsroom", "google_ai_news")
 
 
@@ -214,9 +222,28 @@ def _tickers_for(labs_by_key: dict, lab_key: str | None) -> tuple[str, ...]:
     return tuple(p["ticker"] for p in lab.get("public_proxies", []) if p.get("ticker"))
 
 
+def _review_reason(evidence_url: str | None) -> str:
+    """Why a lead needs a HUMAN before it's trusted (empty = fine to surface as-is).
+    LinkedIn can carry a real move, but we can't verify it (no scraping) and a
+    name search hits the wrong person's profile (the FinTech CEO Jared Kaplan read
+    as Anthropic's). We keep the lead but flag it loudly rather than trust or drop it."""
+    if evidence_url and "linkedin.com" in evidence_url.lower():
+        return (
+            "LinkedIn source — we can't verify it (no scraping) and it's namesake-prone; "
+            "confirm the person and the move by hand before trusting."
+        )
+    return ""
+
+
 def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, ...]:
-    """Verified moves first (all of them), then the top attention-ranked rumors.
-    n_sources counts distinct LANES that saw this (person, to_org) — corroboration."""
+    """Verified moves first (all), then the top rumors ranked by MATERIALITY —
+    a blend of the subject's contributor score (who-matters) and crowd-attention,
+    so a top-contributor's departure surfaces even with zero web buzz (a bare
+    Brave/web lead has attention 0). n_sources = distinct lanes (corroboration)."""
+    from frontier_intel.registry.discover import load_contributor_signals
+    from frontier_intel.registry.resolution import normalize_person
+    from frontier_intel.registry.scoring import rank as _rank
+
     n_sources = {
         (r["person"], r["to_org"]): r["n"]
         for r in conn.execute(
@@ -224,8 +251,11 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             "GROUP BY person, to_org"
         )
     }
+    # who-matters weight: the contributor score, keyed by normalized name (as
+    # move_leads.person is stored) so a lead joins to the register ranking.
+    score_of = {normalize_person(z.name): z.score for z in _rank(load_contributor_signals(conn))}
 
-    def _item(r, status: str) -> MoveItem:
+    def _item(r, status: str, alts: tuple[str, ...] = ()) -> MoveItem:
         dest = labs_by_key.get(r["to_org"], {})
         tickers = _tickers_for(labs_by_key, r["to_org"])
         dest_name = dest.get("name", r["to_org"])
@@ -247,6 +277,9 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             note=note,
             from_name=labs_by_key.get(r["from_org"] or "", {}).get("name"),
             to_name=dest_name,
+            subject_score=round(score_of.get(normalize_person(r["person"]), 0.0), 4),
+            alt_destinations=alts,
+            review=_review_reason(r["evidence_url"]),
         )
 
     verified = [
@@ -256,17 +289,52 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             "FROM move_leads WHERE status='confirmed' ORDER BY first_seen DESC"
         )
     ]
-    # rumor tier: self-announcements are high-precision; otherwise crowd attention ranks
-    rumors = [
-        _item(r, "rumor")
-        for r in conn.execute(
-            "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url "
-            "FROM move_leads WHERE status='unverified' "
-            "ORDER BY (source='x_person') DESC, COALESCE(attention,0) DESC, first_seen DESC "
-            "LIMIT ?",
-            (RUMOR_LIMIT,),
+    # rumor tier: rank ALL unverified leads by materiality, then take the top few.
+    rows = conn.execute(
+        "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url, source "
+        "FROM move_leads WHERE status='unverified'"
+    ).fetchall()
+
+    _ATT_FULL = 300.0  # points+comments that counts as "the crowd really cares" (absolute,
+    # NOT max-relative: a set of quiet leads must not inflate a 5-point story to full weight)
+
+    def _materiality(r) -> float:
+        contribution = score_of.get(normalize_person(r["person"]), 0.0)
+        att_norm = min(int(r["attention"] or 0) / _ATT_FULL, 1.0)
+        self_bonus = 0.1 if r["source"] == "x_person" else 0.0  # self-announcements are precise
+        return min(1.0, 0.6 * contribution + 0.3 * att_norm + self_bonus)
+
+    # ONE card per person: a person has one move story; multiple to_orgs are
+    # competing candidate destinations (some may be mis-detections of the origin),
+    # not separate events. Representative = the person's highest-materiality lead;
+    # the rest become alt_destinations. Frees the tier from one loud name's dupes.
+    from collections import defaultdict
+
+    groups: dict[str, list] = defaultdict(list)
+    for r in rows:
+        groups[normalize_person(r["person"])].append(r)
+
+    def _dest_disp(to_org: str) -> str:
+        return labs_by_key.get(to_org, {}).get("name", to_org)
+
+    reps: list[tuple] = []
+    for leads in groups.values():
+        leads = sorted(
+            leads,
+            key=lambda r: (_materiality(r), n_sources.get((r["person"], r["to_org"]), 1)),
+            reverse=True,
         )
-    ]
+        rep = leads[0]
+        alts = tuple(
+            dict.fromkeys(
+                _dest_disp(x["to_org"]) for x in leads[1:] if x["to_org"] != rep["to_org"]
+            )
+        )
+        reps.append((rep, alts))
+    reps.sort(key=lambda ra: _materiality(ra[0]), reverse=True)
+    # return the full deduped watch-list (bounded) — the renderer/dashboard decide
+    # how many to SHOW; the data layer no longer hides the tail.
+    rumors = [_item(rep, "rumor", alts) for rep, alts in reps[:RUMOR_EXPORT_MAX]]
     return tuple(verified + rumors)
 
 
@@ -287,8 +355,97 @@ def _in_lead_window(event_date: str | None, as_of: date) -> bool:
     return lo <= event_date <= as_of.isoformat()
 
 
+def _value_chain_reads(conn: sqlite3.Connection, families: dict) -> dict[str, LeadValueChain]:
+    """source_url -> the value-chain read, from the recent_insight_techniques tags
+    (Option B). family 'other' (or a family with no tickers) yields a read with
+    empty names — the honest 'classified, no compute edge' case."""
+    try:
+        rows = conn.execute(
+            "SELECT source_url, family, confidence, rationale FROM recent_insight_techniques "
+            "WHERE prompt_version = ?",
+            (RECENT_TECH_VERSION,),
+        ).fetchall()
+    except sqlite3.OperationalError:  # table absent on a fresh DB
+        return {}
+    out: dict[str, LeadValueChain] = {}
+    for r in rows:
+        fam = families.get(r["family"])
+        out[r["source_url"]] = LeadValueChain(
+            family=r["family"],
+            family_name=fam.name if fam else r["family"],
+            accrues=fam.value_accrues if fam else "",
+            direction=fam.direction if fam else "",
+            near=tuple(fam.tickers) if fam else (),
+            midlarge=tuple(fam.midlarge) if fam else (),
+            thesis=fam.thesis if fam else "",
+            confidence=r["confidence"] or "",
+            rationale=r["rationale"] or "",
+        )
+    return out
+
+
+def _recent_materiality_reads(
+    conn: sqlite3.Connection,
+) -> dict[str, dict[str, LeadMateriality]]:
+    """source_url -> {persona -> LeadMateriality}, from the recent_materiality
+    verdicts (Option B judgment layer). Groups both vendors' blind calls and
+    computes concordance: contested = the two disagree by ≥2 on the 1-5 scale; the
+    consensus score is the conservative (lower) one so a contested item can't jump
+    the lead on a single model's high call."""
+    from frontier_intel.delivery.materiality import PERSONAS as _MAT_PERSONAS
+    from frontier_intel.delivery.materiality import verdict_for
+
+    try:
+        rows = conn.execute(
+            "SELECT source_url, persona, vendor, score, verdict, rationale "
+            "FROM recent_materiality WHERE prompt_version = ?",
+            (RECENT_MATERIALITY_VERSION,),
+        ).fetchall()
+    except sqlite3.OperationalError:  # table absent on a fresh DB
+        return {}
+
+    grouped: dict[str, dict[str, list]] = {}
+    for r in rows:
+        grouped.setdefault(r["source_url"], {}).setdefault(r["persona"], []).append(r)
+
+    out: dict[str, dict[str, LeadMateriality]] = {}
+    for url, personas in grouped.items():
+        for persona, vrows in personas.items():
+            # Verdict label is DERIVED from the score (rubric), not read from the
+            # model's free-text field — so a card's score and label can't contradict.
+            verdicts = tuple(
+                VendorVerdict(
+                    vendor=r["vendor"],
+                    score=r["score"],
+                    verdict=verdict_for(persona, r["score"]),
+                    rationale=r["rationale"],
+                )
+                for r in sorted(vrows, key=lambda r: r["vendor"])
+            )
+            scores = [v.score for v in verdicts]
+            labels = {v.verdict for v in verdicts}
+            multi = len(verdicts) > 1
+            # agree = same verdict LABEL (so the concord line always matches the
+            # per-vendor cards); contested = a WIDE gap (≥2 on the scale); anything
+            # in between is a one-notch difference (handled by the renderer).
+            agree = multi and len(labels) == 1
+            contested = multi and (max(scores) - min(scores) >= 2)
+            consensus = min(verdicts, key=lambda v: v.score)  # conservative (lower)
+            question = _MAT_PERSONAS[persona][2] if persona in _MAT_PERSONAS else ""
+            out.setdefault(url, {})[persona] = LeadMateriality(
+                persona=persona,
+                question=question,
+                verdicts=verdicts,
+                score=consensus.score,
+                verdict=consensus.verdict,
+                agree=agree,
+                contested=contested,
+            )
+    return out
+
+
 def _insight_items(
-    conn: sqlite3.Connection, labs_by_key: dict, as_of: date
+    conn: sqlite3.Connection, labs_by_key: dict, as_of: date, families: dict | None = None
 ) -> tuple[InsightItem, ...]:
     """The FULL quality-gated insight pool (dated + in-window + score floor) +
     the newsroom headlines folded in LLM-free. Deliberately NOT top-N-sliced
@@ -296,12 +453,16 @@ def _insight_items(
     renderer's per-persona kind-priority of anything to reorder (review finding:
     both personas showed identical items). Selection — persona ordering +
     per-kind/per-lab diversity caps + the shown cap — is the renderer's job;
-    the truthful "N of M" denominator is this pool's size."""
+    the truthful "N of M" denominator is this pool's size. `families` (value_chain)
+    attaches the per-development value-chain read (Option B) where a tag exists."""
     from frontier_intel.registry.insight_scoring import load_scored_insights
     from frontier_intel.registry.release_importance import recency_weight
 
     def _lab_name(key: str) -> str:
         return labs_by_key.get(key, {}).get("name", key)
+
+    reads = _value_chain_reads(conn, families or {})
+    mat = _recent_materiality_reads(conn)
 
     items = [
         InsightItem(
@@ -316,6 +477,9 @@ def _insight_items(
             score=s.score,
             corroboration=s.corroboration,
             tickers=_tickers_for(labs_by_key, s.lab_key),
+            value_chain=reads.get(s.source_url),
+            breakdown=s.breakdown,
+            materiality=mat.get(s.source_url, {}),
         )
         # the gate is the ONLY cut here; selection happens at render
         for s in load_scored_insights(conn, as_of)
@@ -344,8 +508,7 @@ def _insight_items(
         # the recipe (engagement/corroboration for newsroom), not merely dating
         # the rows. Kept as the explicit contract for that future lane.
         score = round(
-            _IW["recency"] * recency_weight(event, as_of)
-            + _IW["authority"] * _NEWSROOM_AUTHORITY,
+            _IW["recency"] * recency_weight(event, as_of) + _IW["authority"] * _NEWSROOM_AUTHORITY,
             4,
         )
         if not (_in_lead_window(event, as_of) and score >= _LEAD_FLOOR):
@@ -363,6 +526,7 @@ def _insight_items(
                 score=score,
                 corroboration=1,
                 tickers=_tickers_for(labs_by_key, r["lab_key"]),
+                materiality=mat.get(r["url"], {}),
             )
         )
     return tuple(sorted(items, key=lambda i: -i.score))
@@ -437,7 +601,13 @@ def build_bundle(
     # posted the day after the last OpenRouter observation).
     signals_as_of = as_of or datetime.now(UTC).date()
     move_items = _move_items(conn, labs_by_key)
-    insights = _insight_items(conn, labs_by_key, signals_as_of)
+    insights = _insight_items(conn, labs_by_key, signals_as_of, families)
+
+    # ticker -> company name, so the renderer can name a value-chain beneficiary in
+    # words rather than a bare symbol (same source as the dashboard's ticker popover).
+    from frontier_intel.delivery.value_chain import load_companies
+
+    companies = {t: c.name for t, c in load_companies(value_chain_path).items()}
 
     ctx = ReportContext(
         generated_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -456,4 +626,5 @@ def build_bundle(
         movers=movers,
         move_items=move_items,
         insights=insights,
+        companies=companies,
     )

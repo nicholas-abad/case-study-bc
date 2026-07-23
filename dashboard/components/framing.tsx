@@ -1,8 +1,7 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
-import { cn } from "@/lib/cn";
+import { PipelineDiagram } from "./pipeline-diagram";
 import type { ViewKey } from "./shell";
 import type { GoldData } from "@/lib/types";
 
@@ -15,95 +14,24 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function FNode({
-  label,
-  view,
-  nav,
-  accent,
-}: {
-  label: string;
-  view: ViewKey;
-  nav: (v: ViewKey) => void;
-  accent?: boolean;
-}) {
-  return (
-    <button
-      onClick={() => nav(view)}
-      className={cn(
-        "rounded-lg border px-2.5 py-1.5 text-[12px] whitespace-nowrap transition-colors hover:border-accent",
-        accent
-          ? "border-accent/40 bg-accentsoft font-medium text-accent"
-          : "border-hair bg-panel2 text-inksoft",
-      )}
-    >
-      {label}
-    </button>
-  );
-}
-
-const Arrow = () => <ArrowRight className="h-4 w-4 shrink-0 text-faint" />;
-const MiniArrow = () => <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint/70" />;
-
-function Track({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-12 shrink-0 text-right font-mono text-[9px] tracking-wider text-faint uppercase">
-        {label}
-      </span>
-      {children}
-    </div>
-  );
-}
-
+// the shared pipeline diagram, in click-to-navigate mode + Framing's caption
 function FlowMap({ nav }: { nav: (v: ViewKey) => void }) {
   return (
-    <Card className="mb-7 overflow-x-auto p-5">
-      <div className="mb-4 font-mono text-[10.5px] font-semibold tracking-wider text-faint uppercase">
-        How the parts connect — one map, two tracks, one deliverable
-      </div>
-      <div className="flex min-w-[860px] items-center gap-3">
-        <FNode label="2 · Ingestion" view="ingestion" nav={nav} />
-        <Arrow />
-        <FNode label="3 · Register" view="register" nav={nav} accent />
-        <Arrow />
-        <div className="rounded-xl border border-dashed border-hair bg-panel/40 px-3 py-2.5">
-          <div className="mb-2 font-mono text-[9px] tracking-wider text-faint uppercase">
-            two parallel tracks
-          </div>
-          <div className="flex flex-col gap-2">
-            <Track label="people">
-              <FNode label="5 · Scoring" view="scoring" nav={nav} />
-              <MiniArrow />
-              <FNode label="4 · Moves" view="moves" nav={nav} />
-            </Track>
-            <Track label="models">
-              <FNode label="4 · Lab signals" view="signals" nav={nav} />
-              <MiniArrow />
-              <FNode label="4 · Adoption" view="signals" nav={nav} />
-            </Track>
-          </div>
-        </div>
-        <Arrow />
-        <FNode label="6 · Signal vs. noise" view="signalnoise" nav={nav} />
-        <Arrow />
-        <FNode label="7 · Reports" view="reports" nav={nav} accent />
-      </div>
-      <p className="mt-4 max-w-3xl text-[12.5px] leading-relaxed text-muted">
-        Read it left to right. The <b className="text-inksoft">register</b> of labs &amp; people is
-        the foundation; from it run <b className="text-inksoft">two parallel tracks</b> — one about{" "}
-        <b className="text-inksoft">people</b> (rank them, detect their moves), one about{" "}
-        <b className="text-inksoft">models</b> (what labs ship, how their models get used). The two
-        only meet at the end, where the noise is filtered out and everything becomes the{" "}
-        <b className="text-inksoft">two persona reports</b>. Every box is a screen below — click to
-        jump there.
-      </p>
-    </Card>
+    <PipelineDiagram
+      nav={nav}
+      title="How the parts connect — one map, two tracks, one deliverable"
+      caption={
+        <>
+          Read it left to right. The <b className="text-inksoft">register</b> of labs &amp; people is
+          the foundation; from it run <b className="text-inksoft">two parallel tracks</b> — one
+          about <b className="text-inksoft">people</b> (rank them, detect their moves), one about{" "}
+          <b className="text-inksoft">models</b> (what labs ship, how their models get used). The two
+          meet at <b className="text-inksoft">Validate</b> and become the{" "}
+          <b className="text-inksoft">two persona reports</b>; Exposure is a beyond-brief extension.
+          Every box is a screen — click to jump there.
+        </>
+      }
+    />
   );
 }
 

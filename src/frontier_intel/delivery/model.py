@@ -87,6 +87,63 @@ class MoveItem:
     note: str  # persona-neutral one-liner (renderers frame it per audience)
     from_name: str | None = None  # resolved display names (fall back to the raw keys)
     to_name: str | None = None
+    subject_score: float = 0.0  # the person's contributor score — the "who matters"
+    # weight; rumors rank by materiality = f(subject_score, attention), so a
+    # top-contributor's departure surfaces even with zero web crowd-attention.
+    alt_destinations: tuple[str, ...] = ()  # other candidate destinations seen for
+    # this person — the rumor tier shows ONE card per person (one move story), with
+    # competing destinations listed here rather than as duplicate cards.
+    review: str = ""  # non-empty = NEEDS MANUAL REVIEW before trusting, with the
+    # reason (e.g. a LinkedIn source we can't verify + can't scrape + namesake-prone).
+    # Surfaced loudly in every view; never silently trusted or dropped.
+
+
+@dataclass(frozen=True)
+class LeadValueChain:
+    """A recent development's value-chain read (Option B): the value_chain family
+    it implies and the non-obvious mid-cap names one layer down. Empty near/
+    midlarge (family 'other') means classified-but-no-edge (product/PR)."""
+
+    family: str
+    family_name: str
+    accrues: str
+    direction: str
+    near: tuple[str, ...]
+    midlarge: tuple[str, ...]
+    thesis: str
+    confidence: str  # high | med | low (low = technique inferred, not stated)
+    # the LLM's per-development classification reasoning — the LINK from THIS
+    # development to the family (thesis is the family's generic mechanism; this is
+    # why this specific launch/result maps onto it). Makes the tickers non-magic.
+    rationale: str = ""
+
+
+@dataclass(frozen=True)
+class VendorVerdict:
+    """One blind judge's materiality call on a development, for one persona."""
+
+    vendor: str  # sonnet | openai
+    score: int  # 1..5
+    verdict: str  # investment: watch|thesis-relevant|actionable; ai_team: ignore|investigate|adopt
+    rationale: str  # two sentences, grounded in the development only
+
+
+@dataclass(frozen=True)
+class LeadMateriality:
+    """The cross-vendor materiality read for one development × one persona (Option
+    B judgment layer). Holds BOTH vendors' verbatim answers plus the question asked
+    — the report/dashboard show all of it, so the judgment is auditable, never a
+    black box. `contested` = the vendors disagree by ≥2 on the 1-5 scale; a contested
+    item is FLAGGED, never asserted, and its consensus score is the conservative
+    (lower) of the two so one model's high call can't jump it up the lead."""
+
+    persona: str  # investment | ai_team
+    question: str  # the concise question posed to both models (transparency)
+    verdicts: tuple[VendorVerdict, ...]  # one per vendor that scored (blind)
+    score: int  # consensus (conservative — the lower when contested) — drives re-rank
+    verdict: str  # consensus verdict label (the lower-scored vendor's when contested)
+    agree: bool  # ≥2 vendors present AND within 1 on the scale
+    contested: bool  # ≥2 vendors present AND ≥2 apart on the scale
 
 
 @dataclass(frozen=True)
@@ -103,11 +160,23 @@ class InsightItem:
     event_date: str | None
     score: float
     corroboration: int
-    # Lab-level public proxies (registry.yaml public_proxies) — the deliberate
-    # COARSE exception to per-development tickers: rendered investment-only,
-    # labelled "direction unassessed". Development-specific theses are the
-    # deferred materiality pass.
+    # Lab-level public proxies (registry.yaml public_proxies) — the COARSE
+    # fallback: rendered investment-only, "direction unassessed", only when the
+    # development has NO value-chain read below.
     tickers: tuple[str, ...] = ()
+    # The per-development value-chain read (Option B): LLM technique tag ->
+    # value_chain family -> the non-obvious mid-cap beneficiary one layer down.
+    # None = untagged (fall back to lab proxies); family 'other' = classified but
+    # no compute shift (product/PR — honest no-edge).
+    value_chain: LeadValueChain | None = None
+    # per-signal score contributions (engagement/recency/authority/corroboration +
+    # confidence_mult) — so a reader can see WHY an item scored what it did, not an
+    # opaque number. Empty for the newsroom lane (partial recipe).
+    breakdown: dict[str, float] = field(default_factory=dict)
+    # per-persona cross-vendor materiality verdict (Option B judgment layer). Empty
+    # until scored by scripts/score_recent_materiality.py; when present, drives the
+    # lead re-rank and the report/dashboard "what to do" (both vendors' answers).
+    materiality: dict[str, LeadMateriality] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -155,3 +224,6 @@ class ReportBundle:
     movers: tuple[Mover, ...] = field(default_factory=tuple)
     move_items: tuple[MoveItem, ...] = field(default_factory=tuple)
     insights: tuple[InsightItem, ...] = field(default_factory=tuple)
+    # ticker -> company name (config/value_chain.yaml companies:) — lets the renderer
+    # name a value-chain beneficiary in words ("MOD (Modine)"), not a bare symbol.
+    companies: dict[str, str] = field(default_factory=dict)

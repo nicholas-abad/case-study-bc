@@ -165,6 +165,10 @@ def main() -> None:
     ap.add_argument("--flag", action="store_true", help="print the materially-recent shortlist")
     ap.add_argument("--as-of", default=None, help="ISO date anchor (default today)")
     ap.add_argument("--limit", type=int, default=None, help="cap items per lane")
+    ap.add_argument("--only-new", action="store_true",
+                    help="skip items whose source_url already has an insight — extraction "
+                    "LLM-calls every item, so a re-run without this re-pays for extracted "
+                    "content; --only-new spends on genuinely new items only")
     args = ap.parse_args()
 
     conn = connect()
@@ -195,6 +199,12 @@ def main() -> None:
         "blogs (primary)": (blog_items(conn, as_of), task_model("extract_post")),
         "papers (secondary)": (paper_items(conn, as_of), task_model("extract_post")),
     }
+    if args.only_new:
+        done = {r[0] for r in conn.execute("SELECT DISTINCT source_url FROM insights")}
+        lanes = {
+            k: ([i for i in items if i.source_url not in done], m)
+            for k, (items, m) in lanes.items()
+        }
     if args.limit:
         lanes = {k: (v[:args.limit], m) for k, (v, m) in lanes.items()}
 

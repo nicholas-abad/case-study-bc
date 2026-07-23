@@ -29,6 +29,18 @@ class Family:
     midlarge: tuple[str, ...] = ()  # mid/large-growth names ($2-100bn) — BIT's mandate band
 
 
+@dataclass(frozen=True)
+class Company:
+    """Human reference for a ticker symbol — name, exchange, one-line business.
+    Reference data only (not advice); no market cap here (goes stale — the
+    Exposure lane supplies a measured, dated cap where one exists)."""
+
+    ticker: str
+    name: str
+    exchange: str
+    note: str
+
+
 def load_value_chain(path: Path = DEFAULT_PATH) -> dict[str, Family]:
     data = yaml.safe_load(path.read_text())
     families = {}
@@ -43,3 +55,18 @@ def load_value_chain(path: Path = DEFAULT_PATH) -> dict[str, Family]:
             midlarge=tuple(f.get("midlarge_tickers", [])),
         )
     return families
+
+
+def load_companies(path: Path = DEFAULT_PATH) -> dict[str, Company]:
+    """ticker -> Company, from the `companies:` block. Empty if absent (older
+    config): callers fall back to showing the bare ticker."""
+    data = yaml.safe_load(path.read_text())
+    out: dict[str, Company] = {}
+    for ticker, c in (data.get("companies") or {}).items():
+        out[ticker] = Company(
+            ticker=ticker,
+            name=c.get("name", ticker),
+            exchange=c.get("exchange", ""),
+            note=" ".join(str(c.get("note", "")).split()),
+        )
+    return out

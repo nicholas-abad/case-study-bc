@@ -17,7 +17,11 @@ from __future__ import annotations
 
 import sqlite3
 
-CEILING_USD = 16.00  # LLM-layer allocation; raised 15->16 after the user topped up $20
+CEILING_USD = 20.00  # LLM-layer allocation; 17->20 user-approved 2026-07-22 for the
+# recent-materiality cross-vendor pass (Sonnet primary + OpenAI gpt-4o-mini second
+# opinion; ~$0.70, the OpenAI slice on the user's prepaid credits). 16->17 user-approved
+# 2026-07-21 for the exposure convergence run (test_time_compute). Prior: raised 15->16
+# after the user topped up $20
 # 12->13 (extraction), 13->14 (exposure run 1), 14->15 (exposure retry after
 # the server search-limit failure — the refusal-to-fabricate run), all
 # user-approved 2026-07-19. Console check at the 13->14 raise: org credits

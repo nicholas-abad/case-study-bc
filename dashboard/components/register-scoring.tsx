@@ -5,7 +5,40 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Search, Trophy, X } from "lucide-react";
 import { Badge, Card } from "./ui";
 import { cn } from "@/lib/cn";
-import type { RankedData, RankedPerson, SweepRow } from "@/lib/types";
+import type { MoveItem, MovesData, RankedData, RankedPerson, SweepRow } from "@/lib/types";
+
+// Match register names to move-lane persons (accent- and case-insensitive), so a
+// contested/confirmed departure surfaces on the ranked row — the register's lab
+// chip is the affiliation of RECORD, which a rumored move may quietly contradict.
+const normName = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").trim();
+
+// A move surfaced on a ranked row: rumor = contested (warn), verified = confirmed.
+// Only flag when the move LEAVES the person's currently-registered lab (from_org ==
+// lab) — that's what actually contests the affiliation on the row. This drops the
+// rumor-tier noise: self-loops (already-at-that-lab) and from-unknown speculation.
+function MoveFlag({ mv, lab }: { mv?: MoveItem; lab: string | null }) {
+  if (!mv || !mv.from_org || !lab || normName(mv.from_org) !== normName(lab)) return null;
+  const gone = ["departed", "unknown", "unknown_destination", ""].includes(
+    (mv.to_org ?? "").toLowerCase(),
+  );
+  const dest = mv.to_name && !gone ? ` → ${mv.to_name}` : "";
+  const base =
+    mv.status === "verified" ? `moved${dest}` : gone ? "rumored to be leaving" : `rumored${dest}`;
+  // a lead that needs manual review (e.g. LinkedIn source) is shown, but clearly
+  // marked "review" and never as a confident (accent) verdict.
+  const text = mv.review ? `${base} · review` : base;
+  const title =
+    `${mv.from_name ?? mv.from_org ?? "?"} → ${mv.to_name ?? mv.to_org ?? "?"}` +
+    `${mv.when ? " · " + mv.when : ""} · ${mv.status}` +
+    `${mv.n_sources > 1 ? ", " + mv.n_sources + " sources" : ""}` +
+    (mv.review ? ` — ⚠ manual review: ${mv.review}` : " — see Moves for the citation");
+  return (
+    <span title={title}>
+      <Badge tone={mv.status === "verified" && !mv.review ? "accent" : "warn"}>{text}</Badge>
+    </span>
+  );
+}
 
 // Signal palette (categorical; ordered by weight). Fixed hexes read well on both themes.
 const SIGNAL_ORDER = ["position", "frequency", "reports", "github", "corroboration"] as const;
@@ -21,7 +54,7 @@ const SIGNAL_META: Record<string, { label: string; color: string; blurb: string 
   corroboration: { label: "Multi-source", color: "#64748b", blurb: "found by ≥2 independent channels" },
 };
 
-function labTone(lab: string | null): string {
+function labText(lab: string | null): string {
   return lab ?? "unknown";
 }
 
@@ -110,10 +143,60 @@ function SweepPanel({
   );
 }
 
-export function RegisterScoring({ data }: { data: RankedData }) {
+// Each cohort carries the EXACT assignment rule (mirrors registry.recent_window.
+// cohort_of) plus how to read it. `blurb` is the card one-liner; `rule`/`read`
+// are shown on click. The two axes: contribution = score vs the register's 75th-
+// percentile cut (ties land the split near half); recency = any activity this year.
+const COHORT_META: Record<
+  string,
+  { label: string; tone: "ok" | "accent" | "warn" | "mut"; blurb: string; rule: string; read: string }
+> = {
+  active_core: {
+    label: "active core",
+    tone: "ok",
+    blurb: "high contribution AND shipping now",
+    rule: "Contributor score at or above the register's 75th-percentile cut AND activity observed this year.",
+    read: "The headline names to watch now — high career weight and still shipping. These feed the recent-developments lead.",
+  },
+  established: {
+    label: "established",
+    tone: "accent",
+    blurb: "high contribution, quiet lately — veterans & founders; surface on a MOVE",
+    rule: "Score at or above the register's 75th-percentile cut BUT no activity observed this year (or undated).",
+    read: "Veterans and founders. Low ongoing signal, so they matter most when they MOVE — leaving or founding a lab is the event that surfaces them.",
+  },
+  rising: {
+    label: "rising",
+    tone: "warn",
+    blurb: "low career score, active NOW — the layer-below",
+    rule: "Score below the register's 75th-percentile cut BUT activity observed this year.",
+    read: "The layer-below doing current work — emerging names the career score hasn't caught up to yet. This is the gap the system is built to surface.",
+  },
+  dormant: {
+    label: "dormant",
+    tone: "mut",
+    blurb: "no recent observed output",
+    rule: "Score below the register's 75th-percentile cut AND no activity observed this year (or undated).",
+    read: "The long tail — kept in the register for completeness, but not enriched or surfaced.",
+  },
+};
+
+export function RegisterScoring({ data, moves }: { data: RankedData; moves?: MovesData }) {
   const [q, setQ] = useState("");
+  const [cohort, setCohort] = useState<string | null>(null);
   const [sel, setSel] = useState<RankedPerson | null>(null);
   const maxScore = data.people[0]?.score || 1; // people are pre-sorted; guard all-zero/empty
+
+  // normalized person -> their move (verified beats rumor if both exist), so a
+  // ranked row can flag a contested/confirmed departure the lab chip doesn't show.
+  const moveByPerson = useMemo(() => {
+    const m: Record<string, MoveItem> = {};
+    for (const mv of moves?.moves ?? []) {
+      const k = normName(mv.person);
+      if (!m[k] || (m[k].status === "rumor" && mv.status === "verified")) m[k] = mv;
+    }
+    return m;
+  }, [moves]);
 
   useEffect(() => {
     if (!sel) return;
@@ -124,12 +207,16 @@ export function RegisterScoring({ data }: { data: RankedData }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [sel]);
 
+  // When a cohort is selected, list its real members (from the full-register
+  // samples), NOT the top-N `people` (which is nearly all `established`, so
+  // filtering it would show 0 rising/dormant). Search narrows whichever list.
   const filtered = useMemo(() => {
     const needle = q.toLowerCase();
+    const base = cohort ? (data.cohorts?.samples?.[cohort] ?? []) : data.people;
     return q
-      ? data.people.filter((p) => `${p.name} ${labTone(p.lab)}`.toLowerCase().includes(needle))
-      : data.people;
-  }, [q, data.people]);
+      ? base.filter((p) => `${p.name} ${labText(p.lab)}`.toLowerCase().includes(needle))
+      : base;
+  }, [q, cohort, data.people, data.cohorts]);
 
   return (
     <>
@@ -153,6 +240,80 @@ export function RegisterScoring({ data }: { data: RankedData }) {
           <Kpi label="Transform" value={data.default_transform} hint="adopted (ties linear here)" />
           <Kpi label="Position model" value="U (senior)" hint={data.default_position_model} />
         </div>
+
+        {/* cohorts: contribution x recency — the vintage axis */}
+        {data.cohorts && (
+          <div className="mb-7">
+            <div className="mb-2 flex items-baseline gap-3">
+              <h2 className="text-[15px] font-semibold text-ink">
+                Cohorts — contribution × recency
+              </h2>
+              <span className="font-mono text-[11px] text-faint">
+                a roster nobody leaves: veterans and active-now people coexist; slice by cohort
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+              {(["active_core", "established", "rising", "dormant"] as const).map((c) => {
+                const meta = COHORT_META[c];
+                const n = data.cohorts.counts[c] ?? 0;
+                const active = cohort === c;
+                return (
+                  <button key={c} onClick={() => setCohort(active ? null : c)} className="text-left">
+                    <Card
+                      className={`p-3 transition-colors ${active ? "border-accent" : "hover:border-accent/40"}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <Badge tone={meta.tone}>{meta.label}</Badge>
+                        <span className="ml-auto tnum font-mono text-[15px] font-semibold text-ink">
+                          {n.toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="mt-1 text-[10.5px] leading-tight text-faint">{meta.blurb}</div>
+                    </Card>
+                  </button>
+                );
+              })}
+            </div>
+            {/* On click: the selected cohort's EXACT rule + how to read it.
+                Otherwise: how all four are decided (the 2×2 + thresholds). */}
+            {cohort && COHORT_META[cohort] ? (
+              <div className="mt-2 rounded-lg border border-accent/40 bg-accentsoft/30 p-3 text-[12.5px]">
+                <div className="flex items-center gap-2">
+                  <Badge tone={COHORT_META[cohort].tone}>{COHORT_META[cohort].label}</Badge>
+                  <span className="font-mono text-[10.5px] tracking-wider text-faint uppercase">
+                    how this cohort is decided
+                  </span>
+                </div>
+                <p className="mt-1.5 text-inksoft">
+                  <b>Rule.</b> {COHORT_META[cohort].rule}
+                </p>
+                <p className="mt-1 text-muted">
+                  <b className="text-inksoft">How to read it.</b> {COHORT_META[cohort].read}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-2 rounded-lg border border-hair bg-panel2/50 p-3 text-[12.5px] leading-relaxed text-muted">
+                <p>
+                  <b className="text-inksoft">How these are decided.</b> Every person sits in a 2×2 of
+                  two axes. <b className="text-inksoft">Contribution</b> — their career contributor
+                  score vs a high/low cut set at the register&rsquo;s 75th-percentile score (many
+                  contributors share similar scores, so the split lands near half in practice).{" "}
+                  <b className="text-inksoft">Recency</b> — whether we observed any activity from them
+                  in {data.cohorts.as_of_year}. High+active = active core, high+quiet = established,
+                  low+active = rising, low+quiet = dormant.{" "}
+                  <span className="text-faint">Click a cohort for its exact rule.</span>
+                </p>
+                <p className="mt-1.5">
+                  Vintage coverage: {data.cohorts.latest_year_coverage.dated.toLocaleString()} of{" "}
+                  {data.cohorts.latest_year_coverage.total.toLocaleString()} people carry an observed
+                  latest-activity year. The undated count as &ldquo;quiet&rdquo; by <em>absence</em>,
+                  not evidence — so they land in established / dormant, never active-core / rising (we
+                  don&rsquo;t claim activity we didn&rsquo;t see).
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* how it's scored: weights + sweeps */}
         <div className="mb-3 flex items-center justify-between">
@@ -190,7 +351,19 @@ export function RegisterScoring({ data }: { data: RankedData }) {
         {/* ranked people */}
         <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-[15px] font-semibold text-ink">
-            Ranked register <span className="font-mono text-[12px] text-faint">top {data.people.length}</span>
+            {cohort ? (
+              <>
+                {COHORT_META[cohort]?.label ?? cohort} cohort{" "}
+                <span className="font-mono text-[12px] text-faint">
+                  top {filtered.length} of {data.cohorts?.counts[cohort] ?? 0}
+                </span>
+              </>
+            ) : (
+              <>
+                Ranked register{" "}
+                <span className="font-mono text-[12px] text-faint">top {data.people.length}</span>
+              </>
+            )}
           </h2>
           <Legend />
         </div>
@@ -221,6 +394,13 @@ export function RegisterScoring({ data }: { data: RankedData }) {
                     <div className="flex items-center gap-2">
                       <span className="truncate font-semibold text-ink capitalize">{p.name}</span>
                       {p.lab && <Badge tone="mut">{p.lab}</Badge>}
+                      <MoveFlag mv={moveByPerson[normName(p.name)]} lab={p.lab} />
+                      {p.cohort && COHORT_META[p.cohort] && (
+                        <Badge tone={COHORT_META[p.cohort].tone}>
+                          {COHORT_META[p.cohort].label}
+                          {p.latest_year ? ` · ${p.latest_year}` : ""}
+                        </Badge>
+                      )}
                       {p.rank === 1 && (
                         <Trophy className="h-3.5 w-3.5 text-warn" aria-label="top-ranked" />
                       )}
@@ -238,7 +418,9 @@ export function RegisterScoring({ data }: { data: RankedData }) {
           ))}
           {!filtered.length && (
             <div className="rounded-lg border border-dashed border-hair py-10 text-center text-sm text-faint">
-              No matches for &ldquo;{q}&rdquo;.
+              {q
+                ? `No matches for “${q}”${cohort ? ` in the ${cohort} cohort` : ""}.`
+                : `No people in the ${cohort} cohort sample.`}
             </div>
           )}
         </div>

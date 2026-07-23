@@ -104,6 +104,8 @@ export interface RankedPerson {
   score: number;
   sources: string[];
   breakdown: Record<string, number>; // signal -> weighted contribution (sums to score)
+  latest_year: number | null; // most recent observed activity (vintage signal)
+  cohort: string; // established | active_core | rising | dormant (contribution x recency)
 }
 export interface SweepRow {
   name: string;
@@ -121,6 +123,15 @@ export interface RankedData {
   people: RankedPerson[];
   transform_sweep: SweepRow[];
   position_sweep: SweepRow[];
+  cohorts: {
+    as_of_year: number;
+    counts: Record<string, number>;
+    latest_year_coverage: { dated: number; total: number };
+    // top-by-score members WITHIN each cohort (over the full register) — the
+    // `people` top-N is nearly all `established`, so cohort filtering reads
+    // from here to surface real rising/dormant/active-core members.
+    samples: Record<string, RankedPerson[]>;
+  };
 }
 
 // --- Moves view (public/data/moves.json) ---
@@ -138,6 +149,9 @@ export interface MoveItem {
   note: string;
   from_name: string | null;
   to_name: string | null;
+  subject_score?: number; // contributor score — the who-matters weight in rumor ranking
+  alt_destinations?: string[]; // other candidate destinations (one card per person)
+  review?: string; // non-empty = needs manual review before trusting (e.g. LinkedIn source), with the reason
 }
 export interface MovesData {
   generated_at: string;
@@ -147,6 +161,32 @@ export interface MovesData {
 
 // --- Signals view (public/data/signals.json) ---
 
+export interface LeadValueChain {
+  family: string;
+  family_name: string;
+  accrues: string;
+  direction: string;
+  near: string[];
+  midlarge: string[]; // the non-obvious mid-cap beneficiary ($2-100bn)
+  thesis: string;
+  confidence: string; // high | med | low
+  rationale?: string; // LLM's per-development reasoning: WHY this dev maps to the family
+}
+export interface VendorVerdict {
+  vendor: string; // sonnet | openai
+  score: number; // 1..5
+  verdict: string; // investment: watch|thesis-relevant|actionable; ai_team: ignore|investigate|adopt
+  rationale: string; // two sentences, grounded in the development
+}
+export interface LeadMateriality {
+  persona: string;
+  question: string; // the exact question asked of both models (transparency)
+  verdicts: VendorVerdict[]; // both blind judges' verbatim answers
+  score: number; // consensus (conservative — lower when contested); drives re-rank
+  verdict: string;
+  agree: boolean; // ≥2 vendors within 1 on the scale
+  contested: boolean; // ≥2 vendors ≥2 apart — flagged, never asserted
+}
 export interface InsightItem {
   lab_key: string;
   lab_name: string;
@@ -158,6 +198,17 @@ export interface InsightItem {
   event_date: string | null;
   score: number;
   corroboration: number;
+  tickers: string[]; // lab-level public proxies (coarse fallback; direction unassessed)
+  value_chain?: LeadValueChain | null; // per-development value-chain read (Option B)
+  breakdown?: Record<string, number>; // per-signal score contributions (why the score)
+  materiality?: Record<string, LeadMateriality>; // persona -> cross-vendor verdict (Option B)
+}
+export interface MaterialPerson {
+  name: string;
+  lab: string | null;
+  n_insights: number;
+  top_score: number;
+  evidence: string;
 }
 export interface Mover {
   canonical_key: string;
@@ -170,12 +221,27 @@ export interface Mover {
   thesis: string;
   ai_team_note: string;
 }
+export interface CompanyInfo {
+  ticker: string;
+  name: string;
+  exchange: string;
+  note: string; // one line: what they do + which layer of the AI stack
+  market_cap_usd_bn?: number | null; // measured + dated, only where the Exposure lane found it
+  cap_as_of?: string | null;
+  exposed_segment?: string | null;
+  source_urls?: string[];
+}
 export interface SignalsData {
   generated_at: string;
   channel: string;
   movers_as_of: string;
-  insights: InsightItem[];
+  insights: InsightItem[]; // the FULL quality-gated pool (dated + in-window + floor)
+  lead: { investment: InsightItem[]; ai_team: InsightItem[] }; // = the report lead, same select_lead
+  lead_pool_size: number;
+  material_people: MaterialPerson[];
+  material_since: string;
   movers: Mover[];
+  companies?: Record<string, CompanyInfo>; // ticker -> company reference (name, exchange, business)
 }
 
 // --- Exposure view (public/data/exposure.json) ---
@@ -278,14 +344,82 @@ export interface MovementsData {
 
 // --- Ingestion (public/data/ingestion.json) ---
 
+export interface IngestionExample {
+  text: string;
+  sub: string | null;
+  url: string | null;
+}
 export interface IngestionSource {
   label: string;
   count: number;
   latest: string;
   cadence: string;
   cost: string;
+  detail: string; // what it gets + how (authored)
+  example: IngestionExample | null; // a live representative row from the DB
 }
 export interface IngestionData {
   generated_at: string;
   sources: IngestionSource[];
+}
+
+// --- Validation view (public/data/validation.json) ---
+
+export interface LaneConfusion {
+  n: number;
+  tp: number;
+  fp: number;
+  fn: number;
+  tn: number;
+  precision: number | null;
+  recall: number | null;
+  noise_rejection: number | null;
+}
+export interface PanelProportion {
+  k: number;
+  n: number;
+  p: number | null;
+  lo: number | null;
+  hi: number | null;
+}
+export interface ValidationData {
+  generated_at: string;
+  materiality: {
+    frozen_at: string | null;
+    primary: LaneConfusion;
+    primary_by_lane: Record<string, LaneConfusion>;
+    secondary_papers: LaneConfusion;
+    caveat: string;
+  };
+  panel: {
+    inter_model_agreement: PanelProportion;
+    human_jury_agreement: PanelProportion;
+    score_jury_concordance: PanelProportion;
+    score_jury_concordance_p: number;
+    layer_below_concordance: PanelProportion;
+    caveat: string;
+  } | null;
+  contributor_robustness: { headline: string; source: string };
+}
+
+// --- Tracked-config view (public/data/config.json) ---
+
+export interface TrackedLab {
+  key: string;
+  name: string;
+  channels: { blog?: string | null; x?: string | null; github?: string | null };
+  x_handles: string[];
+  supplementary_x: string[];
+  public_proxies: { ticker: string | null; via: string | null; strength: string | null }[];
+}
+export interface ConfigData {
+  generated_at: string;
+  labs: TrackedLab[];
+  blog_sources: { publisher: string; lab_key: string; mode: string }[];
+  gates: {
+    lead_window_days: number;
+    lead_score_floor: number;
+    post_engagement_gate: string;
+    paper_gate: string;
+  };
 }

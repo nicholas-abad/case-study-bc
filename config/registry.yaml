@@ -38,6 +38,7 @@ labs:
   - key: openai
     name: OpenAI
     status: private
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     channels: {blog: "https://openai.com/research", x: "https://x.com/OpenAI", github: "https://github.com/openai"}
     # public_proxies: verify:true entries folded from 2024-2026 partnership research
     # (sources below) — LEADS to confirm, not yet manually verified. See notes.
@@ -52,6 +53,7 @@ labs:
   - key: anthropic
     name: Anthropic
     status: private
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     channels: {blog: "https://www.anthropic.com/research", x: "https://x.com/AnthropicAI", github: "https://github.com/anthropics"}
     public_proxies:
       - {ticker: AMZN, via: "primary cloud + Trainium; ~$8B+ invested (up to $25B)", strength: direct, verify: true, source: "https://www.aboutamazon.com/news/aws/amazon-invests-additional-4-billion-anthropic-ai"}
@@ -67,6 +69,7 @@ labs:
   - key: google_deepmind
     name: Google DeepMind
     status: public_parent
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     channels: {blog: "https://deepmind.google/discover", x: "https://x.com/GoogleDeepMind", github: "https://github.com/google-deepmind"}
     public_proxies:
       - {ticker: GOOGL, via: "direct (Alphabet division)", strength: direct, source: "https://deepmind.google/about/"}
@@ -77,6 +80,7 @@ labs:
   - key: meta_fair
     name: Meta AI / FAIR
     status: public_parent
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     channels: {blog: "https://ai.meta.com/research", x: "https://x.com/AIatMeta", github: "https://github.com/facebookresearch"}
     public_proxies:
       - {ticker: META, via: "direct (Meta division)", strength: direct, source: "https://ai.meta.com/about/"}
@@ -88,6 +92,7 @@ labs:
   - key: meta
     name: Meta Superintelligence Labs (MSL)
     status: public_parent
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     # Distinct org from FAIR (meta_fair) — the 2025 superintelligence unit that absorbed
     # senior hires (e.g. Jason Wei) — but the SAME public parent, so its value-chain
     # actionability is Meta's: reuse the META + infra proxies listed under meta_fair above.
@@ -97,6 +102,7 @@ labs:
   - key: xai
     name: xAI
     status: private
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     channels: {blog: "https://x.ai/news", x: "https://x.com/xai", github: "https://github.com/xai-org"}
     public_proxies:
       # SPCX: SpaceX acquired xAI all-stock (Feb 2026) + combined co IPO'd on Nasdaq
@@ -109,6 +115,7 @@ labs:
   - key: mistral
     name: Mistral AI
     status: private
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     channels: {blog: "https://mistral.ai/news", x: "https://x.com/MistralAI", github: "https://github.com/mistralai"}
     # European/private — no direct ticker; ASML/NVDA are the cleanest reads.
     public_proxies:
@@ -119,6 +126,7 @@ labs:
   - key: deepseek
     name: DeepSeek
     status: private
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     channels: {blog: null, x: "https://x.com/deepseek_ai", github: "https://github.com/deepseek-ai"}
     # NO ownable equity (High-Flyer parent private; Huawei unlisted). Reads only via
     # the value chain: semis demand-shock + margin pressure on closed-model incumbents.
@@ -128,6 +136,7 @@ labs:
   - key: qwen
     name: Qwen (Alibaba)
     status: public_parent
+    manually_verified: "2026-07-22"  # gold entry human-verified (channels + proxy set)
     channels: {blog: "https://qwenlm.github.io", x: "https://x.com/Alibaba_Qwen", github: "https://github.com/QwenLM"}
     public_proxies:
       - {ticker: BABA, via: "direct (parent; Alibaba Cloud + in-house T-Head silicon)", strength: direct, source: "https://qwenlm.github.io/about/"}

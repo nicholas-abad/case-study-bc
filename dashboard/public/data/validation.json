@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-07-23T04:51:09Z",
+  "materiality": {
+    "frozen_at": "2026-07-21",
+    "primary": {
+      "n": 29,
+      "tp": 20,
+      "fp": 4,
+      "fn": 1,
+      "tn": 4,
+      "precision": 0.8333333333333334,
+      "recall": 0.9523809523809523,
+      "noise_rejection": 0.5
+    },
+    "primary_by_lane": {
+      "x_post": {
+        "n": 17,
+        "tp": 11,
+        "fp": 1,
+        "fn": 1,
+        "tn": 4,
+        "precision": 0.9166666666666666,
+        "recall": 0.9166666666666666,
+        "noise_rejection": 0.8
+      },
+      "blog": {
+        "n": 12,
+        "tp": 9,
+        "fp": 3,
+        "fn": 0,
+        "tn": 0,
+        "precision": 0.75,
+        "recall": 1.0,
+        "noise_rejection": 0.0
+      }
+    },
+    "secondary_papers": {
+      "n": 8,
+      "tp": 2,
+      "fp": 0,
+      "fn": 2,
+      "tn": 4,
+      "precision": 1.0,
+      "recall": 0.5,
+      "noise_rejection": 1.0
+    },
+    "caveat": "Directional, small-n (29 primary / 8 secondary items), pre-registered and human-verified before the live run. Secondary (papers) is the corroboration lane — scored separately, never mixed into the primary number. Blog noise-rejection at extraction is 0% — the render-time scoring floor catches it; fixing rejection at extraction is future work."
+  },
+  "panel": {
+    "inter_model_agreement": {
+      "k": 58,
+      "n": 69,
+      "p": 0.841,
+      "lo": 0.737,
+      "hi": 0.909
+    },
+    "human_jury_agreement": {
+      "k": 45,
+      "n": 68,
+      "p": 0.662,
+      "lo": 0.543,
+      "hi": 0.763
+    },
+    "score_jury_concordance": {
+      "k": 13,
+      "n": 21,
+      "p": 0.619,
+      "lo": 0.409,
+      "hi": 0.792
+    },
+    "score_jury_concordance_p": 0.192,
+    "layer_below_concordance": {
+      "k": 7,
+      "n": 11,
+      "p": 0.636,
+      "lo": 0.354,
+      "hi": 0.848
+    },
+    "caveat": "Blind, fame-stripped pairwise judgments; 3 cheap vendors + a human. ~68% of layer-below pairs tie — the evidence genuinely cannot separate deep mid-list authors; the score is validated for coarse tiering, not fine ordering."
+  },
+  "contributor_robustness": {
+    "headline": "2,000 random weightings (each weight ±50%): top-50 overlap median 47/50; role-separation AUC stays in [0.54, 0.65]. Position is the load-bearing signal (drop it → AUC 0.40).",
+    "source": "docs/deliverable/scoring-validation.md"
+  }
+}

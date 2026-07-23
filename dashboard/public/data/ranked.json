@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-07-20T18:27:53Z",
-  "n_people": 2870,
+  "generated_at": "2026-07-23T04:50:54Z",
+  "n_people": 2871,
   "headline_auc": 0.6,
   "n_lead": 5,
   "n_low": 13,
@@ -31,7 +31,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 2,
@@ -48,7 +50,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 3,
@@ -65,7 +69,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 4,
@@ -82,7 +88,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 5,
@@ -99,7 +107,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 6,
@@ -116,7 +126,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 7,
@@ -133,7 +145,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 8,
@@ -150,7 +164,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2022,
+      "cohort": "established"
     },
     {
       "rank": 9,
@@ -167,7 +183,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2022,
+      "cohort": "established"
     },
     {
       "rank": 10,
@@ -184,7 +202,9 @@
         "github": 0.0,
         "adoption": 0.0109,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2023,
+      "cohort": "established"
     },
     {
       "rank": 11,
@@ -202,7 +222,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 12,
@@ -219,7 +241,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 13,
@@ -236,7 +260,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 14,
@@ -253,7 +279,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 15,
@@ -270,7 +298,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 16,
@@ -288,7 +318,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 17,
@@ -306,7 +338,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 18,
@@ -323,7 +357,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 19,
@@ -340,7 +376,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2023,
+      "cohort": "established"
     },
     {
       "rank": 20,
@@ -357,7 +395,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 21,
@@ -374,7 +414,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 22,
@@ -392,7 +434,9 @@
         "github": 0.026,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 23,
@@ -409,7 +453,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2026,
+      "cohort": "active_core"
     },
     {
       "rank": 24,
@@ -426,7 +472,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 25,
@@ -443,7 +491,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2022,
+      "cohort": "established"
     },
     {
       "rank": 26,
@@ -460,7 +510,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 27,
@@ -478,7 +530,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 28,
@@ -495,7 +549,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 29,
@@ -512,7 +568,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 30,
@@ -530,7 +588,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 31,
@@ -548,7 +608,9 @@
         "github": 0.0,
         "adoption": 0.0113,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2023,
+      "cohort": "established"
     },
     {
       "rank": 32,
@@ -565,7 +627,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2022,
+      "cohort": "established"
     },
     {
       "rank": 33,
@@ -582,7 +646,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 34,
@@ -599,7 +665,9 @@
         "github": 0.0,
         "adoption": 0.0109,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2023,
+      "cohort": "established"
     },
     {
       "rank": 35,
@@ -616,7 +684,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 36,
@@ -633,7 +703,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 37,
@@ -650,7 +722,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 38,
@@ -667,7 +741,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2022,
+      "cohort": "established"
     },
     {
       "rank": 39,
@@ -684,7 +760,9 @@
         "github": 0.0,
         "adoption": 0.0109,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2023,
+      "cohort": "established"
     },
     {
       "rank": 40,
@@ -701,7 +779,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 41,
@@ -718,7 +798,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 42,
@@ -735,7 +817,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 43,
@@ -752,7 +836,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 44,
@@ -770,7 +856,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 45,
@@ -787,7 +875,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 46,
@@ -804,7 +894,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 47,
@@ -821,7 +913,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 48,
@@ -838,7 +932,9 @@
         "github": 0.0,
         "adoption": 0.0109,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2023,
+      "cohort": "established"
     },
     {
       "rank": 49,
@@ -855,7 +951,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 50,
@@ -872,7 +970,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 51,
@@ -889,7 +989,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 52,
@@ -906,7 +1008,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 53,
@@ -923,7 +1027,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2022,
+      "cohort": "established"
     },
     {
       "rank": 54,
@@ -940,7 +1046,9 @@
         "github": 0.0,
         "adoption": 0.0132,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 55,
@@ -957,7 +1065,9 @@
         "github": 0.0,
         "adoption": 0.0109,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 56,
@@ -975,7 +1085,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     },
     {
       "rank": 57,
@@ -992,7 +1104,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 58,
@@ -1010,7 +1124,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.05
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 59,
@@ -1027,7 +1143,9 @@
         "github": 0.0,
         "adoption": 0.0134,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2025,
+      "cohort": "established"
     },
     {
       "rank": 60,
@@ -1044,7 +1162,9 @@
         "github": 0.0,
         "adoption": 0.0,
         "corroboration": 0.0
-      }
+      },
+      "latest_year": 2024,
+      "cohort": "established"
     }
   ],
   "transform_sweep": [
@@ -1082,5 +1202,811 @@
       "name": "front_only",
       "auc": 0.215
     }
-  ]
+  ],
+  "cohorts": {
+    "as_of_year": 2026,
+    "counts": {
+      "established": 1411,
+      "active_core": 5,
+      "dormant": 1412,
+      "rising": 43
+    },
+    "latest_year_coverage": {
+      "dated": 1730,
+      "total": 2871
+    },
+    "samples": {
+      "established": [
+        {
+          "rank": 1,
+          "name": "arthur mensch",
+          "lab": "meta_fair",
+          "score": 0.514,
+          "sources": [
+            "lab_report",
+            "openalex"
+          ],
+          "breakdown": {
+            "frequency": 0.1648,
+            "position": 0.2396,
+            "reports": 0.0596,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.05
+          },
+          "latest_year": 2025,
+          "cohort": "established"
+        },
+        {
+          "rank": 2,
+          "name": "daya guo",
+          "lab": "deepseek",
+          "score": 0.4336,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.37,
+            "reports": 0.0504,
+            "github": 0.0,
+            "adoption": 0.0132,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "established"
+        },
+        {
+          "rank": 3,
+          "name": "jared kaplan",
+          "lab": "anthropic",
+          "score": 0.4128,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.37,
+            "reports": 0.0428,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "established"
+        },
+        {
+          "rank": 4,
+          "name": "william el sayed",
+          "lab": "mistral",
+          "score": 0.405,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.37,
+            "reports": 0.035,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2024,
+          "cohort": "established"
+        },
+        {
+          "rank": 5,
+          "name": "guillaume lample",
+          "lab": "meta_fair",
+          "score": 0.3926,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.342,
+            "reports": 0.0506,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "established"
+        },
+        {
+          "rank": 6,
+          "name": "timothee lacroix",
+          "lab": "meta_fair",
+          "score": 0.384,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.3334,
+            "reports": 0.0506,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "established"
+        },
+        {
+          "rank": 7,
+          "name": "ziwei xie",
+          "lab": "deepseek",
+          "score": 0.3785,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.3322,
+            "reports": 0.0331,
+            "github": 0.0,
+            "adoption": 0.0132,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "established"
+        },
+        {
+          "rank": 8,
+          "name": "coty austin trout",
+          "lab": "anthropic",
+          "score": 0.37,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.37,
+            "reports": 0.0,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2022,
+          "cohort": "established"
+        },
+        {
+          "rank": 9,
+          "name": "karen simonyan",
+          "lab": "google_deepmind",
+          "score": 0.3676,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.3338,
+            "reports": 0.0338,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2022,
+          "cohort": "established"
+        },
+        {
+          "rank": 10,
+          "name": "ilya sutskever",
+          "lab": "openai",
+          "score": 0.3627,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.3132,
+            "reports": 0.0386,
+            "github": 0.0,
+            "adoption": 0.0109,
+            "corroboration": 0.0
+          },
+          "latest_year": 2023,
+          "cohort": "established"
+        },
+        {
+          "rank": 11,
+          "name": "andrew zisserman",
+          "lab": "google_deepmind",
+          "score": 0.359,
+          "sources": [
+            "lab_report",
+            "openalex"
+          ],
+          "breakdown": {
+            "frequency": 0.101,
+            "position": 0.1901,
+            "reports": 0.0179,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.05
+          },
+          "latest_year": 2025,
+          "cohort": "established"
+        },
+        {
+          "rank": 12,
+          "name": "thibaut lavril",
+          "lab": "meta_fair",
+          "score": 0.3503,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.2911,
+            "reports": 0.0592,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "established"
+        }
+      ],
+      "active_core": [
+        {
+          "rank": 23,
+          "name": "gabriel synnaeve",
+          "lab": "meta_fair",
+          "score": 0.3247,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.2985,
+            "reports": 0.0262,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "active_core"
+        },
+        {
+          "rank": 68,
+          "name": "fabian pedregosa",
+          "lab": "meta_fair",
+          "score": 0.224,
+          "sources": [
+            "openalex",
+            "github"
+          ],
+          "breakdown": {
+            "frequency": 0.148,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.026,
+            "adoption": 0.0,
+            "corroboration": 0.05
+          },
+          "latest_year": 2026,
+          "cohort": "active_core"
+        },
+        {
+          "rank": 151,
+          "name": "moritz schauer",
+          "lab": "meta_fair",
+          "score": 0.179,
+          "sources": [
+            "openalex"
+          ],
+          "breakdown": {
+            "frequency": 0.179,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "active_core"
+        },
+        {
+          "rank": 743,
+          "name": "bolin ding",
+          "lab": "qwen",
+          "score": 0.101,
+          "sources": [
+            "openalex"
+          ],
+          "breakdown": {
+            "frequency": 0.101,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "active_core"
+        },
+        {
+          "rank": 904,
+          "name": "hannah sheahan",
+          "lab": "google_deepmind",
+          "score": 0.101,
+          "sources": [
+            "openalex"
+          ],
+          "breakdown": {
+            "frequency": 0.101,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "active_core"
+        }
+      ],
+      "dormant": [
+        {
+          "rank": 1417,
+          "name": "sandipan kundu",
+          "lab": "anthropic",
+          "score": 0.1,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0848,
+            "reports": 0.0152,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2022,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1418,
+          "name": "zef rosnbrick",
+          "lab": "meta_fair",
+          "score": 0.0998,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0901,
+            "reports": 0.0097,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2024,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1419,
+          "name": "aurelia guy",
+          "lab": "google_deepmind",
+          "score": 0.0987,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0797,
+            "reports": 0.019,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2022,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1420,
+          "name": "alan schelten",
+          "lab": "meta_fair",
+          "score": 0.0982,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0755,
+            "reports": 0.0227,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1421,
+          "name": "itai gat",
+          "lab": "meta_fair",
+          "score": 0.0969,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0707,
+            "reports": 0.0262,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1422,
+          "name": "szymon antoniak",
+          "lab": "mistral",
+          "score": 0.0954,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0773,
+            "reports": 0.0181,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1423,
+          "name": "fraser kelton",
+          "lab": "openai",
+          "score": 0.095,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0755,
+            "reports": 0.0195,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2022,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1424,
+          "name": "aida nematzadeh",
+          "lab": "google_deepmind",
+          "score": 0.0947,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0768,
+            "reports": 0.0179,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2025,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1425,
+          "name": "antoine miech",
+          "lab": "google_deepmind",
+          "score": 0.0947,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0768,
+            "reports": 0.0179,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2022,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1426,
+          "name": "carroll l. wainwright",
+          "lab": "openai",
+          "score": 0.0946,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0751,
+            "reports": 0.0195,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2022,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1427,
+          "name": "wenhan xiong",
+          "lab": "meta_fair",
+          "score": 0.0938,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0676,
+            "reports": 0.0262,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2024,
+          "cohort": "dormant"
+        },
+        {
+          "rank": 1428,
+          "name": "robert dadashi",
+          "lab": "google_deepmind",
+          "score": 0.0936,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0806,
+            "reports": 0.013,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2024,
+          "cohort": "dormant"
+        }
+      ],
+      "rising": [
+        {
+          "rank": 1473,
+          "name": "wei wang",
+          "lab": "qwen",
+          "score": 0.081,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0656,
+            "reports": 0.0154,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 1586,
+          "name": "rohit patel",
+          "lab": "meta_fair",
+          "score": 0.0626,
+          "sources": [
+            "lab_report",
+            "github"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0029,
+            "reports": 0.0097,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.05
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 1624,
+          "name": "renyuan xu",
+          "lab": "deepseek",
+          "score": 0.0563,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0428,
+            "reports": 0.0135,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 1680,
+          "name": "nikunj handa",
+          "lab": "openai",
+          "score": 0.0525,
+          "sources": [
+            "github"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.0412,
+            "adoption": 0.0113,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 1681,
+          "name": "kazuhiro sera",
+          "lab": "openai",
+          "score": 0.052,
+          "sources": [
+            "github"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.052,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 1745,
+          "name": "grant birkinbine",
+          "lab": "openai",
+          "score": 0.0412,
+          "sources": [
+            "github"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.0412,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 1765,
+          "name": "cameron raymond",
+          "lab": "openai",
+          "score": 0.0394,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0172,
+            "reports": 0.0109,
+            "github": 0.0,
+            "adoption": 0.0113,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 1781,
+          "name": "jie tang",
+          "lab": "openai",
+          "score": 0.0394,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0172,
+            "reports": 0.0109,
+            "github": 0.0,
+            "adoption": 0.0113,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 1895,
+          "name": "peter bakkum",
+          "lab": "openai",
+          "score": 0.0369,
+          "sources": [
+            "github"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.026,
+            "adoption": 0.0109,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 2049,
+          "name": "kyle kosic",
+          "lab": "openai",
+          "score": 0.0281,
+          "sources": [
+            "lab_report"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0172,
+            "reports": 0.0109,
+            "github": 0.0,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 2130,
+          "name": "akshey d",
+          "lab": "xai",
+          "score": 0.026,
+          "sources": [
+            "github"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.026,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        },
+        {
+          "rank": 2141,
+          "name": "steven heidel",
+          "lab": "openai",
+          "score": 0.026,
+          "sources": [
+            "github"
+          ],
+          "breakdown": {
+            "frequency": 0.0,
+            "position": 0.0,
+            "reports": 0.0,
+            "github": 0.026,
+            "adoption": 0.0,
+            "corroboration": 0.0
+          },
+          "latest_year": 2026,
+          "cohort": "rising"
+        }
+      ]
+    }
+  }
 }
