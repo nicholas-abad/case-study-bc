@@ -1,9 +1,12 @@
 """Dossier agent: a bounded, read-only, tool-using deep-dive on a top movement.
 
-The one genuinely agentic surface in the system. An Opus agent reads the
-already-computed core (grounded claims, abstracts, co-citation neighbours,
-value-chain map) through read-only tools and synthesises a structured dossier,
-then submits it via a terminal `submit_dossier` tool.
+A prototype agentic surface (predates the moves + exposure web-search agents,
+which are the current agentic lanes). It ran on the 2023-24 citation-burst
+backtest (now a methodology appendix), NOT the current live recent-developments
+lane; the dashboard view is `live:false`. An Opus agent reads the already-computed
+core (grounded claims, abstracts, co-citation neighbours, value-chain map) through
+read-only tools and synthesises a structured dossier, then submits it via a
+terminal `submit_dossier` tool.
 
 Containment (mirrors the extraction layer's discipline):
   * every turn runs through the LiteLLM LLMCaller -> two-phase spend ledger ->

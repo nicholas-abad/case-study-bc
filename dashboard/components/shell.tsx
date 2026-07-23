@@ -10,7 +10,6 @@ import {
   Gauge,
   Inbox,
   Moon,
-  Newspaper,
   Route,
   Settings2,
   ShieldCheck,
@@ -66,7 +65,6 @@ const NAV = [
     items: [
       { key: "exposure", label: "8 · Exposure discovery", icon: Target, live: true },
       { key: "tracked", label: "Tracked config", icon: Settings2, live: true },
-      { key: "dossiers", label: "Dossiers", icon: Newspaper, live: false },
     ],
   },
 ] as const;

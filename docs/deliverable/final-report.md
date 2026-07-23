@@ -70,11 +70,18 @@ never the spine. Real cost is from the ledger.
 | **Handle resolution** (web-search ER) | Opus 4.8 | bounded web-search, one verified handle/person | $2.81 |
 | **Exposure discovery** | Opus discover + **Gemini verify** | cross-vendor by design (below) | $3.07 |
 | **Scoring-validation jury** | Haiku + gpt-4o-mini + gemini-flash-lite | 3 cheap vendors; the value is *triangulation*, not depth | $0.12 |
-| **Deep-dive dossier** | Opus 4.8 | the one genuinely agentic surface — multi-turn reasoning over grounded facts | $0.59 |
+| **Deep-dive dossier** *(backtest only)* | Opus 4.8 | agentic multi-turn tool-use over grounded facts — a prototype that ran on the 2023-24 backtest (3 dossiers), **not wired into the current live lane** (dashboard view is `live:false`) | $0.59 |
 
-The pattern: **Opus for the web-search agents** (few calls, high tokens, hardest
-reasoning), **Sonnet for structured bulk extraction/judgment**, **Haiku + cheap
-cross-vendor models for high-volume, low-stakes, or triangulation** work.
+The pattern: **Opus for the agentic surfaces** (few calls, high tokens, hardest
+reasoning — the moves and exposure web-search agents), **Sonnet for structured bulk
+extraction/judgment**, **Haiku + cheap cross-vendor models for high-volume, low-stakes,
+or triangulation** work.
+
+> **Live vs. backtest, stated plainly.** The current delivered lane is *extraction →
+> materiality → value-chain → moves → exposure*. The clustering-era tasks (cluster
+> naming/split, cluster materiality, and the dossier) belong to the earlier 2023-24
+> citation-burst backtest, which the reports themselves demote to a **methodology
+> appendix**. Their spend is real (it happened), but they are not the headline flow.
 
 ### Fallback strategies
 
