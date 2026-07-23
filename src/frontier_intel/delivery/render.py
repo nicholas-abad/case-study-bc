@@ -365,6 +365,10 @@ def _render_insight(
             large = f" Large-cap exposure: {near}." if (mids and near) else ""
             if vc.thesis:
                 lines.append(f"  **Investment read.** {vc.thesis}")
+            # the LINK: why THIS development maps onto that family (the step between
+            # the summary and the names). thesis = family mechanism; this = this dev.
+            if vc.rationale:
+                lines.append(f"  Why this development maps here: {vc.rationale}")
             lines.append(
                 f"  Value accrues to **{vc.accrues}** ({gloss}); the non-obvious "
                 f"beneficiary is **{beneficiary}**.{large} "

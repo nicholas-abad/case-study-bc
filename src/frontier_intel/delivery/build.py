@@ -361,7 +361,7 @@ def _value_chain_reads(conn: sqlite3.Connection, families: dict) -> dict[str, Le
     empty names — the honest 'classified, no compute edge' case."""
     try:
         rows = conn.execute(
-            "SELECT source_url, family, confidence FROM recent_insight_techniques "
+            "SELECT source_url, family, confidence, rationale FROM recent_insight_techniques "
             "WHERE prompt_version = ?",
             (RECENT_TECH_VERSION,),
         ).fetchall()
@@ -379,6 +379,7 @@ def _value_chain_reads(conn: sqlite3.Connection, families: dict) -> dict[str, Le
             midlarge=tuple(fam.midlarge) if fam else (),
             thesis=fam.thesis if fam else "",
             confidence=r["confidence"] or "",
+            rationale=r["rationale"] or "",
         )
     return out
 

@@ -170,6 +170,7 @@ export interface LeadValueChain {
   midlarge: string[]; // the non-obvious mid-cap beneficiary ($2-100bn)
   thesis: string;
   confidence: string; // high | med | low
+  rationale?: string; // LLM's per-development reasoning: WHY this dev maps to the family
 }
 export interface VendorVerdict {
   vendor: string; // sonnet | openai

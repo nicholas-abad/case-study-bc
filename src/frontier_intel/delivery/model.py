@@ -112,6 +112,10 @@ class LeadValueChain:
     midlarge: tuple[str, ...]
     thesis: str
     confidence: str  # high | med | low (low = technique inferred, not stated)
+    # the LLM's per-development classification reasoning — the LINK from THIS
+    # development to the family (thesis is the family's generic mechanism; this is
+    # why this specific launch/result maps onto it). Makes the tickers non-magic.
+    rationale: str = ""
 
 
 @dataclass(frozen=True)

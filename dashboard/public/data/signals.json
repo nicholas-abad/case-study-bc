@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-23T04:51:02Z",
+  "generated_at": "2026-07-23T06:07:37Z",
   "channel": "s2",
   "movers_as_of": "2026-07-21",
   "insights": [
@@ -36,7 +36,8 @@
           "ACLS"
         ],
         "thesis": "More training compute pulls through leading-edge wafer capacity; equipment and process-control makers capture it — the consensus read is the large-cap tools names, the edge is the mid-cap metrology/test/subsystem tail.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "A 2.4T-parameter open-weight model release from Alibaba signals a very large-scale training compute event. This magnitude of pretraining (likely 10^24+ FLOPs) directly pulls through leading-edge GPU/accelerator wafer capacity at foundries like TSMC. The open-weight release amplifies the signal: it removes any compute moat for Alibaba and forces competing labs and cloud infra operators to replicate or exceed the training — multiplicative demand for leading-edge silicon. This drives the binding constraint upstream to fab capacity, process node maturity, and equipment makers (EUV lithography, deposition, etch tools). The value accrues to semiconductor equipment suppliers and foundry capacity allocation, not to Qwen labs or inference optimization."
       },
       "breakdown": {
         "engagement": 0.35,
@@ -119,7 +120,8 @@
         "near": [],
         "midlarge": [],
         "thesis": "Escape hatch. A forced misclassification is worse than an honest unknown; `other` rows are surfaced for manual review, never silently mapped to tickers.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This is a feature release for iOS simulator integration in public beta—a platform/tooling capability announcement with no direct implication for compute architecture, training efficiency, inference optimization, or hardware scaling. It's a developer experience / access / packaging update that does not shift compute demand or alter the hardware-software efficiency stack."
       },
       "breakdown": {
         "engagement": 0.3442,
@@ -202,7 +204,8 @@
         "near": [],
         "midlarge": [],
         "thesis": "Escape hatch. A forced misclassification is worse than an honest unknown; `other` rows are surfaced for manual review, never silently mapped to tickers.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This is a feature release for iOS simulator integration in public beta—a platform/tooling capability announcement with no direct implication for compute architecture, training efficiency, inference optimization, or hardware scaling. It's a developer experience / access / packaging update that does not shift compute demand or alter the hardware-software efficiency stack."
       },
       "breakdown": {
         "engagement": 0.3442,
@@ -285,7 +288,8 @@
         "near": [],
         "midlarge": [],
         "thesis": "Escape hatch. A forced misclassification is worse than an honest unknown; `other` rows are surfaced for manual review, never silently mapped to tickers.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This is a plan/packaging change—Claude Fable 5 inclusion in existing subscription tiers at reduced rate limits. No compute implication: this is access/tier packaging, not a shift in model efficiency, training approach, inference optimization, or hardware utilization. The bottleneck and value-chain stack remain unchanged; only the commercial plan structure changes."
       },
       "breakdown": {
         "engagement": 0.3471,
@@ -368,7 +372,8 @@
         "near": [],
         "midlarge": [],
         "thesis": "Escape hatch. A forced misclassification is worse than an honest unknown; `other` rows are surfaced for manual review, never silently mapped to tickers.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This is a plan/packaging change—Claude Fable 5 inclusion in existing subscription tiers at reduced rate limits. No compute implication: this is access/tier packaging, not a shift in model efficiency, training approach, inference optimization, or hardware utilization. The bottleneck and value-chain stack remain unchanged; only the commercial plan structure changes."
       },
       "breakdown": {
         "engagement": 0.3471,
@@ -456,7 +461,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This feature enables Claude to learn and execute multi-step workflows from human demonstrations (screen recordings + narration). The capability directly extends agentic behavior: Claude becomes able to autonomously replicate complex task sequences—clicking, navigating, data entry, etc.—across applications. This multiplies tokens-per-task (the model must process the recorded interaction, understand the intent, then execute the learned skill across multiple invocations) and shifts monetization toward workflow automation and application-layer value. The compute cost per user task increases substantially when the model orchestrates tool use at scale, driving value to agents_tool_use rather than inference throughput or training."
       },
       "breakdown": {
         "engagement": 0.3413,
@@ -544,7 +550,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This feature enables Claude to learn and execute multi-step workflows from human demonstrations (screen recordings + narration). The capability directly extends agentic behavior: Claude becomes able to autonomously replicate complex task sequences—clicking, navigating, data entry, etc.—across applications. This multiplies tokens-per-task (the model must process the recorded interaction, understand the intent, then execute the learned skill across multiple invocations) and shifts monetization toward workflow automation and application-layer value. The compute cost per user task increases substantially when the model orchestrates tool use at scale, driving value to agents_tool_use rather than inference throughput or training."
       },
       "breakdown": {
         "engagement": 0.3413,
@@ -632,7 +639,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This feature enables Claude to learn and execute multi-step workflows from human demonstrations (screen recordings + narration). The capability directly extends agentic behavior: Claude becomes able to autonomously replicate complex task sequences—clicking, navigating, data entry, etc.—across applications. This multiplies tokens-per-task (the model must process the recorded interaction, understand the intent, then execute the learned skill across multiple invocations) and shifts monetization toward workflow automation and application-layer value. The compute cost per user task increases substantially when the model orchestrates tool use at scale, driving value to agents_tool_use rather than inference throughput or training."
       },
       "breakdown": {
         "engagement": 0.3413,
@@ -715,7 +723,8 @@
         "near": [],
         "midlarge": [],
         "thesis": "Escape hatch. A forced misclassification is worse than an honest unknown; `other` rows are surfaced for manual review, never silently mapped to tickers.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This is an API access announcement for a model release (Muse Spark 1.1) through a new Meta Model API. There is no mention of compute-shifting techniques—no inference optimization (fast_decoding), no training methodology change (rl_reasoning_training), no architectural innovation (efficient_architectures), no memory/context shifts, no multimodal scaling, or any other compute-stack implication. This is purely a packaging/platform/access announcement that does not alter where compute accrues in the hardware or software stack. Investors care about the *mechanism* that changes unit economics; this is just distribution."
       },
       "breakdown": {
         "engagement": 0.3138,
@@ -872,7 +881,8 @@
         "near": [],
         "midlarge": [],
         "thesis": "Escape hatch. A forced misclassification is worse than an honest unknown; `other` rows are surfaced for manual review, never silently mapped to tickers.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "This is a pricing/plan policy adjustment (extended usage limits across tiers) with no direct compute implication. It's a packaging and access announcement that affects how existing customers consume an existing service, not a shift in the underlying compute architecture, inference efficiency, training methodology, or infrastructure economics. No new compute demands, architectural changes, or hardware/software stack shifts are introduced."
       },
       "breakdown": {
         "engagement": 0.337,
@@ -957,7 +967,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Qwen-AgentWorld is explicitly designed as a native agent capability that simulates multiple tool/environment interactions (MCP, search, terminal, SWE, web, OS, Android). This directly drives the agents_tool_use value chain: agentic workloads multiply tokens per task by orders of magnitude as agents loop through environment simulations, planning, and tool calls. Each agent task will expand token consumption across planning, execution, and refinement cycles. The \"world model\" framing reinforces that this is built for agent orchestration at scale, shifting monetization and compute intensity to the application/agentic workflow layer rather than single-pass inference."
       },
       "breakdown": {
         "engagement": 0.3211,
@@ -1259,7 +1270,8 @@
         ],
         "midlarge": [],
         "thesis": "Decoding tricks raise tokens/sec per dollar without new hardware — deflationary for inference pricing, margin-positive for serving platforms, mildly demand-negative for accelerators per token served.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "A 750 tokens/sec throughput claim is a direct fast_decoding signal. This metric explicitly measures decoding speed (tokens generated per second), which is the core output of fast-decoding optimization techniques—whether through kernel improvements, batching tricks, KV-cache optimization, or speculative decoding. The value shift is inference-compute deflationary: higher tokens/sec per dollar of hardware reduces the cost to serve queries, compressing inference margins unless offset by volume or workload migration. For equity investors, this favors inference-serving operators (cloud providers, inference specialists) with the scale to amortize fast-decoding infrastructure, and pressures pure model labs on inference margin."
       },
       "breakdown": {
         "engagement": 0.3341,
@@ -1417,7 +1429,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Gemini Spark's core value proposition is persistent autonomous task execution—it operates as a background agent managing workflows without continuous user supervision. This is textbook agentic behavior: multi-step task chains, tool/API orchestration, and long-horizon planning all multiply tokens-per-user-task by orders of magnitude. The \"24/7 autonomous execution\" language signals that monetization and resource consumption move away from individual queries (inference-only) to sustained workload threads. This drives value toward application/workflow layers that can productize agent behavior, not toward base model inference economics. The shift is from stateless request-response to stateful, long-lived agent sessions."
       },
       "breakdown": {
         "engagement": 0.2936,
@@ -1503,7 +1516,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Gemini Spark's core value proposition is persistent autonomous task execution—it operates as a background agent managing workflows without continuous user supervision. This is textbook agentic behavior: multi-step task chains, tool/API orchestration, and long-horizon planning all multiply tokens-per-user-task by orders of magnitude. The \"24/7 autonomous execution\" language signals that monetization and resource consumption move away from individual queries (inference-only) to sustained workload threads. This drives value toward application/workflow layers that can productize agent behavior, not toward base model inference economics. The shift is from stateless request-response to stateful, long-lived agent sessions."
       },
       "breakdown": {
         "engagement": 0.2936,
@@ -1805,7 +1819,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Qwen-AgentWorld is explicitly designed as a native agent capability that simulates multiple tool/environment interactions (MCP, search, terminal, SWE, web, OS, Android). This directly drives the agents_tool_use value chain: agentic workloads multiply tokens per task by orders of magnitude as agents loop through environment simulations, planning, and tool calls. Each agent task will expand token consumption across planning, execution, and refinement cycles. The \"world model\" framing reinforces that this is built for agent orchestration at scale, shifting monetization and compute intensity to the application/agentic workflow layer rather than single-pass inference."
       },
       "breakdown": {
         "engagement": 0.3211,
@@ -1959,7 +1974,8 @@
         "near": [],
         "midlarge": [],
         "thesis": "Escape hatch. A forced misclassification is worse than an honest unknown; `other` rows are surfaced for manual review, never silently mapped to tickers.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Claude Team plan is a packaging and access-control announcement: shared projects, admin controls, centralized billing, SSO, and enterprise search are all organizational/commercial features with no compute implication. These are seat management, billing consolidation, and access-control layer improvements — they don't shift compute allocation, model efficiency, inference/training economics, or hardware bottlenecks. This is a pure go-to-market / pricing-tier / deployment-convenience move."
       },
       "breakdown": {
         "engagement": 0.2733,
@@ -2042,7 +2058,8 @@
         "near": [],
         "midlarge": [],
         "thesis": "Escape hatch. A forced misclassification is worse than an honest unknown; `other` rows are surfaced for manual review, never silently mapped to tickers.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Claude Team plan is a packaging and access-control announcement: shared projects, admin controls, centralized billing, SSO, and enterprise search are all organizational/commercial features with no compute implication. These are seat management, billing consolidation, and access-control layer improvements — they don't shift compute allocation, model efficiency, inference/training economics, or hardware bottlenecks. This is a pure go-to-market / pricing-tier / deployment-convenience move."
       },
       "breakdown": {
         "engagement": 0.2733,
@@ -2128,7 +2145,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "med"
+        "confidence": "med",
+        "rationale": "Robostral Navigate is a robot navigation system that achieves SOTA on the R2R-CE (Room-to-Room with Continuous Environment) benchmark. Robot navigation is inherently an agentic workload: the agent must reason about multi-step navigation, interpret instructions grounded in visual/spatial context, and make sequential decisions—classic multi-step reasoning with tool/embodied interaction. While this is framed as a benchmark result rather than a deployed product, the underlying system represents agentic tool-use patterns (vision-language grounding for navigation commands, sequential action planning). This drives demand for longer reasoning chains and multi-turn inference, shifting compute toward per-query test-time reasoning rather than one-off model training. Confidence is medium because the announcement is a benchmark claim without explicit compute/scaling implications stated; the inference pattern and embodied-interaction nature are inferred."
       },
       "breakdown": {
         "engagement": 0.2473,
@@ -2507,7 +2525,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Gemini 3.6 Flash's ability to deliver higher quality with fewer tokens at the same cost is a direct statement of architectural efficiency gain—improved quality per token processed. This shifts the inference-compute curve: the model accomplishes the same work with lower per-token FLOPs/compute, reducing the inference cost basis per unit of output quality. If this efficiency compounds across deployments, it compresses Google's inference-compute margin requirements and deflationary pressures on inference pricing, but it also extends Google's product-tier moat by allowing them to pack more capability into cost-constrained tiers (e.g., embedded in mobile/edge/cheap endpoints). For equity investors: this benefits anyone monetizing inference at scale with thin margins (cloud providers, edge integrators, device OEMs) by reducing their cost-of-compute-per-output. It also benefits architecturally-aligned semiconductor/accelerator vendors if the token efficiency translates to lower memory-bandwidth or compute utilization per inference."
       },
       "breakdown": {
         "engagement": 0.2531,
@@ -2592,7 +2611,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Gemini 3.6 Flash's ability to deliver higher quality with fewer tokens at the same cost is a direct statement of architectural efficiency gain—improved quality per token processed. This shifts the inference-compute curve: the model accomplishes the same work with lower per-token FLOPs/compute, reducing the inference cost basis per unit of output quality. If this efficiency compounds across deployments, it compresses Google's inference-compute margin requirements and deflationary pressures on inference pricing, but it also extends Google's product-tier moat by allowing them to pack more capability into cost-constrained tiers (e.g., embedded in mobile/edge/cheap endpoints). For equity investors: this benefits anyone monetizing inference at scale with thin margins (cloud providers, edge integrators, device OEMs) by reducing their cost-of-compute-per-output. It also benefits architecturally-aligned semiconductor/accelerator vendors if the token efficiency translates to lower memory-bandwidth or compute utilization per inference."
       },
       "breakdown": {
         "engagement": 0.2531,
@@ -2677,7 +2697,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Gemini 3.6 Flash's ability to deliver higher quality with fewer tokens at the same cost is a direct statement of architectural efficiency gain—improved quality per token processed. This shifts the inference-compute curve: the model accomplishes the same work with lower per-token FLOPs/compute, reducing the inference cost basis per unit of output quality. If this efficiency compounds across deployments, it compresses Google's inference-compute margin requirements and deflationary pressures on inference pricing, but it also extends Google's product-tier moat by allowing them to pack more capability into cost-constrained tiers (e.g., embedded in mobile/edge/cheap endpoints). For equity investors: this benefits anyone monetizing inference at scale with thin margins (cloud providers, edge integrators, device OEMs) by reducing their cost-of-compute-per-output. It also benefits architecturally-aligned semiconductor/accelerator vendors if the token efficiency translates to lower memory-bandwidth or compute utilization per inference."
       },
       "breakdown": {
         "engagement": 0.2531,
@@ -3492,7 +3513,8 @@
         ],
         "midlarge": [],
         "thesis": "Agentic workloads multiply tokens per task by orders of magnitude and move monetization to the application/workflow layer that owns the execution surface.",
-        "confidence": "med"
+        "confidence": "med",
+        "rationale": "Robostral Navigate is a robot navigation system that achieves SOTA on the R2R-CE (Room-to-Room with Continuous Environment) benchmark. Robot navigation is inherently an agentic workload: the agent must reason about multi-step navigation, interpret instructions grounded in visual/spatial context, and make sequential decisions—classic multi-step reasoning with tool/embodied interaction. While this is framed as a benchmark result rather than a deployed product, the underlying system represents agentic tool-use patterns (vision-language grounding for navigation commands, sequential action planning). This drives demand for longer reasoning chains and multi-turn inference, shifting compute toward per-query test-time reasoning rather than one-off model training. Confidence is medium because the announcement is a benchmark claim without explicit compute/scaling implications stated; the inference pattern and embodied-interaction nature are inferred."
       },
       "breakdown": {
         "engagement": 0.2473,
@@ -3871,7 +3893,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "The development explicitly describes invoking a smaller, cheaper model multiple times (up to five calls per task) to achieve performance parity with larger models on a benchmark. This is the canonical test-time compute pattern: spending more inference compute per query (through multiple model invocations) instead of scaling model size. The quote emphasizes \"low cost\" enables repeated calls, which shifts the compute bill from one-off training investment (larger pre-trained models) to recurring inference queries. This drives value to systems that optimize for cost-per-inference-token and inference efficiency rather than pretraining capacity."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -3963,7 +3986,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "The development explicitly describes invoking a smaller, cheaper model multiple times (up to five calls per task) to achieve performance parity with larger models on a benchmark. This is the canonical test-time compute pattern: spending more inference compute per query (through multiple model invocations) instead of scaling model size. The quote emphasizes \"low cost\" enables repeated calls, which shifts the compute bill from one-off training investment (larger pre-trained models) to recurring inference queries. This drives value to systems that optimize for cost-per-inference-token and inference efficiency rather than pretraining capacity."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -4055,7 +4079,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "The development explicitly describes invoking a smaller, cheaper model multiple times (up to five calls per task) to achieve performance parity with larger models on a benchmark. This is the canonical test-time compute pattern: spending more inference compute per query (through multiple model invocations) instead of scaling model size. The quote emphasizes \"low cost\" enables repeated calls, which shifts the compute bill from one-off training investment (larger pre-trained models) to recurring inference queries. This drives value to systems that optimize for cost-per-inference-token and inference efficiency rather than pretraining capacity."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -4147,7 +4172,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "The development explicitly describes invoking a smaller, cheaper model multiple times (up to five calls per task) to achieve performance parity with larger models on a benchmark. This is the canonical test-time compute pattern: spending more inference compute per query (through multiple model invocations) instead of scaling model size. The quote emphasizes \"low cost\" enables repeated calls, which shifts the compute bill from one-off training investment (larger pre-trained models) to recurring inference queries. This drives value to systems that optimize for cost-per-inference-token and inference efficiency rather than pretraining capacity."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -4239,7 +4265,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "The development explicitly describes invoking a smaller, cheaper model multiple times (up to five calls per task) to achieve performance parity with larger models on a benchmark. This is the canonical test-time compute pattern: spending more inference compute per query (through multiple model invocations) instead of scaling model size. The quote emphasizes \"low cost\" enables repeated calls, which shifts the compute bill from one-off training investment (larger pre-trained models) to recurring inference queries. This drives value to systems that optimize for cost-per-inference-token and inference efficiency rather than pretraining capacity."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -4331,7 +4358,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "The development explicitly describes invoking a smaller, cheaper model multiple times (up to five calls per task) to achieve performance parity with larger models on a benchmark. This is the canonical test-time compute pattern: spending more inference compute per query (through multiple model invocations) instead of scaling model size. The quote emphasizes \"low cost\" enables repeated calls, which shifts the compute bill from one-off training investment (larger pre-trained models) to recurring inference queries. This drives value to systems that optimize for cost-per-inference-token and inference efficiency rather than pretraining capacity."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -5047,7 +5075,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "GPT-5.6 Luna achieves parity or better performance at a 25x cost reduction while OpenAI's \"highest reasoning setting\" (likely o1-style chain-of-thought) implies extended test-time compute. The efficiency gain suggests either (1) more efficient per-token inference reducing tokens needed for the same output quality, or (2) smarter allocation of test-time compute to reach the same reasoning performance with fewer tokens/steps. Both interpretations point to test_time_compute optimization: the model achieves superior reasoning outcomes at lower cost by better deploying compute at inference rather than requiring expensive extended reasoning chains. This shifts value toward serving infrastructure (higher tokens/sec per dollar, better compute utilization) and favors inference-optimized deployments over raw training-scale."
       },
       "breakdown": {
         "engagement": 0.1793,
@@ -5141,7 +5170,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "GPT-5.6 Luna achieves parity or better performance at a 25x cost reduction while OpenAI's \"highest reasoning setting\" (likely o1-style chain-of-thought) implies extended test-time compute. The efficiency gain suggests either (1) more efficient per-token inference reducing tokens needed for the same output quality, or (2) smarter allocation of test-time compute to reach the same reasoning performance with fewer tokens/steps. Both interpretations point to test_time_compute optimization: the model achieves superior reasoning outcomes at lower cost by better deploying compute at inference rather than requiring expensive extended reasoning chains. This shifts value toward serving infrastructure (higher tokens/sec per dollar, better compute utilization) and favors inference-optimized deployments over raw training-scale."
       },
       "breakdown": {
         "engagement": 0.1793,
@@ -6971,7 +7001,8 @@
           "TLN"
         ],
         "thesis": "GW-scale AI clusters make electrical power and heat rejection the binding constraint on compute; value shifts to grid/IPP generation, electrical distribution, and liquid-cooling / thermal suppliers as buildout accelerates.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Meta's implementation of a water-efficient closed-loop liquid-cooled system with dry cooling at Sturgeon is a datacenter infrastructure optimization, not a compute/algorithm efficiency play. The development directly addresses the thermal and power infrastructure constraints of GW-scale AI clusters. While labeled \"efficiency,\" this is efficiency in the cooling/power layer, not model or inference efficiency. The value accrual is to providers of datacenter thermal management, cooling infrastructure, and power distribution capabilities—the binding constraint for scaling compute capacity. This is a clear datacenter-power/cooling problem, not a compute-stack technique (no model compression, no inference speedup, no training optimization)."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7212,7 +7243,8 @@
           "TLN"
         ],
         "thesis": "GW-scale AI clusters make electrical power and heat rejection the binding constraint on compute; value shifts to grid/IPP generation, electrical distribution, and liquid-cooling / thermal suppliers as buildout accelerates.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Meta's implementation of a water-efficient closed-loop liquid-cooled system with dry cooling at Sturgeon is a datacenter infrastructure optimization, not a compute/algorithm efficiency play. The development directly addresses the thermal and power infrastructure constraints of GW-scale AI clusters. While labeled \"efficiency,\" this is efficiency in the cooling/power layer, not model or inference efficiency. The value accrual is to providers of datacenter thermal management, cooling infrastructure, and power distribution capabilities—the binding constraint for scaling compute capacity. This is a clear datacenter-power/cooling problem, not a compute-stack technique (no model compression, no inference speedup, no training optimization)."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7371,7 +7403,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7456,7 +7489,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7541,7 +7575,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7626,7 +7661,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7711,7 +7747,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7796,7 +7833,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7881,7 +7919,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -7966,7 +8005,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -8051,7 +8091,8 @@
         ],
         "midlarge": [],
         "thesis": "Sub-quadratic sequence models cut inference FLOPs per token; if they reach quality parity, they compress the inference-compute bill and favor cheaper/edge silicon over peak-FLOPs training parts.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "Mistral's prefix-caching with tree-based attention-masking directly reduces training-token consumption by 22×. This is a training-compute efficiency win that cuts the FLOPs/tokens required during pretraining—it accelerates time-to-convergence or allows larger models within a fixed training budget. While the technique employs architectural innovation (tree-structured attention), the value-chain shift is toward compute efficiency in the training phase, which compresses the training-compute bill. This belongs in efficient_architectures because it improves the compute-per-token ratio during training and inference by restructuring the sequence model to avoid redundant computation, even though the 22× savings quote specifically references training tokens."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -8140,7 +8181,8 @@
           "MRVL"
         ],
         "thesis": "RL post-training at scale is a second training-compute wave on top of pretraining; long-horizon rollouts are compute-hungry and favor integrated accelerator + networking stacks.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "SAO (Simulation Arena Optimization) outperforming GRPO (Group Relative Policy Optimization) on agentic reasoning and coding benchmarks signals an advance in RL post-training methods at scale. Both SAO and GRPO are RL training techniques applied post-pretraining to improve reasoning and long-horizon task performance. This is a second training-compute wave: the benchmark gains (SWE-Bench, reasoning tasks) come from more effective or efficient RL rollout strategies, which implies either deeper rollout trees, more reasoning steps per token, or better sample efficiency in the RL phase. For inference, agentic tasks already multiply tokens per query. The value shift here is at training-time: labs with the infrastructure to run large-scale RL training at competitive sample efficiency will extend their capability moat and justify continued training-compute spending."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -8229,7 +8271,8 @@
           "MRVL"
         ],
         "thesis": "RL post-training at scale is a second training-compute wave on top of pretraining; long-horizon rollouts are compute-hungry and favor integrated accelerator + networking stacks.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "SAO (Simulation Arena Optimization) outperforming GRPO (Group Relative Policy Optimization) on agentic reasoning and coding benchmarks signals an advance in RL post-training methods at scale. Both SAO and GRPO are RL training techniques applied post-pretraining to improve reasoning and long-horizon task performance. This is a second training-compute wave: the benchmark gains (SWE-Bench, reasoning tasks) come from more effective or efficient RL rollout strategies, which implies either deeper rollout trees, more reasoning steps per token, or better sample efficiency in the RL phase. For inference, agentic tasks already multiply tokens per query. The value shift here is at training-time: labs with the infrastructure to run large-scale RL training at competitive sample efficiency will extend their capability moat and justify continued training-compute spending."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -8318,7 +8361,8 @@
           "MRVL"
         ],
         "thesis": "RL post-training at scale is a second training-compute wave on top of pretraining; long-horizon rollouts are compute-hungry and favor integrated accelerator + networking stacks.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "SAO (Simulation Arena Optimization) outperforming GRPO (Group Relative Policy Optimization) on agentic reasoning and coding benchmarks signals an advance in RL post-training methods at scale. Both SAO and GRPO are RL training techniques applied post-pretraining to improve reasoning and long-horizon task performance. This is a second training-compute wave: the benchmark gains (SWE-Bench, reasoning tasks) come from more effective or efficient RL rollout strategies, which implies either deeper rollout trees, more reasoning steps per token, or better sample efficiency in the RL phase. For inference, agentic tasks already multiply tokens per query. The value shift here is at training-time: labs with the infrastructure to run large-scale RL training at competitive sample efficiency will extend their capability moat and justify continued training-compute spending."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -8407,7 +8451,8 @@
           "MRVL"
         ],
         "thesis": "RL post-training at scale is a second training-compute wave on top of pretraining; long-horizon rollouts are compute-hungry and favor integrated accelerator + networking stacks.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "SAO (Simulation Arena Optimization) outperforming GRPO (Group Relative Policy Optimization) on agentic reasoning and coding benchmarks signals an advance in RL post-training methods at scale. Both SAO and GRPO are RL training techniques applied post-pretraining to improve reasoning and long-horizon task performance. This is a second training-compute wave: the benchmark gains (SWE-Bench, reasoning tasks) come from more effective or efficient RL rollout strategies, which implies either deeper rollout trees, more reasoning steps per token, or better sample efficiency in the RL phase. For inference, agentic tasks already multiply tokens per query. The value shift here is at training-time: labs with the infrastructure to run large-scale RL training at competitive sample efficiency will extend their capability moat and justify continued training-compute spending."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -8496,7 +8541,8 @@
           "MRVL"
         ],
         "thesis": "RL post-training at scale is a second training-compute wave on top of pretraining; long-horizon rollouts are compute-hungry and favor integrated accelerator + networking stacks.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "SAO (Simulation Arena Optimization) outperforming GRPO (Group Relative Policy Optimization) on agentic reasoning and coding benchmarks signals an advance in RL post-training methods at scale. Both SAO and GRPO are RL training techniques applied post-pretraining to improve reasoning and long-horizon task performance. This is a second training-compute wave: the benchmark gains (SWE-Bench, reasoning tasks) come from more effective or efficient RL rollout strategies, which implies either deeper rollout trees, more reasoning steps per token, or better sample efficiency in the RL phase. For inference, agentic tasks already multiply tokens per query. The value shift here is at training-time: labs with the infrastructure to run large-scale RL training at competitive sample efficiency will extend their capability moat and justify continued training-compute spending."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -8585,7 +8631,8 @@
           "MRVL"
         ],
         "thesis": "RL post-training at scale is a second training-compute wave on top of pretraining; long-horizon rollouts are compute-hungry and favor integrated accelerator + networking stacks.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "SAO (Simulation Arena Optimization) outperforming GRPO (Group Relative Policy Optimization) on agentic reasoning and coding benchmarks signals an advance in RL post-training methods at scale. Both SAO and GRPO are RL training techniques applied post-pretraining to improve reasoning and long-horizon task performance. This is a second training-compute wave: the benchmark gains (SWE-Bench, reasoning tasks) come from more effective or efficient RL rollout strategies, which implies either deeper rollout trees, more reasoning steps per token, or better sample efficiency in the RL phase. For inference, agentic tasks already multiply tokens per query. The value shift here is at training-time: labs with the infrastructure to run large-scale RL training at competitive sample efficiency will extend their capability moat and justify continued training-compute spending."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -16071,7 +16118,8 @@
         ],
         "midlarge": [],
         "thesis": "Decoding tricks raise tokens/sec per dollar without new hardware — deflationary for inference pricing, margin-positive for serving platforms, mildly demand-negative for accelerators per token served.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "A 750 tokens/sec throughput claim is a direct fast_decoding signal. This metric explicitly measures decoding speed (tokens generated per second), which is the core output of fast-decoding optimization techniques—whether through kernel improvements, batching tricks, KV-cache optimization, or speculative decoding. The value shift is inference-compute deflationary: higher tokens/sec per dollar of hardware reduces the cost to serve queries, compressing inference margins unless offset by volume or workload migration. For equity investors, this favors inference-serving operators (cloud providers, inference specialists) with the scale to amortize fast-decoding infrastructure, and pressures pure model labs on inference margin."
       },
       "breakdown": {
         "engagement": 0.3341,
@@ -16157,7 +16205,8 @@
         ],
         "midlarge": [],
         "thesis": "Decoding tricks raise tokens/sec per dollar without new hardware — deflationary for inference pricing, margin-positive for serving platforms, mildly demand-negative for accelerators per token served.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "A 750 tokens/sec throughput claim is a direct fast_decoding signal. This metric explicitly measures decoding speed (tokens generated per second), which is the core output of fast-decoding optimization techniques—whether through kernel improvements, batching tricks, KV-cache optimization, or speculative decoding. The value shift is inference-compute deflationary: higher tokens/sec per dollar of hardware reduces the cost to serve queries, compressing inference margins unless offset by volume or workload migration. For equity investors, this favors inference-serving operators (cloud providers, inference specialists) with the scale to amortize fast-decoding infrastructure, and pressures pure model labs on inference margin."
       },
       "breakdown": {
         "engagement": 0.3341,
@@ -22032,7 +22081,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "The development explicitly describes invoking a smaller, cheaper model multiple times (up to five calls per task) to achieve performance parity with larger models on a benchmark. This is the canonical test-time compute pattern: spending more inference compute per query (through multiple model invocations) instead of scaling model size. The quote emphasizes \"low cost\" enables repeated calls, which shifts the compute bill from one-off training investment (larger pre-trained models) to recurring inference queries. This drives value to systems that optimize for cost-per-inference-token and inference efficiency rather than pretraining capacity."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -22124,7 +22174,8 @@
           "MOD"
         ],
         "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-        "confidence": "high"
+        "confidence": "high",
+        "rationale": "The development explicitly describes invoking a smaller, cheaper model multiple times (up to five calls per task) to achieve performance parity with larger models on a benchmark. This is the canonical test-time compute pattern: spending more inference compute per query (through multiple model invocations) instead of scaling model size. The quote emphasizes \"low cost\" enables repeated calls, which shifts the compute bill from one-off training investment (larger pre-trained models) to recurring inference queries. This drives value to systems that optimize for cost-per-inference-token and inference efficiency rather than pretraining capacity."
       },
       "breakdown": {
         "engagement": 0.175,
@@ -27067,7 +27118,8 @@
             "ACLS"
           ],
           "thesis": "More training compute pulls through leading-edge wafer capacity; equipment and process-control makers capture it — the consensus read is the large-cap tools names, the edge is the mid-cap metrology/test/subsystem tail.",
-          "confidence": "high"
+          "confidence": "high",
+          "rationale": "A 2.4T-parameter open-weight model release from Alibaba signals a very large-scale training compute event. This magnitude of pretraining (likely 10^24+ FLOPs) directly pulls through leading-edge GPU/accelerator wafer capacity at foundries like TSMC. The open-weight release amplifies the signal: it removes any compute moat for Alibaba and forces competing labs and cloud infra operators to replicate or exceed the training — multiplicative demand for leading-edge silicon. This drives the binding constraint upstream to fab capacity, process node maturity, and equipment makers (EUV lithography, deposition, etch tools). The value accrues to semiconductor equipment suppliers and foundry capacity allocation, not to Qwen labs or inference optimization."
         },
         "breakdown": {
           "engagement": 0.35,
@@ -27232,7 +27284,8 @@
             "MOD"
           ],
           "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-          "confidence": "high"
+          "confidence": "high",
+          "rationale": "GPT-5.6 Luna achieves parity or better performance at a 25x cost reduction while OpenAI's \"highest reasoning setting\" (likely o1-style chain-of-thought) implies extended test-time compute. The efficiency gain suggests either (1) more efficient per-token inference reducing tokens needed for the same output quality, or (2) smarter allocation of test-time compute to reach the same reasoning performance with fewer tokens/steps. Both interpretations point to test_time_compute optimization: the model achieves superior reasoning outcomes at lower cost by better deploying compute at inference rather than requiring expensive extended reasoning chains. This shifts value toward serving infrastructure (higher tokens/sec per dollar, better compute utilization) and favors inference-optimized deployments over raw training-scale."
         },
         "breakdown": {
           "engagement": 0.1793,
@@ -27326,7 +27379,8 @@
             "MOD"
           ],
           "thesis": "Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.",
-          "confidence": "high"
+          "confidence": "high",
+          "rationale": "GPT-5.6 Luna achieves parity or better performance at a 25x cost reduction while OpenAI's \"highest reasoning setting\" (likely o1-style chain-of-thought) implies extended test-time compute. The efficiency gain suggests either (1) more efficient per-token inference reducing tokens needed for the same output quality, or (2) smarter allocation of test-time compute to reach the same reasoning performance with fewer tokens/steps. Both interpretations point to test_time_compute optimization: the model achieves superior reasoning outcomes at lower cost by better deploying compute at inference rather than requiring expensive extended reasoning chains. This shifts value toward serving infrastructure (higher tokens/sec per dollar, better compute utilization) and favors inference-optimized deployments over raw training-scale."
         },
         "breakdown": {
           "engagement": 0.1793,

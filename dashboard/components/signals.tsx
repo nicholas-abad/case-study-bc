@@ -92,6 +92,16 @@ export function ValueChainLine({ i, showTickers }: { i: InsightItem; showTickers
             </span>
           )}
         </div>
+        {/* the LINK: why THIS development maps onto that family — the step between
+            the summary and the tickers, otherwise it looks like magic. */}
+        {vc.rationale && (
+          <details className="mt-1.5">
+            <summary className="cursor-pointer text-[11px] font-medium text-accent">
+              Why these names? — how this development maps to {vc.family_name.split(" (")[0]}
+            </summary>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{vc.rationale}</p>
+          </details>
+        )}
       </div>
     );
   }
