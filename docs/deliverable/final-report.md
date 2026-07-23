@@ -61,7 +61,8 @@ never the spine. Real cost is from the ledger.
 
 | Task | Model | Why this model | Ledger cost |
 |---|---|---|---|
-| **Claim/insight extraction** (span-verbatim, strict schema) | Sonnet 5 | hardest bulk task; on the structured-outputs list (Sonnet 4.6 isn't); a Haiku A/B on the gold set is the pre-registered path to demote it | $2.33 + $1.47 |
+| **Recent-lane extraction** (span-verbatim insights from posts/blogs/papers; dense cards) | **Haiku 4.5** (posts/blogs/papers) · Opus 4.8 (dense system/model cards) | short posts are a cheap, high-volume extraction Haiku handles under the grounding gate; only the multi-KB cards get the frontier model | $1.47 |
+| **Claim extraction** *(backtest clustering flow)* | Sonnet 5 | span-verbatim quoting under a strict schema over the 2023-24 paper corpus; on the structured-outputs list (Sonnet 4.6 isn't). Not the current live lane. | $2.33 |
 | **Technique classification** (13-way enum) | Haiku 4.5 | cheap, high-volume, low-stakes choice over already-extracted text | $0.12 |
 | **Value-chain classification** (dev → family) | Haiku 4.5 | one-shot label; the grounding gate catches slips | $0.10 |
 | **Per-persona materiality verdict** | **Sonnet 5 + gpt-4o-mini** | nuanced judgment (Sonnet), cross-checked by a *different vendor* (blind second opinion) — agreement is the confidence signal | $2.31 |
@@ -70,12 +71,13 @@ never the spine. Real cost is from the ledger.
 | **Handle resolution** (web-search ER) | Opus 4.8 | bounded web-search, one verified handle/person | $2.81 |
 | **Exposure discovery** | Opus discover + **Gemini verify** | cross-vendor by design (below) | $3.07 |
 | **Scoring-validation jury** | Haiku + gpt-4o-mini + gemini-flash-lite | 3 cheap vendors; the value is *triangulation*, not depth | $0.12 |
-| **Deep-dive dossier** *(backtest only)* | Opus 4.8 | agentic multi-turn tool-use over grounded facts — a prototype that ran on the 2023-24 backtest (3 dossiers), **not wired into the current live lane** (dashboard view is `live:false`) | $0.59 |
+| **Deep-dive dossier** *(backtest only)* | Opus 4.8 | agentic multi-turn tool-use over grounded facts — a CLI prototype that ran on the 2023-24 backtest (3 dossiers), **not wired into the delivered flow** (no dashboard view) | $0.59 |
 
 The pattern: **Opus for the agentic surfaces** (few calls, high tokens, hardest
-reasoning — the moves and exposure web-search agents), **Sonnet for structured bulk
-extraction/judgment**, **Haiku + cheap cross-vendor models for high-volume, low-stakes,
-or triangulation** work.
+reasoning — the moves and exposure web-search agents), **Sonnet as the recent-materiality
+primary judge**, **Haiku for high-volume, low-stakes extraction/classification, plus cheap
+cross-vendor models for triangulation**, and Opus only where a task is genuinely hard —
+the current live extraction itself is Haiku (short posts) / Opus (dense cards), not Sonnet.
 
 > **Live vs. backtest, stated plainly.** The current delivered lane is *extraction →
 > materiality → value-chain → moves → exposure*. The clustering-era tasks (cluster
@@ -180,7 +182,7 @@ the *few* things at the top. Measure the free ceiling before you spend.
 | Claim extraction | 139 | 494k | 130k | **$2.33** | Sonnet |
 | **Recent materiality (×2 vendors)** | **1,147** | 749k | 168k | **$2.31** | Sonnet + gpt-4o-mini |
 | Cluster materiality (backtest) | 112 | 184k | 26k | $1.56 | Opus |
-| Recent extraction | 422 | 558k | 112k | $1.47 | Sonnet/Haiku |
+| Recent extraction | 422 | 558k | 112k | $1.47 | Haiku (posts) / Opus (cards) |
 | Dossier / naming / other | ~83 | 137k | 21k | $1.19 | Opus |
 | **Scoring jury (×3 vendors)** | **276** | 122k | 12k | **$0.12** | 3× cheap |
 | Technique + value-chain classify | 92 | 147k | 14k | $0.22 | Haiku |
@@ -263,13 +265,15 @@ everything that could bill — over-enforce, never under-enforce.**
    "quiet flight of someone who matters" signal the fund wants early.
 4. **Blind exposure discovery diverged from the analyst's guess — usefully.** Given only a
    surging technique's own evidence (and *no* ticker list), the agent surfaced **Astera
-   Labs (ALAB), Coherent (COHR), Fabrinet (FN), Credo (CRDO), Modine (MOD)** — interconnect,
-   optical, and cooling mid-caps — diverging from the pre-registered analyst slate
-   (CRWV/NBIS). Each is citation-checked (≥2 fetchable sources naming it). An honest,
-   contestable second opinion that *grows the map from evidence*.
-5. **The system rejected a plausible-but-wrong name.** It passed on **Supermicro (SMCI)**
-   despite a surface fit, because its own signal cut against it — the discipline that makes
-   the other four credible.
+   Labs (ALAB), Credo (CRDO), Coherent (COHR), Fabrinet (FN)** (interconnect/optical) plus
+   **Monolithic Power (MPWR)** and **HPE** (power/server) — mid-caps on no list of ours,
+   diverging from the pre-registered analyst slate (CRWV/NBIS). Each is citation-checked
+   (≥2 fetchable sources naming it; see `exposure.json`). An honest, contestable second
+   opinion that *grows the map from evidence*.
+5. **The system declined a plausible-but-wrong name.** The value-chain map explicitly
+   **excludes Supermicro (SMCI)** despite a surface fit, on a stated reason — its flagship
+   customer xAI is the register's one negative-tilt lab, so our own signal cuts against it
+   (`config/value_chain.yaml`). The discipline that makes the surfaced names credible.
 
 ---
 
