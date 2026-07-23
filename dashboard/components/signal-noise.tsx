@@ -1,6 +1,7 @@
 "use client";
 
 import { Card } from "./ui";
+import { MOVER_NOISE_FLOOR } from "@/lib/constants";
 import type { MovementsData, SignalsData } from "@/lib/types";
 
 function Funnel({
@@ -52,7 +53,7 @@ export function SignalNoise({
   const materialMovements = movements.movements.filter((m) => maxScore(m) >= 3).length;
 
   const totalMovers = signals.movers.length;
-  const movedMovers = signals.movers.filter((m) => Math.abs(m.momentum) >= 0.15).length;
+  const movedMovers = signals.movers.filter((m) => Math.abs(m.momentum) >= MOVER_NOISE_FLOOR).length;
 
   return (
     <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">

@@ -6,6 +6,7 @@ import { Badge, Card, SourceLink } from "./ui";
 import { CompaniesProvider, TickerBadge } from "./companies";
 import { FeedsReport } from "./feeds-report";
 import { cn } from "@/lib/cn";
+import { MOVER_NOISE_FLOOR } from "@/lib/constants";
 import type { ViewKey } from "./shell";
 import type { InsightItem, Mover, SignalsData } from "@/lib/types";
 
@@ -250,9 +251,9 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
     () => [...data.insights].sort((a, b) => b.score - a.score),
     [data.insights],
   );
-  // 367 models move; surface the ones that actually moved (|Δ| >= 0.15), top by magnitude.
+  // surface the ones that actually moved (past the shared noise floor), top by magnitude.
   const movers = useMemo(() => {
-    const moved = data.movers.filter((m) => Math.abs(m.momentum) >= 0.15);
+    const moved = data.movers.filter((m) => Math.abs(m.momentum) >= MOVER_NOISE_FLOOR);
     const rising = moved.filter((m) => m.momentum > 0).sort((a, b) => b.momentum - a.momentum);
     const falling = moved.filter((m) => m.momentum < 0).sort((a, b) => a.momentum - b.momentum);
     return { rising: rising.slice(0, 12), falling: falling.slice(0, 12), moved: moved.length };
