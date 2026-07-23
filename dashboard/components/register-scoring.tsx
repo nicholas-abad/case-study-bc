@@ -5,7 +5,37 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Search, Trophy, X } from "lucide-react";
 import { Badge, Card } from "./ui";
 import { cn } from "@/lib/cn";
-import type { RankedData, RankedPerson, SweepRow } from "@/lib/types";
+import type { MoveItem, MovesData, RankedData, RankedPerson, SweepRow } from "@/lib/types";
+
+// Match register names to move-lane persons (accent- and case-insensitive), so a
+// contested/confirmed departure surfaces on the ranked row — the register's lab
+// chip is the affiliation of RECORD, which a rumored move may quietly contradict.
+const normName = (s: string) =>
+  s.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").trim();
+
+// A move surfaced on a ranked row: rumor = contested (warn), verified = confirmed.
+// Only flag when the move LEAVES the person's currently-registered lab (from_org ==
+// lab) — that's what actually contests the affiliation on the row. This drops the
+// rumor-tier noise: self-loops (already-at-that-lab) and from-unknown speculation.
+function MoveFlag({ mv, lab }: { mv?: MoveItem; lab: string | null }) {
+  if (!mv || !mv.from_org || !lab || normName(mv.from_org) !== normName(lab)) return null;
+  const gone = ["departed", "unknown", "unknown_destination", ""].includes(
+    (mv.to_org ?? "").toLowerCase(),
+  );
+  const dest = mv.to_name && !gone ? ` → ${mv.to_name}` : "";
+  const text =
+    mv.status === "verified" ? `moved${dest}` : gone ? "rumored to be leaving" : `rumored${dest}`;
+  const title =
+    `${mv.from_name ?? mv.from_org ?? "?"} → ${mv.to_name ?? mv.to_org ?? "?"}` +
+    `${mv.when ? " · " + mv.when : ""} · ${mv.status}` +
+    `${mv.n_sources > 1 ? ", " + mv.n_sources + " sources" : ""}` +
+    " — see Moves for the citation";
+  return (
+    <span title={title}>
+      <Badge tone={mv.status === "verified" ? "accent" : "warn"}>{text}</Badge>
+    </span>
+  );
+}
 
 // Signal palette (categorical; ordered by weight). Fixed hexes read well on both themes.
 const SIGNAL_ORDER = ["position", "frequency", "reports", "github", "corroboration"] as const;
@@ -148,11 +178,22 @@ const COHORT_META: Record<
   },
 };
 
-export function RegisterScoring({ data }: { data: RankedData }) {
+export function RegisterScoring({ data, moves }: { data: RankedData; moves?: MovesData }) {
   const [q, setQ] = useState("");
   const [cohort, setCohort] = useState<string | null>(null);
   const [sel, setSel] = useState<RankedPerson | null>(null);
   const maxScore = data.people[0]?.score || 1; // people are pre-sorted; guard all-zero/empty
+
+  // normalized person -> their move (verified beats rumor if both exist), so a
+  // ranked row can flag a contested/confirmed departure the lab chip doesn't show.
+  const moveByPerson = useMemo(() => {
+    const m: Record<string, MoveItem> = {};
+    for (const mv of moves?.moves ?? []) {
+      const k = normName(mv.person);
+      if (!m[k] || (m[k].status === "rumor" && mv.status === "verified")) m[k] = mv;
+    }
+    return m;
+  }, [moves]);
 
   useEffect(() => {
     if (!sel) return;
@@ -350,6 +391,7 @@ export function RegisterScoring({ data }: { data: RankedData }) {
                     <div className="flex items-center gap-2">
                       <span className="truncate font-semibold text-ink capitalize">{p.name}</span>
                       {p.lab && <Badge tone="mut">{p.lab}</Badge>}
+                      <MoveFlag mv={moveByPerson[normName(p.name)]} lab={p.lab} />
                       {p.cohort && COHORT_META[p.cohort] && (
                         <Badge tone={COHORT_META[p.cohort].tone}>
                           {COHORT_META[p.cohort].label}

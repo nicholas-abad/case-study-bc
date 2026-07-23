@@ -54,7 +54,7 @@ export default function Home() {
       ) : view === "moves" ? (
         <Moves data={moves as unknown as MovesData} nav={setView} />
       ) : view === "scoring" ? (
-        <RegisterScoring data={ranked as RankedData} />
+        <RegisterScoring data={ranked as RankedData} moves={moves as unknown as MovesData} />
       ) : view === "signalnoise" ? (
         <SignalNoise
           movements={movements as unknown as MovementsData}
