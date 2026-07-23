@@ -168,6 +168,24 @@ just export-dashboard              # refresh dashboard/public/data/*.json from t
 just report-pdf                    # render the two reports to PDF (equity-note styled)
 ```
 
+## Cost of a run
+
+The **$18.58** cumulative figure is *everything ever spent* across development. A fresh run
+from the current state is far cheaper — most of the system is free or idempotent, and the
+LLM is a tool the deterministic core calls, not the spine.
+
+| A new run… | Cost | What it's spent on |
+|---|---|---|
+| **Free lanes — every run** | **$0** | all ingestion (except X), register discovery, entity resolution, contributor scoring + the ±50% robustness sweep, the gold-set eval, report rendering, the dashboard export, the PDFs — deterministic or plain HTTP |
+| **Refresh the deliverable** (a fresh ~90-day window, ~139 developments) | **~$2.6** | recent extraction (~$1.5, Haiku) · cross-vendor materiality verdicts (~$1.0 — Sonnet + gpt-4o-mini at ~$0.007/development) · value-chain classification (~$0.10, Haiku) · optional scoring jury (~$0.12, 3 cheap vendors). This regenerates the two persona reports. |
+| **On-demand web-search agents** (opt-in) | moves ~$3–4/queue · exposure ~$1.5/family · handles ~$0.3/person | the cost center by design — Opus over untrusted web text; **not** part of the routine refresh, invoked deliberately |
+| **X (Twitter)** | ~$0.16/full handle pull | a separate paid meter (official API), not the LLM budget |
+
+Guards: every paid lane is **dry-run by default**, **budget-gated** (a hard ceiling fires
+*before* any call), and **idempotent** (skip-already-done) — so a re-run with no new data
+costs **~$0**, and nothing spends by surprise. A keep-current refresh is a couple of
+dollars; the whole project has used **under 20%** of the €100 (~$108) budget.
+
 ## Layout
 
 ```
