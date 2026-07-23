@@ -5,8 +5,8 @@ DRY-RUN BY DEFAULT: lists the people it WOULD resolve (top-N ranked, missing an
 X handle) and estimates spend; calls nothing. --live spends (~$0.17/person, like
 the moves verifier) and attaches model-verified handles (tier='med').
 
-  uv run python scripts/handle_resolve_spike.py                 # dry: plan
-  uv run python scripts/handle_resolve_spike.py --live --limit 5
+  uv run python scripts/resolve_handles.py                 # dry: plan
+  uv run python scripts/resolve_handles.py --live --limit 5
 
 Only people already ranked on CONTRIBUTION get resolved — visibility matters
 only for people who could appear in a report. Live needs ANTHROPIC_API_KEY.

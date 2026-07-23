@@ -4,8 +4,8 @@ The licensed, pay-per-use X API (NOT scraping). DRY-RUN BY DEFAULT: prints the
 handles + a cost estimate and calls NOTHING. --live spends (~$0.010/handle) and
 stores metrics to x_user_metrics for the (later) visibility axis.
 
-  uv run python scripts/x_metrics_spike.py            # dry: plan + cost estimate
-  uv run python scripts/x_metrics_spike.py --live     # spend (~$0.16 for xAI's 16)
+  uv run python scripts/x_metrics.py            # dry: plan + cost estimate
+  uv run python scripts/x_metrics.py --live     # spend (~$0.16 for xAI's 16)
 
 Live needs X_BEARER_TOKEN in .env + purchased credits. Data is treated like PDL:
 non-committable, gated, refreshed in place (never a fact, a point-in-time metric).

@@ -5,8 +5,8 @@ grounded insights. DRY-RUN BY DEFAULT: lists the cards it would process + an
 estimate; calls nothing. --live spends (no web_search, so cheap — a few cents/
 card) and stores insights. Needs ANTHROPIC_API_KEY.
 
-  uv run python scripts/extract_spike.py             # dry: plan
-  uv run python scripts/extract_spike.py --live --limit 5
+  uv run python scripts/extract_cards.py             # dry: plan
+  uv run python scripts/extract_cards.py --live --limit 5
 """
 
 from __future__ import annotations

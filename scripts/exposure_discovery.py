@@ -10,8 +10,8 @@ cite-or-drop); refutation = a Gemini-grounded turn per candidate (cross-vendor).
 DRY-RUN BY DEFAULT (prints payload/exclusions/cost; calls nothing). One family
 per --live invocation (budget: ~$0.45-0.95/family cycle vs the ledger headroom).
 
-  uv run python scripts/exposure_discovery_spike.py                       # dry
-  uv run python scripts/exposure_discovery_spike.py --live --family test_time_compute
+  uv run python scripts/exposure_discovery.py                       # dry
+  uv run python scripts/exposure_discovery.py --live --family test_time_compute
 """
 
 from __future__ import annotations

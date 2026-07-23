@@ -126,3 +126,28 @@ tests/                # incl. the [PURE] zone contract test
 
 `[PURE]` modules contain no HTTP or LLM imports — enforced by `tests/test_zones.py`,
 keeping the deterministic layers fully replayable for the eval.
+
+## Prompts
+
+Every LLM prompt lives **inline in the module that owns the task**, as a `SYSTEM` /
+`SYSTEM_PROMPT` constant beside its output schema, and each carries a `PROMPT_VERSION`
+string (versioned so a prompt change is a deliberate, traceable event — the same
+pre-registration discipline as the gold sets). Nothing is fetched from a hidden config.
+
+| Task | Prompt(s) | File |
+|------|-----------|------|
+| **Per-persona materiality verdict** (investment: watch/thesis-relevant/actionable · AI-team: ignore/investigate/adopt) | `_INVESTMENT_SYSTEM`, `_AI_TEAM_SYSTEM` | `src/frontier_intel/delivery/materiality.py` |
+| **Grounded insight/claim extraction** (quote-or-drop) | `SYSTEM_PROMPT` | `src/frontier_intel/extraction/agent.py` |
+| **Value-chain classification** (development → technique family) | `_system()` | `scripts/recent_value_chain.py` |
+| **Scoring-validation jury** (blind cross-vendor "who matters more?") | `SYSTEM` | `src/frontier_intel/panel/jury.py` |
+| **People-move detection + verification** | `SYSTEM_PROMPT`, `VERIFY_SYSTEM_PROMPT` | `src/frontier_intel/moves/agent.py` |
+| **Exposure discovery / refutation / compare** (open-world) | `SYSTEM_PROMPT`, `REFUTE_SYSTEM_PROMPT`, `COMPARE_SYSTEM_PROMPT` | `src/frontier_intel/exposure/agent.py` |
+| **X-handle entity resolution** | `SYSTEM_PROMPT` | `src/frontier_intel/registry/handle_agent.py` |
+| **Podcast-transcript extraction** | `SYSTEM_PROMPT` | `src/frontier_intel/ingestion/podcast/extract.py` |
+| **Agentic deep-dive dossier** | `SYSTEM_PROMPT` | `src/frontier_intel/dossier/agent.py` |
+
+Which model runs each task is a separate, swappable decision in
+[`config/models.yaml`](config/models.yaml) (the routing table); prompts never hard-code a
+model. The archived v1 (idea-first) architecture kept its prompts as external `.txt`
+files under [`legacy/prompts/`](legacy/prompts/) — retained for the post-mortem, not used
+by the live system.

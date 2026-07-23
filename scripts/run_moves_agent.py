@@ -10,9 +10,9 @@
 SPENDS REAL MONEY ONLY WITH --live (hard-capped by llm.budget.CEILING_USD;
 every turn is a ledger row). Without it: prints the queue/plan + estimate.
 
-  uv run python scripts/moves_agent_spike.py                       # dry: verify queue
-  uv run python scripts/moves_agent_spike.py --live --limit 3      # spike: 3 leads
-  uv run python scripts/moves_agent_spike.py --mode discover --person "Jerry Tworek" --live
+  uv run python scripts/run_moves_agent.py                       # dry: verify queue
+  uv run python scripts/run_moves_agent.py --live --limit 3      # spike: 3 leads
+  uv run python scripts/run_moves_agent.py --mode discover --person "Jerry Tworek" --live
 """
 
 from __future__ import annotations

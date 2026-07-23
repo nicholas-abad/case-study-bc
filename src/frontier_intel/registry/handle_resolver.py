@@ -6,7 +6,7 @@ followers, so provenance and verification matter more than coverage):
   resolve_from_sites  — ② fetch a person's OWN site (from their `website` identity,
                         e.g. the GitHub-profile blog URL) and extract self-linked X
                         handles. Self-asserted → namesake-safe, no model needed.
-  (④ web-search resolution lives in scripts/handle_resolve_spike.py — it needs an
+  (④ web-search resolution lives in scripts/resolve_handles.py — it needs an
    LLM + a verification gate and is budget-gated, so it's kept out of this pure-ish
    module.)
 
