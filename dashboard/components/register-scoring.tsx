@@ -110,11 +110,42 @@ function SweepPanel({
   );
 }
 
-const COHORT_META: Record<string, { label: string; tone: "ok" | "accent" | "warn" | "mut"; blurb: string }> = {
-  active_core: { label: "active core", tone: "ok", blurb: "high contribution AND shipping now" },
-  established: { label: "established", tone: "accent", blurb: "high contribution, quiet lately — veterans & founders; surface on a MOVE" },
-  rising: { label: "rising", tone: "warn", blurb: "low career score, active NOW — the layer-below" },
-  dormant: { label: "dormant", tone: "mut", blurb: "no recent observed output" },
+// Each cohort carries the EXACT assignment rule (mirrors registry.recent_window.
+// cohort_of) plus how to read it. `blurb` is the card one-liner; `rule`/`read`
+// are shown on click. The two axes: contribution = score vs the register's 75th
+// percentile (top quarter = "high"); recency = any activity observed this year.
+const COHORT_META: Record<
+  string,
+  { label: string; tone: "ok" | "accent" | "warn" | "mut"; blurb: string; rule: string; read: string }
+> = {
+  active_core: {
+    label: "active core",
+    tone: "ok",
+    blurb: "high contribution AND shipping now",
+    rule: "Top-quartile contributor score AND activity observed this year.",
+    read: "The headline names to watch now — high career weight and still shipping. These feed the recent-developments lead.",
+  },
+  established: {
+    label: "established",
+    tone: "accent",
+    blurb: "high contribution, quiet lately — veterans & founders; surface on a MOVE",
+    rule: "Top-quartile contributor score BUT no activity observed this year (or undated).",
+    read: "Veterans and founders. Low ongoing signal, so they matter most when they MOVE — leaving or founding a lab is the event that surfaces them.",
+  },
+  rising: {
+    label: "rising",
+    tone: "warn",
+    blurb: "low career score, active NOW — the layer-below",
+    rule: "Below-top-quartile career score BUT activity observed this year.",
+    read: "The layer-below doing current work — emerging names the career score hasn't caught up to yet. This is the gap the system is built to surface.",
+  },
+  dormant: {
+    label: "dormant",
+    tone: "mut",
+    blurb: "no recent observed output",
+    rule: "Below-top-quartile career score AND no activity observed this year (or undated).",
+    read: "The long tail — kept in the register for completeness, but not enriched or surfaced.",
+  },
 };
 
 export function RegisterScoring({ data }: { data: RankedData }) {
@@ -199,12 +230,43 @@ export function RegisterScoring({ data }: { data: RankedData }) {
                 );
               })}
             </div>
-            <p className="mt-2 text-[11px] text-muted">
-              Vintage coverage: {data.cohorts.latest_year_coverage.dated.toLocaleString()} of{" "}
-              {data.cohorts.latest_year_coverage.total.toLocaleString()} people carry an observed
-              latest-activity year — the undated classify by absence, not evidence. Click a cohort
-              to filter the list below.
-            </p>
+            {/* On click: the selected cohort's EXACT rule + how to read it.
+                Otherwise: how all four are decided (the 2×2 + thresholds). */}
+            {cohort && COHORT_META[cohort] ? (
+              <div className="mt-2 rounded-lg border border-accent/40 bg-accentsoft/30 p-3 text-[12.5px]">
+                <div className="flex items-center gap-2">
+                  <Badge tone={COHORT_META[cohort].tone}>{COHORT_META[cohort].label}</Badge>
+                  <span className="font-mono text-[10.5px] tracking-wider text-faint uppercase">
+                    how this cohort is decided
+                  </span>
+                </div>
+                <p className="mt-1.5 text-inksoft">
+                  <b>Rule.</b> {COHORT_META[cohort].rule}
+                </p>
+                <p className="mt-1 text-muted">
+                  <b className="text-inksoft">How to read it.</b> {COHORT_META[cohort].read}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-2 rounded-lg border border-hair bg-panel2/50 p-3 text-[12.5px] leading-relaxed text-muted">
+                <p>
+                  <b className="text-inksoft">How these are decided.</b> Every person sits in a 2×2 of
+                  two axes. <b className="text-inksoft">Contribution</b> — their career contributor
+                  score vs the register&rsquo;s 75th percentile (top quarter = &ldquo;high&rdquo;).{" "}
+                  <b className="text-inksoft">Recency</b> — whether we observed any activity from them
+                  in {data.cohorts.as_of_year}. High+active = active core, high+quiet = established,
+                  low+active = rising, low+quiet = dormant.{" "}
+                  <span className="text-faint">Click a cohort for its exact rule.</span>
+                </p>
+                <p className="mt-1.5">
+                  Vintage coverage: {data.cohorts.latest_year_coverage.dated.toLocaleString()} of{" "}
+                  {data.cohorts.latest_year_coverage.total.toLocaleString()} people carry an observed
+                  latest-activity year. The undated count as &ldquo;quiet&rdquo; by <em>absence</em>,
+                  not evidence — so they land in established / dormant, never active-core / rising (we
+                  don&rsquo;t claim activity we didn&rsquo;t see).
+                </p>
+              </div>
+            )}
           </div>
         )}
 
