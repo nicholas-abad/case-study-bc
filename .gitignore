@@ -26,3 +26,6 @@ data/*.db
 # Generated report PDFs (regenerate with `just report-pdf`) + PDF build scratch
 reports/*.pdf
 .pdf-build/
+
+# Packaged DB zip (`just db-package`) — share via a Release, don't commit
+dist/

@@ -47,3 +47,12 @@ lint:
 # Refresh the dashboard's JSON snapshots from the live DB (free, no LLM)
 export-dashboard:
     uv run python scripts/export_dashboard_data.py
+
+# Package the live SQLite DB (gitignored, ~107MB) into a shareable zip (~31MB) so a
+# fresh cloner can drop it back in and re-run the pipeline. The dashboard does NOT
+# need this — it reads the committed public/data/*.json snapshots. Attach the zip to
+# a GitHub Release rather than committing it (binary bloat + it's derived data).
+db-package:
+    mkdir -p dist
+    zip -9 dist/frontier-sqlite.zip data/frontier.sqlite
+    @echo "→ dist/frontier-sqlite.zip  (unzip into data/ to restore: unzip dist/frontier-sqlite.zip)"
