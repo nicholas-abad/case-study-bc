@@ -343,7 +343,12 @@ function LeadItem({ i, persona }: { i: InsightItem; persona: Persona }) {
   const bd = i.breakdown ?? {};
   const mat = i.materiality?.[persona];
   return (
-    <div className="rounded-lg border border-hair bg-panel">
+    <div
+      className={cn(
+        "rounded-lg border bg-panel transition-all",
+        open ? "border-accent/60 shadow-md ring-1 ring-accent/20" : "border-hair",
+      )}
+    >
       <button onClick={() => setOpen((v) => !v)} className="w-full p-3 text-left">
         <div className="flex flex-wrap items-center gap-2">
           <ChevronRight
@@ -365,8 +370,17 @@ function LeadItem({ i, persona }: { i: InsightItem; persona: Persona }) {
           <ValueChainLine i={i} showTickers />
         </div>
       )}
-      {open && (
-        <div className="space-y-3 border-t border-hair px-3 py-3">
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="detail"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="overflow-hidden"
+          >
+            <div className="space-y-3.5 border-t-2 border-accent/40 bg-panel2/60 px-3 py-3.5">
           <div>
             <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
               Source (the cited evidence)
@@ -416,7 +430,7 @@ function LeadItem({ i, persona }: { i: InsightItem; persona: Persona }) {
           </div>
           <div>
             <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
-              What to do
+              What to do{mat ? ` — why it's “${mat.verdict}”` : ""}
             </div>
             {mat ? (
               // The cross-vendor judgment (Option B): the exact question asked and
@@ -468,8 +482,10 @@ function LeadItem({ i, persona }: { i: InsightItem; persona: Persona }) {
               </p>
             )}
           </div>
-        </div>
-      )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
