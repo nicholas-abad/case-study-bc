@@ -35,6 +35,18 @@ the system surfaced. Deeper per-topic detail sits alongside it in
 [`docs/deliverable/`](docs/deliverable/); a deliverables → grading-pillars map is in
 [`submission.md`](docs/deliverable/submission.md).
 
+**Rendered PDFs** (equity-research-note styled; regenerate any time from the current data):
+
+| PDF | What it is | Regenerate |
+|---|---|---|
+| [`docs/deliverable/final-report.pdf`](docs/deliverable/final-report.pdf) | the four-deliverable write-up | `just final-report-pdf` |
+| [`dashboard/public/reports/investment.pdf`](dashboard/public/reports/investment.pdf) | the Investment Team persona report | `just report-pdf` |
+| [`dashboard/public/reports/ai_team.pdf`](dashboard/public/reports/ai_team.pdf) | the AI Team persona report | `just report-pdf` |
+
+The two persona PDFs are the exact reports a reader gets — they render from `fi report`'s
+markdown, so they always reflect the current pipeline (each stamps its git-rev and vintage
+in the footer). They're also downloadable in-app via the dashboard's **Download PDF** button.
+
 ## Architecture: register-first
 
 The system starts from the **register** — the who's-who of each frontier lab — and works
