@@ -112,8 +112,8 @@ function SweepPanel({
 
 // Each cohort carries the EXACT assignment rule (mirrors registry.recent_window.
 // cohort_of) plus how to read it. `blurb` is the card one-liner; `rule`/`read`
-// are shown on click. The two axes: contribution = score vs the register's 75th
-// percentile (top quarter = "high"); recency = any activity observed this year.
+// are shown on click. The two axes: contribution = score vs the register's 75th-
+// percentile cut (ties land the split near half); recency = any activity this year.
 const COHORT_META: Record<
   string,
   { label: string; tone: "ok" | "accent" | "warn" | "mut"; blurb: string; rule: string; read: string }
@@ -122,28 +122,28 @@ const COHORT_META: Record<
     label: "active core",
     tone: "ok",
     blurb: "high contribution AND shipping now",
-    rule: "Top-quartile contributor score AND activity observed this year.",
+    rule: "Contributor score at or above the register's 75th-percentile cut AND activity observed this year.",
     read: "The headline names to watch now — high career weight and still shipping. These feed the recent-developments lead.",
   },
   established: {
     label: "established",
     tone: "accent",
     blurb: "high contribution, quiet lately — veterans & founders; surface on a MOVE",
-    rule: "Top-quartile contributor score BUT no activity observed this year (or undated).",
+    rule: "Score at or above the register's 75th-percentile cut BUT no activity observed this year (or undated).",
     read: "Veterans and founders. Low ongoing signal, so they matter most when they MOVE — leaving or founding a lab is the event that surfaces them.",
   },
   rising: {
     label: "rising",
     tone: "warn",
     blurb: "low career score, active NOW — the layer-below",
-    rule: "Below-top-quartile career score BUT activity observed this year.",
+    rule: "Score below the register's 75th-percentile cut BUT activity observed this year.",
     read: "The layer-below doing current work — emerging names the career score hasn't caught up to yet. This is the gap the system is built to surface.",
   },
   dormant: {
     label: "dormant",
     tone: "mut",
     blurb: "no recent observed output",
-    rule: "Below-top-quartile career score AND no activity observed this year (or undated).",
+    rule: "Score below the register's 75th-percentile cut AND no activity observed this year (or undated).",
     read: "The long tail — kept in the register for completeness, but not enriched or surfaced.",
   },
 };
@@ -252,7 +252,8 @@ export function RegisterScoring({ data }: { data: RankedData }) {
                 <p>
                   <b className="text-inksoft">How these are decided.</b> Every person sits in a 2×2 of
                   two axes. <b className="text-inksoft">Contribution</b> — their career contributor
-                  score vs the register&rsquo;s 75th percentile (top quarter = &ldquo;high&rdquo;).{" "}
+                  score vs a high/low cut set at the register&rsquo;s 75th-percentile score (many
+                  contributors share similar scores, so the split lands near half in practice).{" "}
                   <b className="text-inksoft">Recency</b> — whether we observed any activity from them
                   in {data.cohorts.as_of_year}. High+active = active core, high+quiet = established,
                   low+active = rising, low+quiet = dormant.{" "}
