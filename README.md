@@ -26,6 +26,15 @@ output — the dashboard is a pure read-only view, so it can't drift from the da
 > Want to re-run the pipeline itself (not just view results)? See **Quickstart** below —
 > that path needs the SQLite DB, which is regenerable (and gitignored). Viewing does not.
 
+## Deliverables
+
+The four required write-ups are consolidated in **[`docs/deliverable/final-report.md`](docs/deliverable/final-report.md)**
+(also as a [rendered PDF](docs/deliverable/final-report.pdf)) — architecture + model
+selection, evaluation + ground truth, tokenomics, and the wrap-up with the real insights
+the system surfaced. Deeper per-topic detail sits alongside it in
+[`docs/deliverable/`](docs/deliverable/); a deliverables → grading-pillars map is in
+[`submission.md`](docs/deliverable/submission.md).
+
 ## Architecture: register-first
 
 The system starts from the **register** — the who's-who of each frontier lab — and works

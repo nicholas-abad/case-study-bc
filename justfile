@@ -30,6 +30,10 @@ report persona="both":
 report-pdf:
     uv run python scripts/export_reports_pdf.py
 
+# Render the consolidated final report (4 deliverables) to PDF
+final-report-pdf:
+    uv run python scripts/export_reports_pdf.py --doc docs/deliverable/final-report.md --title "Frontier Lab Intelligence — Final Report"
+
 # Dossier deep-dives (dry-run plan; add --live via dossier-live)
 dossier top="3":
     uv run fi dossier --top {{top}}

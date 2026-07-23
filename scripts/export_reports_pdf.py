@@ -116,18 +116,17 @@ def _chrome() -> str:
     )
 
 
-def _render(persona: str, title: str, chrome: str, scratch: Path) -> Path:
-    src = REPORTS / f"{persona}.md"
+def _md_to_pdf(src: Path, out: Path, title: str, chrome: str, scratch: Path, stem: str) -> Path:
+    """Render one markdown file to a styled PDF via headless Chrome."""
     if not src.exists():
-        sys.exit(f"missing {src} — run `uv run fi report --persona both` first.")
+        sys.exit(f"missing {src}")
     html_body = md.markdown(
         src.read_text(encoding="utf-8"),
-        extensions=["extra", "sane_lists", "nl2br"],
+        extensions=["extra", "sane_lists", "nl2br", "tables"],
     )
     html = _HTML.format(title=title, css=_CSS, body=html_body)
-    html_path = scratch / f"{persona}.html"
+    html_path = scratch / f"{stem}.html"
     html_path.write_text(html, encoding="utf-8")
-    out = REPORTS / f"{persona}.pdf"
     subprocess.run(
         [
             chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
@@ -138,23 +137,34 @@ def _render(persona: str, title: str, chrome: str, scratch: Path) -> Path:
         timeout=60,
     )
     if not out.exists() or out.stat().st_size == 0:
-        sys.exit(f"Chrome produced no PDF for {persona}")
-    # also place a served copy so the dashboard can offer a Download button
-    SERVED.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(out, SERVED / f"{persona}.pdf")
+        sys.exit(f"Chrome produced no PDF for {src}")
     return out
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--open", action="store_true", help="open the PDFs when done (macOS)")
+    ap.add_argument("--doc", help="render an ARBITRARY markdown file to a PDF beside it")
+    ap.add_argument("--title", default="", help="title for --doc (defaults to the filename)")
     args = ap.parse_args()
     chrome = _chrome()
     scratch = Path(".pdf-build")
     scratch.mkdir(exist_ok=True)
     try:
-        for persona, title in PERSONAS.items():
-            out = _render(persona, title, chrome, scratch)
+        if args.doc:  # one-off: any markdown -> <same-path>.pdf
+            src = Path(args.doc)
+            out = src.with_suffix(".pdf")
+            title = args.title or src.stem.replace("-", " ").replace("_", " ").title()
+            _md_to_pdf(src, out, title, chrome, scratch, src.stem)
+            print(f"wrote {out}  ({out.stat().st_size // 1024} KB)")
+            if args.open:
+                subprocess.run(["open", str(out)], check=False)
+            return
+        for persona, title in PERSONAS.items():  # the two persona reports
+            out = _md_to_pdf(REPORTS / f"{persona}.md", REPORTS / f"{persona}.pdf",
+                             title, chrome, scratch, persona)
+            SERVED.mkdir(parents=True, exist_ok=True)  # served copy for the Download button
+            shutil.copyfile(out, SERVED / f"{persona}.pdf")
             print(f"wrote {out}  ({out.stat().st_size // 1024} KB)")
             if args.open:
                 subprocess.run(["open", str(out)], check=False)
