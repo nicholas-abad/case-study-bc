@@ -76,10 +76,9 @@ copy was shared, unzip it: `just db-package` produces `dist/frontier-sqlite.zip`
 to attach to a GitHub Release; a downloader restores it with `unzip dist/frontier-sqlite.zip`
 (it lands back in `data/`).
 
-**Visual docs:** an interactive [pipeline map](docs/artifacts.md) walks all stages
-(gold set + discover → deliver) with per-stage status, cost tier, ideal output, and how
-correctness is checked; see [`docs/artifacts.md`](docs/artifacts.md) for that plus the
-persona-briefing and source-strategy artifacts.
+**Visual walkthrough:** the dashboard's **Guided tour** (see "See it in 30 seconds"
+above) walks all stages end-to-end — it's the live, always-current version of what an
+interactive pipeline map would show.
 
 > **On `legacy/`:** the first architecture was *idea/technology-first* (citation-burst
 > detection → LLM technique-extraction). It was archived after we proved citation-burst

@@ -432,20 +432,6 @@ def seed_registry() -> None:
     typer.echo(f"registry: {registry_summary(conn)}")
 
 
-@app.command(name="export-registry")
-def export_registry() -> None:
-    """Write the registry (with provenance) to docs/examples/registry_export.md."""
-    from pathlib import Path
-
-    from frontier_intel.registry.export import render_markdown
-
-    conn = connect()
-    out = Path("docs/examples/registry_export.md")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(render_markdown(conn))
-    typer.echo(f"registry export -> {out}")
-
-
 @app.command()
 def score(
     top: int = typer.Option(25, "--top", help="How many top-ranked people to show."),

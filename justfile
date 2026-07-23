@@ -14,10 +14,6 @@ ingest-hf since="":
 seed-registry:
     uv run fi seed-registry
 
-# Export the register (with provenance) to docs/examples/registry_export.md
-export-registry:
-    uv run fi export-registry
-
 # Live register discovery + score against the pre-registered gold set
 register-eval:
     uv run python scripts/register_eval_live.py
