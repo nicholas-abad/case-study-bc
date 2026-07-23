@@ -221,3 +221,36 @@ Which model runs each task is a separate, swappable decision in
 model. The archived v1 (idea-first) architecture kept its prompts as external `.txt`
 files under [`legacy/prompts/`](legacy/prompts/) — retained for the post-mortem, not used
 by the live system.
+
+## Roadmap / next steps
+
+These are **deliberate deferrals with documented reasons**, not gaps — each is a scoped
+call. (The [final report](docs/deliverable/final-report.pdf) has the full "what I'd do next".)
+
+- **PDL for LinkedIn-grade move verification (licensed, ToS-clean).** The move lane keeps
+  LinkedIn hits but flags them *manual review* — we can't scrape LinkedIn (ToS), and a bare
+  name search hits the wrong person (a FinTech-CEO "Jared Kaplan" ≠ Anthropic's). [People
+  Data Labs](https://peopledatalabs.com) is the licensed way to get that employment signal:
+  it disambiguates on more than a name and covers OpenAlex-invisible employers. Measured
+  ROI — of a 12-lead queue the free path resolved 6; the other 6 (3 namesakes + stale/missed
+  moves) are exactly what PDL fixes. It would feed lead-gen + entity resolution, **never the
+  confirmation gate** (a vendor claim isn't a citable public page). Documented, not built —
+  see [`source-strategy.md`](docs/deliverable/source-strategy.md).
+
+- **Non-frontier labs + their models.** The register is **closed-world by design** (9
+  curated labs) — high precision, but it can't surface a brand-new org. Two extensions: an
+  **open-world candidate-nomination lane** (attention / co-author graph / trending GitHub
+  orgs) that *proposes* new labs for human admission (e.g. Moonshot/Kimi, currently
+  missed — a spot-check found Kimi K3 partially detectable via its footprint, but the org
+  isn't tracked), and **broader adoption + value-chain coverage** of the wider open-weight
+  and non-US model field, so "who's shipping what" isn't frontier-only. Kept closed-world
+  deliberately: open-world org discovery has far more false positives and no answer key.
+
+- **A human persona-verdict gold.** The materiality verdicts are validated by cross-vendor
+  agreement — honest, but agreement ≠ correctness. Freezing a hand-labeled verdict answer
+  key would replace the confidence signal with real ground truth (the one validation gap
+  called out honestly in the report).
+
+- **Scale economics.** At daily ingestion volume, the Batch API (−50%) and a Haiku
+  extraction demotion (staged as a pre-registered A/B on the gold set) start to pay off —
+  deferred because at this corpus size total spend is already under $19.
