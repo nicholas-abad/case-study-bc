@@ -5,6 +5,27 @@ intelligence to two audiences (investment team, AI team).
 
 Built for the BIT Capital AI Engineer case study.
 
+## ▶ See it in 30 seconds (no setup)
+
+The fastest way to see what this produces is the **dashboard** — it reads JSON
+snapshots checked into the repo, so it needs **no database, no API keys, and no
+Python**:
+
+```bash
+cd dashboard
+npm install
+npm run dev          # open http://localhost:3000
+```
+
+Land on the **Guided tour** (left nav) for an 8-step, plain-language walk of one
+signal end-to-end, then browse the two persona reports, the ranked register, people
+moves, gold-set validation, and the exposure lane. The reports also download as PDF
+(the in-app **Download PDF** button). Everything on screen is the pipeline's real
+output — the dashboard is a pure read-only view, so it can't drift from the data.
+
+> Want to re-run the pipeline itself (not just view results)? See **Quickstart** below —
+> that path needs the SQLite DB, which is regenerable (and gitignored). Viewing does not.
+
 ## Architecture: register-first
 
 The system starts from the **register** — the who's-who of each frontier lab — and works
