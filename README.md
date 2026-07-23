@@ -240,6 +240,25 @@ model. The archived v1 (idea-first) architecture kept its prompts as external `.
 files under [`legacy/prompts/`](legacy/prompts/) — retained for the post-mortem, not used
 by the live system.
 
+## How to improve it
+
+The system is built to be improved **by measurement, not assertion** — every knob has one
+authoritative home and a harness that tells you whether a change actually helped. The loop
+is always *measure → change → re-measure against the frozen gold*:
+
+| To improve… | Turn this knob | And measure with |
+|---|---|---|
+| **Which model runs a task** | `config/models.yaml` — swap the `default`, or add a `candidates` list | `scripts/verifier_compare.py` runs two models over the *same* queue without mutating it → agreement + per-model cost from the ledger |
+| **The contributor score** | `WEIGHTS` in `src/frontier_intel/registry/scoring.py` (one dict, six signals) | `scripts/scoring_experiment.py` (transform/position sweeps) + `scripts/scoring_sensitivity.py` (the ±50% robustness sweep) → role-separation AUC |
+| **A prompt** | edit the inline `SYSTEM_PROMPT` and **bump its `PROMPT_VERSION`** (a change is a traceable event, never silent) | re-score vs the frozen gold; cross-vendor agreement flags regressions |
+| **A ticker mapping** | `config/value_chain.yaml` (the *only* source of tickers — the LLM never emits one) | the exposure lane independently discovers + citation-checks candidates to grow the map from evidence |
+| **Add a data source** | a new `ingestion/<source>/` following the `client.py` [HTTP] + `parse.py` [PURE] pattern, with a natural key for idempotency | the `[PURE]` zone contract test keeps it replayable; the Ingest dashboard card shows it live |
+| **Add a lab** | `config/registry.yaml` (closed-world admission — 9 today) | the pre-registered gold set (`eval/labels/`) scores discovery/ER/moves against it |
+
+The discipline that makes this safe: **gold sets are frozen before a run** (so a score is
+out-of-sample), **`[PURE]` layers replay deterministically**, and every LLM change is
+checked by **cross-vendor agreement** rather than trusted. Improve a number, then prove it.
+
 ## Roadmap / next steps
 
 These are **deliberate deferrals with documented reasons**, not gaps — each is a scoped
