@@ -22,3 +22,7 @@ data/*.sqlite
 data/*.sqlite-*
 data/canonical/
 data/*.db
+
+# Generated report PDFs (regenerate with `just report-pdf`) + PDF build scratch
+reports/*.pdf
+.pdf-build/

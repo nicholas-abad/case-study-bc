@@ -26,6 +26,10 @@ register-eval:
 report persona="both":
     uv run fi report --persona {{persona}}
 
+# Render the persona reports to PDF (the shareable deliverable) — reports/*.pdf
+report-pdf:
+    uv run python scripts/export_reports_pdf.py
+
 # Dossier deep-dives (dry-run plan; add --live via dossier-live)
 dossier top="3":
     uv run fi dossier --top {{top}}
