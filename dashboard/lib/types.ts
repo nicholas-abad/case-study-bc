@@ -170,6 +170,21 @@ export interface LeadValueChain {
   thesis: string;
   confidence: string; // high | med | low
 }
+export interface VendorVerdict {
+  vendor: string; // sonnet | openai
+  score: number; // 1..5
+  verdict: string; // investment: watch|thesis-relevant|actionable; ai_team: ignore|investigate|adopt
+  rationale: string; // two sentences, grounded in the development
+}
+export interface LeadMateriality {
+  persona: string;
+  question: string; // the exact question asked of both models (transparency)
+  verdicts: VendorVerdict[]; // both blind judges' verbatim answers
+  score: number; // consensus (conservative — lower when contested); drives re-rank
+  verdict: string;
+  agree: boolean; // ≥2 vendors within 1 on the scale
+  contested: boolean; // ≥2 vendors ≥2 apart — flagged, never asserted
+}
 export interface InsightItem {
   lab_key: string;
   lab_name: string;
@@ -184,6 +199,7 @@ export interface InsightItem {
   tickers: string[]; // lab-level public proxies (coarse fallback; direction unassessed)
   value_chain?: LeadValueChain | null; // per-development value-chain read (Option B)
   breakdown?: Record<string, number>; // per-signal score contributions (why the score)
+  materiality?: Record<string, LeadMateriality>; // persona -> cross-vendor verdict (Option B)
 }
 export interface MaterialPerson {
   name: string;
@@ -203,6 +219,16 @@ export interface Mover {
   thesis: string;
   ai_team_note: string;
 }
+export interface CompanyInfo {
+  ticker: string;
+  name: string;
+  exchange: string;
+  note: string; // one line: what they do + which layer of the AI stack
+  market_cap_usd_bn?: number | null; // measured + dated, only where the Exposure lane found it
+  cap_as_of?: string | null;
+  exposed_segment?: string | null;
+  source_urls?: string[];
+}
 export interface SignalsData {
   generated_at: string;
   channel: string;
@@ -213,6 +239,7 @@ export interface SignalsData {
   material_people: MaterialPerson[];
   material_since: string;
   movers: Mover[];
+  companies?: Record<string, CompanyInfo>; // ticker -> company reference (name, exchange, business)
 }
 
 // --- Exposure view (public/data/exposure.json) ---

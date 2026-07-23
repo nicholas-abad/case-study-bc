@@ -348,19 +348,72 @@ export function GoldDashboard({ data }: { data: GoldData }) {
           </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink md:text-3xl">Curating the ground truth</h1>
           <p className="mt-1.5 max-w-2xl text-sm text-muted">
-            Read-only review of the pre-registered eval set. Verify against the sources (open in a new tab); edits
-            flow through the gold YAML + git, so a pre-registration file changes deliberately.
+            A read-only review of the answer key we grade the system against.
           </p>
         </header>
 
+        {/* Plain-language explainer: this page assumes no knowledge of what a "gold
+            set" is or why it exists. Says what it is, why it matters, and what the
+            reader is looking at — plus an on-demand glossary for the labels. */}
+        <div className="mb-5 max-w-3xl space-y-2 rounded-lg border border-hair bg-panel2/50 p-3.5 text-[12.5px] leading-relaxed text-muted">
+          <p>
+            <span className="font-semibold text-inksoft">What this is.</span> The answer key we
+            grade the whole system against — the labs, people, identities and personnel moves we
+            already <em>know</em> to be true.
+          </p>
+          <p>
+            <span className="font-semibold text-inksoft">Why it matters.</span> We wrote it down
+            and locked it (a “pre-registration”) <em>before</em> running the system, so the
+            accuracy numbers on the Validation page are honest — the system couldn’t have been
+            quietly tuned to pass its own test.
+          </p>
+          <p>
+            <span className="font-semibold text-inksoft">What you’re looking at.</span> Just that
+            key, reviewed against its original sources (every row links out). It’s read-only here;
+            the locked file only changes deliberately, in version control. The five tabs each test
+            one thing: <b className="text-inksoft">Labs</b> (what to track),{" "}
+            <b className="text-inksoft">Rosters</b> (did we find a landmark paper’s real authors?),{" "}
+            <b className="text-inksoft">Held-out people</b> (can we re-find someone hidden from
+            us?), <b className="text-inksoft">ER pairs</b> (do we link one person’s accounts
+            without confusing two people?), and <b className="text-inksoft">Moves</b> (do we catch
+            who’s leaving?).
+          </p>
+        </div>
+
+        {/* on-demand glossary for the recurring labels on the cards below */}
+        <details className="mb-6 max-w-3xl rounded-lg border border-hair bg-panel2/40 px-3.5 py-2.5">
+          <summary className="cursor-pointer text-[12.5px] font-medium text-accent">
+            In plain words — the labels on this page
+          </summary>
+          <dl className="mt-2 space-y-1.5 text-[12.5px] leading-relaxed">
+            {[
+              ["pre-registered / gold", "a hand-checked answer key locked in before the run, so the scores are out-of-sample — measured on unseen truth, not fitted to it."],
+              ["verified", "a human opened the sources and confirmed the row. The fraction shows how much of the key is human-checked; at 60/60 the whole key has been verified against its sources."],
+              ["held-out / rediscovery", "a person deliberately hidden from the system’s seed, to test whether it can re-find them from their published work alone."],
+              ["ER pair (over/under-merge)", "two identities labelled same-person or different-person. Tests that we merge one person’s arXiv/GitHub/X accounts without merging two different people who share a name."],
+              ["proxy · direct / strong / med", "a public-market ticker whose price is exposed to a (often private) lab, and how tight that link is: direct = the lab’s own listed parent, strong / med = looser exposure."],
+              ["private vs public_parent", "whether the lab is privately held (OpenAI, Anthropic) or sits inside a listed company (Google DeepMind → Alphabet)."],
+            ].map(([t, d]) => (
+              <div key={t}>
+                <dt className="inline font-semibold text-inksoft">{t}</dt>
+                <dd className="inline text-muted"> — {d}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+
         {/* KPIs */}
         <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <Kpi label="Entries" value={String(all.length)} hint="across 5 sections" />
-          <Kpi label="Verified" value={`${totalVerified}/${all.length}`} hint="manually_verified" />
-          <Kpi label="People" value={String(data.held_out_people.length)} hint="rediscovery targets" />
+          <Kpi label="Entries" value={String(all.length)} hint="across the 5 sections" />
+          <Kpi
+            label="Verified"
+            value={`${totalVerified}/${all.length}`}
+            hint={totalVerified === all.length ? "all human-checked ✓" : "human-checked so far"}
+          />
+          <Kpi label="People" value={String(data.held_out_people.length)} hint="hidden, to test re-finding" />
           <Kpi label="Departed" value={String(data.held_out_people.filter((p) => p.departed).length)} hint="left the tracked labs" />
-          <Kpi label="ER pairs" value={String(data.er_pairs.length)} hint="over/under-merge" />
-          <Kpi label="Moves" value={String(data.known_moves.length)} hint="currency" />
+          <Kpi label="ER pairs" value={String(data.er_pairs.length)} hint="identity-match tests" />
+          <Kpi label="Moves" value={String(data.known_moves.length)} hint="keep the list current" />
         </div>
 
         {/* tabs */}

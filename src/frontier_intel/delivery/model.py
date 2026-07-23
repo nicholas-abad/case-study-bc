@@ -112,6 +112,34 @@ class LeadValueChain:
 
 
 @dataclass(frozen=True)
+class VendorVerdict:
+    """One blind judge's materiality call on a development, for one persona."""
+
+    vendor: str  # sonnet | openai
+    score: int  # 1..5
+    verdict: str  # investment: watch|thesis-relevant|actionable; ai_team: ignore|investigate|adopt
+    rationale: str  # two sentences, grounded in the development only
+
+
+@dataclass(frozen=True)
+class LeadMateriality:
+    """The cross-vendor materiality read for one development × one persona (Option
+    B judgment layer). Holds BOTH vendors' verbatim answers plus the question asked
+    — the report/dashboard show all of it, so the judgment is auditable, never a
+    black box. `contested` = the vendors disagree by ≥2 on the 1-5 scale; a contested
+    item is FLAGGED, never asserted, and its consensus score is the conservative
+    (lower) of the two so one model's high call can't jump it up the lead."""
+
+    persona: str  # investment | ai_team
+    question: str  # the concise question posed to both models (transparency)
+    verdicts: tuple[VendorVerdict, ...]  # one per vendor that scored (blind)
+    score: int  # consensus (conservative — the lower when contested) — drives re-rank
+    verdict: str  # consensus verdict label (the lower-scored vendor's when contested)
+    agree: bool  # ≥2 vendors present AND within 1 on the scale
+    contested: bool  # ≥2 vendors present AND ≥2 apart on the scale
+
+
+@dataclass(frozen=True)
 class InsightItem:
     """One scored, quote-grounded lab development (registry/insight_scoring)."""
 
@@ -138,6 +166,10 @@ class InsightItem:
     # confidence_mult) — so a reader can see WHY an item scored what it did, not an
     # opaque number. Empty for the newsroom lane (partial recipe).
     breakdown: dict[str, float] = field(default_factory=dict)
+    # per-persona cross-vendor materiality verdict (Option B judgment layer). Empty
+    # until scored by scripts/score_recent_materiality.py; when present, drives the
+    # lead re-rank and the report/dashboard "what to do" (both vendors' answers).
+    materiality: dict[str, LeadMateriality] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -185,3 +217,6 @@ class ReportBundle:
     movers: tuple[Mover, ...] = field(default_factory=tuple)
     move_items: tuple[MoveItem, ...] = field(default_factory=tuple)
     insights: tuple[InsightItem, ...] = field(default_factory=tuple)
+    # ticker -> company name (config/value_chain.yaml companies:) — lets the renderer
+    # name a value-chain beneficiary in words ("MOD (Modine)"), not a bare symbol.
+    companies: dict[str, str] = field(default_factory=dict)

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-21T20:33:49Z",
+  "generated_at": "2026-07-23T04:51:09Z",
   "sources": [
     {
       "label": "Papers — arXiv / OpenAlex",
@@ -16,15 +16,15 @@
     },
     {
       "label": "Lab blogs",
-      "count": 1206,
+      "count": 1217,
       "latest": "",
       "cadence": "daily",
       "cost": "free",
       "detail": "RSS where a lab publishes one (OpenAI, Mistral), otherwise a static-HTML scrape of the newsroom (Google DeepMind, Meta, DeepSeek, Anthropic). We store title, URL and date; a free date-from-page pass recovers dates the markup omits, and the recent lane fetches the article body for grounded extraction.",
       "example": {
-        "text": "DiffusionGemma: 4x faster text generation",
-        "sub": "google_deepmind",
-        "url": "https://blog.google/innovation-and-ai/technology/developers-tools/diffusion-gemma-faster-text-generation"
+        "text": "New Parental Supervision Tools Coming To Threads",
+        "sub": "meta_fair",
+        "url": "https://about.fb.com/news/2026/07/new-parental-supervision-tools-coming-threads"
       }
     },
     {
@@ -55,8 +55,8 @@
     },
     {
       "label": "X posts (org + people)",
-      "count": 791,
-      "latest": "2026-07-20",
+      "count": 824,
+      "latest": "2026-07-22",
       "cadence": "manual (paid API)",
       "cost": "paid",
       "detail": "The official X API only (never scraped). Org accounts — including product and developer handles — plus resolved individual researchers; we keep text, handle, like count, timestamp and the entity link. Posts are engagement-gated (≥ 2× the handle's own median likes) before they ever reach extraction.",
@@ -81,14 +81,14 @@
     },
     {
       "label": "OpenRouter usage",
-      "count": 77942,
-      "latest": "2026-07-18",
+      "count": 78362,
+      "latest": "2026-07-21",
       "cadence": "daily + Wayback",
       "cost": "free",
       "detail": "OpenRouter's public model rankings, pulled daily and back-filled ~3 years through the Wayback Machine. Per-model token/request share by date becomes an adoption RANK + momentum — which works for closed models (GPT/Claude/Gemini) that have no download count to measure.",
       "example": {
         "text": "deepseekv4flash",
-        "sub": "top by requests · observed 2026-07-18",
+        "sub": "top by requests · observed 2026-07-21",
         "url": null
       }
     }

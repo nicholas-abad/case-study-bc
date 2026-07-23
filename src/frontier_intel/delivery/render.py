@@ -39,12 +39,24 @@ _ARROW = {"rising": "▲ rising", "falling": "▼ falling", "flat": "• flat"}
 # the AI team leads with capabilities and what they'd have to rebuild.
 _INSIGHT_PRIORITY = {
     "investment": (
-        "corporate_event", "release", "efficiency", "benchmark",
-        "capability", "safety", "architecture", "other",
+        "corporate_event",
+        "release",
+        "efficiency",
+        "benchmark",
+        "capability",
+        "safety",
+        "architecture",
+        "other",
     ),
     "ai_team": (
-        "capability", "release", "benchmark", "architecture",
-        "efficiency", "safety", "corporate_event", "other",
+        "capability",
+        "release",
+        "benchmark",
+        "architecture",
+        "efficiency",
+        "safety",
+        "corporate_event",
+        "other",
     ),
 }
 _INSIGHTS_SHOWN = 8  # per report; the rest counted, not printed (F2)
@@ -272,8 +284,11 @@ def _render_moves(bundle: ReportBundle, persona: str) -> list[str]:
         # verified items, with the promotion criteria stated. The report is concise
         # (top few by materiality); the dashboard shows the full watch-list.
         shown = rumors[:_RUMOR_SHOWN]
-        more = f" (top {len(shown)} of {len(rumors)} — full watch-list in the dashboard)" \
-            if len(rumors) > len(shown) else ""
+        more = (
+            f" (top {len(shown)} of {len(rumors)} — full watch-list in the dashboard)"
+            if len(rumors) > len(shown)
+            else ""
+        )
         lines += [
             "### ⚠️ Unconfirmed signals (rumor tier)",
             "",
@@ -290,34 +305,73 @@ def _render_moves(bundle: ReportBundle, persona: str) -> list[str]:
     return lines
 
 
-def _render_insight(i: InsightItem, persona: str, *, show_tickers: bool) -> list[str]:
+def _render_materiality(i: InsightItem, persona: str) -> list[str]:
+    """The cross-vendor "what to do" — the exact question asked and BOTH vendors'
+    verbatim verdicts + rationale, then a concord/contested marker. A contested
+    item (the two judges ≥2 apart) is FLAGGED for review, never asserted."""
+    m = i.materiality.get(persona)
+    if not m:
+        return []
+    lines = [f"  What to do — asked: _{m.question}_"]
+    for v in m.verdicts:
+        lines.append(f"    · {v.vendor}: **{v.verdict}** ({v.score}/5) — {v.rationale}")
+    others = " vs ".join(v.verdict for v in m.verdicts)
+    if m.contested:
+        lines.append(
+            f"    ⚠ **Contested** — the judges disagree by a wide margin ({others}); flagged "
+            f"for review, shown at the conservative call (**{m.verdict}**), not asserted."
+        )
+    elif m.agree:
+        lines.append(f"    ✓ Both judges agree: **{m.verdict}**.")
+    elif len(m.verdicts) > 1:  # one-notch difference — honest, not a false "concur"
+        lines.append(
+            f"    ~ Judges differ by one notch ({others}); shown at the conservative "
+            f"call (**{m.verdict}**)."
+        )
+    return lines
+
+
+def _render_insight(
+    i: InsightItem, persona: str, *, show_tickers: bool, companies: dict[str, str] | None = None
+) -> list[str]:
     date = f" · {i.event_date}" if i.event_date else ""
     corrob = f" · {i.corroboration} sources" if i.corroboration > 1 else ""
     lines = [
-        f"- **[{i.kind}] {i.lab_name}**{date}{corrob} · score {i.score:.2f} "
-        f"({i.source_tier})",
+        f"- **[{i.kind}] {i.lab_name}**{date}{corrob} · score {i.score:.2f} ({i.source_tier})",
         f"  {i.summary}",
     ]
     if i.quote and i.quote != i.summary:
         lines.append(f"  > {i.quote}")
     lines.append(f"  — {i.source_url}")
+    lines += _render_materiality(i, persona)
     if persona == "investment":
+        # For an investor the model release is just the trigger; the payload is the
+        # value chain IN WORDS — who one layer down actually captures the economics,
+        # and why. So lead with the thesis prose, name the beneficiary, and only then
+        # the mechanism tag. (Each development maps to its own family, so NOT deduped.)
         vc = i.value_chain
+        names = companies or {}
+
+        def _named(t: str) -> str:
+            return f"{t} ({names[t]})" if names.get(t) else t
+
         if vc and (vc.midlarge or vc.near):
-            # the value-chain READ (Option B): the non-obvious mid-cap one layer
-            # down, not the mega-cap lab. Per-development (each development can
-            # map to a different family), so NOT deduped per lab.
-            mids = ", ".join(vc.midlarge) if vc.midlarge else "—"
+            mids = "; ".join(_named(t) for t in vc.midlarge)
+            near = ", ".join(_named(t) for t in vc.near if t not in vc.midlarge)
+            gloss = _DIRECTION_GLOSS.get(vc.direction, vc.direction)
+            beneficiary = mids or near or "—"
+            large = f" Large-cap exposure: {near}." if (mids and near) else ""
+            if vc.thesis:
+                lines.append(f"  **Investment read.** {vc.thesis}")
             lines.append(
-                f"  Value chain → **{mids}** (mid-cap) · {vc.family_name} "
-                f"[{vc.confidence}] · value → {vc.accrues} ({vc.direction})"
+                f"  Value accrues to **{vc.accrues}** ({gloss}); the non-obvious "
+                f"beneficiary is **{beneficiary}**.{large} "
+                f"[{vc.family_name}, confidence {vc.confidence}]"
             )
-            near = ", ".join(t for t in vc.near if t not in vc.midlarge)
-            if near:
-                lines.append(f"    near/large: {near}")
         elif vc:  # classified but no compute edge (family 'other')
             lines.append(
-                "  Value chain: no distinct read — product/packaging, not a compute shift"
+                "  **Investment read.** No distinct value-chain edge — this is "
+                "product/packaging, not a compute shift. Watch, don't trade."
             )
         elif show_tickers and i.tickers:
             # fallback for UNtagged developments: the coarse lab proxy, deduped
@@ -333,7 +387,21 @@ def select_lead(insights: tuple[InsightItem, ...], persona: str) -> list[Insight
     reader sees in the UI is exactly the report lead, one selection rule."""
     priority = _INSIGHT_PRIORITY[persona]
     rank = {k: i for i, k in enumerate(priority)}
-    ordered = sorted(insights, key=lambda i: (rank.get(i.kind, len(priority)), -i.score))
+
+    # Re-rank by the per-persona MATERIALITY verdict (Option B) FIRST, then the
+    # persona kind-priority, then the deterministic signal score. A judged item
+    # (consensus 1-5) leads over kind/score alone, so a buried-but-material
+    # development (DeepSeek-V4-class) rises over engagement buzz. Unjudged items
+    # (consensus 0 — e.g. before a scoring pass, or a --top slice's tail) fall
+    # back to the prior kind+score ordering, so behavior is unchanged until scored.
+    def _mat_score(i: InsightItem) -> int:
+        m = i.materiality.get(persona)
+        return m.score if m else 0
+
+    ordered = sorted(
+        insights,
+        key=lambda i: (-_mat_score(i), rank.get(i.kind, len(priority)), -i.score),
+    )
     shown: list[InsightItem] = []
     per_kind: dict[str, int] = {}
     per_lab: dict[str, int] = {}
@@ -370,7 +438,7 @@ def _render_insights(bundle: ReportBundle, persona: str) -> list[str]:
     for i in shown:
         first_for_lab = i.lab_key not in seen_labs
         seen_labs.add(i.lab_key)
-        lines += _render_insight(i, persona, show_tickers=first_for_lab)
+        lines += _render_insight(i, persona, show_tickers=first_for_lab, companies=bundle.companies)
     lines.append("")
     return lines
 

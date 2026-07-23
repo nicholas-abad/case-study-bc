@@ -47,7 +47,7 @@ def export_gold(g: dict, reg: dict) -> None:
         "pre_registered_at": g.get("pre_registered_at"),
         "labs": reg.get("labs", []),
         "bit_capital": reg.get("bit_capital"),
-        "rosters": g.get("rosters", []),
+        "rosters": [_with_verified(r) for r in g.get("rosters", [])],
         "held_out_people": [
             _with_verified(p) for p in g.get("held_out_people", []) if p.get("name")
         ],
@@ -232,9 +232,32 @@ def export_signals_and_moves() -> None:
 
     as_of = datetime.now(UTC).date()
     since = (as_of - timedelta(days=90)).isoformat()
-    material = [
-        _dc.asdict(m) for m in material_people(conn, since=since, as_of=as_of)
-    ]
+    material = [_dc.asdict(m) for m in material_people(conn, since=since, as_of=as_of)]
+
+    # Ticker -> company reference (name, exchange, one-line business), so clicking
+    # a ticker on the value-chain line shows WHO the company is, not just a symbol.
+    # Base facts from config/value_chain.yaml; merge in the measured, dated market
+    # cap + segment + sources from the Exposure lane where the agent found them.
+    from frontier_intel.delivery.value_chain import load_companies
+
+    companies = {t: _dc.asdict(c) for t, c in load_companies().items()}
+    exp_path = OUT_DIR / "exposure.json"
+    if exp_path.exists():
+        exp = json.loads(exp_path.read_text())
+        for fam in exp.get("families", []):
+            for cand in fam.get("candidates", []):
+                tk = cand.get("ticker")
+                if not tk:
+                    continue
+                row = companies.setdefault(
+                    tk, {"ticker": tk, "name": cand.get("company", tk), "exchange": "", "note": ""}
+                )
+                row["market_cap_usd_bn"] = cand.get("market_cap_usd_bn")
+                row["cap_as_of"] = cand.get("cap_as_of")
+                row["exposed_segment"] = cand.get("exposed_segment")
+                row["source_urls"] = cand.get("source_urls", [])
+                if not row.get("name") or row["name"] == tk:
+                    row["name"] = cand.get("company", tk)
 
     signals = {
         "generated_at": ctx.generated_at,
@@ -246,6 +269,7 @@ def export_signals_and_moves() -> None:
         "material_people": material,
         "material_since": since,
         "movers": [_dc.asdict(m) for m in bundle.movers],
+        "companies": companies,
     }
     (OUT_DIR / "signals.json").write_text(
         json.dumps(signals, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8"
@@ -447,17 +471,23 @@ def export_ingestion() -> None:
         latest = ""
         if date_col and count:
             try:
-                raw = (conn.execute(f"SELECT MAX({date_col}) FROM {table}").fetchone()[0] or "")
+                raw = conn.execute(f"SELECT MAX({date_col}) FROM {table}").fetchone()[0] or ""
                 # keep only ISO-looking dates (some feeds store RFC-2822 strings
                 # that neither sort nor truncate cleanly) — blank otherwise.
                 latest = raw[:10] if raw[:1].isdigit() else ""
             except Exception:  # noqa: BLE001
                 latest = ""
-        rows.append({
-            "label": label, "count": count, "latest": latest, "cadence": cadence, "cost": cost,
-            "detail": _INGEST_DETAIL.get(table, ""),
-            "example": _ingest_example(conn, table) if count else None,
-        })
+        rows.append(
+            {
+                "label": label,
+                "count": count,
+                "latest": latest,
+                "cadence": cadence,
+                "cost": cost,
+                "detail": _INGEST_DETAIL.get(table, ""),
+                "example": _ingest_example(conn, table) if count else None,
+            }
+        )
     payload = {
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sources": rows,
@@ -491,8 +521,7 @@ def export_validation() -> None:
         "frozen_at": g.get("frozen_at"),
         "primary": _lane(primary),
         "primary_by_lane": {
-            lane: _lane([i for i in primary if i["lane"] == lane])
-            for lane in ("x_post", "blog")
+            lane: _lane([i for i in primary if i["lane"] == lane]) for lane in ("x_post", "blog")
         },
         "secondary_papers": _lane(secondary),
         "caveat": (
@@ -512,10 +541,13 @@ def export_validation() -> None:
         m = summarize(conn)
 
         def _prop(p):
-            return {"k": p.k, "n": p.n,
-                    "p": None if p.p != p.p else round(p.p, 3),
-                    "lo": None if p.lo != p.lo else round(p.lo, 3),
-                    "hi": None if p.hi != p.hi else round(p.hi, 3)}
+            return {
+                "k": p.k,
+                "n": p.n,
+                "p": None if p.p != p.p else round(p.p, 3),
+                "lo": None if p.lo != p.lo else round(p.lo, 3),
+                "hi": None if p.hi != p.hi else round(p.hi, 3),
+            }
 
         panel = {
             "inter_model_agreement": _prop(m["inter_model_agreement"]),

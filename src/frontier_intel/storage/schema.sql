@@ -625,6 +625,27 @@ CREATE TABLE IF NOT EXISTS recent_insight_techniques (
     UNIQUE (source_url, prompt_version)
 );
 
+-- Per-persona materiality verdict for a recent insight (Option B judgment layer):
+-- the SAME rubric cluster_materiality uses (1..5 + verdict + rationale), but pointed
+-- at a single recent development (keyed by its representative source_url) and scored
+-- CROSS-VENDOR — a `vendor` column so each of {sonnet, openai} records its own blind
+-- verdict. Inter-model agreement (computed at read time) is the confidence signal;
+-- disagreement is surfaced as "contested", never silently resolved. Idempotent per
+-- (source_url, persona, vendor, prompt_version).
+CREATE TABLE IF NOT EXISTS recent_materiality (
+    source_url     TEXT NOT NULL,
+    persona        TEXT NOT NULL,             -- investment | ai_team
+    vendor         TEXT NOT NULL,             -- sonnet | openai (blind second opinion)
+    prompt_version TEXT NOT NULL,
+    run_id         INTEGER REFERENCES llm_runs (id),
+    score          INTEGER NOT NULL,          -- 1..5 per the rubric
+    verdict        TEXT NOT NULL,             -- investment: watch|thesis-relevant|actionable
+                                              -- ai_team: ignore|investigate|adopt
+    rationale      TEXT NOT NULL,
+    created_at     TEXT NOT NULL,
+    UNIQUE (source_url, persona, vendor, prompt_version)
+);
+
 -- Model usage observations — real-world ADOPTION for open AND closed models, from
 -- OpenRouter's rankings (per-model inference traffic). Unlike model_cards.downloads
 -- (overwritten in place), this is APPEND-ONLY: each observation carries the data's

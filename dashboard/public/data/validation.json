@@ -1,27 +1,27 @@
 {
-  "generated_at": "2026-07-21T19:53:30Z",
+  "generated_at": "2026-07-23T04:51:09Z",
   "materiality": {
     "frozen_at": "2026-07-21",
     "primary": {
       "n": 29,
       "tp": 20,
-      "fp": 3,
+      "fp": 4,
       "fn": 1,
-      "tn": 5,
-      "precision": 0.8695652173913043,
+      "tn": 4,
+      "precision": 0.8333333333333334,
       "recall": 0.9523809523809523,
-      "noise_rejection": 0.625
+      "noise_rejection": 0.5
     },
     "primary_by_lane": {
       "x_post": {
         "n": 17,
         "tp": 11,
-        "fp": 0,
+        "fp": 1,
         "fn": 1,
-        "tn": 5,
-        "precision": 1.0,
+        "tn": 4,
+        "precision": 0.9166666666666666,
         "recall": 0.9166666666666666,
-        "noise_rejection": 1.0
+        "noise_rejection": 0.8
       },
       "blog": {
         "n": 12,

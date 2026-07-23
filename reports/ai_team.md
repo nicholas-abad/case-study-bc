@@ -8,38 +8,70 @@ _The sections below lead with the live window — dated, quote-grounded items fr
 
 _8 shown of 363 quality-gated developments (dated, in-window, above the score floor) — selected by persona-ordered kind priority and score, with per-kind and per-lab diversity caps; every item carries its verbatim source span._
 
-- **[capability] Anthropic** · 2026-07-21 · score 0.84 (x_org)
-  Claude Code on desktop gained support for iOS simulator integration in the same interface
-  > Claude Code on desktop now works with the iOS simulator. Build and run your iOS app, and the simulator opens in a panel right next to your conversation.
-  — https://x.com/claudedevs/status/2079674432038248611
-- **[capability] Anthropic** · 2026-07-21 · score 0.83 (x_org)
-  Claude introduces a skill teaching feature that learns from recorded screen interactions and verbal narration.
-  > Record your screen while you do a task, talk through it as you go, and Claude turns it into a skill it can run again.
-  — https://x.com/claudeai/status/2079595988998554047
-- **[capability] OpenAI** · 2026-06-27 · 2 sources · score 0.79 (x_person)
-  OpenAI frontier model achieving 750 tokens/sec inference throughput
-  > experiencing a frontier model running at 750 tokens/sec
-  — https://x.com/stevenheidel/status/2070970771351171378
-- **[release] Qwen (Alibaba)** · 2026-07-19 · score 0.84 (x_org)
-  Qwen3.8 model with 2.4 trillion parameters is launching with open-weight release
-  > Qwen3.8 is launching and going open-weight soon!🌐 With a massive 2.4T parameters
-  — https://x.com/alibaba_qwen/status/2078759124914098291
-- **[release] Meta AI / FAIR** · 2026-07-09 · 2 sources · score 0.83 (x_org)
-  Meta launched a public preview of a new Meta Model API for developers to access Muse Spark 1.1.
-  > Along with this release, we are launching a public preview of the new Meta Model API where developers can access Muse Spark 1.1.
-  — https://x.com/aiatmeta/status/2075221088821518394
-- **[release] Qwen (Alibaba)** · 2026-06-24 · 2 sources · score 0.82 (x_org)
-  Qwen released Qwen-AgentWorld, a language model that simulates 7 agent environments (MCP, Search, Terminal, SWE, Web, OS, Android) as a native capability.
-  > Qwen-AgentWorld — a native language world model that simulates 7 agent environments (MCP, Search, Terminal, SWE, Web, OS, Android) within a single model
-  — https://x.com/alibaba_qwen/status/2069720365442719867
-- **[benchmark] Mistral AI** · 2026-07-08 · score 0.72 (x_org)
-  Robostral Navigate achieves state-of-the-art performance on the R2R-CE benchmark for robot navigation
-  > State-of-the-art on R2R-CE.
-  — https://x.com/mistralai/status/2074856309438980145
-- **[benchmark] Google DeepMind** · 2026-07-21 · score 0.71 (blog)
-  Gemini 3.5 Flash Cyber achieved competitive performance on CyberGym benchmark against larger models when invoked multiple times.
-  > Leveraging the low cost of 3.5 Flash Cyber by configuring CodeMender to call 3.5 Flash Cyber up to five times for a single, final report, the overall agent achieved competitive performance against significantly larger models on CyberGym
-  — https://deepmind.google/blog/introducing-gemini-3-5-flash-cyber
+- **[capability] Mistral AI** · 2026-04-27 · score 0.59 (blog)
+  Workflows implements human-in-the-loop approval with a single line of code that pauses execution without compute consumption and resumes exactly where it stopped.
+  > With Workflows, the human approval step is a single line of code: wait_for_input(). The workflow pauses, waits for as long as it takes with no compute consumption, notifies the reviewer, and resumes exactly where it left off.
+  — https://mistral.ai/news/workflows/
+  What to do — asked: _Is this actionable for a small applied-AI team over 6-12 months? (1-5 → ignore / investigate / adopt)_
+    · openai: **adopt** (4/5) — The team could integrate the Mistral AI Workflows Python SDK v3.0 to enhance their workflow management for LLM-based research and data tooling by utilizing features like retry policies and human-in-the-loop capabilities. The availability of the SDK for installation supports immediate usability, providing an actionable resource for improving team efficiency.
+    · sonnet: **adopt** (4/5) — A publicly released, installable Python SDK with decorators for retry policies, tracing, timeouts, rate limiting, and human-in-the-loop is directly usable infrastructure for building more robust extraction/research pipelines, and could be trialed within a week to replace ad-hoc orchestration code. However, it's an orchestration/tooling layer rather than a model improvement, so its value depends on integration effort and whether it fits existing pipeline architecture; deployment evidence (public availability, single-command install) supports testing but not an immediate clear win over current tooling.
+    ✓ Both judges agree: **adopt**.
+- **[capability] Mistral AI** · 2026-04-27 · score 0.59 (blog)
+  Workflows provides durability, observability, and fault tolerance features including state tracking, human-in-the-loop approvals, and full execution history.
+  > It brings the durability, observability, and fault tolerance required to move AI-powered processes from proof of concept to production reliably.
+  — https://mistral.ai/news/workflows/
+  What to do — asked: _Is this actionable for a small applied-AI team over 6-12 months? (1-5 → ignore / investigate / adopt)_
+    · openai: **adopt** (4/5) — The team could integrate the Mistral AI Workflows Python SDK v3.0 to enhance their workflow management for LLM-based research and data tooling by utilizing features like retry policies and human-in-the-loop capabilities. The availability of the SDK for installation supports immediate usability, providing an actionable resource for improving team efficiency.
+    · sonnet: **adopt** (4/5) — A publicly released, installable Python SDK with decorators for retry policies, tracing, timeouts, rate limiting, and human-in-the-loop is directly usable infrastructure for building more robust extraction/research pipelines, and could be trialed within a week to replace ad-hoc orchestration code. However, it's an orchestration/tooling layer rather than a model improvement, so its value depends on integration effort and whether it fits existing pipeline architecture; deployment evidence (public availability, single-command install) supports testing but not an immediate clear win over current tooling.
+    ✓ Both judges agree: **adopt**.
+- **[release] Google DeepMind** · 2026-05-05 · 2 sources · score 0.55 (x_person)
+  Google DeepMind released Gemma 4 Drafters, achieving up to 3x speedup while maintaining quality across multiple model sizes.
+  > Up to a 3x speed up with guaranteed same quality for all model checkpoints (E2B, E4B, 31B, 26B A4B)
+  — https://x.com/maartengr/status/2051698910943408261
+  What to do — asked: _Is this actionable for a small applied-AI team over 6-12 months? (1-5 → ignore / investigate / adopt)_
+    · openai: **adopt** (5/5) — The team could adopt Gemma 4 Drafters to enhance their existing processes or pipelines, achieving faster outputs without compromising quality. The commitment to maintaining quality across various model sizes suggests reliability and effectiveness, supporting its immediate application in production workflows.
+    · sonnet: **adopt** (4/5) — A small applied team could plug in Gemma 4 Drafters as speculative-decoding draft models to cut inference latency/cost on existing Gemma checkpoints without touching output quality, which is a concrete, low-risk win for research assistants and extraction pipelines that need faster throughput. This is a named release with specific checkpoints (E2B, E4B, 31B, 26B A4B) and quantified speedup claims, indicating it's likely available now via Google's model hub/API rather than just a paper.
+    ✓ Both judges agree: **adopt**.
+- **[efficiency] Google DeepMind** · 2026-05-05 · score 0.51 (x_person)
+  Gemma 4 Drafters provides efficiency improvements across five model checkpoint sizes.
+  > all model checkpoints (E2B, E4B, 31B, 26B A4B)
+  — https://x.com/maartengr/status/2051698910943408261
+  What to do — asked: _Is this actionable for a small applied-AI team over 6-12 months? (1-5 → ignore / investigate / adopt)_
+    · openai: **adopt** (5/5) — The team could adopt Gemma 4 Drafters to enhance their existing processes or pipelines, achieving faster outputs without compromising quality. The commitment to maintaining quality across various model sizes suggests reliability and effectiveness, supporting its immediate application in production workflows.
+    · sonnet: **adopt** (4/5) — A small applied team could plug in Gemma 4 Drafters as speculative-decoding draft models to cut inference latency/cost on existing Gemma checkpoints without touching output quality, which is a concrete, low-risk win for research assistants and extraction pipelines that need faster throughput. This is a named release with specific checkpoints (E2B, E4B, 31B, 26B A4B) and quantified speedup claims, indicating it's likely available now via Google's model hub/API rather than just a paper.
+    ✓ Both judges agree: **adopt**.
+- **[capability] OpenAI** · 2026-07-11 · 2 sources · score 0.65 (x_person)
+  Multi-agent feature support added to Agents SDKs
+  > It's now supported in our Agents SDKs as well
+  — https://x.com/seratch/status/2075760707870794157
+  What to do — asked: _Is this actionable for a small applied-AI team over 6-12 months? (1-5 → ignore / investigate / adopt)_
+    · openai: **investigate** (3/5) — The multi-agent feature in the Responses API could allow the team to enhance their data extraction capabilities by utilizing collaborative agent interactions, potentially improving the efficacy of their current systems. However, there are no specific details on released weights or performance benchmarks to confirm a clear win for deployment.
+    · sonnet: **investigate** (3/5) — A small applied team could test the beta multi-agent feature in the Responses API to prototype orchestration for research assistants or extraction pipelines, but it's a beta with GPT-5.6 (an unreleased/unverified model name) and no benchmarks or migration details are given. The quote is a single-line announcement with no code samples, performance data, or named adopters, so deployment evidence is thin, capping this at immature/testable-with-caution status.
+    ✓ Both judges agree: **investigate**.
+- **[release] Qwen (Alibaba)** · 2026-07-20 · score 0.80 (x_org)
+  Qwen3.8 preview version released with broad performance gains and improved web frontend
+  > Latest version is live now, with broad gains and a big step up on web frontend
+  — https://x.com/alibaba_qwen/status/2079172722161299801
+  What to do — asked: _Is this actionable for a small applied-AI team over 6-12 months? (1-5 → ignore / investigate / adopt)_
+    · openai: **investigate** (3/5) — The release of Qwen3.8 could potentially enhance the team's research tooling through its performance improvements and updated web frontend, allowing for better user interaction and data handling. However, as the quote mentions it is a preview version, further evaluation and testing are necessary to establish its suitability and performance benefits, which means deployment evidence is not conclusively established.
+    · sonnet: **investigate** (3/5) — The team could quickly test this preview model as a drop-in candidate for extraction/ranking tasks or research assistant use since it's reportedly live now, but the quote is vague hype without benchmarks, model size, licensing, or API/weight availability details, making it hard to verify a concrete win. Lack of specific deployment evidence (no named benchmarks, no confirmed open weights or API endpoint details) caps this as immature and worth only a quick investigative test rather than adoption.
+    ✓ Both judges agree: **investigate**.
+- **[release] Qwen (Alibaba)** · 2026-07-20 · score 0.80 (x_org)
+  Qwen3.8-Max-Preview variant showed strong community reception
+  > the response to Qwen3.8-Max-Preview blew us away
+  — https://x.com/alibaba_qwen/status/2079172722161299801
+  What to do — asked: _Is this actionable for a small applied-AI team over 6-12 months? (1-5 → ignore / investigate / adopt)_
+    · openai: **investigate** (3/5) — The release of Qwen3.8 could potentially enhance the team's research tooling through its performance improvements and updated web frontend, allowing for better user interaction and data handling. However, as the quote mentions it is a preview version, further evaluation and testing are necessary to establish its suitability and performance benefits, which means deployment evidence is not conclusively established.
+    · sonnet: **investigate** (3/5) — The team could quickly test this preview model as a drop-in candidate for extraction/ranking tasks or research assistant use since it's reportedly live now, but the quote is vague hype without benchmarks, model size, licensing, or API/weight availability details, making it hard to verify a concrete win. Lack of specific deployment evidence (no named benchmarks, no confirmed open weights or API endpoint details) caps this as immature and worth only a quick investigative test rather than adoption.
+    ✓ Both judges agree: **investigate**.
+- **[benchmark] DeepSeek** · 2026-04-24 · score 0.59 (blog)
+  V4 models outperform all current open-source models and rival top closed-source models in math, STEM, and coding reasoning tasks.
+  > World-Class Reasoning: Beats all current open models in Math/STEM/Coding, rivaling top closed-source models.
+  — https://api-docs.deepseek.com/news/news260424
+  What to do — asked: _Is this actionable for a small applied-AI team over 6-12 months? (1-5 → ignore / investigate / adopt)_
+    · openai: **investigate** (3/5) — The team could explore incorporating the dual thinking and non-thinking modes of the new models to enhance their LLM-based research tools, potentially improving the effectiveness of data extraction and ranking systems. However, there is no released code or performance benchmarks to support immediate implementation, indicating that this development is still immature without tangible evidence of its applicability.
+    · sonnet: **investigate** (3/5) — If DeepSeek V4 weights or API are actually available with OpenAI/Anthropic-compatible endpoints, a small team could trivially swap it into existing extraction/research pipelines to test 1M context and thinking-mode reasoning, since compatibility with existing SDKs removes integration friction; however, the quote gives no benchmark evidence, pricing, or confirmation of general availability versus limited preview, only a feature description. Absent concrete deployment evidence (public weights, live endpoint details, or performance numbers versus current models), this should be capped at investigate rather than adopt.
+    ✓ Both judges agree: **investigate**.
 
 ## People moves
 
@@ -72,7 +104,7 @@ _8 verified moves (citation-gated)._
 
 ### ⚠️ Unconfirmed signals (rumor tier)
 
-_5 unverified leads shown, ranked by MATERIALITY (the subject's contributor score blended with crowd-attention) — so a top-contributor's departure surfaces even with no web buzz, not just the loudest name. These become moves only after the citation gate confirms a primary source — act as WATCH items, not facts._
+_5 of 26 unverified leads shown (top 5 of 26 — full watch-list in the dashboard), ranked by MATERIALITY (the subject's contributor score blended with crowd-attention) — so a top-contributor's departure surfaces even with no web buzz, not just the loudest name. These become moves only after the citation gate confirms a primary source — act as WATCH items, not facts._
 
 - **daya guo** DeepSeek → departed · 2026-03-21 · contributor 0.43
   - _who to watch: daya guo → departed (private/unknown destination — watch)_
@@ -727,7 +759,7 @@ _What it is._ This research builds tests that check whether a model's natural-la
 
 ### Provenance
 
-- Generated: `2026-07-22T14:33:19Z` · code `5c771a6`
+- Generated: `2026-07-23T04:35:54Z` · code `e683790`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

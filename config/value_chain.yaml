@@ -219,3 +219,58 @@ families:
       Escape hatch. A forced misclassification is worse than an honest
       unknown; `other` rows are surfaced for manual review, never silently
       mapped to tickers.
+
+# Company reference for every ticker used above — so a reader who doesn't know the
+# symbols sees the NAME, the exchange, and one line on what the company does + which
+# layer of the AI stack it sits in. Reference data only (illustrative, not advice);
+# names/exchanges are stable facts, market caps are NOT listed here (they go stale —
+# the dashboard merges in a measured, dated cap from the Exposure lane where one
+# exists). Provenance: analyst reference compiled 2026-07-22.
+companies:
+  NVDA:    { name: NVIDIA,                          exchange: NASDAQ, note: "GPUs and AI accelerators — the dominant training/inference silicon; also datacenter networking." }
+  AMD:     { name: Advanced Micro Devices,          exchange: NASDAQ, note: "CPUs, GPUs and AI accelerators — the #2 merchant accelerator vendor." }
+  ARM:     { name: Arm Holdings,                     exchange: "NASDAQ (ADR)", note: "Licenses the CPU architecture in most phones and a growing share of datacenter chips." }
+  AVGO:    { name: Broadcom,                         exchange: NASDAQ, note: "Custom AI silicon (ASICs) and datacenter networking; also infrastructure software." }
+  MRVL:    { name: Marvell Technology,               exchange: NASDAQ, note: "Custom silicon, optical DSPs and networking for datacenter interconnect." }
+  TSM:     { name: "TSMC (Taiwan Semiconductor)",    exchange: "NYSE (ADR)", note: "The leading-edge foundry that manufactures most advanced AI chips." }
+  MU:      { name: Micron Technology,                exchange: NASDAQ, note: "Memory maker — DRAM, NAND and high-bandwidth memory (HBM) for AI accelerators." }
+  SKHYNIX: { name: SK hynix,                         exchange: "KRX (Korea)", note: "Memory maker; the leading supplier of HBM stacked memory for AI GPUs." }
+  RMBS:    { name: Rambus,                           exchange: NASDAQ, note: "Memory-interface chips and IP — sits between the CPU/GPU and DRAM." }
+  SNDK:    { name: SanDisk,                          exchange: NASDAQ, note: "NAND flash storage (spun out of Western Digital)." }
+  # --- semiconductor equipment (picks-and-shovels) ---
+  ASML:    { name: ASML Holding,                     exchange: "NASDAQ (ADR)", note: "Sole maker of EUV lithography systems — the machines that print leading-edge chips." }
+  AMAT:    { name: Applied Materials,                exchange: NASDAQ, note: "Largest maker of chip-fabrication equipment (deposition, etch, etc.)." }
+  LRCX:    { name: Lam Research,                     exchange: NASDAQ, note: "Wafer-fab equipment specialist — etch and deposition." }
+  KLAC:    { name: KLA Corporation,                  exchange: NASDAQ, note: "Process control — inspection/metrology tools that find chip defects." }
+  ONTO:    { name: Onto Innovation,                  exchange: NYSE,   note: "Mid-cap metrology and inspection for advanced packaging/chips." }
+  FORM:    { name: FormFactor,                       exchange: NASDAQ, note: "Probe cards and test systems used to test chips during manufacturing." }
+  ACLS:    { name: Axcelis Technologies,             exchange: NASDAQ, note: "Ion-implantation equipment for chip manufacturing." }
+  # --- interconnect / optical / networking ---
+  ANET:    { name: Arista Networks,                  exchange: NYSE,   note: "High-speed Ethernet switches that wire together AI datacenter clusters." }
+  ALAB:    { name: Astera Labs,                       exchange: NASDAQ, note: "Connectivity silicon (PCIe/CXL retimers) that link accelerators inside AI servers." }
+  CRDO:    { name: Credo Technology,                 exchange: NASDAQ, note: "Active electrical cables and SerDes for datacenter connectivity." }
+  COHR:    { name: Coherent,                         exchange: NYSE,   note: "Lasers and optical components for datacenter optical interconnect." }
+  FN:      { name: Fabrinet,                         exchange: NYSE,   note: "Contract manufacturer of optical transceivers and modules." }
+  # --- power, cooling & datacenter infrastructure ---
+  VRT:     { name: Vertiv Holdings,                  exchange: NYSE,   note: "Datacenter power and cooling (thermal management) infrastructure." }
+  MOD:     { name: Modine Manufacturing,             exchange: NYSE,   note: "Thermal management; datacenter liquid/air cooling (Climate Solutions)." }
+  ETN:     { name: Eaton,                            exchange: NYSE,   note: "Electrical power-management gear feeding datacenter build-outs." }
+  GEV:     { name: GE Vernova,                       exchange: NYSE,   note: "Power generation and grid equipment for surging datacenter electricity demand." }
+  BE:      { name: Bloom Energy,                     exchange: NYSE,   note: "Solid-oxide fuel cells — on-site power for datacenters." }
+  VST:     { name: Vistra,                           exchange: NYSE,   note: "Independent power producer (incl. nuclear) signing datacenter power deals." }
+  TLN:     { name: Talen Energy,                     exchange: NASDAQ, note: "Independent power producer with nuclear capacity; datacenter PPAs." }
+  IREN:    { name: IREN Limited,                     exchange: NASDAQ, note: "Renewable-powered datacenters pivoting to AI/GPU compute." }
+  # --- cloud / neocloud / hyperscalers ---
+  CRWV:    { name: CoreWeave,                        exchange: NASDAQ, note: "GPU-first cloud ('neocloud') renting AI compute at scale." }
+  NBIS:    { name: Nebius Group,                     exchange: NASDAQ, note: "GPU cloud ('neocloud') provider." }
+  HPE:     { name: Hewlett Packard Enterprise,       exchange: NYSE,   note: "Enterprise servers and cloud/AI systems." }
+  MSFT:    { name: Microsoft,                        exchange: NASDAQ, note: "Azure cloud; OpenAI's primary partner; Copilot across products." }
+  GOOGL:   { name: Alphabet (Google),               exchange: NASDAQ, note: "Google Cloud, DeepMind/Gemini, and custom TPUs." }
+  META:    { name: Meta Platforms,                   exchange: NASDAQ, note: "Social platforms; FAIR research and the open-weight Llama models." }
+  # --- application / data software ---
+  MPWR:    { name: Monolithic Power Systems,         exchange: NASDAQ, note: "Power-management chips used in servers and AI systems." }
+  CRM:     { name: Salesforce,                       exchange: NYSE,   note: "Enterprise CRM/SaaS layering AI (Agentforce) on business workflows." }
+  NOW:     { name: ServiceNow,                       exchange: NYSE,   note: "Enterprise workflow automation SaaS adding AI agents." }
+  SNOW:    { name: Snowflake,                        exchange: NYSE,   note: "Cloud data platform; a home for enterprise AI/analytics workloads." }
+  MDB:     { name: MongoDB,                          exchange: NASDAQ, note: "Document database (Atlas); vector search for AI apps." }
+  ESTC:    { name: Elastic,                          exchange: NYSE,   note: "Search and observability (Elasticsearch); vector/RAG retrieval." }

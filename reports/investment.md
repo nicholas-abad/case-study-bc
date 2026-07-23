@@ -12,48 +12,72 @@ _8 shown of 363 quality-gated developments (dated, in-window, above the score fl
   Qwen3.8 model with 2.4 trillion parameters is launching with open-weight release
   > Qwen3.8 is launching and going open-weight soon!🌐 With a massive 2.4T parameters
   — https://x.com/alibaba_qwen/status/2078759124914098291
-  Value chain → **ONTO, FORM, ACLS** (mid-cap) · Semiconductor capital equipment (fab tools for the buildout) [high] · value → fab-capacity (amplifies)
-    near/large: ASML, AMAT, LRCX, KLAC
-- **[release] Anthropic** · 2026-07-21 · score 0.84 (x_org)
-  iOS simulator integration feature released in public beta
-  > Available today in public beta.
-  — https://x.com/claudedevs/status/2079674432038248611
-  Value chain: no distinct read — product/packaging, not a compute shift
-- **[release] Anthropic** · 2026-07-18 · score 0.84 (x_org)
-  Claude Fable 5 will be included in Max and Team Premium plans starting July 20 at 50% of standard limits.
-  > Beginning July 20, Claude Fable 5 will be included in all Max and Team Premium plans, at 50% of limits.
-  — https://x.com/claudeai/status/2078302415804379218
-  Value chain: no distinct read — product/packaging, not a compute shift
-- **[efficiency] Google DeepMind** · 2026-07-21 · score 0.75 (x_org)
-  Gemini 3.6 Flash uses fewer tokens than 3.5 Flash while delivering higher quality at the same cost
-  > It uses fewer tokens than 3.5 Flash to deliver higher quality work at the exact same cost.
-  — https://x.com/googledeepmind/status/2079589698490572961
-  Value chain → **—** (mid-cap) · Efficient architectures (SSMs, linear attention, sub-quadratic) [high] · value → inference-compute (substitutes)
-    near/large: NVDA, AMD, ARM
+  What to do — asked: _Is this development material to public-equity theses over 1-3 years? (1-5 → watch / thesis-relevant / actionable)_
+    · openai: **thesis-relevant** (3/5) — The launch of the Qwen3.8 model with 2.4 trillion parameters could significantly increase demand for semiconductor capital equipment, as the open-weight nature may drive broader adoption and usage of advanced AI models. However, the current economic impact on specific companies in the semiconductor space is not yet clear, limiting the confidence in quantifying the financial implications.
+    · sonnet: **thesis-relevant** (3/5) — A 2.4T-parameter open-weight frontier-scale model from Alibaba would meaningfully pull through inference/serving demand and reinforce hyperscaler and accelerator narratives, but the claimed value-chain link to fab-capacity equipment (ONTO/FORM/ACLS) is indirect and speculative, and the development itself is thinly sourced (single tweet-style quote, no benchmarks or deployment details confirming quality/efficiency). Given the lack of quantification and the tenuous mechanism to the specifically named capital-equipment tickers, this is a trackable open-weight release rather than a thesis-moving event.
+    ✓ Both judges agree: **thesis-relevant**.
+  **Investment read.** More training compute pulls through leading-edge wafer capacity; equipment and process-control makers capture it — the consensus read is the large-cap tools names, the edge is the mid-cap metrology/test/subsystem tail.
+  Value accrues to **fab-capacity** (demand tailwind); the non-obvious beneficiary is **ONTO (Onto Innovation); FORM (FormFactor); ACLS (Axcelis Technologies)**. Large-cap exposure: ASML (ASML Holding), AMAT (Applied Materials), LRCX (Lam Research), KLAC (KLA Corporation). [Semiconductor capital equipment (fab tools for the buildout), confidence high]
+- **[release] Qwen (Alibaba)** · 2026-06-01 · 2 sources · score 0.77 (x_org)
+  Qwen releases Qwen3.7-Plus, a multimodal agent model integrating vision and language capabilities.
+  > Introducing Qwen3.7-Plus — a multimodal agent model that unifies vision and language into one versatile agent foundation.
+  — https://x.com/alibaba_qwen/status/2061506641120641494
+  What to do — asked: _Is this development material to public-equity theses over 1-3 years? (1-5 → watch / thesis-relevant / actionable)_
+    · openai: **thesis-relevant** (3/5) — The introduction of the multimodal agent model Qwen3.7-Plus could potentially enhance capabilities in AI applications, impacting demand for infrastructure capable of supporting such models, specifically in cloud services and AI computing. However, the specifics of its deployment and adoption, as well as the direct implications for revenue or cost margins for specific companies in the sector, remain unclear, suggesting that its immediate impact may not be quantifiable yet.
+    · sonnet: **thesis-relevant** (3/5) — A new Qwen multimodal release adds to Alibaba's open/proprietary model lineup and could pull through some incremental cloud inference demand on Alibaba Cloud, but the quote contains no benchmark, compute, or deployment scale detail to quantify impact, and multimodal agent launches are now routine across labs. This is a sector-narrative-only data point with a plausible but unquantified transmission mechanism, similar to a capable model launch rather than a name-specific demand shift.
+    ✓ Both judges agree: **thesis-relevant**.
+- **[release] OpenAI** · 2026-07-10 · 2 sources · score 0.70 (x_org)
+  OpenAI released GPT-5.6, positioned as a major advance for health intelligence applications.
+  > GPT-5.6 is a major step forward for health intelligence.
+  — https://x.com/openai/status/2075686461693898868
+  What to do — asked: _Is this development material to public-equity theses over 1-3 years? (1-5 → watch / thesis-relevant / actionable)_
+    · openai: **thesis-relevant** (4/5) — The release of the GPT-5.6 Luna model, which offers significantly improved performance at a drastically reduced cost, is likely to drive demand for inference-compute solutions, benefiting specific companies in this space. This strong economic mechanism coupled with the notable cost advantage supports a higher confidence in its impact on public equities, particularly those within the specified value chain.
+    · sonnet: **thesis-relevant** (3/5) — A 25x cost reduction at equal-or-better quality directly lowers inference-compute costs per query, which could either compress per-token pricing/revenue for neocloud/inference providers or dramatically expand query volume—transmission is real but the net effect on named mid-cap inference infrastructure names (CRWV, NBIS, IREN, BE, MOD) is directionally ambiguous and not yet quantified in terms of volume elasticity versus price compression. Confidence is limited because this is a single vendor's efficiency claim without independent benchmark verification, deployment scale, or evidence of how it changes token demand versus token pricing for third-party infrastructure providers.
+    ✓ Both judges agree: **thesis-relevant**.
+  **Investment read.** Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.
+  Value accrues to **inference-compute** (demand tailwind); the non-obvious beneficiary is **CRWV (CoreWeave); NBIS (Nebius Group); IREN (IREN Limited); BE (Bloom Energy); MOD (Modine Manufacturing)**. Large-cap exposure: NVDA (NVIDIA), AVGO (Broadcom), VRT (Vertiv Holdings), TSM (TSMC (Taiwan Semiconductor)). [Test-time compute / reasoning-at-inference, confidence high]
 - **[efficiency] OpenAI** · 2026-07-10 · 2 sources · score 0.70 (x_org)
   GPT-5.6 Luna model outperforms GPT-5.5 at its highest reasoning setting while being 25x cheaper.
   > GPT-5.6 Luna outperforms GPT-5.5 at its highest reasoning setting while costing 25x less.
   — https://x.com/openai/status/2075686461693898868
-  Value chain → **CRWV, NBIS, IREN, BE, MOD** (mid-cap) · Test-time compute / reasoning-at-inference [high] · value → inference-compute (amplifies)
-    near/large: NVDA, AVGO, VRT, TSM
-- **[efficiency] Meta AI / FAIR** · 2026-07-08 · score 0.69 (blog)
-  Meta is implementing a water-efficient closed-loop liquid-cooled system with dry cooling at the Sturgeon data center that will have no operational water use in the cooling system.
-  > At our Sturgeon data center, we plan to use a water efficient closed-loop, liquid-cooled system with dry cooling, which means there will be no operational water use in the cooling system.
-  — https://about.fb.com/news/2026/07/breaking-ground-on-metas-first-data-center-in-canada
-  Value chain → **VRT, MOD, BE, IREN, VST, TLN** (mid-cap) · Datacenter power & cooling (buildout / thermal / grid) [high] · value → datacenter-power (amplifies)
-    near/large: ETN, GEV
-- **[benchmark] Mistral AI** · 2026-07-08 · score 0.72 (x_org)
-  Robostral Navigate achieves state-of-the-art performance on the R2R-CE benchmark for robot navigation
-  > State-of-the-art on R2R-CE.
-  — https://x.com/mistralai/status/2074856309438980145
-  Value chain → **—** (mid-cap) · Agents, tool use, computer use [med] · value → applications (amplifies)
-    near/large: MSFT, CRM, NOW, GOOGL
-- **[benchmark] Google DeepMind** · 2026-07-21 · score 0.71 (blog)
-  Gemini 3.5 Flash Cyber achieved competitive performance on CyberGym benchmark against larger models when invoked multiple times.
-  > Leveraging the low cost of 3.5 Flash Cyber by configuring CodeMender to call 3.5 Flash Cyber up to five times for a single, final report, the overall agent achieved competitive performance against significantly larger models on CyberGym
-  — https://deepmind.google/blog/introducing-gemini-3-5-flash-cyber
-  Value chain → **CRWV, NBIS, IREN, BE, MOD** (mid-cap) · Test-time compute / reasoning-at-inference [high] · value → inference-compute (amplifies)
-    near/large: NVDA, AVGO, VRT, TSM
+  What to do — asked: _Is this development material to public-equity theses over 1-3 years? (1-5 → watch / thesis-relevant / actionable)_
+    · openai: **thesis-relevant** (4/5) — The release of the GPT-5.6 Luna model, which offers significantly improved performance at a drastically reduced cost, is likely to drive demand for inference-compute solutions, benefiting specific companies in this space. This strong economic mechanism coupled with the notable cost advantage supports a higher confidence in its impact on public equities, particularly those within the specified value chain.
+    · sonnet: **thesis-relevant** (3/5) — A 25x cost reduction at equal-or-better quality directly lowers inference-compute costs per query, which could either compress per-token pricing/revenue for neocloud/inference providers or dramatically expand query volume—transmission is real but the net effect on named mid-cap inference infrastructure names (CRWV, NBIS, IREN, BE, MOD) is directionally ambiguous and not yet quantified in terms of volume elasticity versus price compression. Confidence is limited because this is a single vendor's efficiency claim without independent benchmark verification, deployment scale, or evidence of how it changes token demand versus token pricing for third-party infrastructure providers.
+    ✓ Both judges agree: **thesis-relevant**.
+  **Investment read.** Spending more compute per query (search, long chains of thought) moves the compute bill from one-off training to recurring inference — the strongest structural demand signal for inference silicon, power, and datacenter build-out.
+  Value accrues to **inference-compute** (demand tailwind); the non-obvious beneficiary is **CRWV (CoreWeave); NBIS (Nebius Group); IREN (IREN Limited); BE (Bloom Energy); MOD (Modine Manufacturing)**. Large-cap exposure: NVDA (NVIDIA), AVGO (Broadcom), VRT (Vertiv Holdings), TSM (TSMC (Taiwan Semiconductor)). [Test-time compute / reasoning-at-inference, confidence high]
+- **[efficiency] Google DeepMind** · 2026-05-05 · score 0.51 (x_person)
+  Gemma 4 Drafters provides efficiency improvements across five model checkpoint sizes.
+  > all model checkpoints (E2B, E4B, 31B, 26B A4B)
+  — https://x.com/maartengr/status/2051698910943408261
+  What to do — asked: _Is this development material to public-equity theses over 1-3 years? (1-5 → watch / thesis-relevant / actionable)_
+    · openai: **thesis-relevant** (3/5) — The release of Gemma 4 Drafters provides a significant speedup (up to 3x) for AI model processing while maintaining performance quality, which suggests potential improvements in efficiency and cost-effectiveness for companies involved in AI infrastructure and related services. However, the immediate impact on revenue or margins for specific companies is not clear, as the economic transmission mechanism to public equities is not yet quantified.
+    · sonnet: **thesis-relevant** (3/5) — Speculative decoding "drafter" models reduce inference latency/cost by up to 3x with no quality loss, which could lower serving costs or increase throughput for Gemma deployments on Google Cloud/TPU infrastructure—a real mechanism affecting inference economics. However, this is an open-weight technique release without disclosed adoption scale, revenue impact, or competitive displacement of a specific silicon/cloud vendor, so it's a trackable efficiency development rather than a quantifiable thesis mover.
+    ✓ Both judges agree: **thesis-relevant**.
+  Lab proxies (direction unassessed): GOOGL, AVGO, TSM, AAPL
+- **[capability] Google DeepMind** · 2026-07-16 · score 0.70 (blog)
+  AlphaEvolve agent optimizes metagenomic sequencing data analysis algorithms for faster and cheaper outbreak detection.
+  > our agent AlphaEvolve can optimize algorithms used for producing and analyzing metagenomic sequencing data, helping detect new outbreaks faster
+  — https://deepmind.google/blog/our-approach-to-bioresilience
+  What to do — asked: _Is this development material to public-equity theses over 1-3 years? (1-5 → watch / thesis-relevant / actionable)_
+    · openai: **thesis-relevant** (3/5) — This development has the potential to enhance public health and safety applications, which could translate into increased demand for cloud services and AI infrastructure that support data-intensive health analytics. However, the direct impact on specific tech equity margins or revenues remains unquantified at this stage, leading to a lower confidence in immediate financial implications.
+- **[capability] Mistral AI** · 2026-05-28 · score 0.63 (blog)
+  Mistral introduced an integrated AI stack for industrial engineering with partnerships with Airbus, BMW, and ASML to optimize design, simulation, and production while maintaining data security.
+  > Mistral unveiled a new AI stack for industrial engineering, partnering with Airbus, BMW, and ASML to optimize design, simulation, and production while ensuring data security.
+  — https://mistral.ai/news/ai-now-summit-2026/
+  What to do — asked: _Is this development material to public-equity theses over 1-3 years? (1-5 → watch / thesis-relevant / actionable)_
+    · openai: **thesis-relevant** (3/5) — The collaboration between ASML and Mistral AI aims to leverage AI for optimizing semiconductor manufacturing processes, which could enhance efficiency and reduce costs for semiconductor companies using ASML's equipment. However, the specifics of the economic impact, such as quantifiable improvements in manufacturing output or cost reduction, have not been detailed, making it challenging to assess the immediate financial implications for public equities in the semiconductor sector.
+    · sonnet: **thesis-relevant** (3/5) — This is an early-stage engineering collaboration where ASML uses Mistral's models to optimize part design and control loops in lithography manufacturing — a plausible mechanism for incremental yield/efficiency gains at ASML over time, but there is no quantified impact on revenue, cost, or margin, no product launch, and no indication of scale or timeline. Confidence is limited because this reads as an R&D pilot/partnership announcement rather than a deployed capability with measurable economic effect, though it does name a specific, investable company (ASML) which nudges it above a pure sector-narrative score.
+    ✓ Both judges agree: **thesis-relevant**.
+  Lab proxies (direction unassessed): ASML, NVDA, STLA, MSFT
+- **[capability] Mistral AI** · 2026-05-28 · score 0.63 (blog)
+  Mistral's agentic AI tool Vibe now handles long-horizon multi-step tasks including coding, research, and calendar management.
+  > Vibe is now one agent for long-running, multi-step work. It catches up across your inbox and calendar, runs deep research, drafts deliverables, and orchestrates the recurring processes that run your day-to-day.
+  — https://mistral.ai/news/ai-now-summit-2026/
+  What to do — asked: _Is this development material to public-equity theses over 1-3 years? (1-5 → watch / thesis-relevant / actionable)_
+    · openai: **thesis-relevant** (3/5) — The collaboration between ASML and Mistral AI aims to leverage AI for optimizing semiconductor manufacturing processes, which could enhance efficiency and reduce costs for semiconductor companies using ASML's equipment. However, the specifics of the economic impact, such as quantifiable improvements in manufacturing output or cost reduction, have not been detailed, making it challenging to assess the immediate financial implications for public equities in the semiconductor sector.
+    · sonnet: **thesis-relevant** (3/5) — This is an early-stage engineering collaboration where ASML uses Mistral's models to optimize part design and control loops in lithography manufacturing — a plausible mechanism for incremental yield/efficiency gains at ASML over time, but there is no quantified impact on revenue, cost, or margin, no product launch, and no indication of scale or timeline. Confidence is limited because this reads as an R&D pilot/partnership announcement rather than a deployed capability with measurable economic effect, though it does name a specific, investable company (ASML) which nudges it above a pure sector-narrative score.
+    ✓ Both judges agree: **thesis-relevant**.
 
 ## People moves
 
@@ -86,7 +110,7 @@ _8 verified moves (citation-gated)._
 
 ### ⚠️ Unconfirmed signals (rumor tier)
 
-_5 unverified leads shown, ranked by MATERIALITY (the subject's contributor score blended with crowd-attention) — so a top-contributor's departure surfaces even with no web buzz, not just the loudest name. These become moves only after the citation gate confirms a primary source — act as WATCH items, not facts._
+_5 of 26 unverified leads shown (top 5 of 26 — full watch-list in the dashboard), ranked by MATERIALITY (the subject's contributor score blended with crowd-attention) — so a top-contributor's departure surfaces even with no web buzz, not just the loudest name. These become moves only after the citation gate confirms a primary source — act as WATCH items, not facts._
 
 - **daya guo** DeepSeek → departed · 2026-03-21 · contributor 0.43
   - _daya guo → departed (private/unknown destination — watch)_
@@ -717,7 +741,7 @@ _What it is._ This research redesigns GAN architectures to generate images from 
 
 ### Provenance
 
-- Generated: `2026-07-22T14:33:19Z` · code `5c771a6`
+- Generated: `2026-07-23T04:35:54Z` · code `e683790`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.

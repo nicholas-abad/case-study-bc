@@ -24,6 +24,7 @@ from pathlib import Path
 from frontier_intel.delivery.model import (
     Claim,
     InsightItem,
+    LeadMateriality,
     LeadValueChain,
     MoveItem,
     Movement,
@@ -32,6 +33,7 @@ from frontier_intel.delivery.model import (
     ReportBundle,
     ReportContext,
     TickerImplication,
+    VendorVerdict,
 )
 from frontier_intel.delivery.render import PERSONAS
 from frontier_intel.delivery.value_chain import DEFAULT_PATH as VALUE_CHAIN_PATH
@@ -43,6 +45,9 @@ MATERIALITY_VERSION = "v2"
 CLAIMS_VERSION = "v2"
 TECHNIQUES_VERSION = "v1"
 RECENT_TECH_VERSION = "vc-v2"  # value-chain technique tags for the recent lead (Option B)
+RECENT_MATERIALITY_VERSION = "recent-v2"  # cross-vendor per-persona materiality verdicts
+# (v2: anchored-example rubric + reason-first — cut the cross-vendor score gap and the
+# contested rate 25%→~7% vs v1; v1 rows retained in the DB as a comparison baseline)
 
 
 def _git_rev() -> str:
@@ -364,6 +369,66 @@ def _value_chain_reads(conn: sqlite3.Connection, families: dict) -> dict[str, Le
     return out
 
 
+def _recent_materiality_reads(
+    conn: sqlite3.Connection,
+) -> dict[str, dict[str, LeadMateriality]]:
+    """source_url -> {persona -> LeadMateriality}, from the recent_materiality
+    verdicts (Option B judgment layer). Groups both vendors' blind calls and
+    computes concordance: contested = the two disagree by ≥2 on the 1-5 scale; the
+    consensus score is the conservative (lower) one so a contested item can't jump
+    the lead on a single model's high call."""
+    from frontier_intel.delivery.materiality import PERSONAS as _MAT_PERSONAS
+    from frontier_intel.delivery.materiality import verdict_for
+
+    try:
+        rows = conn.execute(
+            "SELECT source_url, persona, vendor, score, verdict, rationale "
+            "FROM recent_materiality WHERE prompt_version = ?",
+            (RECENT_MATERIALITY_VERSION,),
+        ).fetchall()
+    except sqlite3.OperationalError:  # table absent on a fresh DB
+        return {}
+
+    grouped: dict[str, dict[str, list]] = {}
+    for r in rows:
+        grouped.setdefault(r["source_url"], {}).setdefault(r["persona"], []).append(r)
+
+    out: dict[str, dict[str, LeadMateriality]] = {}
+    for url, personas in grouped.items():
+        for persona, vrows in personas.items():
+            # Verdict label is DERIVED from the score (rubric), not read from the
+            # model's free-text field — so a card's score and label can't contradict.
+            verdicts = tuple(
+                VendorVerdict(
+                    vendor=r["vendor"],
+                    score=r["score"],
+                    verdict=verdict_for(persona, r["score"]),
+                    rationale=r["rationale"],
+                )
+                for r in sorted(vrows, key=lambda r: r["vendor"])
+            )
+            scores = [v.score for v in verdicts]
+            labels = {v.verdict for v in verdicts}
+            multi = len(verdicts) > 1
+            # agree = same verdict LABEL (so the concord line always matches the
+            # per-vendor cards); contested = a WIDE gap (≥2 on the scale); anything
+            # in between is a one-notch difference (handled by the renderer).
+            agree = multi and len(labels) == 1
+            contested = multi and (max(scores) - min(scores) >= 2)
+            consensus = min(verdicts, key=lambda v: v.score)  # conservative (lower)
+            question = _MAT_PERSONAS[persona][2] if persona in _MAT_PERSONAS else ""
+            out.setdefault(url, {})[persona] = LeadMateriality(
+                persona=persona,
+                question=question,
+                verdicts=verdicts,
+                score=consensus.score,
+                verdict=consensus.verdict,
+                agree=agree,
+                contested=contested,
+            )
+    return out
+
+
 def _insight_items(
     conn: sqlite3.Connection, labs_by_key: dict, as_of: date, families: dict | None = None
 ) -> tuple[InsightItem, ...]:
@@ -382,6 +447,7 @@ def _insight_items(
         return labs_by_key.get(key, {}).get("name", key)
 
     reads = _value_chain_reads(conn, families or {})
+    mat = _recent_materiality_reads(conn)
 
     items = [
         InsightItem(
@@ -398,6 +464,7 @@ def _insight_items(
             tickers=_tickers_for(labs_by_key, s.lab_key),
             value_chain=reads.get(s.source_url),
             breakdown=s.breakdown,
+            materiality=mat.get(s.source_url, {}),
         )
         # the gate is the ONLY cut here; selection happens at render
         for s in load_scored_insights(conn, as_of)
@@ -426,8 +493,7 @@ def _insight_items(
         # the recipe (engagement/corroboration for newsroom), not merely dating
         # the rows. Kept as the explicit contract for that future lane.
         score = round(
-            _IW["recency"] * recency_weight(event, as_of)
-            + _IW["authority"] * _NEWSROOM_AUTHORITY,
+            _IW["recency"] * recency_weight(event, as_of) + _IW["authority"] * _NEWSROOM_AUTHORITY,
             4,
         )
         if not (_in_lead_window(event, as_of) and score >= _LEAD_FLOOR):
@@ -445,6 +511,7 @@ def _insight_items(
                 score=score,
                 corroboration=1,
                 tickers=_tickers_for(labs_by_key, r["lab_key"]),
+                materiality=mat.get(r["url"], {}),
             )
         )
     return tuple(sorted(items, key=lambda i: -i.score))
@@ -521,6 +588,12 @@ def build_bundle(
     move_items = _move_items(conn, labs_by_key)
     insights = _insight_items(conn, labs_by_key, signals_as_of, families)
 
+    # ticker -> company name, so the renderer can name a value-chain beneficiary in
+    # words rather than a bare symbol (same source as the dashboard's ticker popover).
+    from frontier_intel.delivery.value_chain import load_companies
+
+    companies = {t: c.name for t, c in load_companies(value_chain_path).items()}
+
     ctx = ReportContext(
         generated_at=datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         git_rev=_git_rev(),
@@ -538,4 +611,5 @@ def build_bundle(
         movers=movers,
         move_items=move_items,
         insights=insights,
+        companies=companies,
     )

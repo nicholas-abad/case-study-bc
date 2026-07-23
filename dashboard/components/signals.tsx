@@ -3,10 +3,19 @@
 import { useMemo, useState } from "react";
 import { Activity, TrendingDown, TrendingUp } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
+import { CompaniesProvider, TickerBadge } from "./companies";
 import { FeedsReport } from "./feeds-report";
 import { cn } from "@/lib/cn";
 import type { ViewKey } from "./shell";
 import type { InsightItem, Mover, SignalsData } from "@/lib/types";
+
+// plain-English reading of the value-chain direction (the demand-side effect on
+// the layer where value accrues) — mirrors delivery/render.py._DIRECTION_GLOSS.
+const DIRECTION_GLOSS: Record<string, string> = {
+  amplifies: "demand tailwind",
+  substitutes: "deflationary (does more with less)",
+  shifts: "reallocates value",
+};
 
 const TIER_TONE: Record<string, "ok" | "accent" | "mut"> = {
   system_card: "ok",
@@ -54,11 +63,17 @@ export function ValueChainLine({ i, showTickers }: { i: InsightItem; showTickers
   if (vc && (vc.midlarge.length || vc.near.length)) {
     const near = vc.near.filter((t) => !vc.midlarge.includes(t));
     return (
-      <div className="mt-2 rounded-md border border-hair bg-panel2/50 px-2.5 py-1.5">
+      <div className="mt-2 rounded-md border border-hair bg-panel2/50 px-2.5 py-2">
+        {/* the value chain IN WORDS — for an investor this is the point, not the model */}
+        {vc.thesis && (
+          <p className="mb-1.5 text-[12px] leading-relaxed text-muted">
+            <span className="font-semibold text-inksoft">Investment read.</span> {vc.thesis}
+          </p>
+        )}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-[10px] text-faint uppercase">value chain →</span>
+          <span className="font-mono text-[10px] text-faint uppercase">beneficiary →</span>
           {vc.midlarge.length ? (
-            vc.midlarge.map((t) => <Badge key={t} tone="ok">{t}</Badge>)
+            vc.midlarge.map((t) => <TickerBadge key={t} ticker={t} tone="ok" />)
           ) : (
             <span className="text-[11px] text-faint">no mid-cap name</span>
           )}
@@ -66,11 +81,17 @@ export function ValueChainLine({ i, showTickers }: { i: InsightItem; showTickers
             {vc.family_name.split(" (")[0]} · {vc.confidence}
           </span>
         </div>
-        {near.length > 0 && (
-          <div className="mt-1 font-mono text-[10.5px] text-faint">
-            near/large: {near.join(", ")} · value → {vc.accrues} ({vc.direction})
-          </div>
-        )}
+        <div className="mt-1 font-mono text-[10.5px] text-faint">
+          value accrues to {vc.accrues} · {DIRECTION_GLOSS[vc.direction] ?? vc.direction}
+          {near.length > 0 && (
+            <span className="ml-1 inline-flex flex-wrap items-center gap-1">
+              · large-cap:
+              {near.map((t) => (
+                <TickerBadge key={t} ticker={t} tone="mut" />
+              ))}
+            </span>
+          )}
+        </div>
       </div>
     );
   }
@@ -88,7 +109,7 @@ export function ValueChainLine({ i, showTickers }: { i: InsightItem; showTickers
           lab proxies · direction unassessed
         </span>
         {i.tickers.map((t) => (
-          <Badge key={t} tone="mut">{t}</Badge>
+          <TickerBadge key={t} ticker={t} tone="mut" />
         ))}
       </div>
     );
@@ -228,6 +249,7 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
   }, [data.movers]);
 
   return (
+    <CompaniesProvider companies={data.companies}>
     <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
       <header className="mb-6">
         <FeedsReport nav={nav} from="labs' channels & usage" />
@@ -345,5 +367,6 @@ export function Signals({ data, nav }: { data: SignalsData; nav: (v: ViewKey) =>
         adoption shows models past the |Δ| ≥ 0.15 noise floor (top by magnitude)
       </div>
     </main>
+    </CompaniesProvider>
   );
 }

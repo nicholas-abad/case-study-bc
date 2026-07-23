@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, ChevronRight, TrendingDown, TrendingUp, X } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
 import { ValueChainLine } from "./signals";
+import { CompaniesProvider } from "./companies";
 import { cn } from "@/lib/cn";
 import type { ViewKey } from "./shell";
 import type {
@@ -340,6 +341,7 @@ function aiTeamTakeaway(kind: string): string {
 function LeadItem({ i, persona }: { i: InsightItem; persona: Persona }) {
   const [open, setOpen] = useState(false);
   const bd = i.breakdown ?? {};
+  const mat = i.materiality?.[persona];
   return (
     <div className="rounded-lg border border-hair bg-panel">
       <button onClick={() => setOpen((v) => !v)} className="w-full p-3 text-left">
@@ -351,6 +353,9 @@ function LeadItem({ i, persona }: { i: InsightItem; persona: Persona }) {
           <Badge tone="accent">{i.lab_name}</Badge>
           <span className="font-mono text-[10px] text-faint uppercase">{i.kind}</span>
           {i.event_date && <span className="font-mono text-[11px] text-faint">{i.event_date}</span>}
+          {/* cross-vendor materiality verdict (Option B) — the judged "what to do" */}
+          {mat && <Badge tone={VERDICT_TONE[mat.verdict] ?? "mut"}>{mat.verdict}</Badge>}
+          {mat?.contested && <Badge tone="warn">contested</Badge>}
           <span className="ml-auto tnum font-mono text-[11px] text-muted">{i.score.toFixed(2)}</span>
         </div>
         <p className="mt-1.5 text-[13px] text-inksoft">{i.summary}</p>
@@ -413,13 +418,55 @@ function LeadItem({ i, persona }: { i: InsightItem; persona: Persona }) {
             <div className="mb-1 font-mono text-[10px] font-semibold tracking-wider text-faint uppercase">
               What to do
             </div>
-            <p className="text-[12.5px] text-muted">
-              {persona === "investment"
-                ? i.value_chain && (i.value_chain.midlarge.length || i.value_chain.near.length)
-                  ? `The tradeable read is the value chain above (${i.value_chain.family_name}) — the non-obvious mid-cap beneficiary, not the mega-cap lab.`
-                  : "No distinct value-chain edge — product/packaging, not a compute shift. Watch, don't trade."
-                : aiTeamTakeaway(i.kind)}
-            </p>
+            {mat ? (
+              // The cross-vendor judgment (Option B): the exact question asked and
+              // BOTH judges' verbatim answers, then a concord/contested marker. A
+              // contested item is flagged, never asserted.
+              <div className="space-y-2">
+                <p className="text-[11.5px] text-faint italic">Asked both judges: {mat.question}</p>
+                {mat.verdicts.map((v) => (
+                  <div key={v.vendor} className="rounded-md border border-hair bg-panel2/50 p-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-mono text-[10px] text-faint uppercase">{v.vendor}</span>
+                      <Badge tone={VERDICT_TONE[v.verdict] ?? "mut"}>{v.verdict}</Badge>
+                      <span className="tnum font-mono text-[11px] text-muted">{v.score}/5</span>
+                    </div>
+                    <p className="mt-1 text-[12px] text-muted">{v.rationale}</p>
+                  </div>
+                ))}
+                {mat.contested ? (
+                  <p className="text-[12px] text-warn">
+                    ⚠ Contested — the judges disagree by a wide margin (
+                    {mat.verdicts.map((v) => v.verdict).join(" vs ")}). Flagged for review;
+                    shown at the conservative call ({mat.verdict}), not asserted.
+                  </p>
+                ) : mat.agree ? (
+                  <p className="text-[12px] text-ok">✓ Both judges agree: {mat.verdict}.</p>
+                ) : mat.verdicts.length > 1 ? (
+                  <p className="text-[12px] text-muted">
+                    ~ Judges differ by one notch (
+                    {mat.verdicts.map((v) => v.verdict).join(" vs ")}); shown at the
+                    conservative call ({mat.verdict}).
+                  </p>
+                ) : null}
+                {persona === "investment" &&
+                  i.value_chain &&
+                  (i.value_chain.midlarge.length || i.value_chain.near.length) && (
+                    <p className="text-[12px] text-muted">
+                      Tradeable read: the value chain above ({i.value_chain.family_name}) — the
+                      non-obvious mid-cap beneficiary, not the mega-cap lab.
+                    </p>
+                  )}
+              </div>
+            ) : (
+              <p className="text-[12.5px] text-muted">
+                {persona === "investment"
+                  ? i.value_chain && (i.value_chain.midlarge.length || i.value_chain.near.length)
+                    ? `The tradeable read is the value chain above (${i.value_chain.family_name}) — the non-obvious mid-cap beneficiary, not the mega-cap lab.`
+                    : "No distinct value-chain edge — product/packaging, not a compute shift. Watch, don't trade."
+                  : aiTeamTakeaway(i.kind)}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -462,7 +509,7 @@ export function Reports({
   const lead = signals.lead?.[persona] ?? [];
 
   return (
-    <>
+    <CompaniesProvider companies={signals.companies}>
       <main className="min-w-0 flex-1 px-5 py-6 md:px-9 md:py-8">
         <header className="mb-5">
           <div className="font-mono text-[11px] font-semibold tracking-[0.15em] text-accent uppercase">
@@ -502,9 +549,77 @@ export function Reports({
 
         {/* the lead — identical selection to the rendered reports */}
         <section className="mb-2">
-          <h2 className="mb-2 text-[15px] font-semibold text-ink">
+          <h2 className="mb-1.5 text-[15px] font-semibold text-ink">
             Recent developments — last 90 days
           </h2>
+          {/* Plain-language explainer: this section assumes NO prior knowledge of
+              the project. Covers what the list is, the two lenses, how to read a
+              card, what the verdict rungs mean, the two-judge/Contested method, and
+              what the "value chain" is + why it's the actual tradeable read. */}
+          <div className="mb-3 space-y-2 rounded-lg border border-hair bg-panel2/50 p-3 text-[12.5px] leading-relaxed text-muted">
+            <p>
+              <span className="font-semibold text-inksoft">What this is.</span> Everything
+              notable the AI labs we track shipped or announced in the last 90 days — model
+              launches, benchmarks, efficiency wins, corporate moves — most decision-relevant
+              first. The <span className="font-medium text-inksoft">Investment</span> /{" "}
+              <span className="font-medium text-inksoft">AI team</span> toggle reads the same
+              events through two lenses: “what does this mean for our positions?” vs. “what
+              should we adopt or investigate?” Click any item for the exact source we quoted,
+              a breakdown of <span className="font-medium text-inksoft">why it scored what it
+              did</span>, and a <span className="font-medium text-inksoft">“What to do.”</span>
+            </p>
+            <p>
+              <span className="font-semibold text-inksoft">What the verdicts mean.</span> Each
+              item is rated 1–5 on a three-rung ladder.{" "}
+              {persona === "investment" ? (
+                <>
+                  <span className="font-medium text-inksoft">Watch</span> = note it, no clear
+                  path to any public company yet;{" "}
+                  <span className="font-medium text-inksoft">Thesis-relevant</span> = it
+                  measurably strengthens or weakens a view we already hold;{" "}
+                  <span className="font-medium text-inksoft">Actionable</span> = it directly
+                  moves demand or margins for a company you can name, enough that a PM should
+                  act now (not just track it).
+                </>
+              ) : (
+                <>
+                  <span className="font-medium text-inksoft">Ignore</span> = not relevant to
+                  our tooling;{" "}
+                  <span className="font-medium text-inksoft">Investigate</span> = real but
+                  immature — worth a look, not a commitment;{" "}
+                  <span className="font-medium text-inksoft">Adopt</span> = usable now (code or
+                  API shipped) with a clear win for what we build.
+                </>
+              )}
+            </p>
+            <p>
+              <span className="font-semibold text-inksoft">Judged twice.</span> Every verdict
+              is decided independently by two AI models from different companies (Anthropic’s
+              Claude and OpenAI). When they land close we show the shared call; when they{" "}
+              <span className="font-medium text-warn">disagree by a lot</span> we mark it{" "}
+              <span className="font-medium text-warn">Contested</span> and show{" "}
+              <em>both</em> answers rather than pick one — you always see the disagreement,
+              never a laundered single opinion.
+            </p>
+            {persona === "investment" && (
+              <p>
+                <span className="font-semibold text-inksoft">What “value chain” means.</span>{" "}
+                Frontier AI is a stack of suppliers: labs train models on rented{" "}
+                <span className="text-inksoft">cloud compute</span>, which runs on{" "}
+                <span className="text-inksoft">chips</span>, which need fast{" "}
+                <span className="text-inksoft">memory + networking</span>, housed in data
+                centers that need <span className="text-inksoft">power + cooling</span>, built
+                with specialized <span className="text-inksoft">equipment</span>. Each layer is
+                where some of the money lands. The obvious trade — “buy the lab” — is almost
+                always a mega-cap the whole market already owns, so the news is already in the
+                price. The <span className="font-medium text-inksoft">value chain →</span> line
+                on a card instead points one or two layers <em>down</em> to the non-obvious,
+                often mid-sized company that actually benefits from <em>this specific</em>{" "}
+                development — the part that isn’t priced in yet. That name is the tradeable
+                read; the mega-cap lab is not.
+              </p>
+            )}
+          </div>
           <div className="space-y-2">
             {lead.map((i, idx) => (
               <LeadItem key={`${i.lab_key}-${idx}`} i={i} persona={persona} />
@@ -550,6 +665,6 @@ export function Reports({
       <AnimatePresence>
         {sel && <Drawer m={sel} persona={persona} onClose={() => setSel(null)} />}
       </AnimatePresence>
-    </>
+    </CompaniesProvider>
   );
 }

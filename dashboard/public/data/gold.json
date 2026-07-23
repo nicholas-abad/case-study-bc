@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-07-21T19:53:15Z",
+  "generated_at": "2026-07-23T04:50:54Z",
   "pre_registered_at": "2026-07-14",
   "labs": [
     {
       "key": "openai",
       "name": "OpenAI",
       "status": "private",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": "https://openai.com/research",
         "x": "https://x.com/OpenAI",
@@ -60,6 +61,7 @@
       "key": "anthropic",
       "name": "Anthropic",
       "status": "private",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": "https://www.anthropic.com/research",
         "x": "https://x.com/AnthropicAI",
@@ -114,6 +116,7 @@
       "key": "google_deepmind",
       "name": "Google DeepMind",
       "status": "public_parent",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": "https://deepmind.google/discover",
         "x": "https://x.com/GoogleDeepMind",
@@ -153,6 +156,7 @@
       "key": "meta_fair",
       "name": "Meta AI / FAIR",
       "status": "public_parent",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": "https://ai.meta.com/research",
         "x": "https://x.com/AIatMeta",
@@ -206,6 +210,7 @@
       "key": "meta",
       "name": "Meta Superintelligence Labs (MSL)",
       "status": "public_parent",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": "https://ai.meta.com/blog",
         "x": "https://x.com/AIatMeta",
@@ -224,6 +229,7 @@
       "key": "xai",
       "name": "xAI",
       "status": "private",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": "https://x.ai/news",
         "x": "https://x.com/xai",
@@ -271,6 +277,7 @@
       "key": "mistral",
       "name": "Mistral AI",
       "status": "private",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": "https://mistral.ai/news",
         "x": "https://x.com/MistralAI",
@@ -311,6 +318,7 @@
       "key": "deepseek",
       "name": "DeepSeek",
       "status": "private",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": null,
         "x": "https://x.com/deepseek_ai",
@@ -337,6 +345,7 @@
       "key": "qwen",
       "name": "Qwen (Alibaba)",
       "status": "public_parent",
+      "manually_verified": "2026-07-22",
       "channels": {
         "blog": "https://qwenlm.github.io",
         "x": "https://x.com/Alibaba_Qwen",
@@ -444,22 +453,26 @@
     {
       "arxiv": "2403.05530",
       "lab": "google_deepmind",
-      "date_manually_verified": "2026-07-17"
+      "date_manually_verified": "2026-07-17",
+      "manually_verified": "2026-07-17"
     },
     {
       "arxiv": "2312.11805",
       "lab": "google_deepmind",
-      "date_manually_verified": "2026-07-17"
+      "date_manually_verified": "2026-07-17",
+      "manually_verified": "2026-07-17"
     },
     {
       "arxiv": "2412.19437",
       "lab": "deepseek",
-      "date_manually_verified": "2026-07-17"
+      "date_manually_verified": "2026-07-17",
+      "manually_verified": "2026-07-17"
     },
     {
       "arxiv": "2412.15115",
       "lab": "qwen",
-      "date_manually_verified": "2026-07-17"
+      "date_manually_verified": "2026-07-17",
+      "manually_verified": "2026-07-17"
     }
   ],
   "held_out_people": [

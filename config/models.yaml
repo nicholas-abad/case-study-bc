@@ -57,3 +57,19 @@ juror_gemini:
   default: gemini/gemini-3.1-flash-lite
 juror_openai:
   default: openai/gpt-4o-mini
+
+# Recent-materiality pass (Option B judgment layer) — per-persona verdict on each
+# recent development, scored CROSS-VENDOR: Sonnet is the primary judge, OpenAI an
+# independent BLIND second opinion (a genuinely different vendor, so a shared wrong
+# call is unlikely; agreement is the confidence signal, disagreement is surfaced as
+# "contested"). Sonnet (not the legacy Opus) is the deliberate cost/quality choice;
+# gpt-4o-mini is the same cheap cross-vendor juror the scoring panel uses, billed to
+# the user's prepaid OpenAI credits.
+recent_materiality_investment:
+  default: anthropic/claude-sonnet-5
+recent_materiality_ai_team:
+  default: anthropic/claude-sonnet-5
+recent_materiality_investment_openai:
+  default: openai/gpt-4o-mini
+recent_materiality_ai_team_openai:
+  default: openai/gpt-4o-mini
