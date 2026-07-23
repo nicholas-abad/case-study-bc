@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronRight, TrendingDown, TrendingUp, X } from "lucide-react";
+import { ArrowRight, ChevronRight, Download, TrendingDown, TrendingUp, X } from "lucide-react";
 import { Badge, Card, SourceLink } from "./ui";
 import { ValueChainLine } from "./signals";
 import { CompaniesProvider } from "./companies";
@@ -545,6 +545,16 @@ export function Reports({
             lead: {lead.length} shown of {signals.lead_pool_size ?? signals.insights.length}{" "}
             quality-gated
           </span>
+          {/* Download the exact rendered PDF of the currently-viewed persona report
+              (served from dashboard/public/reports/; regenerate with `just report-pdf`). */}
+          <a
+            href={`/reports/${persona}.pdf`}
+            download
+            className="ml-auto inline-flex items-center gap-1.5 rounded-lg border border-hair px-3 py-1.5 text-[13px] font-medium text-inksoft hover:border-accent hover:text-accent"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Download PDF
+          </a>
         </div>
 
         {/* the lead — identical selection to the rendered reports */}

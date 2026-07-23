@@ -25,6 +25,9 @@ from pathlib import Path
 import markdown as md
 
 REPORTS = Path("reports")
+# Served copy: Next serves dashboard/public/reports/<persona>.pdf at
+# /reports/<persona>.pdf, which the dashboard's "Download PDF" button links to.
+SERVED = Path("dashboard/public/reports")
 PERSONAS = {"investment": "Investment Team Report", "ai_team": "AI Team Report"}
 
 # macOS Chrome/Chromium candidates (first that exists wins); headless print-to-pdf.
@@ -102,6 +105,9 @@ def _render(persona: str, title: str, chrome: str, scratch: Path) -> Path:
     )
     if not out.exists() or out.stat().st_size == 0:
         sys.exit(f"Chrome produced no PDF for {persona}")
+    # also place a served copy so the dashboard can offer a Download button
+    SERVED.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(out, SERVED / f"{persona}.pdf")
     return out
 
 
