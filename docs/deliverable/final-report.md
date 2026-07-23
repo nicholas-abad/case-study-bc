@@ -191,6 +191,14 @@ By model: **Opus $11.67** (228 calls — the agents), **Sonnet $4.57** (730), **
 $1.36** (574), cross-vendor cheap judges (**gpt-4o-mini $0.09**, gemini-flash-lite
 $0.003, Gemini-pro $0.89).
 
+**Delivered flow vs. backtest.** The $18.58 total blends two eras. The **delivered live
+lane** — recent extraction + materiality, value-chain, moves, exposure, handle-resolution,
+the validation jury — is **~$13.35**. The **2023-24 citation-burst backtest** (claim
+extraction, cluster materiality/naming, technique classify, the dossier prototype), which
+the reports demote to a methodology appendix, is the remaining **~$5.22**. So the money
+that produced the *delivered* persona reports is ~$13, and within that the three web-search
+agents ($9.36) dominate — the backtest spend is real but not the headline flow.
+
 ### How cost shaped the model choices
 
 - **The agents are the cost center, and that's correct.** The three web-search agents
