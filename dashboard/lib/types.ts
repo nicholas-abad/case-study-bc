@@ -23,6 +23,7 @@ export interface Roster {
   lab: string;
   verify?: boolean;
   manually_verified?: Verified;
+  date_manually_verified?: string;
 }
 export interface Person {
   name: string;
@@ -33,6 +34,8 @@ export interface Person {
   confidence?: Confidence;
   verify?: boolean;
   manually_verified?: Verified;
+  date_manually_verified?: string;
+  notes?: string;
   // Departed the tracked world: `lab` stays the rediscovery ANCHOR (origin lab), while
   // `current_org` records where they went — the founder/flight signal (cross-refs known_moves).
   departed?: boolean;
@@ -48,9 +51,10 @@ export interface ERPair {
   b: ERIdent;
   same: boolean;
   confidence?: Confidence;
-  note?: string;
+  notes?: string; // gold emits `notes` (was mis-declared `note`)
   verify?: boolean;
   manually_verified?: Verified;
+  date_manually_verified?: string;
 }
 export interface Move {
   person: string;
@@ -58,10 +62,11 @@ export interface Move {
   to: string;
   date?: string;
   type: "lab_to_lab" | "founder_exit" | "join";
-  connecting_field?: string;
+  notes?: string; // gold emits `notes` (was mis-declared `connecting_field`)
   confidence?: Confidence;
   verify?: boolean;
   manually_verified?: Verified;
+  date_manually_verified?: string;
 }
 // BIT Capital overlay (staged in gold.json ahead of UI; sourced from public
 // disclosures — reference data, touches no eval metric).
@@ -72,11 +77,20 @@ export interface BitHolding {
   as_of?: string;
   verify?: Verified;
 }
+export interface BitFund {
+  name: string;
+  isin?: string;
+  aum_eur_m?: number;
+  as_of?: string;
+  source?: string;
+  verify?: Verified;
+}
 export interface BitCapital {
   aum_eur_bn?: number;
   source?: string;
   tilt?: string[];
   tilt_note?: string;
+  funds?: BitFund[];
   holdings?: BitHolding[];
   other_ai_holdings?: string[];
 }

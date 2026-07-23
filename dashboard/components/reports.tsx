@@ -7,6 +7,7 @@ import { Badge, Card, SourceLink } from "./ui";
 import { ValueChainLine } from "./signals";
 import { CompaniesProvider } from "./companies";
 import { cn } from "@/lib/cn";
+import { MOVER_NOISE_FLOOR } from "@/lib/constants";
 import type { ViewKey } from "./shell";
 import type {
   ExposureData,
@@ -255,7 +256,7 @@ function SupportingSignals({
 }) {
   const verified = moves.moves.filter((m) => m.status === "verified");
   const rumor = moves.moves.length - verified.length;
-  const moved = signals.movers.filter((m) => Math.abs(m.momentum) >= 0.15);
+  const moved = signals.movers.filter((m) => Math.abs(m.momentum) >= MOVER_NOISE_FLOOR);
   const rising = [...moved].filter((m) => m.momentum > 0).sort((a, b) => b.momentum - a.momentum);
   const falling = [...moved].filter((m) => m.momentum < 0).sort((a, b) => a.momentum - b.momentum);
   const expoTickers = exposure.families.flatMap((f) => f.candidates.map((c) => c.ticker));

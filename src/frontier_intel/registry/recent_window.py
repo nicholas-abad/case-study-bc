@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import sqlite3
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from frontier_intel.ingestion.blog.parse import parse_feed_date
 from frontier_intel.registry.adoption import AdoptionScore, score_adoption
@@ -158,7 +158,7 @@ def _as_iso(d: date | str) -> str:
 
 
 def top_people(
-    conn: sqlite3.Connection, ranked: list[Scored], *, n: int = 40, as_of_year: int = 2026
+    conn: sqlite3.Connection, ranked: list[Scored], *, n: int = 40, as_of_year: int | None = None
 ) -> list[RankedPerson]:
     """Contributor-score top-N with entity ids, labs, and the vintage cohort
     (contribution × recency) attached.
@@ -166,6 +166,10 @@ def top_people(
     `ranked` comes from `scoring.rank(discover.load_contributor_signals(conn))`
     — the caller does that load (discover imports the OpenAlex client, which
     this module deliberately stays free of)."""
+    # default to the CURRENT year — a hardcoded literal would silently mis-classify
+    # the active/rising cohorts (cohort_of's `active` test is exact-year) once it goes stale.
+    if as_of_year is None:
+        as_of_year = datetime.now(UTC).year
     sig = {
         r["canonical_name"]: (r["lab_key"], r["latest_year"], r["id"])
         for r in conn.execute(

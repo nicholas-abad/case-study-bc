@@ -15,14 +15,18 @@ dependencies = [
     # transitive pull, so a clean install can't break the `fi` entrypoint.
     "python-dotenv>=1.0",
     "openai>=1.0",
-    "streamlit>=1.59.2",
-    "markdown>=3.10.2",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=8.3",
     "ruff>=0.6",
+    # not imported by the core `frontier_intel` package — used only by side tools:
+    # streamlit -> app/panel.py (validation UI); markdown -> scripts/export_reports_pdf.py.
+    # In the dev group (installed by default with `uv sync`/`uv run`) so the core
+    # runtime install stays lean.
+    "streamlit>=1.59.2",
+    "markdown>=3.10.2",
 ]
 
 [project.scripts]

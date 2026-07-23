@@ -31,7 +31,9 @@ from frontier_intel.delivery.model import (
 )
 
 # Only movers whose |momentum| clears this read as a move, not noise (mirrors F2).
-_MOVER_FLOOR = 0.05
+# MUST match the dashboard's MOVER_NOISE_FLOOR (dashboard/lib/constants.ts) so the
+# rendered report and the UI agree on "how many models moved" (was 0.05 vs 0.15).
+_MOVER_FLOOR = 0.15
 _ARROW = {"rising": "▲ rising", "falling": "▼ falling", "flat": "• flat"}
 
 # Lab-signal ordering per persona (the _CLAIM_PRIORITY idiom, applied to insight

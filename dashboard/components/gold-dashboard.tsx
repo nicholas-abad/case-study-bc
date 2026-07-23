@@ -209,7 +209,7 @@ function erInfo(g: GoldData): Item[] {
           {vBadge(pr.manually_verified)} {cBadge(pr.confidence)}
         </>
       ),
-      body: pr.note ? <div className="text-[13px] text-muted italic">{pr.note}</div> : <div className="text-[13px] text-faint">is this really {pr.same ? "one person" : "two different people"}?</div>,
+      body: pr.notes ? <div className="text-[13px] text-muted italic">{pr.notes}</div> : <div className="text-[13px] text-faint">is this really {pr.same ? "one person" : "two different people"}?</div>,
       detail: (
         <div className="space-y-3 text-sm">
           <Field label="A">{idn(a)}</Field>
@@ -217,7 +217,7 @@ function erInfo(g: GoldData): Item[] {
           <Field label="Label">
             <Badge tone={pr.same ? "ok" : "crit"}>{pr.same ? "SAME person" : "DIFFERENT people"}</Badge>
           </Field>
-          {pr.note && <Field label="Note">{pr.note}</Field>}
+          {pr.notes && <Field label="Note">{pr.notes}</Field>}
         </div>
       ),
       search: `${a.source} ${a.id} ${b.source} ${b.id} ${pr.same ? "same" : "different"}`.toLowerCase(),
@@ -233,7 +233,6 @@ function moveInfo(g: GoldData): Item[] {
     subtitle: (
       <span className="flex items-center gap-1.5">
         <Badge tone={m.type === "founder_exit" ? "warn" : "mut"}>{m.type}</Badge>
-        {m.connecting_field && <Badge tone="accent">→ {m.connecting_field}</Badge>}
       </span>
     ),
     badges: (
@@ -253,7 +252,8 @@ function moveInfo(g: GoldData): Item[] {
           {m.from_lab} → <b>{m.to}</b>
         </Field>
         <Field label="Date">{m.date}</Field>
-        <Field label="Type">{m.type}{m.connecting_field ? ` · connecting field: ${m.connecting_field}` : ""}</Field>
+        <Field label="Type">{m.type}</Field>
+        {m.notes && <Field label="Career path">{m.notes}</Field>}
         <Field label="What to verify">The move happened and the date is right (measured on recall + time-to-detect).</Field>
       </div>
     ),
