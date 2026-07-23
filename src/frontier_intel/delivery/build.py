@@ -222,6 +222,19 @@ def _tickers_for(labs_by_key: dict, lab_key: str | None) -> tuple[str, ...]:
     return tuple(p["ticker"] for p in lab.get("public_proxies", []) if p.get("ticker"))
 
 
+def _review_reason(evidence_url: str | None) -> str:
+    """Why a lead needs a HUMAN before it's trusted (empty = fine to surface as-is).
+    LinkedIn can carry a real move, but we can't verify it (no scraping) and a
+    name search hits the wrong person's profile (the FinTech CEO Jared Kaplan read
+    as Anthropic's). We keep the lead but flag it loudly rather than trust or drop it."""
+    if evidence_url and "linkedin.com" in evidence_url.lower():
+        return (
+            "LinkedIn source — we can't verify it (no scraping) and it's namesake-prone; "
+            "confirm the person and the move by hand before trusting."
+        )
+    return ""
+
+
 def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, ...]:
     """Verified moves first (all), then the top rumors ranked by MATERIALITY —
     a blend of the subject's contributor score (who-matters) and crowd-attention,
@@ -231,16 +244,11 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
     from frontier_intel.registry.resolution import normalize_person
     from frontier_intel.registry.scoring import rank as _rank
 
-    # LinkedIn is an off-limits source for this system AND a namesake trap (a web
-    # search for "<name>" surfaces the wrong person's profile — e.g. the FinTech
-    # CEO Jared Kaplan mistaken for Anthropic's). So no move lead may cite it.
-    _NO_LINKEDIN = "COALESCE(evidence_url,'') NOT LIKE '%linkedin.com%'"
-
     n_sources = {
         (r["person"], r["to_org"]): r["n"]
         for r in conn.execute(
             "SELECT person, to_org, COUNT(DISTINCT source) AS n FROM move_leads "
-            f"WHERE {_NO_LINKEDIN} GROUP BY person, to_org"
+            "GROUP BY person, to_org"
         )
     }
     # who-matters weight: the contributor score, keyed by normalized name (as
@@ -271,19 +279,20 @@ def _move_items(conn: sqlite3.Connection, labs_by_key: dict) -> tuple[MoveItem, 
             to_name=dest_name,
             subject_score=round(score_of.get(normalize_person(r["person"]), 0.0), 4),
             alt_destinations=alts,
+            review=_review_reason(r["evidence_url"]),
         )
 
     verified = [
         _item(r, "verified")
         for r in conn.execute(
             "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url "
-            f"FROM move_leads WHERE status='confirmed' AND {_NO_LINKEDIN} ORDER BY first_seen DESC"
+            "FROM move_leads WHERE status='confirmed' ORDER BY first_seen DESC"
         )
     ]
     # rumor tier: rank ALL unverified leads by materiality, then take the top few.
     rows = conn.execute(
         "SELECT person, from_org, to_org, when_hint, first_seen, attention, evidence_url, source "
-        f"FROM move_leads WHERE status='unverified' AND {_NO_LINKEDIN}"
+        "FROM move_leads WHERE status='unverified'"
     ).fetchall()
 
     _ATT_FULL = 300.0  # points+comments that counts as "the crowd really cares" (absolute,

@@ -61,6 +61,11 @@ function MoveCard({ m }: { m: MoveItem }) {
           <SourceLink href={m.evidence_url}>source</SourceLink>
         </div>
       )}
+      {m.review && (
+        <div className="mt-2 rounded-md border border-warn/40 bg-warnbg px-2.5 py-2 text-[12px] text-warn">
+          <span className="font-semibold">⚠ Needs manual review.</span> {m.review}
+        </div>
+      )}
     </Card>
   );
 }

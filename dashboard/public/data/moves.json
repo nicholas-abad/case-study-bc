@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-07-23T05:53:48Z",
+  "generated_at": "2026-07-23T06:02:14Z",
   "channel": "s2",
   "moves": [
     {
@@ -21,7 +21,8 @@
       "from_name": "Meta AI / FAIR",
       "to_name": "Mistral AI",
       "subject_score": 0.2892,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "christopher choquette-choo",
@@ -44,7 +45,8 @@
       "from_name": "Google DeepMind",
       "to_name": "OpenAI",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "jaehoon lee",
@@ -67,7 +69,8 @@
       "from_name": "Google DeepMind",
       "to_name": "Anthropic",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "katherine lee",
@@ -90,7 +93,8 @@
       "from_name": "Google DeepMind",
       "to_name": "OpenAI",
       "subject_score": 0.0272,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "matthew jagielski",
@@ -113,7 +117,8 @@
       "from_name": "Google DeepMind",
       "to_name": "Anthropic",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "milad nasr",
@@ -136,7 +141,8 @@
       "from_name": "Google DeepMind",
       "to_name": "OpenAI",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "milad nasr",
@@ -159,7 +165,8 @@
       "from_name": "OpenAI",
       "to_name": "Anthropic",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "jeff clune",
@@ -175,7 +182,8 @@
       "from_name": "Google DeepMind",
       "to_name": "recursive",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "daya guo",
@@ -191,7 +199,25 @@
       "from_name": "DeepSeek",
       "to_name": "departed",
       "subject_score": 0.4336,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
+    },
+    {
+      "person": "jared kaplan",
+      "from_org": "anthropic",
+      "to_org": "departed",
+      "when": "2020-03-26",
+      "status": "rumor",
+      "n_sources": 1,
+      "attention": 0,
+      "evidence_url": "https://www.linkedin.com/in/jared-kaplan-683412",
+      "tickers": [],
+      "note": "jared kaplan → departed (private/unknown destination — watch)",
+      "from_name": "Anthropic",
+      "to_name": "departed",
+      "subject_score": 0.4128,
+      "alt_destinations": [],
+      "review": "LinkedIn source — we can't verify it (no scraping) and it's namesake-prone; confirm the person and the move by hand before trusting."
     },
     {
       "person": "ilya sutskever",
@@ -210,7 +236,8 @@
       "alt_destinations": [
         "OpenAI",
         "ssi"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "devendra singh chaplot",
@@ -232,7 +259,8 @@
       "from_name": null,
       "to_name": "xAI",
       "subject_score": 0.309,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "demis hassabis",
@@ -257,7 +285,8 @@
       "subject_score": 0.3011,
       "alt_destinations": [
         "Google DeepMind"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "sam mccandlish",
@@ -280,7 +309,8 @@
       "from_name": null,
       "to_name": "Anthropic",
       "subject_score": 0.2986,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "alec radford",
@@ -296,7 +326,8 @@
       "from_name": "OpenAI",
       "to_name": "departed",
       "subject_score": 0.2832,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "amanda askell",
@@ -319,7 +350,8 @@
       "from_name": null,
       "to_name": "Anthropic",
       "subject_score": 0.2586,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "jan leike",
@@ -344,7 +376,8 @@
       "subject_score": 0.2398,
       "alt_destinations": [
         "OpenAI"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "greg brockman",
@@ -367,7 +400,8 @@
       "from_name": null,
       "to_name": "OpenAI",
       "subject_score": 0.2347,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "yuhuai (tony) wu",
@@ -386,7 +420,8 @@
       "alt_destinations": [
         "xAI",
         "departed"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "lei zhang",
@@ -409,7 +444,8 @@
       "from_name": "Google DeepMind",
       "to_name": "OpenAI",
       "subject_score": 0.1646,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "mira murati",
@@ -435,7 +471,8 @@
       "alt_destinations": [
         "thinking_machines",
         "Meta AI / FAIR"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "peter bakkum",
@@ -458,7 +495,8 @@
       "from_name": null,
       "to_name": "OpenAI",
       "subject_score": 0.0369,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "kyle kosic",
@@ -480,7 +518,8 @@
       "from_name": null,
       "to_name": "xAI",
       "subject_score": 0.0281,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "christian szegedy",
@@ -502,7 +541,8 @@
       "from_name": null,
       "to_name": "xAI",
       "subject_score": 0.0209,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "elon musk",
@@ -526,7 +566,8 @@
       "subject_score": 0.0209,
       "alt_destinations": [
         "OpenAI"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "jimmy ba",
@@ -550,7 +591,8 @@
       "subject_score": 0.0209,
       "alt_destinations": [
         "departed"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "manuel kroiss",
@@ -574,7 +616,8 @@
       "subject_score": 0.0209,
       "alt_destinations": [
         "departed"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "ross nordeen",
@@ -600,7 +643,8 @@
       "alt_destinations": [
         "xAI",
         "departed"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "toby pohlen",
@@ -608,7 +652,7 @@
       "to_org": "xai",
       "when": "Fri, 27 Fe",
       "status": "rumor",
-      "n_sources": 1,
+      "n_sources": 2,
       "attention": 0,
       "evidence_url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNNnJBYTlYc1dPRkRaN1BIMGh0S3pmUTBmS2xzdS1kaUs1OHUwaENGTzJUSGVLWm8zOVJWaUxJRURmSHZiLVdPandldnhXdjZ0RmxpZnZYZUpqV28yWmkwRGxYNGVGQjlaSVQ4OHh0cEFKcGo2Yjk5QUpPa0psUzRvdEo5QlF4Q2pNRnAwQ083V3ZENW5tWXR4WHNwWno4eEJM?oc=5",
       "tickers": [
@@ -624,7 +668,8 @@
       "subject_score": 0.0209,
       "alt_destinations": [
         "departed"
-      ]
+      ],
+      "review": ""
     },
     {
       "person": "zihang dai",
@@ -646,7 +691,8 @@
       "from_name": null,
       "to_name": "xAI",
       "subject_score": 0.0209,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "daniel jiang",
@@ -669,7 +715,8 @@
       "from_name": "Anthropic",
       "to_name": "Meta AI / FAIR",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "hao zhou",
@@ -689,7 +736,8 @@
       "from_name": "Google DeepMind",
       "to_name": "Qwen (Alibaba)",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "jeff clune",
@@ -710,7 +758,8 @@
       "from_name": "OpenAI",
       "to_name": "Google DeepMind",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     },
     {
       "person": "noam shazeer",
@@ -733,7 +782,8 @@
       "from_name": null,
       "to_name": "OpenAI",
       "subject_score": 0.0,
-      "alt_destinations": []
+      "alt_destinations": [],
+      "review": ""
     }
   ]
 }

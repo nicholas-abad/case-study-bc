@@ -93,6 +93,9 @@ class MoveItem:
     alt_destinations: tuple[str, ...] = ()  # other candidate destinations seen for
     # this person — the rumor tier shows ONE card per person (one move story), with
     # competing destinations listed here rather than as duplicate cards.
+    review: str = ""  # non-empty = NEEDS MANUAL REVIEW before trusting, with the
+    # reason (e.g. a LinkedIn source we can't verify + can't scrape + namesake-prone).
+    # Surfaced loudly in every view; never silently trusted or dropped.
 
 
 @dataclass(frozen=True)

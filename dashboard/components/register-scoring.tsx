@@ -23,16 +23,19 @@ function MoveFlag({ mv, lab }: { mv?: MoveItem; lab: string | null }) {
     (mv.to_org ?? "").toLowerCase(),
   );
   const dest = mv.to_name && !gone ? ` → ${mv.to_name}` : "";
-  const text =
+  const base =
     mv.status === "verified" ? `moved${dest}` : gone ? "rumored to be leaving" : `rumored${dest}`;
+  // a lead that needs manual review (e.g. LinkedIn source) is shown, but clearly
+  // marked "review" and never as a confident (accent) verdict.
+  const text = mv.review ? `${base} · review` : base;
   const title =
     `${mv.from_name ?? mv.from_org ?? "?"} → ${mv.to_name ?? mv.to_org ?? "?"}` +
     `${mv.when ? " · " + mv.when : ""} · ${mv.status}` +
     `${mv.n_sources > 1 ? ", " + mv.n_sources + " sources" : ""}` +
-    " — see Moves for the citation";
+    (mv.review ? ` — ⚠ manual review: ${mv.review}` : " — see Moves for the citation");
   return (
     <span title={title}>
-      <Badge tone={mv.status === "verified" ? "accent" : "warn"}>{text}</Badge>
+      <Badge tone={mv.status === "verified" && !mv.review ? "accent" : "warn"}>{text}</Badge>
     </span>
   );
 }

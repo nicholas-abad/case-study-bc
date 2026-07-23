@@ -264,6 +264,8 @@ def _render_move(m: MoveItem, persona: str) -> list[str]:
         lines.append(f"  - _who to watch: {m.note}_")
     if m.evidence_url:
         lines.append(f"  - source: {m.evidence_url}")
+    if m.review:
+        lines.append(f"  - ⚠ **NEEDS MANUAL REVIEW** — {m.review}")
     return lines
 
 

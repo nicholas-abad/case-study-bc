@@ -151,6 +151,7 @@ export interface MoveItem {
   to_name: string | null;
   subject_score?: number; // contributor score — the who-matters weight in rumor ranking
   alt_destinations?: string[]; // other candidate destinations (one card per person)
+  review?: string; // non-empty = needs manual review before trusting (e.g. LinkedIn source), with the reason
 }
 export interface MovesData {
   generated_at: string;

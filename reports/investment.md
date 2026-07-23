@@ -118,6 +118,7 @@ _5 of 26 unverified leads shown (top 5 of 26 — full watch-list in the dashboar
 - **jared kaplan** Anthropic → departed · 2020-03-26 · contributor 0.41
   - _jared kaplan → departed (private/unknown destination — watch)_
   - source: https://www.linkedin.com/in/jared-kaplan-683412
+  - ⚠ **NEEDS MANUAL REVIEW** — LinkedIn source — we can't verify it (no scraping) and it's namesake-prone; confirm the person and the move by hand before trusting.
 - **ilya sutskever** → new_venture · 2024-06-19 · attention 11 · contributor 0.36
   - also reported → OpenAI, ssi (unconfirmed)
   - _ilya sutskever → new_venture (private/unknown destination — watch)_
@@ -741,7 +742,7 @@ _What it is._ This research redesigns GAN architectures to generate images from 
 
 ### Provenance
 
-- Generated: `2026-07-23T04:35:54Z` · code `e683790`
+- Generated: `2026-07-23T06:01:48Z` · code `eef5757`
 - Clustering run: `2026-07-13T05:55:18Z` · channel `s2`
 - Version pin: materiality `v2` · claims `v2` · techniques `v1`
 - Tickers are illustrative, derived deterministically from `config/value_chain.yaml`; the LLM never emits a ticker.
