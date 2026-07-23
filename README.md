@@ -5,6 +5,26 @@ intelligence to two audiences (investment team, AI team).
 
 Built for the BIT Capital AI Engineer case study.
 
+## What it found (proof it works)
+
+Not aspirations — every number below is computed by the same code the dashboard reads,
+against a **pre-registered, frozen gold set**:
+
+- **Signal-vs-noise:** the recent-developments lead scores **83% precision · 95% recall**
+  vs the frozen gold; extraction is quote-or-drop (**425/427 claims grounded, 99.5%**).
+- **Scoring:** contributor ranking validated by role-separation **AUC 0.60**, stable under
+  a ±50% weight sweep, and independently agreed by a **blind 3-vendor LLM jury (84%)**.
+- **Real insights surfaced:** Qwen3.8's 2.4T open-weight launch → *semiconductor
+  equipment* (ONTO/FORM/ACLS), not the mega-cap lab; a materiality-ranked **Daya Guo**
+  (DeepSeek) departure caught with *zero* web attention; blind exposure discovery of
+  mid-caps on no list of ours (ALAB/CRDO/COHR/FN) — with SMCI explicitly **excluded** on a
+  stated reason.
+- **Tokenomics:** the whole system runs on **~$18.58** of LLM spend (delivered flow ~$13,
+  backtest ~$5) under a hard budget ceiling.
+
+Full detail + the model-selection, evaluation, and tokenomics write-ups are in the
+[final report](docs/deliverable/final-report.pdf).
+
 ## ▶ See it in 30 seconds (no setup)
 
 The fastest way to see what this produces is the **dashboard** — it reads JSON
@@ -62,10 +82,34 @@ ingestion → register (discover people) → rank (who matters) → enrich (top-
 - **Rank** who matters with a cheap, deterministic, *validated* contributor score.
 - **Enrich** only the top of that list (agents; optionally licensed data) — the
   tokenomics discipline: cheap signal ranks everyone, budget is spent only on the few.
-- **Deliver** two persona reports plus on-demand agentic deep-dives.
+- **Deliver** two persona reports — each leading with the current 90-day window
+  (dated, quote-cited, per-persona verdicts), people moves, and adoption shifts.
 
 Everything is scored against a **pre-registered gold set** by a replay-deterministic eval
 harness (`eval/register_harness.py`).
+
+## Data sources
+
+A deliberately small, curated set — good sources done properly beats a firehose. Every
+item keeps its **original URL**, so any downstream claim traces back to source. Free lanes
+run nightly on a tier that structurally can't spend; **X is the only paid source** (official
+API, never scraped).
+
+| Source | What we extract | Cost · cadence |
+|---|---|---|
+| **arXiv + OpenAlex** | papers (title, abstract, **authors with position**, categories, date) enriched with citation counts + affiliations; authors link to register people by name-match (match-don't-mint — a new name never invents a person) | free · daily |
+| **Lab blogs / newsrooms** | RSS where a lab has one (OpenAI, Mistral), else a static-HTML newsroom scrape (DeepMind, Meta, DeepSeek, Anthropic); title, URL, date (+ a free date-from-page recovery), and the article body for grounded extraction | free · daily |
+| **X (Twitter)** | official **paid API only, never scraped**. Org + product/dev handles + resolved individual researchers; text, handle, like-count, timestamp, entity link. **Engagement-gated** — a post must clear **2× the handle's own median likes** before it reaches an LLM | paid · manual |
+| **Model / system cards** | capability/eval/safety sections from lab release pages → grounded, quote-cited claims (the highest-authority tier) | free · on release |
+| **OpenRouter usage** | public model-usage rankings, pulled daily + back-filled ~3 yrs via the Wayback Machine → an adoption **rank + momentum** (works for closed models with no download count) | free · daily |
+| **GitHub** | org membership → non-publishing engineers who ship code (a signal papers miss) | free · on refresh |
+| **Conference programs** | NeurIPS/ICML/ICLR talk titles, tracks, dates — who's presenting what | free · on refresh |
+| **Podcasts** | AI-podcast RSS (title, show, date, description) scanned for lab/person mentions — a soft themes/moves signal | free · weekly |
+| **Web search** (HN · Google News · **Brave**) | per-person move detection (departures, foundings, joins), restricted to register people and staged as *rumor-tier* leads until a citation confirms them | free · daily |
+
+Each source is one of the dashboard's **Ingest** cards — expand it there to see a live
+representative row and the exact "what + how." Counts are shown live (e.g. ~24.6k papers,
+824 X posts, ~78k usage observations).
 
 ## Viewing the results (no setup)
 
@@ -105,9 +149,9 @@ uv sync
 cp .env.example .env          # no keys needed for the free core
 just seed-registry            # seed the register from config
 just register-eval            # live discovery + score vs the gold set
-just ingest-hn                # attention channel: HN stories citing arXiv
-just ingest-hf                # attention channel: HuggingFace daily papers
-uv run fi --help              # all commands
+uv run fi ingest hn           # attention channel: HN stories citing arXiv
+uv run fi ingest hf-papers    # attention channel: HuggingFace daily papers
+uv run fi --help              # all commands (fi ingest --help for every source)
 ```
 
 The day-to-day surface once seeded:
@@ -136,8 +180,10 @@ src/frontier_intel/
 │   └── arxiv_ids.py  # [PURE] shared arXiv-id patterns
 ├── registry/         # discovery, entity resolution, accumulator, export
 ├── llm/              # LiteLLM client · budget ledger · router · sanitizer
+├── moves/            # people-move detection + web-search verification agent
+├── exposure/         # open-world exposure-discovery agent (beyond-brief lane)
 ├── delivery/         # two persona reports from one shared core · value-chain map
-└── dossier/          # read-only tool-use deep-dive agent (the agentic component)
+└── dossier/          # deep-dive agent prototype (ran on the 2023-24 backtest only)
 eval/                 # register_harness.py [PURE] + pre-registered gold set
 dashboard/            # Next.js register/gold dashboard (BIT-themed)
 legacy/               # archived v1 (idea-first) — not maintained; see legacy/README.md
@@ -146,6 +192,10 @@ tests/                # incl. the [PURE] zone contract test
 
 `[PURE]` modules contain no HTTP or LLM imports — enforced by `tests/test_zones.py`,
 keeping the deterministic layers fully replayable for the eval.
+
+**Tests & quality:** `just test` (**503 tests**, all deterministic — no network/LLM) ·
+`just lint` (ruff). GitHub Actions runs both on every push. The dashboard typechecks with
+`npx tsc --noEmit` and builds with `npm run build`.
 
 ## Prompts
 
