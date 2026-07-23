@@ -111,6 +111,21 @@ Each source is one of the dashboard's **Ingest** cards — expand it there to se
 representative row and the exact "what + how." Counts are shown live (e.g. ~24.6k papers,
 824 X posts, ~78k usage observations).
 
+### Sources considered — and why they're deferred or rejected
+
+Scoping is a decision, so here's the honest accounting of sources we evaluated but don't
+currently pull. (Full reasoning in [`source-strategy.md`](docs/deliverable/source-strategy.md).)
+
+| Source | Status | Why |
+|---|---|---|
+| **People Data Labs (PDL)** — licensed person/employment data | **Deferred (ROI-documented)** | It's the highest-value paid enrichment: it disambiguates namesakes (the measured ER gap) and sees moves to OpenAlex-invisible employers. Deferred because it's a per-match paid plan and the free path already resolved 6/12 of a test move-queue; documented as *the* enrichment tier rather than built now. It would feed lead-gen + entity resolution, **never the confirmation gate** (a vendor claim isn't a citable public page). |
+| **LinkedIn** — direct scrape, or via a 3rd-party proxy | **Rejected** | Scraping LinkedIn violates its ToS, and a 3rd-party proxy just launders the same violation. PDL is the licensed, contractually-clean way to get the same employment signal — which is exactly why LinkedIn hits in the move lane are flagged **"manual review,"** never auto-verified or scraped. |
+| **More X / Twitter accounts** — beyond the curated org + researcher set | **Deferred (spend decision)** | X is the one paid, per-pull source (engagement-gated), so widening to more individual researcher handles trades cost for coverage. Deferred until the signal justifies it; the API meter is also currently exhausted. |
+| **Reddit** — the r/LocalLLaMA-style move-chatter lane | **Used → dropped** | Was a live lane, but Reddit closed anonymous/`.json` access (datacenter-IP 403s). We do **not** scrape or circumvent it — the lane moved to Brave web-search instead, with no change to the detectors. |
+
+The through-line: **free sources first, paid only where the free ceiling is measured and a
+licensed option exists** — never scraping or ToS-circumvention, even via a proxy.
+
 ## Viewing the results (no setup)
 
 The **dashboard is standalone** — it reads committed JSON snapshots, so a fresh clone can
