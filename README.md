@@ -26,6 +26,15 @@ output — the dashboard is a pure read-only view, so it can't drift from the da
 > Want to re-run the pipeline itself (not just view results)? See **Quickstart** below —
 > that path needs the SQLite DB, which is regenerable (and gitignored). Viewing does not.
 
+## Deliverables
+
+The four required write-ups are consolidated in **[`docs/deliverable/final-report.md`](docs/deliverable/final-report.md)**
+(also as a [rendered PDF](docs/deliverable/final-report.pdf)) — architecture + model
+selection, evaluation + ground truth, tokenomics, and the wrap-up with the real insights
+the system surfaced. Deeper per-topic detail sits alongside it in
+[`docs/deliverable/`](docs/deliverable/); a deliverables → grading-pillars map is in
+[`submission.md`](docs/deliverable/submission.md).
+
 ## Architecture: register-first
 
 The system starts from the **register** — the who's-who of each frontier lab — and works
@@ -67,10 +76,9 @@ copy was shared, unzip it: `just db-package` produces `dist/frontier-sqlite.zip`
 to attach to a GitHub Release; a downloader restores it with `unzip dist/frontier-sqlite.zip`
 (it lands back in `data/`).
 
-**Visual docs:** an interactive [pipeline map](docs/artifacts.md) walks all stages
-(gold set + discover → deliver) with per-stage status, cost tier, ideal output, and how
-correctness is checked; see [`docs/artifacts.md`](docs/artifacts.md) for that plus the
-persona-briefing and source-strategy artifacts.
+**Visual walkthrough:** the dashboard's **Guided tour** (see "See it in 30 seconds"
+above) walks all stages end-to-end — it's the live, always-current version of what an
+interactive pipeline map would show.
 
 > **On `legacy/`:** the first architecture was *idea/technology-first* (citation-burst
 > detection → LLM technique-extraction). It was archived after we proved citation-burst

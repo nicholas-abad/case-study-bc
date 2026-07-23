@@ -29,3 +29,7 @@ reports/*.pdf
 
 # Packaged DB zip (`just db-package`) — share via a Release, don't commit
 dist/
+
+# On-demand tool outputs (verifier_compare A/B report) — local only, not a
+# committed deliverable; docs/ holds only the final report + deliverable docs
+docs/examples/

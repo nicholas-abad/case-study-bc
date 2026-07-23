@@ -14,10 +14,6 @@ ingest-hf since="":
 seed-registry:
     uv run fi seed-registry
 
-# Export the register (with provenance) to docs/examples/registry_export.md
-export-registry:
-    uv run fi export-registry
-
 # Live register discovery + score against the pre-registered gold set
 register-eval:
     uv run python scripts/register_eval_live.py
@@ -29,6 +25,10 @@ report persona="both":
 # Render the persona reports to PDF (the shareable deliverable) — reports/*.pdf
 report-pdf:
     uv run python scripts/export_reports_pdf.py
+
+# Render the consolidated final report (4 deliverables) to PDF
+final-report-pdf:
+    uv run python scripts/export_reports_pdf.py --doc docs/deliverable/final-report.md --title "Frontier Lab Intelligence — Final Report"
 
 # Dossier deep-dives (dry-run plan; add --live via dossier-live)
 dossier top="3":

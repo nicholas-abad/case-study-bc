@@ -3,8 +3,8 @@
 Both arms see the SAME unverified queue and NEITHER flips status (apply=False):
 a comparison must not mutate what it measures. Output: per-lead verdict matrix,
 agreement rate, and per-model cost/token stats straight from the llm_runs ledger
-(which records the model per turn). A markdown report lands in
-docs/examples/verifier_comparison.md — the case-study artifact.
+(which records the model per turn). A markdown report lands (git-ignored, local
+only) in docs/examples/verifier_comparison.md.
 
 Applying results is a SEPARATE, explicit step:
   --apply-agreement   confirm leads where ALL candidate models independently said
