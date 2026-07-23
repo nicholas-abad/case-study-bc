@@ -37,36 +37,70 @@ _CHROME_CANDIDATES = [
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
 ]
 
-# Print stylesheet: readable measure, A4 with margins, and break rules so a quote,
-# list item, or heading is never orphaned across a page. Light-only (it's print).
+# Print stylesheet — an equity-research-note treatment: serif display (Charter/
+# Georgia) + sans body + mono for data; a warm neutral palette with the BIT green
+# used sparingly; each development a subtle left-accent card; break rules so a
+# quote/card/heading never splits across a page. Light-only (it's print).
 _CSS = """
-@page { size: A4; margin: 18mm 16mm 16mm 16mm; }
-* { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { font: 10.5pt/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif;
-       color: #1a1c20; max-width: 100%; margin: 0; }
-h1 { font-size: 20pt; letter-spacing: -0.01em; margin: 0 0 2pt; }
-h2 { font-size: 13.5pt; margin: 20pt 0 6pt; padding-bottom: 3pt;
-     border-bottom: 1.5pt solid #e6e3dc; break-after: avoid; }
-h3 { font-size: 11.5pt; margin: 14pt 0 4pt; break-after: avoid; }
-p, li { orphans: 3; widows: 3; }
-em { color: #55585f; }
-strong { color: #111317; }
-blockquote { margin: 4pt 0 4pt 0; padding: 2pt 0 2pt 10pt;
-             border-left: 2pt solid #c9c4ba; color: #55585f; font-style: italic;
+@page { size: A4; margin: 17mm 16mm 16mm 16mm; }
+:root {
+  --ink:#1b1c1e; --soft:#565a62; --faint:#8b9098; --line:#e7e3da;
+  --accent:#2f6f4f; --accent-soft:#eef3ef; --card:#fcfcfa;
+}
+* { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+body { font: 10.5pt/1.55 -apple-system, "Helvetica Neue", Arial, sans-serif;
+       color: var(--ink); margin: 0; }
+.serif { font-family: "Charter", "Georgia", "Times New Roman", serif; }
+
+/* masthead: publication kicker + a heavy rule, like a research note */
+.masthead { display: flex; justify-content: space-between; align-items: baseline;
+            border-bottom: 2pt solid var(--ink); padding-bottom: 6pt; }
+.masthead .brand { font: 700 8pt/1 "SF Mono", ui-monospace, Menlo, monospace;
+                   letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
+.masthead .tag { font: 8pt/1 "SF Mono", ui-monospace, Menlo, monospace;
+                 letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); }
+
+/* title block (markdown h1 + the persona-question deck that follows it) */
+h1 { font-family: "Charter","Georgia",serif; font-size: 25pt; font-weight: 700;
+     letter-spacing: -0.01em; line-height: 1.08; margin: 13pt 0 3pt; }
+h1 + p { font-family: "Charter","Georgia",serif; font-style: italic; font-size: 13pt;
+         color: var(--soft); margin: 0 0 2pt; }
+
+h2 { font-family: "Charter","Georgia",serif; font-size: 13.5pt; font-weight: 700;
+     margin: 22pt 0 7pt; padding-bottom: 4pt; border-bottom: 1pt solid var(--line);
+     break-after: avoid; }
+h3 { font-family: "Charter","Georgia",serif; font-size: 11.5pt; font-weight: 700;
+     margin: 15pt 0 4pt; break-after: avoid; }
+p { margin: 5pt 0; orphans: 3; widows: 3; }
+em { color: var(--soft); }
+strong { color: var(--ink); font-weight: 700; }
+code { font: 9.5pt/1.4 "SF Mono", ui-monospace, Menlo, monospace;
+       font-variant-numeric: tabular-nums; }
+a { color: var(--soft); text-decoration: none; word-break: break-all; font-size: 8.8pt; }
+
+/* each top-level list item = a discrete intelligence card */
+ul { list-style: none; padding: 0; margin: 9pt 0; }
+li { break-inside: avoid; margin: 0 0 8pt; padding: 8pt 11pt;
+     background: var(--card); border: 0.75pt solid var(--line);
+     border-left: 2.5pt solid var(--accent); border-radius: 3pt; }
+li p { margin: 3pt 0; }
+li li { background: none; border: 0; border-left: 0; padding: 1pt 0; margin: 1pt 0;
+        border-radius: 0; list-style: disc; }
+ul ul { margin: 3pt 0 1pt; padding-left: 15pt; }
+
+blockquote { margin: 5pt 0; padding: 2pt 0 2pt 11pt; border-left: 2pt solid var(--line);
+             color: var(--soft); font-style: italic; font-size: 9.8pt; line-height: 1.45;
              break-inside: avoid; }
-ul { padding-left: 16pt; }
-li { margin: 2pt 0; break-inside: avoid; }
-a { color: #2f6f4f; text-decoration: none; word-break: break-all; }
-code { font: 9.5pt/1.4 "SF Mono", ui-monospace, Menlo, monospace; }
-hr { border: 0; border-top: 1pt solid #e6e3dc; margin: 14pt 0; }
-.masthead { color: #2f6f4f; font: 700 8.5pt/1 ui-monospace, Menlo, monospace;
-            letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 6pt; }
+hr { border: 0; border-top: 1pt solid var(--line); margin: 16pt 0; }
 """
 
-_HTML = """<!doctype html><html><head><meta charset="utf-8">
+_HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>{title}</title><style>{css}</style></head>
-<body><div class="masthead">Frontier Lab Intelligence · {title}</div>
-{body}</body></html>"""
+<body>
+<div class="masthead"><span class="brand">Frontier Lab Intelligence</span>
+<span class="tag">AI-lab intelligence briefing</span></div>
+{body}
+</body></html>"""
 
 
 def _chrome() -> str:
