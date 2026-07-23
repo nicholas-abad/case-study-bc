@@ -40,8 +40,11 @@ function MoveFlag({ mv, lab }: { mv?: MoveItem; lab: string | null }) {
   );
 }
 
-// Signal palette (categorical; ordered by weight). Fixed hexes read well on both themes.
-const SIGNAL_ORDER = ["position", "frequency", "reports", "github", "corroboration"] as const;
+// Signal palette (categorical; ordered by weight). Fixed hexes read well on both
+// themes. MUST list every signal in scoring.WEIGHTS (registry/scoring.py) — a missing
+// one (adoption was omitted) leaves the breakdown bar under-filled vs the shown score
+// and hides that signal entirely.
+const SIGNAL_ORDER = ["position", "frequency", "reports", "github", "adoption", "corroboration"] as const;
 const SIGNAL_META: Record<string, { label: string; color: string; blurb: string }> = {
   position: {
     label: "Author position",
@@ -51,6 +54,7 @@ const SIGNAL_META: Record<string, { label: string; color: string; blurb: string 
   frequency: { label: "Frequency", color: "#12875a", blurb: "recent works under the lab" },
   reports: { label: "Landmark reports", color: "#b5730e", blurb: "on the lab's flagship papers" },
   github: { label: "GitHub ownership", color: "#8b5cf6", blurb: "ships code (non-publishing engineers)" },
+  adoption: { label: "Adoption", color: "#0891b2", blurb: "real-world model usage attributed to their lab" },
   corroboration: { label: "Multi-source", color: "#64748b", blurb: "found by ≥2 independent channels" },
 };
 

@@ -377,10 +377,11 @@ dependencies = [
     { name = "httpx" },
     { name = "litellm" },
     { name = "markdown" },
+    { name = "openai" },
     { name = "pydantic" },
+    { name = "python-dotenv" },
     { name = "pyyaml" },
     { name = "streamlit" },
-    { name = "tenacity" },
     { name = "typer" },
 ]
 
@@ -396,10 +397,11 @@ requires-dist = [
     { name = "httpx", specifier = ">=0.27" },
     { name = "litellm", specifier = "==1.92.0" },
     { name = "markdown", specifier = ">=3.10.2" },
+    { name = "openai", specifier = ">=1.0" },
     { name = "pydantic", specifier = ">=2.13.4" },
+    { name = "python-dotenv", specifier = ">=1.0" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "streamlit", specifier = ">=1.59.2" },
-    { name = "tenacity", specifier = ">=9.1.4" },
     { name = "typer", specifier = ">=0.12" },
 ]
 

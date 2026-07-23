@@ -395,7 +395,7 @@ export interface ValidationData {
     inter_model_agreement: PanelProportion;
     human_jury_agreement: PanelProportion;
     score_jury_concordance: PanelProportion;
-    score_jury_concordance_p: number;
+    score_jury_concordance_p: number | null; // null when the permutation test has no decisive pair (n==0)
     layer_below_concordance: PanelProportion;
     caveat: string;
   } | null;

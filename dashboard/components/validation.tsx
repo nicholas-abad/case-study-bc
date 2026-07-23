@@ -134,7 +134,7 @@ export function Validation({ data }: { data: ValidationData }) {
               <AgreementBar label="Inter-model agreement (3 vendors concur)" p={data.panel.inter_model_agreement} />
               <AgreementBar label="Human ↔ jury-majority agreement" p={data.panel.human_jury_agreement} />
               <AgreementBar
-                label={`Score ↔ jury concordance (perm-p ${data.panel.score_jury_concordance_p})`}
+                label={`Score ↔ jury concordance${data.panel.score_jury_concordance_p != null ? ` (perm-p ${data.panel.score_jury_concordance_p})` : ""}`}
                 p={data.panel.score_jury_concordance}
               />
               <AgreementBar label="…within the layer-below (the mission)" p={data.panel.layer_below_concordance} />

@@ -553,7 +553,12 @@ def export_validation() -> None:
             "inter_model_agreement": _prop(m["inter_model_agreement"]),
             "human_jury_agreement": _prop(m["human_jury_agreement"]),
             "score_jury_concordance": _prop(m["score_jury_concordance"]),
-            "score_jury_concordance_p": round(m["score_jury_concordance_p"], 3),
+            # NaN-guard like _prop: permutation_p returns nan when n==0 (a panel with
+            # verdicts but no decisive distinct-rank pair); round(nan) stays nan and
+            # would abort the allow_nan=False dump OUTSIDE this try. Emit null instead.
+            "score_jury_concordance_p": (
+                None if (p := m["score_jury_concordance_p"]) != p else round(p, 3)
+            ),
             "layer_below_concordance": _prop(m["score_jury_concordance_layer_below"]),
             "caveat": (
                 "Blind, fame-stripped pairwise judgments; 3 cheap vendors + a human. "
@@ -642,8 +647,12 @@ def main() -> None:
     reg = _load(REGISTRY)
     export_gold(g, reg)
     export_ranked(g)
-    export_signals_and_moves()
+    # exposure BEFORE signals: export_signals_and_moves() merges the measured
+    # market-cap/segment/sources from exposure.json into the companies map it ships,
+    # so exposure must be written first (else the caps are a run stale / absent on
+    # the first run). Exposure has no reverse dependency on signals.
     export_exposure()
+    export_signals_and_moves()
     export_reports()
     export_ingestion()
     export_validation()
