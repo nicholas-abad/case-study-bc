@@ -78,13 +78,13 @@ def ingest(
             # NOT persist_contributor_signals (which overwrites): a founder already
             # scored via OpenAlex/reports (e.g. Szegedy) keeps their RICHER discovery
             # signal; only a wayback-ONLY founder gets this minimal xai row.
-            conn.execute(
+            cur = conn.execute(
                 """INSERT OR IGNORE INTO contributor_signals
                        (entity_id, lab_key, n_reports, report_credit, sources, updated_at)
                    VALUES (?, ?, 1, ?, 'wayback', ?)""",
                 (eid, LAB_KEY, round(weight, 4), now),
             )
-            new += 1
+            new += cur.rowcount  # 0 when OR IGNORE was a no-op — re-runs report 0 new
         conn.commit()
     finally:
         if own:

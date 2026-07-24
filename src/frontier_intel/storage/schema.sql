@@ -1,12 +1,24 @@
--- Frontier Lab Intelligence — storage schema (arXiv ingestion slice).
+-- Frontier Lab Intelligence — the FULL storage schema: every table the system
+-- uses, across ingestion (papers, blogs, X, conferences, podcasts, model cards,
+-- usage), the register of labs+people, scoring, moves, the LLM spend ledger,
+-- recent-lane extraction/judgment, and the validation panel.
+--
+-- A plain-language guide to these tables (grouped by pipeline stage, with
+-- diagrams) lives beside this file: src/frontier_intel/storage/README.md.
 --
 -- Principles:
 --   * raw_items is IMMUTABLE: acquisition is not re-runnable, parsing is.
 --     Derived tables can always be rebuilt from raw payloads on disk.
+--     (One carved-out exception: podcast transcript re-fetch upserts its
+--     payload_path/content_hash in place — a re-fetch of the SAME episode.)
 --   * Natural keys carry idempotency: re-ingesting a day is a no-op
 --     (INSERT OR IGNORE against UNIQUE constraints), never a duplicate.
 --   * Every row that feeds statistics carries observed_at so backtests can
 --     enforce no-lookahead ("what did we know, when").
+--   * Tables marked [v1-frozen] were populated by the ARCHIVED first
+--     architecture (legacy/ — citation-burst detection, since abandoned). They
+--     are retained because the delivered reports still read them for the
+--     2023-24 backtest appendix; no live code writes them.
 
 PRAGMA journal_mode = WAL;
 PRAGMA foreign_keys = ON;
@@ -67,7 +79,7 @@ CREATE TABLE IF NOT EXISTS paper_authors (
 CREATE INDEX IF NOT EXISTS idx_authors_name ON paper_authors (name);
 
 -- ---------------------------------------------------------------------------
--- Citation edges — THE burst-detection input.
+-- Citation edges — [v1-frozen] the input the archived burst detector consumed.
 -- One row per reference in a paper's bibliography. cited_arxiv_id is NULL when
 -- regex resolution failed; cited_title_raw preserves the reference for later
 -- resolution passes (local index / S2 fallback).
@@ -87,9 +99,9 @@ CREATE INDEX IF NOT EXISTS idx_edges_cited ON citation_edges (cited_arxiv_id)
 CREATE INDEX IF NOT EXISTS idx_edges_observed ON citation_edges (observed_at);
 
 -- ---------------------------------------------------------------------------
--- Title index — normalized title -> arXiv ID, built by backfill.py from the
--- Kaggle metadata snapshot. Resolution rung 3 (spike showed regex-only
--- resolves ~34%; most .bib entries carry titles but no arXiv IDs).
+-- Title index — [v1-frozen] normalized title -> arXiv ID, built by the archived
+-- backfill from the Kaggle metadata snapshot. Resolution rung 3 (spike showed
+-- regex-only resolves ~34%; most .bib entries carry titles but no arXiv IDs).
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS title_index (
     normalized_title TEXT PRIMARY KEY,
@@ -130,7 +142,7 @@ CREATE INDEX IF NOT EXISTS idx_signals_event ON signals (event_at);
 
 -- ---------------------------------------------------------------------------
 -- Backtest citations — S2-reconstructed streams for label/control/cohort
--- papers ONLY. Deliberately separate from citation_edges: backtest
+-- papers ONLY. [v1-frozen] Deliberately separate from citation_edges: backtest
 -- reconstruction must never pollute the live tables. Restricted to citing
 -- papers WITH arXiv IDs (protocol.yaml: arxiv_only_citers), event-timed by
 -- the citing paper's arXiv v1 date resolved via the arXiv API (S2
@@ -150,7 +162,7 @@ CREATE INDEX IF NOT EXISTS idx_bt_cited ON backtest_citations (cited_arxiv_id, c
 -- every update is a full-table scan (PR #4 review)
 CREATE INDEX IF NOT EXISTS idx_bt_citing ON backtest_citations (citing_arxiv_id);
 
--- Roster of papers in the backtest, with their own v1 dates and roles.
+-- Roster of papers in the backtest, with their own v1 dates and roles. [v1-frozen]
 -- role: 'anchor' (label anchor paper) | 'control' (curated non-winner) |
 --       'cohort' (random sample). year_cohort drives the strictly-prior-
 --       cohort curve rule (protocol.yaml: metrics.cohort_curves).
@@ -163,27 +175,34 @@ CREATE TABLE IF NOT EXISTS backtest_papers (
 );
 
 -- ---------------------------------------------------------------------------
--- REGISTRY: entities (labs + people) discovered by detection or seeded by
--- judgment. The registry is an ACCUMULATOR, not a guest list — people enter
--- because their papers burst (provenance recorded), labs are seeded.
+-- REGISTRY: entities (labs + people). The registry is an ACCUMULATOR, not a
+-- guest list — labs are seeded from config; people enter via discovery lanes
+-- (OpenAlex works, landmark reports, GitHub org membership, blog bylines,
+-- Wayback team pages), each with its provenance recorded in `origin`.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS entities (
     id             INTEGER PRIMARY KEY,
     kind           TEXT NOT NULL,             -- 'person' | 'lab'
     canonical_name TEXT NOT NULL,
-    origin         TEXT NOT NULL,             -- 'seed' | 'burst' | 'manual'
+    origin         TEXT NOT NULL,             -- discovery lane: 'seed' | 'openalex' |
+                                              -- 'lab_report' | 'github' | blog SOURCE |
+                                              -- 'wayback_xai_team' ('burst' = v1-era rows)
     first_seen     TEXT NOT NULL,             -- ISO8601 UTC
     UNIQUE (kind, canonical_name)
 );
 
 -- Cross-namespace identities (arXiv author string, GitHub login, HF org,
--- domain, ...) with evidence and confidence tier. v1 does NO fuzzy merging:
+-- domain, ...) with evidence and confidence tier. Does NO fuzzy merging:
 -- same-name authors share an entity (documented limitation — proper
 -- disambiguation needs OpenAlex IDs / coauthor graphs, later branch).
+-- NOTE on tiers: the only writer is INSERT OR IGNORE, so a tier never
+-- upgrades in place and a second entity claiming the same (namespace, value)
+-- is dropped — first-writer-wins, a known conservative simplification.
 CREATE TABLE IF NOT EXISTS identities (
     id           INTEGER PRIMARY KEY,
     entity_id    INTEGER NOT NULL REFERENCES entities (id),
-    namespace    TEXT NOT NULL,               -- 'arxiv_author' | 'github' | 'hf_org' | 'domain' | 'x'
+    namespace    TEXT NOT NULL,               -- 'arxiv_author' | 'github' | 'hf_org' |
+                                              -- 'domain' | 'x' | 'xai_team_page'
     value        TEXT NOT NULL,
     evidence_url TEXT,
     tier         TEXT NOT NULL,               -- 'confirmed' | 'strong' | 'weak'
@@ -208,8 +227,9 @@ CREATE TABLE IF NOT EXISTS entity_promotions (
 -- ranks "who matters" from numbers, not by re-parsing promotion prose. One row
 -- per entity, upserted (ON CONFLICT) so the discovery and GitHub channels each
 -- own their columns; discovery recomputes its aggregate fully each run
--- (idempotent). Alphabetical author lists earn no first/last-author credit;
--- latest_year is reserved (recency deferred).
+-- (idempotent). Alphabetical author lists earn no first/last-author credit.
+-- latest_year IS live (populated by scripts/register_currency.py; drives the
+-- contribution × recency cohorts on the dashboard).
 CREATE TABLE IF NOT EXISTS contributor_signals (
     entity_id      INTEGER PRIMARY KEY REFERENCES entities (id),
     lab_key        TEXT,                          -- primary lab association
@@ -248,7 +268,9 @@ CREATE TABLE IF NOT EXISTS report_authorships (
 );
 
 -- ---------------------------------------------------------------------------
--- Detection outputs: fired bursts + report-time co-citation clusters.
+-- Detection outputs: fired bursts + report-time co-citation clusters. [v1-frozen]
+-- Written only by the archived pipeline; still READ by delivery/build.py for
+-- the reports' 2023-24 backtest appendix.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS bursts (
     id          INTEGER PRIMARY KEY,
@@ -309,18 +331,21 @@ CREATE TABLE IF NOT EXISTS llm_runs (
     price_table_version TEXT,
     error_kind   TEXT,                        -- refusal | max_tokens | schema | http | ...
     output_json  TEXT,                        -- parsed output persisted on 'ok': paid
-                                              -- results are replayable, so a crash between
-                                              -- the ok-commit and the output-table commit
-                                              -- never loses them (review fix C2), and
-                                              -- re-runs replay instead of re-spending (C4)
+                                              -- results survive a crash between the
+                                              -- ok-commit and the output-table commit
+                                              -- (review fix C2). Kept for audit/replay;
+                                              -- the automatic replay-reader lives in the
+                                              -- archived v1 tree — live scripts avoid
+                                              -- re-spend via their own skip-already-done
+                                              -- checks instead.
     created_at   TEXT NOT NULL,
     updated_at   TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_llm_runs_task ON llm_runs (task, subject_id, prompt_version);
 
--- Canonical documents: the exact text the LLM saw. Grounding matches spans
--- against THIS text (never raw LaTeX) — the LLM and the matcher must see the
--- same bytes. normalizer_version mirrors papers.parser_version semantics.
+-- Canonical documents: the exact text the LLM saw. [v1-frozen] Grounding matched
+-- spans against THIS text (never raw LaTeX) — the LLM and the matcher must see
+-- the same bytes. normalizer_version mirrors papers.parser_version semantics.
 CREATE TABLE IF NOT EXISTS canonical_docs (
     paper_id     TEXT NOT NULL REFERENCES papers (arxiv_id),
     normalizer_version INTEGER NOT NULL,
@@ -331,7 +356,7 @@ CREATE TABLE IF NOT EXISTS canonical_docs (
     UNIQUE (paper_id, normalizer_version)
 );
 
--- Span-grounded claims. grounded=0 rows are KEPT with reject_reason so the
+-- Span-grounded claims. [v1-frozen] grounded=0 rows are KEPT with reject_reason so the
 -- rejection metric can be decomposed (hallucination vs matcher miss vs
 -- output failure) instead of reported as one conflated number.
 CREATE TABLE IF NOT EXISTS claims (
@@ -351,7 +376,7 @@ CREATE TABLE IF NOT EXISTS claims (
     UNIQUE (paper_id, prompt_version, claim_type, span_text)
 );
 
--- Technique classification per paper, onto the value_chain.yaml enum ONLY —
+-- Technique classification per paper. [v1-frozen] Onto the value_chain.yaml enum ONLY —
 -- tickers are a deterministic YAML lookup in PURE code; the LLM never emits
 -- a ticker string (prompt-injection containment).
 CREATE TABLE IF NOT EXISTS paper_techniques (
@@ -365,7 +390,7 @@ CREATE TABLE IF NOT EXISTS paper_techniques (
     UNIQUE (paper_id, prompt_version)
 );
 
--- Clustering-run provenance: post-split memberships are written as NEW
+-- Clustering-run provenance. [v1-frozen] Post-split memberships are written as NEW
 -- burst_clusters rows under a new run_at; this table records lineage.
 CREATE TABLE IF NOT EXISTS cluster_runs (
     run_at       TEXT PRIMARY KEY,
@@ -385,7 +410,7 @@ CREATE TABLE IF NOT EXISTS cluster_names (
     UNIQUE (run_at, cluster_key, prompt_version)
 );
 
--- Materiality per POST-split cluster x persona. Scored only against the
+-- Materiality per POST-split cluster x persona. [v1-frozen] Scored only against the
 -- cluster set named by run_at (ordering guard: split before scoring).
 CREATE TABLE IF NOT EXISTS cluster_materiality (
     run_at       TEXT NOT NULL,
@@ -402,6 +427,8 @@ CREATE TABLE IF NOT EXISTS cluster_materiality (
 );
 
 -- Deep-dive dossiers: the read-only agent's synthesis of a top movement.
+-- An AUDIT ARCHIVE: persisted for provenance; rendering uses the in-memory
+-- result, so nothing SELECTs from this table.
 -- content_json is the RESOLVED, grounding-checked dossier (evidence quotes are
 -- filled from claims by claim_id, never trusted from the model). run_id anchors
 -- the terminal submit turn for spend provenance; cost_usd sums ALL turns of the
@@ -682,7 +709,10 @@ CREATE TABLE IF NOT EXISTS x_posts (
     created_at    TEXT,                       -- post time (ISO8601, from the API)
     likes         INTEGER,
     reposts       INTEGER,
-    entity_id     INTEGER,                    -- NULL = lab org post; set = a person's post
+    entity_id     INTEGER REFERENCES entities (id),  -- NULL = lab org post; set = a
+                                              -- person's post. (Column was ALTER-added on
+                                              -- existing DBs, which can't gain the FK —
+                                              -- declared here so fresh DBs carry it.)
     retrieved_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_x_posts_lab ON x_posts (lab_key, created_at);
@@ -702,6 +732,8 @@ CREATE TABLE IF NOT EXISTS panel_pairs (
     role_b      TEXT,
     seed        INTEGER NOT NULL,             -- sampling seed (replayability)
     created_at  TEXT NOT NULL,
+    -- NOTE: order-sensitive — in-run sampling dedups on the sorted pair, but the
+    -- constraint alone wouldn't block a swapped (b, a) from a different seed.
     UNIQUE (entity_a, entity_b)
 );
 

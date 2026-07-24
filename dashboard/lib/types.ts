@@ -306,14 +306,6 @@ export interface ExposureData {
   families: ExposureFamily[];
 }
 
-// --- Reports view (public/data/reports.json) ---
-
-export interface ReportsData {
-  generated_at: string;
-  investment: string;
-  ai_team: string;
-}
-
 // --- Movements (public/data/movements.json) — the persona-report overview ---
 
 export interface Claim {

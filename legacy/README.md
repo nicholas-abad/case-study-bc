@@ -1,9 +1,12 @@
-# `legacy/` — the v1 (idea/technology-first) approach
+# `legacy/` — the v1 (idea/technology-first) approach, and the post-mortem
 
 This directory holds the **first architecture** of Frontier Lab Intelligence, kept for
-reference. It is **archived, not maintained** — it is excluded from the test suite and the
-linter, and its internal imports (e.g. `frontier_intel.detection`, `frontier_intel.extraction`)
-point at paths that no longer exist in the active tree. Read it, don't run it.
+reference — and **this README is its post-mortem**: what was tried, what the numbers
+said, and why the project pivoted. The code is **archived, not maintained** — it is
+excluded from the test suite and the linter, and its internal imports point at v1 module
+layouts the active tree has since replaced (e.g. `frontier_intel.detection` no longer
+exists; `frontier_intel.extraction` exists again in v2 but with different contents).
+Read it, don't run it.
 
 ## What v1 was
 
@@ -14,6 +17,8 @@ work outward to who and where.
 arXiv + S2 ingestion → citation-burst detection → co-citation clustering
    → LLM technique extraction (claims → techniques → value-chain) → materiality → deliverables
 ```
+
+(S2 = [Semantic Scholar](https://www.semanticscholar.org), the citation-graph API.)
 
 - `src/frontier_intel/detection/` — citation-burst detectors, cohorts, gates, clustering
 - `src/frontier_intel/extraction/` — LLM extraction of claims/techniques + materiality
@@ -26,20 +31,26 @@ arXiv + S2 ingestion → citation-burst detection → co-citation clustering
 - `prompts/` — the extraction/clustering prompt templates
 - `reports/` — v1 deliverable outputs (dossiers, persona reports)
 
-## Why we pivoted to v2 (register-first)
+## The post-mortem: why we pivoted to v2 (register-first)
 
-Citation-burst has a **~2-year latency floor**: a paper needs years to accumulate the
-citations a burst detector keys on, so late-2025 papers show ~0 citations and the detector
-cannot fire on anything *recent* (proven empirically — see the post-mortem). That is fatal
-for a low-latency intelligence system, and the brief itself specified starting from the
-**register** (the who's-who of the labs) and proceeding outward.
+**What we tried.** Detect breakout research directions from citation bursts, then map
+each direction to techniques, tickers, and people.
 
-v2 inverts the flow — **register-first**: discover the *people* at frontier labs, rank
-*who matters*, then enrich the top of that list. That is the active system under
-`src/frontier_intel/{registry,ingestion/openalex,...}` and `eval/register_harness.py`.
+**What the numbers said.** Citation-burst has a **~2-year latency floor**: a paper needs
+years to accumulate the citations a burst detector keys on. Run on the *recent* window,
+the detector produced **zero clusters** — late-2025 papers show ~0 citations, so it
+structurally cannot fire on anything current. The 2023-24 backtest worked (those results
+survive as the reports' methodology appendix, and its tables remain in the live schema
+marked `[v1-frozen]`), but a system that can only see two years backward is fatal for a
+low-latency intelligence product.
 
-## Where the full v1 story lives
+**The pivot.** v2 inverts the flow — **register-first**, which is also what the brief
+specified: discover the *people* at frontier labs, rank *who matters*, then enrich the
+top of that list and read what the labs ship directly from their own channels (no
+citation lag). That is the active system under
+`src/frontier_intel/{registry,ingestion,delivery,...}` and `eval/register_harness.py`.
 
-- **Git tag `v1-idea-first`** — the complete v1 system at its last working commit.
-- **The post-mortem artifact** — what we tried, what the numbers said, and the pivot
-  rationale, written up for presentation.
+## Where the complete v1 code lives
+
+- **Git tag `v1-idea-first`** — the full v1 system at its last working commit.
+- This directory — the same code, kept in-tree for side-by-side reading.

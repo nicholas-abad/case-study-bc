@@ -12,14 +12,14 @@ __pycache__/
 .venv/
 .pytest_cache/
 .ruff_cache/
-dist/
 
 # OS
 .DS_Store
 
-# Working DB (a curated demo.sqlite ships separately later)
+# Working DB (a curated demo.sqlite ships separately later) + local migration backups
 data/*.sqlite
 data/*.sqlite-*
+data/*.bak*
 data/canonical/
 data/*.db
 

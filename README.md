@@ -8,19 +8,26 @@ Built for the BIT Capital AI Engineer case study.
 ## What it found (proof it works)
 
 Not aspirations — every number below is computed by the same code the dashboard reads,
-against a **pre-registered, frozen gold set**:
+against a **pre-registered, frozen gold set** (a hand-checked answer key, written and
+locked *before* the system ran, so the scores below are honest — they can't have been
+tuned to look good):
 
-- **Signal-vs-noise:** the recent-developments lead scores **83% precision · 95% recall**
-  vs the frozen gold; extraction is quote-or-drop (**425/427 claims grounded, 99.5%**).
-- **Scoring:** contributor ranking validated by role-separation **AUC 0.60**, stable under
-  a ±50% weight sweep, and independently agreed by a **blind 3-vendor LLM jury (84%)**.
-- **Real insights surfaced:** Qwen3.8's 2.4T open-weight launch → *semiconductor
-  equipment* (ONTO/FORM/ACLS), not the mega-cap lab; a materiality-ranked **Daya Guo**
-  (DeepSeek) departure caught with *zero* web attention; blind exposure discovery of
-  mid-caps on no list of ours (ALAB/CRDO/COHR/FN) — with SMCI explicitly **excluded** on a
-  stated reason.
-- **Tokenomics:** the whole system runs on **~$18.58** of LLM spend (delivered flow ~$13,
-  backtest ~$5) under a hard budget ceiling.
+- **Signal-vs-noise:** of the items the system surfaced as important, **83% really
+  were** (precision), and it caught **95% of the truly important ones** (recall) — vs
+  that frozen answer key. Extraction is quote-or-drop: an AI-extracted fact must carry
+  a verbatim sentence from its source or it's discarded (**425/427 kept, 99.5%**).
+- **Scoring:** the "who matters" ranking separates known research leads from the layer
+  below them (AUC 0.60, where 1.0 = perfect and 0.5 = random), barely moves when every
+  weight is shaken ±50%, and a **blind 3-vendor AI jury** — judging anonymized evidence,
+  no names — independently agrees with it **84%** of the time.
+- **Real insights surfaced:** Qwen3.8's 2.4-trillion-parameter open-weight launch read
+  as a *semiconductor-equipment* story (tickers ONTO/FORM/ACLS — the suppliers one layer
+  down), not a buy-the-mega-cap-lab story; the departure of **Daya Guo** (a top DeepSeek
+  researcher) caught with *zero* web buzz, purely because his contribution score says he
+  matters; and a blind discovery agent surfaced exposed mid-cap stocks on no list of ours
+  (ALAB/CRDO/COHR/FN) — while explicitly **passing on SMCI** for a stated reason.
+- **Tokenomics:** the whole project ran on **~$18.58** of AI spend (delivered pipeline
+  ~$13, early-prototype work ~$5) under a hard budget ceiling.
 
 Full detail + the model-selection, evaluation, and tokenomics write-ups are in the
 [final report](docs/deliverable/final-report.pdf).
@@ -78,15 +85,19 @@ ingestion → register (discover people) → rank (who matters) → enrich (top-
 
 - **Discover** the people at each lab from their research output (OpenAlex works +
   curated landmark reports) and code (GitHub org membership), each carrying a
-  disambiguated id for entity resolution.
+  disambiguated id for **entity resolution** (ER) — linking one person's arXiv name,
+  GitHub login, and X handle into a single identity, without merging two different
+  people who share a name.
 - **Rank** who matters with a cheap, deterministic, *validated* contributor score.
 - **Enrich** only the top of that list (agents; optionally licensed data) — the
   tokenomics discipline: cheap signal ranks everyone, budget is spent only on the few.
-- **Deliver** two persona reports — each leading with the current 90-day window
-  (dated, quote-cited, per-persona verdicts), people moves, and adoption shifts.
+- **Deliver** two **persona** reports — the same facts framed for two different readers
+  (the investment team: tickers and theses; the internal AI team: adopt or investigate) —
+  each leading with the current 90-day window, people moves, and adoption shifts.
 
-Everything is scored against a **pre-registered gold set** by a replay-deterministic eval
-harness (`eval/register_harness.py`).
+Everything is scored against the pre-registered gold set by an eval harness
+(`eval/register_harness.py`) that re-runs on stored data and always produces the same
+answer — so a score is reproducible, never a one-off.
 
 ## Data sources
 
@@ -145,7 +156,9 @@ derived data). You don't need it to view the results (the dashboard reads the sn
 To re-run the *pipeline*, either regenerate the DB (Quickstart below) or, if a packaged
 copy was shared, unzip it: `just db-package` produces `dist/frontier-sqlite.zip` (~31 MB)
 to attach to a GitHub Release; a downloader restores it with `unzip dist/frontier-sqlite.zip`
-(it lands back in `data/`).
+(it lands back in `data/`). A plain-language guide to every table — grouped by pipeline
+stage, with diagrams — is in
+[`src/frontier_intel/storage/README.md`](src/frontier_intel/storage/README.md).
 
 **Visual walkthrough:** the dashboard's **Guided tour** (see "See it in 30 seconds"
 above) walks all stages end-to-end — it's the live, always-current version of what an
@@ -154,8 +167,9 @@ interactive pipeline map would show.
 > **On `legacy/`:** the first architecture was *idea/technology-first* (citation-burst
 > detection → LLM technique-extraction). It was archived after we proved citation-burst
 > has a ~2-year latency floor — fatal for a low-latency system. That work lives under
-> [`legacy/`](legacy/README.md) and at the `v1-idea-first` git tag; the post-mortem
-> artifact explains the pivot. It is not part of the active system.
+> [`legacy/`](legacy/README.md) (whose README is the post-mortem: what was tried, what
+> the numbers said, why the pivot) and at the `v1-idea-first` git tag. It is not part
+> of the active system.
 
 ## Quickstart
 
@@ -192,7 +206,7 @@ LLM is a tool the deterministic core calls, not the spine.
 | A new run… | Cost | What it's spent on |
 |---|---|---|
 | **Free lanes — every run** | **$0** | all ingestion (except X), register discovery, entity resolution, contributor scoring + the ±50% robustness sweep, the gold-set eval, report rendering, the dashboard export, the PDFs — deterministic or plain HTTP |
-| **Refresh the deliverable** (a fresh ~90-day window, ~139 developments) | **~$2.6** | recent extraction (~$1.5, Haiku) · cross-vendor materiality verdicts (~$1.0 — Sonnet + gpt-4o-mini at ~$0.007/development) · value-chain classification (~$0.10, Haiku) · optional scoring jury (~$0.12, 3 cheap vendors). This regenerates the two persona reports. |
+| **Refresh the deliverable** (a fresh ~90-day window — ~139 *developments*, i.e. the deduped clusters behind the 363 in-window insights) | **~$2.6** | recent extraction (~$1.5, Haiku) · cross-vendor materiality verdicts (~$1.0 — Sonnet + gpt-4o-mini at ~$0.007/development) · value-chain classification (~$0.10, Haiku) · optional scoring jury (~$0.12, 3 cheap vendors). This regenerates the two persona reports. |
 | **On-demand web-search agents** (opt-in) | moves ~$3–4/queue · exposure ~$1.5/family · handles ~$0.3/person | the cost center by design — Opus over untrusted web text; **not** part of the routine refresh, invoked deliberately |
 | **X (Twitter)** | ~$0.16/full handle pull | a separate paid meter (official API), not the LLM budget |
 
@@ -205,22 +219,35 @@ dollars; the whole project has used **under 20%** of the €100 (~$108) budget.
 
 ```
 src/frontier_intel/
+├── cli.py            # the `fi` command-line entrypoint (typer)
 ├── storage/          # SQLite schema + typed queries (natural keys = idempotency)
-├── ingestion/
-│   ├── openalex/     # [HTTP] register-discovery backbone (works → authors + ids)
-│   ├── hn/           # Algolia client [HTTP] · extract [PURE] — attention channel
-│   ├── huggingface/  # daily-papers client [HTTP] · parse [PURE] — attention channel
-│   └── arxiv_ids.py  # [PURE] shared arXiv-id patterns
-├── registry/         # discovery, entity resolution, accumulator, export
-├── llm/              # LiteLLM client · budget ledger · router · sanitizer
+│                     #   → storage/README.md is the plain-language DB guide
+├── ingestion/        # 16 source lanes, one folder each — openalex/ (register-
+│                     #   discovery backbone), blog/, x/, modelcard/, openrouter/,
+│                     #   hn/, huggingface/, conference/, podcast/, github/, brave/,
+│                     #   google_news/, wayback/, wikidata/, arxiv/, reddit/ —
+│                     #   pattern: client.py [HTTP] fetches, parse.py [PURE] shapes
+├── registry/         # discovery, entity resolution, contributor scoring, moves-lead
+│                     #   staging, insight scoring, adoption
+├── extraction/       # quote-or-drop grounded extraction (the hallucination gate)
+├── llm/              # LiteLLM client · budget ledger · model router · sanitizer
 ├── moves/            # people-move detection + web-search verification agent
 ├── exposure/         # open-world exposure-discovery agent (beyond-brief lane)
+├── panel/            # blind cross-vendor scoring-validation jury
 ├── delivery/         # two persona reports from one shared core · value-chain map
+│                     #   · per-persona materiality judging
 └── dossier/          # deep-dive agent prototype (ran on the 2023-24 backtest only)
-eval/                 # register_harness.py [PURE] + pre-registered gold set
-dashboard/            # Next.js register/gold dashboard (BIT-themed)
-legacy/               # archived v1 (idea-first) — not maintained; see legacy/README.md
-tests/                # incl. the [PURE] zone contract test
+app/                  # streamlit UI for the human jury votes (validation)
+config/               # registry.yaml (the 9 labs) · models.yaml (model-per-task
+                      #   routing) · value_chain.yaml (the ONLY source of tickers)
+scripts/              # runnable pipeline steps — see scripts/README.md for the index
+eval/                 # register_harness.py [PURE] + the pre-registered gold sets
+dashboard/            # Next.js dashboard (guided tour, reports, register, moves,
+                      #   validation, exposure) — standalone, reads committed JSON
+reports/              # the delivered artifacts (persona reports, exposure runs)
+legacy/               # archived v1 (idea-first) — not maintained; its README is the
+                      #   post-mortem
+tests/                # 503 deterministic tests, incl. the [PURE] zone contract test
 ```
 
 `[PURE]` modules contain no HTTP or LLM imports — enforced by `tests/test_zones.py`,
@@ -303,6 +330,8 @@ call. (The [final report](docs/deliverable/final-report.pdf) has the full "what 
   key would replace the confidence signal with real ground truth (the one validation gap
   called out honestly in the report).
 
-- **Scale economics.** At daily ingestion volume, the Batch API (−50%) and a Haiku
-  extraction demotion (staged as a pre-registered A/B on the gold set) start to pay off —
-  deferred because at this corpus size total spend is already under $19.
+- **Scale economics.** At daily ingestion volume, the Batch API (−50%) starts to pay
+  off, and the remaining Opus lanes (dense-card extraction, the web-search agents) could
+  be A/B-tested for demotion against the frozen gold — the same measured path that
+  already moved the high-volume post extraction to Haiku. Deferred because at this
+  corpus size total spend is already under $19.

@@ -359,27 +359,6 @@ def export_exposure() -> None:
     print(f"wrote {OUT_DIR / 'exposure.json'}  families={len(families)} candidates={n_cand}")
 
 
-def export_reports() -> None:
-    """The two delivered persona reports, verbatim markdown, for in-app render."""
-    rdir = Path("reports")
-    payload = {
-        "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "investment": (rdir / "investment.md").read_text(encoding="utf-8")
-        if (rdir / "investment.md").exists()
-        else "",
-        "ai_team": (rdir / "ai_team.md").read_text(encoding="utf-8")
-        if (rdir / "ai_team.md").exists()
-        else "",
-    }
-    (OUT_DIR / "reports.json").write_text(
-        json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    print(
-        f"wrote {OUT_DIR / 'reports.json'}  investment={len(payload['investment'])}c "
-        f"ai_team={len(payload['ai_team'])}c"
-    )
-
-
 # Per-source "what it gets + how" (authored) and a LIVE example query (a real
 # representative row from the DB — aliased to text/sub/url so the UI is uniform).
 # The example is pulled fresh at export time, so the dashboard shows real data,
@@ -653,7 +632,6 @@ def main() -> None:
     # the first run). Exposure has no reverse dependency on signals.
     export_exposure()
     export_signals_and_moves()
-    export_reports()
     export_ingestion()
     export_validation()
     export_config()
