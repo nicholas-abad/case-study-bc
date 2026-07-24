@@ -1,6 +1,7 @@
-"""Phase 1 of the v3 recent flow — cheap grounded extraction over the 90-day window.
+"""Recent-lane extraction — cheap grounded insight extraction over the 90-day window.
 
-Three lanes (per the Phase-0 checkpoint redirect: X + blogs primary, papers gated):
+Three lanes (X + blogs are the primary standalone-insight sources; papers are the
+secondary/corroboration lane, mirroring the gold set's tiering):
   x-posts   engagement-gated in-window posts (likes >= 2x the handle's median)
   papers    in-window papers authored by ANY register person (match-don't-mint);
             attention-only broad-corpus papers stay velocity-listed, NOT extracted

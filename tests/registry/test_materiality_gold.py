@@ -1,7 +1,7 @@
-"""The shared confusion math (registry/materiality_gold.confusion) — now the
-single source of truth for the headline 87/95 validation number, used by both
-the CLI scorer and the dashboard export. A table-driven pin so a refactor can't
-silently change the number."""
+"""The shared confusion math (registry/materiality_gold.confusion) — the single
+source of truth for the headline precision/recall validation numbers, used by
+both the CLI scorer and the dashboard export. A table-driven pin so a refactor
+can't silently change the numbers."""
 
 from __future__ import annotations
 

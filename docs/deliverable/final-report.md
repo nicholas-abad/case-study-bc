@@ -14,7 +14,7 @@ LLM budget is spent only on the few things it can't.
 
 | | |
 |---|---|
-| **Corpus** | 824 X posts · 536 grounded insights · 425 grounded claims · ~78k model-usage observations (3-yr OpenRouter reconstruction) |
+| **Corpus** | 824 X posts · 536 grounded insights all-time (363 inside the current 90-day reporting window) · 425 grounded claims · ~78k model-usage observations (3-yr OpenRouter reconstruction) |
 | **Recent lead vs frozen gold** | **precision 83% · recall 95%** (n=29) |
 | **Contributor ranking** | role-separation **AUC 0.60**; stable under a ±50% weight sweep (top-50 overlap 47/50) |
 | **Scoring validation** | blind 3-vendor jury agrees **84%**; **62%** score↔jury concordance |
@@ -68,7 +68,7 @@ never the spine. Real cost is from the ledger.
 | **Per-persona materiality verdict** | **Sonnet 5 + gpt-4o-mini** | nuanced judgment (Sonnet), cross-checked by a *different vendor* (blind second opinion) — agreement is the confidence signal | $2.31 |
 | **Cluster naming / split** (investor-facing) | Opus 4.8 | few calls, human-read output, or a genuinely hard one-shot partition | $0.59 / $0.03 |
 | **Moves agent** (web-search discover + verify) | Opus 4.8 | multi-turn tool-use over untrusted web text; needs the strongest reasoning | $3.48 |
-| **Handle resolution** (web-search ER) | Opus 4.8 | bounded web-search, one verified handle/person | $2.81 |
+| **Handle resolution** (web-search entity resolution — matching an X handle to the right person) | Opus 4.8 | bounded web-search, one verified handle/person | $2.81 |
 | **Exposure discovery** | Opus discover + **Gemini verify** | cross-vendor by design (below) | $3.07 |
 | **Scoring-validation jury** | Haiku + gpt-4o-mini + gemini-flash-lite | 3 cheap vendors; the value is *triangulation*, not depth | $0.12 |
 | **Deep-dive dossier** *(backtest only)* | Opus 4.8 | agentic multi-turn tool-use over grounded facts — a CLI prototype that ran on the 2023-24 backtest (3 dossiers), **not wired into the delivered flow** (no dashboard view) | $0.59 |
@@ -120,7 +120,8 @@ The core guard is **quote-or-drop grounding**: every extracted insight/claim mus
 verbatim span that string-matches the source. If the model can't point to a real quote,
 the item is **dropped, not stored**.
 
-- **425 of 427 claims grounded (99.5%)**; **536 insights stored, all quote-matched.** In
+- **425 of 427 claims grounded (99.5%)**; **536 insights stored, all quote-matched**
+  (363 of them fall inside the current 90-day reporting window the lead draws from). In
   the recent live extraction, 104 ungrounded candidates were dropped by the quote gate.
 - **Injection containment (the strongest guard):** the LLM **never emits a ticker.** It
   classifies a development onto a fixed family enum (strict structured output); the
@@ -152,8 +153,8 @@ not asserted**, three ways:
 Everything is scored against **pre-registered, frozen gold sets** — written and
 human-verified *before* the live run, then locked:
 
-- **Register gold** (`register_gold.yaml`) — 60 entries (labs, rosters, held-out people,
-  ER pairs, moves), **60/60 human-verified**. Held-out people test rediscovery; ER pairs
+- **Register gold** (`register_gold.yaml`) — 60 entries (9 labs + 4 rosters + 19
+  held-out people + 7 entity-resolution pairs + 21 moves), **60/60 human-verified**. Held-out people test rediscovery; ER pairs
   include namesake traps.
 - **Recent-materiality gold** (`recent_materiality_gold.yaml`) — the signal-vs-noise
   answer key, tiered (primary: X + blogs; secondary: papers), frozen after human review.
@@ -209,9 +210,10 @@ agents ($9.36) dominate — the backtest spend is real but not the headline flow
   is the highest call count (1,147) yet only $2.31, because the second opinion is
   gpt-4o-mini (~$0.04 for its whole half). The scoring jury validates the *entire*
   ranking for **$0.12** across 276 calls — cross-vendor confidence is nearly free.
-- **A measured demotion path, not a guess.** Extraction runs on Sonnet with a
-  pre-registered Haiku A/B on the gold set as the evidence to demote it — cost decisions
-  are staged as experiments, not asserted.
+- **A measured demotion path, not a guess.** The high-volume post extraction already
+  runs on Haiku (only dense system/model cards get Opus); the same evidence-first path —
+  an A/B against the frozen gold — is how any remaining Opus lane would be demoted. Cost
+  decisions are staged as experiments, not asserted.
 
 ### The one real cost lesson
 

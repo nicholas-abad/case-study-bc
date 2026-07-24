@@ -1,4 +1,4 @@
-"""Option B — map the recent 90-day lead through the value-chain (LLM technique
+"""Value-chain classification — map the recent 90-day lead through the value-chain (LLM technique
 tag -> non-obvious mid-cap beneficiary), instead of the coarse mega-cap lab proxy.
 
 The problem it fixes: the recent-developments lead is all frontier labs, i.e.
@@ -19,7 +19,6 @@ value-chain read. Cheap: the lead is ~12 items on Haiku.
 from __future__ import annotations
 
 import argparse
-import json
 import logging
 import os
 import sys
@@ -154,7 +153,7 @@ def main() -> None:
     caller = make_live_caller(conn)
     for i in todo:
         user = f"LAB: {i.lab_name}\nKIND: {i.kind}\nDEVELOPMENT: {i.summary}\nQUOTE: {i.quote}"
-        tag, _run = caller.call(
+        tag, run_id = caller.call(
             task="recent_value_chain", subject_id=i.source_url, model=MODEL,
             prompt_version=PROMPT_VERSION, system=system, user_text=user,
             schema=TechTag, max_tokens=400, est_output_tokens=120,
@@ -164,16 +163,18 @@ def main() -> None:
             continue
         conn.execute(
             "INSERT OR REPLACE INTO recent_insight_techniques "
-            "(source_url, prompt_version, family, confidence, rationale, created_at) "
-            "VALUES (?,?,?,?,?,?)",
+            "(source_url, prompt_version, family, confidence, rationale, run_id, created_at) "
+            "VALUES (?,?,?,?,?,?,?)",
             (i.source_url, PROMPT_VERSION, tag.family, tag.confidence, tag.rationale,
-             datetime.now(UTC).isoformat()),
+             run_id, datetime.now(UTC).isoformat()),
         )
         conn.commit()
 
-    # report: development -> value-chain read (the non-obvious names)
+    # console report: development -> value-chain read (the non-obvious names). The
+    # durable output is the recent_insight_techniques TABLE — delivery/build.py and
+    # the dashboard export read the value chain from there, not from a file.
     tags = _existing(conn)
-    out = []
+    n = 0
     print(f"\n{'=' * 70}\nRECENT DEVELOPMENTS → VALUE CHAIN (Option B)\n{'=' * 70}")
     for i in items:
         t = tags.get(i.source_url)
@@ -181,9 +182,7 @@ def main() -> None:
             continue
         read = _read(t["family"], families)
         proxies = list(i.tickers)
-        row = {"summary": i.summary, "lab": i.lab_name, "family": t["family"],
-               "confidence": t["confidence"], "lab_proxies": proxies, "value_chain": read}
-        out.append(row)
+        n += 1
         print(f"\n▸ [{i.lab_name}] {i.summary[:74]}")
         print(f"    lab proxies (consensus): {', '.join(proxies) or '—'}")
         if read:
@@ -193,11 +192,7 @@ def main() -> None:
             print(f"    NON-OBVIOUS mid-cap: {mids}   | near: {', '.join(read['near'])}")
         else:
             print(f"    technique: {t['family']} — no distinct value-chain edge (product/PR)")
-    # persist for UI wiring
-    dest = "reports/recent_value_chain.json"
-    with open(dest, "w") as f:
-        json.dump({"generated_at": datetime.now(UTC).isoformat(), "items": out}, f, indent=2)
-    print(f"\nwrote {dest} ({len(out)} items) · ledger ${budget.spent_usd(conn):.2f}"
+    print(f"\n{n} tagged items · ledger ${budget.spent_usd(conn):.2f}"
           f"/{budget.CEILING_USD:.2f}")
 
 

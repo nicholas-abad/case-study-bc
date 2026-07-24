@@ -1,5 +1,5 @@
-"""Option B judgment layer — per-persona MATERIALITY verdict on each recent
-development, scored CROSS-VENDOR.
+"""The judgment layer — per-persona MATERIALITY verdict on each recent
+development, scored CROSS-VENDOR (two AI judges from different vendors).
 
 The recent-developments lead is ranked by a persona-agnostic signal-vs-noise
 score (engagement/recency/authority/corroboration). That surfaces buzz over
