@@ -11,6 +11,14 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
+Or serve the optimized production build instead:
+
+```bash
+npm install
+npm run build
+npm run start          # http://localhost:3000
+```
+
 That's it — the pages read `public/data/*.json`, which are checked into the repo.
 
 ## What you can see

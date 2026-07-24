@@ -44,6 +44,8 @@ npm install
 npm run dev          # open http://localhost:3000
 ```
 
+(Or as a production build: `npm run build && npm run start` — same result, optimized.)
+
 Land on the **Guided tour** (left nav) for an 8-step, plain-language walk of one
 signal end-to-end, then browse the two persona reports, the ranked register, people
 moves, gold-set validation, and the exposure lane. The reports also download as PDF
